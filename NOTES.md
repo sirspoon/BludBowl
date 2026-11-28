@@ -410,6 +410,19 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 28 Nov, defence study (the owner: improve defence next). `study_def587` (v5.87, 300 games, season3, seeds 760000+, `--positions --acts`):
+  drefsante receiving scores 36% of drives (we 26%); 1.21 touchdowns a game v our 0.96. New scripts in `nn/look/dbg`: `mark_src.py`
+  (how defenders end up next to the carrier), `blitz_use.py` (Blitz / Block targets on defence), `mark_worth.py` (drive results by
+  carrier marked or free). Findings:
+  - Carrier marked at the attacker's next turn: drefsante 72% (1.40 markers), us 53% (0.90); with the carrier 13+ out 71% v 44%.
+    Walks next to him are level (0.66 v 0.61 a turn); the gap is Blitzes (0.33 v 0.14) and Blocks (0.12 v 0.02) that end next to him.
+  - 13+ out, drefsante Blitzes one of our carrier's helpers 43% (then next to the carrier 93%), the carrier 35%, elsewhere 18%;
+    we Blitz a helper 9%, the carrier 25%, elsewhere 54%. drefsante also Blocks more on defence (1.37 a turn v our 0.76).
+  - Worth (correlation): its carrier 13+ out marked -> it scores that drive 39% (free 44%), ball not its own next turn 37% (27%);
+    7-12 out marked 61% (free 82%). Its best team-mate can walk in with no dodge 43% of its turn starts v drefsante's defence 24%.
+  - Not measured here (needs `--blocks`): hits on the carrier. Actions ending in a Turnover have no end record in `acts`.
+  First experiment: `hb1` (scratchpad `hb1_edit.js`, switch `hbOn`): with their carrier 13+ out and unmarked, no Blitz worth it on
+  him, Blitz a helper and follow up next to him.
 - v5.87 (28 Nov): `sw5` on in brain x (see CHANGELOG-FULL; scratchpad `sw2_edit.js` .. `sw5_edit.js`, logger `pz_edit.js`; counters
   `nn/look/dbg/counts_pzdbg.txt` / `counts_sw*.txt`). Paired v `k_p586` + `k_p586b`: sw5 -0.002 +- 0.018 over 625 (not worse); sw2
   -0.040 +- 0.019 over 625 (worse); sw3 (old switch, passes at own odds, no landing less safe) stopped at 125 (-0.044 +- 0.039) for sw4;
