@@ -2,6 +2,20 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v5.87 (28 Nov 2026)
+- Brain x, the owner's idea: pass or hand off only to somewhere safer, somewhere we can make safer this turn, or to a player who can score.
+  - Why: 500 games v drefsante with every pass / hand-off logged by the plan that made it: the mid-drive switch (`switchPlay`) threw
+    0.31 passes a game, 57% completed (its team re-roll credit rated a 55% pass 82%), and only 26% still ours at our next turn; its
+    hand-offs (0.65 a game) were caught 89% but still ours 52%. Scoring hand-offs / passes, chains and the long ball were fine.
+  - `sw5` 1: the hand-offs are chosen as before, then (`sw4Best`) the receiver's landing - his square, or a sure move after the catch -
+    is picked by the chance it's still ours next turn (`spRisk`) and the squares gained (`sw2Sq` 0.06 each), with up to 2 free team-mates
+    (`sw4Sup`) stepping with sure moves next to it where they cut that risk most. Played in order: they step in, the hand-off goes at once,
+    he walks there. Passes only under the stricter rule: 3+ squares more than the carrier could reach himself (`sw4Gain`), the landing
+    as safe as the carrier's own best or a scorer next turn (`sw4ScoreKeep` 0.5), the pass at its own odds (+0.03) at least 65%.
+  - v drefsante per game: ~0.97 hand-offs, still ours next turn 63% (was 52%), team-mates stepped in 0.58; passes 0.02 (was 0.31).
+    Paired k_seq -0.002 +- 0.018 after 625 (not worse). Not kept: judging every switch on safety alone (`sw2`, -0.040 +- 0.019: twice the
+    hand-offs), and the strict rule for hand-offs too (`sw4`, -0.033 +- 0.014: the switches it made kept the ball 75%, but 0.14 a game).
+
 ## v5.86 (28 Nov 2026)
 - Brain x, the owner's ideas after drefsante's pass then hand-off: the two-throw chain, and the long ball that sets up next turn.
   - `ho3` 1 (`ho3Boost`): a team re-roll still to use counts on the chain's throws and catches (one re-roll rescues the first link that

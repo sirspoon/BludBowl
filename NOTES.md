@@ -410,6 +410,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v5.87 (28 Nov): `sw5` on in brain x (see CHANGELOG-FULL; scratchpad `sw2_edit.js` .. `sw5_edit.js`, logger `pz_edit.js`; counters
+  `nn/look/dbg/counts_pzdbg.txt` / `counts_sw*.txt`). Paired v `k_p586` + `k_p586b`: sw5 -0.002 +- 0.018 over 625 (not worse); sw2
+  -0.040 +- 0.019 over 625 (worse); sw3 (old switch, passes at own odds, no landing less safe) stopped at 125 (-0.044 +- 0.039) for sw4;
+  sw4 -0.033 +- 0.014 over 875 (worse). Lesson: the old switch's forward hand-offs are worth more than their losses suggest - cutting
+  how often they happen loses; making them safer (step-ins) doesn't. The pass logger (`pz <plan> <kind> <odds> <outcome>`, `pk ...
+  scored/kept/lost` at our next turn) is reusable on any copy.
 - 28 Nov, where the gap is now (the owner: confirm it before the next step). Study `study_v586` (v5.86, 300 games, season3, seeds 760000+,
   the same seeds as `study_v542`): won 95 drew 66 lost 139, touchdowns 277-358 (.427; v5.42 there .437, 305-390 - 300 games are +-.025).
   - Drives (`drives.py`, `drive_funnel.py`): we receive -> we score 26%, it 25% (level; v5.42 30/26); it receives -> it 37%, we 21%

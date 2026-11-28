@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v5.87 (28 Nov 2026)
+- The Experimental computer coach (brain x) protects the ball when it moves it up the pitch: before a hand-off, team-mates step in next to where the receiver will end up, and he walks there after the catch. It no longer throws risky passes for small gains: only to a safer square or to a player who can score next turn.
+
 ## v5.86 (28 Nov 2026)
 - The Experimental computer coach (brain x) throws the long ball: a hand-off and a pass (either order) that moves the ball far up the pitch to a player who then walks out of the opponents' reach, ready to score next turn - with a team-mate first blocking anyone whose tackle zone is in the way, and team-mates moving up to screen him. Two receivers now wait up the pitch for it.
 

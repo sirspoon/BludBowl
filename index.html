@@ -1311,7 +1311,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v5.86</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v5.87</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -30002,7 +30002,7 @@ ol.ci-steps li::marker { content: none; }
             // (tried and left at 0: v5.19 fr1, Blitzing their free receivers (frW); v5.20 cd1, closing their free receivers down
             // (cdN), and tg1, Catchers and MA 8+ players worth more to knock down (tgW); v5.21 qb1, the Thrower as quarterback (qbN);
             // v5.22 ds1, a deep safety on defence (dsN))
-            X: { tpN: 1, tpRoute: 0, dpN: 3, bpN: 4, caAt: 1, caGain: 0.04, caN: 3, bpProg: 0.1, bpEdge: 0.15, cbN: 4, btOn: 1, beAt: 1, cbThreat: 0.4, bpDodge: 1, bpBlk: 1, imW: 0, imBall: 1, imMin: 1, imDef: 0, fwD: 2, kkOn: 1, losHit: 1, sp1: 1, spW: 2, thDeep: 1, pupKick: 1, lr1: 1, gsOn: 1, csOn: 1, seOn: 1, seMark: 0, abOn: 1, abMove: 1, pupLeg: 1, pupMove: 80, passMove: 80, pkMin: 45, cbzOn: 1, ajbOn: 1, ho3: 1, lbOn: 1, ho4Clr: 1, deepN: 2, deepSafe: 99, deepNoBlock: 0 },   // (v5.86: ho3, a team re-roll counted on a two-throw chain, last turn only (chainBar left off); lbOn, the long ball that sets up next turn's touchdown, see longBall; ho4Clr, a block or Blitz first on a player whose tackle zone is in the chain's way, see ho4Clear; deepN 2 + deepSafe 99 + deepNoBlock 0, two receivers sent up the pitch whatever the danger, Blitzers too) (v5.85: cbzOn, the marked carrier's Blitz on a player next to him, 2 dice only (cbzDice), an assist stepped in first (cbzAst); ajbOn, a marked player needed elsewhere Blitzes his way free - see ajbPlan) (v5.84: ab1/ab2 abOn + abMove, the Blitzer's move after his block, see afterBlitz; pupLeg + pupMove 80 and passMove 80, a nearer throwing square, a Rush allowed; pkMin 45, the least odds for a pick-up) (v5.83: se1 seOn 1 + seMark 0, off the sideline when pinned, see sePlan) (v5.82: cs1 csOn 1, into the crowd, see csPlan) (v5.78: gs1 gsOn 1, the sideline gang-up, see gsPlan) (v5.73: lr1, the last turns, see lastRunPlan) (v5.70: th1 thDeep 1 + pupKick 1, see thDeep) (v5.50: sp2 sp1 1 + spW 2, see spRisk) (v5.49: kk1 kkOn 1, see kickPick; lh1 losHit 1, see losHit) (v5.48: fwD 2, see formationTargets; im1 imW 0, see imTimes) (v5.47: bpBlk 1, see bpEnd) (v5.46: bpDodge 1, see bpEnd) (v5.45: cbThreat 0.4, see cbMovePlan) (v5.44: bt1 + be1, the targeted Blitz mid-turn, see btWorth) (v5.42: cb1 cbN 4, see cbDone) (v5.40: bpEdge 0.15, see bpEnd) (v5.38: bpProg 0.1, see bpEnd) (v5.37 ca1: assists first, then the hit on their carrier, see caPlan) (the plan: v5.23 tp1 in attack, see turnPlan; v5.24 dp1 in defence, see dpThreat; v5.25 bp1 protecting the ball, see bpEnd)
+            X: { tpN: 1, tpRoute: 0, dpN: 3, bpN: 4, caAt: 1, caGain: 0.04, caN: 3, bpProg: 0.1, bpEdge: 0.15, cbN: 4, btOn: 1, beAt: 1, cbThreat: 0.4, bpDodge: 1, bpBlk: 1, imW: 0, imBall: 1, imMin: 1, imDef: 0, fwD: 2, kkOn: 1, losHit: 1, sp1: 1, spW: 2, thDeep: 1, pupKick: 1, lr1: 1, gsOn: 1, csOn: 1, seOn: 1, seMark: 0, abOn: 1, abMove: 1, pupLeg: 1, pupMove: 80, passMove: 80, pkMin: 45, cbzOn: 1, ajbOn: 1, ho3: 1, lbOn: 1, ho4Clr: 1, deepN: 2, deepSafe: 99, deepNoBlock: 0, sw5: 1 },   // (v5.87: sw5, the mid-drive hand-off with team-mates stepping in round the receiver's landing first, and passes only to a safer square or a scorer next turn, see switchPlay / sw4Best) (v5.86: ho3, a team re-roll counted on a two-throw chain, last turn only (chainBar left off); lbOn, the long ball that sets up next turn's touchdown, see longBall; ho4Clr, a block or Blitz first on a player whose tackle zone is in the chain's way, see ho4Clear; deepN 2 + deepSafe 99 + deepNoBlock 0, two receivers sent up the pitch whatever the danger, Blitzers too) (v5.85: cbzOn, the marked carrier's Blitz on a player next to him, 2 dice only (cbzDice), an assist stepped in first (cbzAst); ajbOn, a marked player needed elsewhere Blitzes his way free - see ajbPlan) (v5.84: ab1/ab2 abOn + abMove, the Blitzer's move after his block, see afterBlitz; pupLeg + pupMove 80 and passMove 80, a nearer throwing square, a Rush allowed; pkMin 45, the least odds for a pick-up) (v5.83: se1 seOn 1 + seMark 0, off the sideline when pinned, see sePlan) (v5.82: cs1 csOn 1, into the crowd, see csPlan) (v5.78: gs1 gsOn 1, the sideline gang-up, see gsPlan) (v5.73: lr1, the last turns, see lastRunPlan) (v5.70: th1 thDeep 1 + pupKick 1, see thDeep) (v5.50: sp2 sp1 1 + spW 2, see spRisk) (v5.49: kk1 kkOn 1, see kickPick; lh1 losHit 1, see losHit) (v5.48: fwD 2, see formationTargets; im1 imW 0, see imTimes) (v5.47: bpBlk 1, see bpEnd) (v5.46: bpDodge 1, see bpEnd) (v5.45: cbThreat 0.4, see cbMovePlan) (v5.44: bt1 + be1, the targeted Blitz mid-turn, see btWorth) (v5.42: cb1 cbN 4, see cbDone) (v5.40: bpEdge 0.15, see bpEnd) (v5.38: bpProg 0.1, see bpEnd) (v5.37 ca1: assists first, then the hit on their carrier, see caPlan) (the plan: v5.23 tp1 in attack, see turnPlan; v5.24 dp1 in defence, see dpThreat; v5.25 bp1 protecting the ball, see bpEnd)
             x(t) { const P = this.P(t); return !!(P && (P.brain === 'x' || P.brain === 'dref')); },
             // counts of how often an experiment acted, per team (tests read AIX.st: e.g. brain x's cd1 moves)
             st: [{}, {}], count(t, k) { if (t === 0 || t === 1) this.st[t][k] = (this.st[t][k] || 0) + 1; } };
@@ -30595,6 +30595,84 @@ ol.ci-steps li::marker { content: none; }
             }
             // switch the play: hand off or pass to a team-mate in space who can take the ball further than the carrier can
             const isThrower = q => hasSk(q, 'Pass') || (q.pa != null && q.pa <= 3);   // (brain x: qb1) a player who can really throw
+            // (brain x: sw2) a player's best landing for the ball: his square, or one of his sure moves if he can still act - by the chance
+            // it's still ours at our next turn (spRisk) and the squares gained on ref (toGo from the carrier's square now)
+            function sw2Best(me, p, ref) {
+                const lam = AIX.p(me, 'sw2Sq', 0.06), ez = endX(me);
+                let sq = [{ x: p.x, y: p.y }];
+                if (!p.hasActed && !p.isDown && !p.isStunned && !p.isDistracted)
+                    sq = sq.concat(movesFor(p).filter(m => m.prob >= 100 && !m.isRush && m.x !== ez).map(m => ({ x: m.x, y: m.y })));
+                if (sq.length > 8) sq = sq.map(q => ({ q, v: ballSpotValue(me, q.x, q.y) })).sort((a, b) => b.v - a.v).slice(0, 8).map(o => o.q);
+                let best = null;
+                sq.forEach(q => {
+                    const keep = 1 - spRisk(me, p, q.x, q.y), g = ref - toGo(q.x, me);
+                    const v = keep * (1 + lam * g);
+                    if (!best || v > best.v) best = { v, keep, g, x: q.x, y: q.y };
+                });
+                return best;
+            }
+            // (brain x: sw4) a player's best landing for the ball, secured: his square or (if he can still act) a sure move; up to sw4Sup free
+            // team-mates (not in skip) step with sure moves next to it where they cut spRisk most. { v, keep, g, x, y, sup: [{ id, x, y }] }
+            let sw4Plan = null, sw4End = null, sw4Memo = null, sw5Pass = false;
+            function sw4Best(me, p, ref, skip) {
+                const lam = AIX.p(me, 'sw2Sq', 0.06), ez = endX(me), nSup = AIX.p(me, 'sw4Sup', 2);
+                let sq = [{ x: p.x, y: p.y }];
+                if (!p.hasActed && !p.isDown && !p.isStunned && !p.isDistracted)
+                    sq = sq.concat(movesFor(p).filter(m => m.prob >= 100 && !m.isRush && m.x !== ez).map(m => ({ x: m.x, y: m.y })));
+                // the two best by the plain worth, then secured
+                const val = (k, q) => k * (1 + lam * (ref - toGo(q.x, me)));
+                const base = sq.map(q => ({ q, k: 1 - spRisk(me, p, q.x, q.y) })).map(o => ({ q: o.q, k: o.k, v: val(o.k, o.q) }));
+                if (base.length > 8) base.sort((a, b) => ballSpotValue(me, b.q.x, b.q.y) - ballSpotValue(me, a.q.x, a.q.y));
+                const top = base.slice(0, 8).sort((a, b) => b.v - a.v).slice(0, 2);
+                const free = state.players.filter(q => q.team === me && !skip.has(q.id) && q.id !== p.id && onPitch(q) && !q.hasActed && !q.isDown && !q.isStunned
+                    && !q.isDistracted && tzFor(q.x, q.y, me) === 0 && canReposition(q, me));
+                let best = null;
+                top.forEach(o => {
+                    const L = o.q, sup = [], moved = [];
+                    let k = o.k;
+                    try {
+                        for (let i = 0; i < nSup; i++) {
+                            let pick = null;
+                            free.forEach(q => {
+                                if (moved.some(m => m.q === q)) return;
+                                if (Math.max(Math.abs(q.x - L.x), Math.abs(q.y - L.y)) > (q.ma || 6) + 1) return;
+                                movesFor(q).forEach(m => {
+                                    if (m.prob < 100 || m.isRush || Math.max(Math.abs(m.x - L.x), Math.abs(m.y - L.y)) !== 1 || getPlayer(m.x, m.y)) return;
+                                    if ((m.x === p.x && m.y === p.y)) return;
+                                    const ox = q.x, oy = q.y; q.x = m.x; q.y = m.y;
+                                    let kk = 0; try { kk = 1 - spRisk(me, p, L.x, L.y); } finally { q.x = ox; q.y = oy; }
+                                    if (kk > k + 0.02 && (!pick || kk > pick.k)) pick = { q, x: m.x, y: m.y, k: kk };
+                                });
+                            });
+                            if (!pick) break;
+                            moved.push({ q: pick.q, ox: pick.q.x, oy: pick.q.y }); pick.q.x = pick.x; pick.q.y = pick.y;
+                            sup.push({ id: pick.q.id, x: pick.x, y: pick.y }); k = pick.k;
+                        }
+                    } finally { moved.reverse().forEach(m => { m.q.x = m.ox; m.q.y = m.oy; }); }
+                    const v = val(k, L);
+                    if (!best || v > best.v) best = { v, keep: k, g: ref - toGo(L.x, me), x: L.x, y: L.y, sup };
+                });
+                return best;
+            }
+            // (sw4) the next step of a planned switch: a team-mate stepping in, then the throw
+            function sw4Step(me, carrier) {
+                const P = sw4Plan, key = state.half + ':' + state.turn[me];
+                if (!P || P.key !== key || !carrier || carrier.id !== P.c || carrier.hasActed) { sw4Plan = null; return null; }
+                while (P.sup.length) {
+                    const u = P.sup.shift(), q = getPlayerById(u.id);
+                    if (!q || q.hasActed || q.isDown || !onPitch(q) || getPlayer(u.x, u.y)) continue;
+                    if (!movesFor(q).some(m => m.x === u.x && m.y === u.y && m.prob >= 100)) continue;
+                    AIX.count(me, 'sw4 step');
+                    return { pid: q.id, kind: 'move', sw4: true, pick: ms => ms.find(m => m.x === u.x && m.y === u.y) || null };
+                }
+                sw4Plan = null;
+                const r = getPlayerById(P.r);
+                if (!r || r.isDown || r.isStunned || !onPitch(r) || (P.kind === 'handoff' ? state.handoffUsed : state.passUsed)) return null;
+                const sx = P.s.x, sy = P.s.y, stay = sx === carrier.x && sy === carrier.y;
+                if (!stay && !movesFor(carrier).some(m => m.x === sx && m.y === sy && m.prob >= 100)) return null;
+                sw4End = { key, r: r.id, land: P.land };
+                return { tag: 'sw4', pid: carrier.id, kind: P.kind, receiver: r.id, chain: true, stay, pick: ms => stay ? null : (ms.find(m => m.x === sx && m.y === sy) || null) };
+            }
             function switchPlay(c, me) {
                 if (hasSk(c, 'My Ball') || (state.passUsed && state.handoffUsed)) return null;
                 const stay = bestSpotFor(c);
@@ -30602,28 +30680,95 @@ ol.ci-steps li::marker { content: none; }
                 const receivers = state.players.filter(r => r.team === me && r.id !== c.id && onPitch(r) && !r.isDown && !r.isStunned && !r.isDistracted && !hasSk(r, 'No Hands') && !hasSk(r, 'No Ball'));
                 const spots = [{ x: c.x, y: c.y }, ...movesFor(c).filter(m => m.prob >= 100)];
                 let best = null;
+                const sw2 = AIX.x(me) && AIX.p(me, 'sw2', 0) > 0, ref = toGo(c.x, me);
+                const sw3 = AIX.x(me) && AIX.p(me, 'sw3', 0) > 0;
+                const S0 = sw2 || sw3 ? sw2Best(me, c, ref) : null;
+                const sw5 = AIX.x(me) && AIX.p(me, 'sw5', 0) > 0;
+                if (AIX.x(me) && (AIX.p(me, 'sw4', 0) > 0 || sw5Pass)) {
+                    const sig = (sw5Pass ? 'p:' : '') + state.half + ':' + state.turn[me] + ':' + c.id + ':' + c.x + ',' + c.y + ':' + state.players.filter(q => q.hasActed).length + ':' + state.passUsed + state.handoffUsed;
+                    if (sw4Memo && sw4Memo.sig === sig) return sw4Memo.res;
+                    let res = null;
+                    try {
+                        const ez = endX(me), reachG = q => ref - Math.min(toGo(q.x, me), ...(!q.hasActed && !q.isDown ? movesFor(q).filter(m => m.prob >= 100 && !m.isRush && m.x !== ez).map(m => toGo(m.x, me)) : [99]));
+                        const gC = reachG(c), minG = AIX.p(me, 'sw4Gain', 3);
+                        let S = null;
+                        receivers.forEach(r => {
+                            if (r.x === ez) return;
+                            if (AIX.p(me, 'qbN', 0) > 0 && isThrower(c) && !isThrower(r) && toGo(r.x, me) > (r.ma || 6) + 2) return;
+                            if (reachG(r) - gC < minG) return;   // no small gains
+                            let A = null;
+                            spots.forEach(s => {
+                                const opts = [];
+                                if (!sw5Pass && !state.handoffUsed && Math.max(Math.abs(s.x - r.x), Math.abs(s.y - r.y)) === 1) opts.push(['handoff', catchProb(r)]);
+                                if (!state.passUsed && c.pa != null) opts.push(['pass', passOdds(c, s.x, s.y, r)]);
+                                opts.forEach(([kind, p]) => {
+                                    const pc = kind === 'handoff' ? (rr ? 1 - Math.pow(1 - p, 2) * 0.9 : p) : Math.min(1, p + AIX.p(me, 'sw2PassAdj', 0.03));
+                                    if (pc < AIX.p(me, kind === 'handoff' ? 'sw4HoMin' : 'sw4PaMin', kind === 'handoff' ? 0.8 : 0.65)) return;
+                                    if (!S) S = sw4Best(me, c, ref, new Set([c.id]));
+                                    if (!A) A = sw4Best(me, r, ref, new Set([c.id, r.id]));
+                                    if (!A || !S || A.g - S.g < minG) return;
+                                    const next = toGo(A.x, me) <= (r.ma || 6) + 2;
+                                    if (!(A.keep >= S.keep + AIX.p(me, 'sw4Safer', 0) || (next && A.keep >= AIX.p(me, 'sw4ScoreKeep', 0.5)))) return;
+                                    const ev = pc * A.v - S.v;
+                                    if (ev > AIX.p(me, 'sw4Ev', 0.03) && (!res || ev > res.ev)) res = { ev, kind, r, s, sw4: true, land: { x: A.x, y: A.y }, sup: A.sup, next };
+                                });
+                            });
+                        });
+                    } finally { sw4Memo = { sig, res }; }
+                    return res;
+                }
                 receivers.forEach(r => {
                     // (rcv2) a receiver (Catch, not Sure Hands) gets the ball only if it could run it in next turn: otherwise it becomes
                     // the carrier and stops being the one to throw or hand off to. OFF (rcvSwitch 0): v drefsante it cut our scoring (100 games: won 10, lost 68 v 23-53 without) - a hand-off to a Catcher in space is how the ball moves up
                     if (AIX.p(me, 'rcvSwitch', 0) && hasSk(r, 'Catch') && !hasSk(r, 'Sure Hands') && toGo(r.x, me) > (r.ma || 6) + 2) return;
                     // (brain x: qb1) the Thrower keeps the ball until a team-mate could run it in next turn (no handing it back and forth)
                     if (AIX.p(me, 'qbN', 0) > 0 && isThrower(c) && !isThrower(r) && toGo(r.x, me) > (r.ma || 6) + 2) return;
+                    if (sw2) {
+                        if (r.x === endX(me)) return;
+                        let A = null;
+                        spots.forEach(s => {
+                            const opts = [];
+                            if (!state.handoffUsed && Math.max(Math.abs(s.x - r.x), Math.abs(s.y - r.y)) === 1) opts.push(['handoff', catchProb(r)]);
+                            if (!state.passUsed && c.pa != null) opts.push(['pass', passOdds(c, s.x, s.y, r)]);
+                            opts.forEach(([kind, p]) => {
+                                const pc = kind === 'handoff' ? (rr ? 1 - Math.pow(1 - p, 2) * 0.9 : p) : Math.min(1, p + AIX.p(me, 'sw2PassAdj', 0.03));
+                                if (pc < AIX.p(me, kind === 'handoff' ? 'sw2HoMin' : 'sw2PaMin', kind === 'handoff' ? 0.7 : 0.6)) return;
+                                if (!A) A = sw2Best(me, r, ref);
+                                const ev = pc * A.v - S0.v;
+                                if (ev > AIX.p(me, 'sw2Gain', 0.03) && (!best || ev > best.ev)) best = { ev, kind, r, s, sw2: true };
+                            });
+                        });
+                        return;
+                    }
                     const pt = AIX.on(me, 'pass') && passingTeam(me);
                     const rv = bestSpotFor(r) + ((pt || AIX.p(me, 'nextAll', 0)) && toGo(r.x, me) <= (r.ma || 6) + 2 && threatAt(r.x, r.y, me) <= 1 ? 2 : 0);   // they could run it in next turn
                     if (rv < stay + (pt ? 0.8 : agileTeam(me) ? 1 : 1.5)) return;   // not clearly better placed
                     spots.forEach(s => {
                         const opts = [];
                         if (!state.handoffUsed && Math.max(Math.abs(s.x - r.x), Math.abs(s.y - r.y)) === 1) opts.push(['handoff', catchProb(r)]);
-                        if (!state.passUsed && c.pa != null) opts.push(['pass', passOdds(c, s.x, s.y, r)]);
+                        if (!sw5 && !state.passUsed && c.pa != null) opts.push(['pass', passOdds(c, s.x, s.y, r)]);
                         opts.forEach(([kind, p]) => {
-                            const pe = rr ? 1 - Math.pow(1 - p, 2) * 0.9 : p;          // a team re-roll softens a miss
+                            const pe = sw3 && kind === 'pass' ? Math.min(1, p + AIX.p(me, 'sw2PassAdj', 0.03)) : rr ? 1 - Math.pow(1 - p, 2) * 0.9 : p;          // a team re-roll softens a miss (sw3: not a pass's)
                             const passer = agileTeam(me) || hasSk(c, 'Pass') || (c.pa != null && c.pa <= 3);   // a team that can throw
                             if (pe < (kind === 'handoff' ? 0.7 : passer ? (agileTeam(me) ? 0.55 : 0.62) - (pt ? 0.06 : 0) - AIX.p(me, 'passEase', 0) : 0.8)) return;
                             const ev = pe * rv + (1 - pe) * (stay - 12);               // a dropped ball is a turnover
-                            if (ev > stay + 1.2 && (!best || ev > best.ev)) best = { ev, kind, r, s };
+                            if (ev > stay + 1.2 && (!best || ev > best.ev)) {
+                                if (sw3) { if (!r.sw3A) r.sw3A = sw2Best(me, r, ref); if (r.sw3A.keep < S0.keep - AIX.p(me, 'sw3Drop', 0.1)) return; }
+                                best = { ev, kind, r, s, sw3: sw3 };
+                            }
                         });
                     });
                 });
+                receivers.forEach(r => { delete r.sw3A; });
+                if (sw5) {
+                    if (best) {
+                        const A = sw4Best(me, best.r, ref, new Set([c.id, best.r.id]));
+                        if (A) Object.assign(best, { sw4: true, sw5: true, sup: A.sup, land: { x: A.x, y: A.y }, next: toGo(A.x, me) <= (best.r.ma || 6) + 2 });
+                        return best;
+                    }
+                    sw5Pass = true;
+                    try { return switchPlay(c, me); } finally { sw5Pass = false; }
+                }
                 return best;
             }
             // (brain x: lr1) the last turn, too far to run or throw it in: a receiver runs into the end zone first, then the carrier throws to
@@ -32906,7 +33051,7 @@ ol.ci-steps li::marker { content: none; }
             }
             // does this plan (a team-mate moving, before our carrier has moved) shorten his way forward?
             function cutsLane(me, pl) {
-                if (!pl || pl.pid == null || !['move', 'blitz', 'foul', 'handoff', 'pass'].includes(pl.kind)) return false;
+                if (!pl || pl.pid == null || pl.sw4 || !['move', 'blitz', 'foul', 'handoff', 'pass'].includes(pl.kind)) return false;
                 const c = state.ball.carrierId ? getPlayerById(state.ball.carrierId) : null;
                 if (!c || c.team !== me || !onPitch(c) || c.isDown || c.hasActed || pl.pid === c.id || tried.has(c.id) || state.charge) return false;
                 const p = getPlayerById(pl.pid); if (!p || !onPitch(p)) return false;
@@ -32999,6 +33144,19 @@ ol.ci-steps li::marker { content: none; }
                 const lastTurn = state.turn[me] >= TURNS;
                 let standing = act.filter(p => !p.isDown);
 
+                // (brain x: sw4) a switch under way: the next team-mate stepping in / the throw; then the receiver walks to his square
+                if (sw4Plan) { const pl = sw4Step(me, carrier); if (pl) return pl; }
+                if (sw4End) {
+                    const E = sw4End, key = state.half + ':' + state.turn[me];
+                    if (E.key !== key) sw4End = null;
+                    else if (carrier && carrier.id === E.r && act.includes(carrier) && !carrier.hasActed) {
+                        sw4End = null;
+                        if (!movesFor(carrier).some(m => m.x === endX(me) && m.prob >= 55) && (E.land.x !== carrier.x || E.land.y !== carrier.y)) {
+                            const tx = E.land.x, ty = E.land.y;
+                            if (movesFor(carrier).some(m => m.x === tx && m.y === ty && m.prob >= 100)) { AIX.count(me, 'sw4 walk'); return { pid: carrier.id, kind: 'move', pick: ms => ms.find(m => m.x === tx && m.y === ty) || null }; }
+                        }
+                    }
+                }
                 // (brain x: ho4) the long ball under way: B throws on to C at once, then C walks to his square
                 if (ho4Next || ho4End) {
                     const key = state.half + ':' + state.turn[me];
@@ -33606,6 +33764,15 @@ ol.ci-steps li::marker { content: none; }
                     }
                     const sw = switchPlay(carrier, me);
                     if (sw) {
+                        if (sw.sw2) AIX.count(me, 'sw2 ' + sw.kind);
+                        if (sw.sw3) AIX.count(me, 'sw3 ' + sw.kind);
+                        if (sw.sw4) {
+                            const key = state.half + ':' + state.turn[me];
+                            AIX.count(me, 'sw4 ' + sw.kind + (sw.next ? ' next' : '') + ' sup' + sw.sup.length);
+                            sw4Plan = { key, c: carrier.id, kind: sw.kind, r: sw.r.id, s: { x: sw.s.x, y: sw.s.y }, land: sw.land, sup: sw.sup.slice() };
+                            const pl = sw4Step(me, carrier);
+                            if (pl) return pl;
+                        }
                         const sx = sw.s.x, sy = sw.s.y, stay = sx === carrier.x && sy === carrier.y;
                         return { pid: carrier.id, kind: sw.kind, receiver: sw.r.id, stay, pick: ms => stay ? null : (ms.find(m => m.x === sx && m.y === sy) || null) };
                     }
