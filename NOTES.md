@@ -418,6 +418,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
     99 last-turn chains, 21 clearing blocks over 1250 games.
   The v5.86 baselines (`k_p586`, `k_p586b`) judged against v5.85's runs are the check - if worse, put the deep receivers back first
   (`deepN` 1, `deepSafe` 0, `deepNoBlock` 1); the long ball rarely fires without them.
+  Checked: `k_p586` .409, `k_p586b` .404 (avg ~.407, 28.2% won); paired v v5.85's two runs +0.006 and +0.002 +- 0.013 - not worse,
+  about level. Judge new ideas with `--pair k_p586 k_p586b`. Progress chart: claude.ai artifact "Brain x v drefsante" (scratchpad
+  `brainx_progress.html`; levels from the k_*.txt runs; results before v5.41 sit ~.03 low, the bridge pick-up bug).
 - v5.85 (28 Nov): `cbz2` + `ajb1` on in brain x (see CHANGELOG-FULL; scratchpad `ajb_edit.js`, `nn/look/dbg/ajb1.diff`), each tested alone on
   v5.84 paired v `k_p584` + `k_p584b`: cbz2 +0.013 +- 0.024 over 250, ajb1 +0.001 +- 0.017 over 875 (both not worse). Not tested together:
   the v5.85 baselines (`k_p585`, `k_p585b`) judged against v5.84's runs are that check - if worse, take ajb1 out first (it fires ~4.5
