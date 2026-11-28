@@ -410,6 +410,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v5.88 (28 Nov): `hb1` on in brain x (see CHANGELOG-FULL; scratchpad `hb1_edit.js`; counters `nn/look/dbg/counts_hb1.txt`). Paired v
+  `k_p587` + `k_p587b`: -0.007 +- 0.015 over 750 (not worse); 0.67 helper Blitzes a game, 0.18 follow-ups it wouldn't have made.
 - 28 Nov, defence study (the owner: improve defence next). `study_def587` (v5.87, 300 games, season3, seeds 760000+, `--positions --acts`):
   drefsante receiving scores 36% of drives (we 26%); 1.21 touchdowns a game v our 0.96. New scripts in `nn/look/dbg`: `mark_src.py`
   (how defenders end up next to the carrier), `blitz_use.py` (Blitz / Block targets on defence), `mark_worth.py` (drive results by

@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v5.88 (28 Nov 2026)
+- The Experimental computer coach (brain x) marks the other side's ball carrier more often while he is still deep in his own half: it Blitzes a player standing next to him and steps into the square he leaves.
+
 ## v5.87 (28 Nov 2026)
 - The Experimental computer coach (brain x) protects the ball when it moves it up the pitch: before a hand-off, team-mates step in next to where the receiver will end up, and he walks there after the catch. It no longer throws risky passes for small gains: only to a safer square or to a player who can score next turn.
 

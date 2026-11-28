@@ -2,6 +2,19 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v5.88 (28 Nov 2026)
+- Brain x, defence: Blitz the carrier's helper to mark him (`hb1`, `hbOn` 1).
+  - Why: a 300-game study v drefsante (v5.87): when the attacker's next turn starts, drefsante has its carrier marked 72% of the
+    time, we 53%; with the carrier 13+ squares out 71% v 44%. Walks next to him are level; the gap is Blitzes and Blocks ending next
+    to him (0.45 a turn v 0.16). With our carrier 13+ out drefsante Blitzes one of his helpers 43% of the time and ends next to him
+    93% of those; we Blitzed a helper 9%, 54% elsewhere. Its carrier marked 13+ out: it scores that drive 39% (free 44%).
+  - `hbPlan`: their carrier standing, `hbFrom` (13)+ squares from scoring, none of ours next to him (`hbMark` 1), no Blitz worth it
+    on him (`carrierBlitz`): the best Blitz on a player of theirs next to him, scored as `blitzPlan` (route `hbProb` 75%+, Turnover
+    `hbTurn` 0.12 or less) plus `hbW` (3) x the chance our blitzer ends next to the carrier (1 from a square next to him, else the
+    chance the target is moved); at least `hbMin` (0.5). Tried with the early Blitz (before `bePlan`). The follow-up always steps
+    into the square left when it is next to their carrier.
+  - v drefsante: 0.67 a game. Paired k_seq v v5.87 -0.007 +- 0.015 after 750 (not worse).
+
 ## v5.87 (28 Nov 2026)
 - Brain x, the owner's idea: pass or hand off only to somewhere safer, somewhere we can make safer this turn, or to a player who can score.
   - Why: 500 games v drefsante with every pass / hand-off logged by the plan that made it: the mid-drive switch (`switchPlay`) threw
