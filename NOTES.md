@@ -410,6 +410,11 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v5.89 (28 Nov): `hb2` (`hbEarly` 1, `hbTurn` 0.2; scratchpad `hb2_edit.js`, reason counters `hbdbg_edit.js` -> `hbd <reason>`,
+  `nn/look/dbg/counts_hbdbg.txt` / `counts_hb2.txt`; study `look/dref/study_hb2.jsonl`). Paired v `k_p587` + `k_p587b` -0.002 +- 0.015
+  over 1,000. Deep carrier marked 67% (45%) but marked v free now hardly differs - marking deep is not the lever; look next at
+  drefsante's extra Blocks on defence (1.37 a turn v our 0.76) and its free receivers (43% of its turn starts v 24% of ours).
+  The owner (28 Nov): spend machine time on tests rather than baseline games; tests still pair with `k_p587` / `k_p587b` (v5.87).
 - v5.88 (28 Nov): `hb1` on in brain x (see CHANGELOG-FULL; scratchpad `hb1_edit.js`; counters `nn/look/dbg/counts_hb1.txt`). Paired v
   `k_p587` + `k_p587b`: -0.007 +- 0.015 over 750 (not worse); 0.67 helper Blitzes a game, 0.18 follow-ups it wouldn't have made.
 - 28 Nov, defence study (the owner: improve defence next). `study_def587` (v5.87, 300 games, season3, seeds 760000+, `--positions --acts`):

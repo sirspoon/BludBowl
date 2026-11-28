@@ -2,6 +2,19 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v5.89 (28 Nov 2026)
+- Brain x, defence: the helper Blitz (`hb1`) first, and a little riskier (`hb2`: `hbEarly` 1, `hbTurn` 0.2).
+  - Why: v5.88's `hb1` left our marking of drefsante's deep carrier (13+ out) at 45% (44% before). Counters over 125 games: in the
+    deep defending turns the Blitz was already gone in 145 of 170 (mostly `ajb1`, a marked player Blitzing himself free, asked
+    before it), and no helper was within the 12% Turnover limit in 103.
+  - `hbPlan` is now also asked before `csPlan` / `sePlan` / `ajbPlan` (straight after the stand-ups); a 20% Turnover chance is
+    allowed (a Blitzer with Block on one die; drefsante Blitzes at 65% safe).
+  - v drefsante (300-game study, seeds 760000): its deep carrier marked at its next turn 67% (v5.88 45%, drefsante's of ours 73%);
+    helper Blitzes 35% of our deep Blitzes (10%). Paired k_seq v v5.87 -0.002 +- 0.015 after 1,000 (not worse).
+  - Found: marked or not, its deep carrier now scores that drive about as often (41% v 44%) and keeps the ball as often (32% v 31%
+    lost) - the gap seen before (39% v 44%, 37% v 27%) was mostly which carriers got marked. Marking deep isn't what makes
+    drefsante's defence better.
+
 ## v5.88 (28 Nov 2026)
 - Brain x, defence: Blitz the carrier's helper to mark him (`hb1`, `hbOn` 1).
   - Why: a 300-game study v drefsante (v5.87): when the attacker's next turn starts, drefsante has its carrier marked 72% of the
