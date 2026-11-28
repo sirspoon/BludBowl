@@ -410,6 +410,16 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 28 Nov, Blocks on defence (not kept so far; scratchpad `bd1_edit.js`, `bo1_edit.js`, `bo3_edit.js`; new `nn/look/dbg/def_blocks.py`,
+  `block_dice.py`). Study (v5.89 copy): when the other side has the ball drefsante Blocks with 58% of its players in contact (2.1 a
+  turn), we with 36% (1.2); it has 1.24 two-dice Blocks at its turn start and throws 1.70 (it makes ~0.46 more by assists / order),
+  we have 1.00 and throw 1.02; on attack we have 1.45 and throw 1.03.
+  - `bd1` (defence Block bars `bdMin` 0.5 / `bdTurn` 0.2): +0.015 +- 0.025 over 375, but no change in play (1.1 Blocks a defensive
+    turn, 1-die 0.17) - the bars aren't what stops us. Not released.
+  - `bo1` (the owner's idea: assistPlan asked early `asEarly`, bars `asAfter` 1.5 / `asGain` 0.8, early Blitz at any target that
+    makes the Blocks to come better `beAny`): our defensive 2-dice Blocks 1.02 -> 1.37 a turn, but drefsante scored 54% of its
+    receiving drives (~40%): 13 early assist moves a game pulled the free players out of the screen. -0.091 +- 0.034 over 250, WORSE.
+  - Next: `bo2` (`beAny` only) and `bo3` (early assists on attack only, `asDef` 0).
 - v5.89 (28 Nov): `hb2` (`hbEarly` 1, `hbTurn` 0.2; scratchpad `hb2_edit.js`, reason counters `hbdbg_edit.js` -> `hbd <reason>`,
   `nn/look/dbg/counts_hbdbg.txt` / `counts_hb2.txt`; study `look/dref/study_hb2.jsonl`). Paired v `k_p587` + `k_p587b` -0.002 +- 0.015
   over 1,000. Deep carrier marked 67% (45%) but marked v free now hardly differs - marking deep is not the lever; look next at
