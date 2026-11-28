@@ -410,6 +410,17 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 28 Nov, where the gap is now (the owner: confirm it before the next step). Study `study_v586` (v5.86, 300 games, season3, seeds 760000+,
+  the same seeds as `study_v542`): won 95 drew 66 lost 139, touchdowns 277-358 (.427; v5.42 there .437, 305-390 - 300 games are +-.025).
+  - Drives (`drives.py`, `drive_funnel.py`): we receive -> we score 26%, it 25% (level; v5.42 30/26); it receives -> it 37%, we 21%
+    (v5.42 39/19, v5.48 45/17). In touchdowns a game: our receiving drives +0.02, its -0.29 - all of the -0.27 gap is its receiving drives.
+  - Stalls: 136 of our 618 receiving drives end at half time with us holding the ball (13 squares out; 0.45 a game), it 63 of 540.
+    Per own turn starting with the ball we score 14% of them, it 20%; gain per turn 3.1 v 3.3.
+  - Ball lost in our own turn (`own_losses.py`): 14% of turns starting with it (0.67 a game), v5.42 8% (0.37), drefsante 9%. The rise:
+    passes and hand-offs. Before the last turn our passes (`pass_yield.py`) score that turn 10%, a Turnover 37%, 0.52 a game; its
+    score 47%, Turnover 28%, 0.21 a game (its hand-offs 50% / 25%, ours 14% / 15%). Passes by a carrier who already held the ball
+    (not pick-up-and-pass): 116 in 300 games (v5.42 33), 47 failed (32 not caught, 13 fumbled) - we pass to move up, it passes to score.
+  - First turn after receiving: Turnover 24% (v5.42 39%, it 18%); held after it 80% (65%, it 79%) - the pick-up fixes worked.
 - v5.86 (28 Nov): ho3 (last turn) + long ball (`lbOn`) + clearing block (`ho4Clr`) + fuller deep receivers on in brain x (scratchpad
   `ho3_edit.js` then `ho4_edit.js`; `nn/look/dbg/ho3.diff`, `ho4_on_ho3.diff`). Paired v `k_p585` + `k_p585b`:
   - ho3 with chains before the last turn (`chainBar` 0.5): -0.024 +- 0.010 over 1500 - not kept (230 chains, 121 early).
