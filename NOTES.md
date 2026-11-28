@@ -416,6 +416,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   sw4 -0.033 +- 0.014 over 875 (worse). Lesson: the old switch's forward hand-offs are worth more than their losses suggest - cutting
   how often they happen loses; making them safer (step-ins) doesn't. The pass logger (`pz <plan> <kind> <odds> <outcome>`, `pk ...
   scored/kept/lost` at our next turn) is reusable on any copy.
+  Checked: `k_p587` .413, `k_p587b` .420 (avg ~.417, 29.1% won); paired v v5.86's two runs +0.007 and +0.013 +- 0.012 - not worse,
+  slightly up. Judge new ideas with `--pair k_p587 k_p587b`.
 - 28 Nov, where the gap is now (the owner: confirm it before the next step). Study `study_v586` (v5.86, 300 games, season3, seeds 760000+,
   the same seeds as `study_v542`): won 95 drew 66 lost 139, touchdowns 277-358 (.427; v5.42 there .437, 305-390 - 300 games are +-.025).
   - Drives (`drives.py`, `drive_funnel.py`): we receive -> we score 26%, it 25% (level; v5.42 30/26); it receives -> it 37%, we 21%
