@@ -419,7 +419,17 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   - `bo1` (the owner's idea: assistPlan asked early `asEarly`, bars `asAfter` 1.5 / `asGain` 0.8, early Blitz at any target that
     makes the Blocks to come better `beAny`): our defensive 2-dice Blocks 1.02 -> 1.37 a turn, but drefsante scored 54% of its
     receiving drives (~40%): 13 early assist moves a game pulled the free players out of the screen. -0.091 +- 0.034 over 250, WORSE.
-  - Next: `bo2` (`beAny` only) and `bo3` (early assists on attack only, `asDef` 0).
+  - `bo2` (`beAny` only): -0.028 +- 0.013 over 1,500 (TOO CLOSE, -2.2 SE: effectively worse). `bo3` (early assists on attack only,
+    `asDef` 0): -0.057 +- 0.026 over 375, WORSE. Lesson: moving players in or Blitzing for assists costs more than the extra 2-dice
+    Blocks are worth, on both sides of the ball.
+- 28 Nov, the owner's 0-0 v drefsante (replay; scratchpad `replay_def.py`, `nn/look/dbg/def_shape2.py`): at its 13 turn starts with
+  the ball he had 9.5 of 10.1 standing players goal-side of it (5.5 within 3 rows), never marked the carrier (pinned 2 squares from
+  the sideline, 11-14 out; it stalled and retreated). Brain x at 10-14 out: 6.6 of 9.0 goal-side, 4.0 within 3 rows, marked 58%.
+  Test `sh1` (`sh1_edit.js`, `shOn`): no hunt squares, the screen only within `shRows` 5 rows of the carrier, a shell line behind it
+  in place of the outlets. The owner also saw drefsante never switch sides: both sides' carriers change half in 13-14% of drives;
+  drefsante keeps 1.8 players on the far half (1.1 goal-side); a free player of ours there within 10 of scoring is left free 59%,
+  and with our carrier 13+ out means we score that turn 13% (2%), but we had one 0.13 times a game (`far_side.py`, `far_react.py`,
+  `far_use.py`). Test `fs1` (`fs1_edit.js`, `fsOn`): a quick runner across the centre row, past every one of theirs near his row.
 - v5.89 (28 Nov): `hb2` (`hbEarly` 1, `hbTurn` 0.2; scratchpad `hb2_edit.js`, reason counters `hbdbg_edit.js` -> `hbd <reason>`,
   `nn/look/dbg/counts_hbdbg.txt` / `counts_hb2.txt`; study `look/dref/study_hb2.jsonl`). Paired v `k_p587` + `k_p587b` -0.002 +- 0.015
   over 1,000. Deep carrier marked 67% (45%) but marked v free now hardly differs - marking deep is not the lever; look next at
