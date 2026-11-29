@@ -430,6 +430,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   drefsante keeps 1.8 players on the far half (1.1 goal-side); a free player of ours there within 10 of scoring is left free 59%,
   and with our carrier 13+ out means we score that turn 13% (2%), but we had one 0.13 times a game (`far_side.py`, `far_react.py`,
   `far_use.py`). Test `fs1` (`fs1_edit.js`, `fsOn`): a quick runner across the centre row, past every one of theirs near his row.
+  - `sh1`: -0.045 +- 0.018 over 750, WORSE - and hardly the owner's shape (study_sh1, 10-14 out: goal-side 7.0 v 6.6, carrier marked
+    62%): the formation only places players the other defensive plans (hb Blitz, ca1 assists, dp1 / plug) haven't already taken.
+    A real copy needs those to stand down while their carrier is deep (a 'shell mode'); not built yet.
+  - `fs1`: fires 0.46 a game; -0.046 +- 0.020 over 625, WORSE. Study_fs1: turn starts with a free far-side player within 10 of
+    scoring 46 v 41 (no real change - the runner ends too far out or covered by our next turn), our receiving drives scored 24% v 29%
+    (one player fewer round the ball).
 - v5.89 (28 Nov): `hb2` (`hbEarly` 1, `hbTurn` 0.2; scratchpad `hb2_edit.js`, reason counters `hbdbg_edit.js` -> `hbd <reason>`,
   `nn/look/dbg/counts_hbdbg.txt` / `counts_hb2.txt`; study `look/dref/study_hb2.jsonl`). Paired v `k_p587` + `k_p587b` -0.002 +- 0.015
   over 1,000. Deep carrier marked 67% (45%) but marked v free now hardly differs - marking deep is not the lever; look next at
