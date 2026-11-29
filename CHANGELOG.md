@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v5.98 (29 Nov 2026)
+- After a touchdown, the set-up starts with the view back on the line of scrimmage and nobody selected, so the scorer's buttons aren't left in the unit panel.
+- At kick-off the view pans to where the kick comes down, then goes back to the line of scrimmage once it has landed.
+
 ## v5.97 (29 Nov 2026)
 - Players now show a mark for more lasting effects, not just Stunned and Distracted: 🌱 Rooted (Take Root), 🦷 Chomped, 🙈 Eye Gouge, 🔮 Baleful Hex, 🐸 a frog, ✨ a Chaos Wastes gift and 💉 You Dope!. The unit panel names each one and says what it does.
 

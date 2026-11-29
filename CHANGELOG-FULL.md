@@ -2,6 +2,17 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v5.98 (29 Nov 2026)
+- New drive (the owner's report: after a touchdown the view stayed at the end zone, and the unit panel still showed the scorer
+  with Jump over fallen player, Fumblerooski and End activation during the set-up): `resetPitch` and `startTeamSetup` now clear the
+  selection, the route plan and the armed Jump / Fumblerooski, and redraw the unit panel (`updateValidActions(null)`); each set-up
+  glides the view to the line of scrimmage at the coach's zoom (`cameraToLOS`: the whole pitch up and down if it fits, otherwise its
+  middle).
+- Kick-off: when the kick is taken the view pans (zooming out only if needed) to the target and where it's coming down
+  (`followAction`), and once the kick is down and the receiving team's turn begins (`beginDriveActivePhase`, after the kick's
+  close-up replay) it glides back to the line of scrimmage. The three camera glides share `camGlideTo`. New test:
+  `tools/ui-tests/drive-camera.js`.
+
 ## v5.97 (29 Nov 2026)
 - Player marks (the owner asked whether a rooted player shows it): only Stunned (💫) and Distracted (❓) had a mark. Now one list,
   `PLAYER_MARKS`, drives the marks over players and the unit panel: Stunned, Distracted, 🌱 Rooted (Take Root, standing only),
