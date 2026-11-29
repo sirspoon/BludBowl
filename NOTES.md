@@ -410,6 +410,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v5.90 (29 Nov): `fs3` (fs1 + fs2 edits, `fsGo` 10, `fsReachC` 1, `fsCatch` 0, `fsPast` 2; counters `counts_fs2dbg.txt` /
+  `counts_fs3dbg.txt` - fs2's blockers: no free Catcher, then 'past'). Paired v `k_p587` + `k_p587b` -0.007 +- 0.014 over 1,125; 0.10
+  a game, too rare to show an effect - kept as the owner's coach-like idea, not worse.
 - 28 Nov, Blocks on defence (not kept so far; scratchpad `bd1_edit.js`, `bo1_edit.js`, `bo3_edit.js`; new `nn/look/dbg/def_blocks.py`,
   `block_dice.py`). Study (v5.89 copy): when the other side has the ball drefsante Blocks with 58% of its players in contact (2.1 a
   turn), we with 36% (1.2); it has 1.24 two-dice Blocks at its turn start and throws 1.70 (it makes ~0.46 more by assists / order),

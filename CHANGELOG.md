@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v5.90 (29 Nov 2026)
+- The Experimental computer coach (brain x) sometimes sends a fast player down the far side of the pitch, past the defenders there, where its ball carrier can hand off or pass to him next turn.
+
 ## v5.89 (28 Nov 2026)
 - The Experimental computer coach (brain x) goes for the Blitz next to the other side's deep ball carrier before its other Blitzes, and takes a little more risk with it, so it marks him far more often.
 

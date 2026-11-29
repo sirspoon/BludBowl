@@ -2,6 +2,20 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v5.90 (29 Nov 2026)
+- Brain x, attack: the far-side runner (`fs1` + `fs2`, the owner's idea: drefsante never switches its defence to the less well
+  defended side).
+  - Why: with our carrier off the middle rows drefsante keeps 1.8 players on the far half of the pitch width (1.1 goal-side of the
+    ball); a free player of ours there within 10 squares of scoring is left free 59% of the time; with our carrier 13+ out such a
+    player means we score that turn 13% (2% without) - but we had one 0.13 times a game.
+  - `fsOn`: our carrier `fsFrom` (11)+ squares from scoring and off the centre row, nobody of ours already there: one player with
+    Move `deepMa` (7)+ walks with sure moves across the centre row, `fsRows` (4)+ rows from the carrier, out of every tackle zone,
+    nearer scoring than every standing one of theirs within `fsPast` (2) rows, within `fsGo` (10) squares of scoring, and where our
+    carrier can get the ball to him next turn (`fsReachC`: a hand-off after a move, or a pass of up to `fsPass` 10 if he can throw).
+  - v drefsante: 0.10 a game. Paired k_seq v v5.87 -0.007 +- 0.014 after 1,125 (not worse). Not kept: `fs1` (any runner past
+    their players near his row, 0.46 a game: -0.046 +- 0.020, our drives scored 24% v 29% - a player out of the drive for little),
+    `fs2` (Catchers only, past everyone within 4 rows: 0.03 a game).
+
 ## v5.89 (28 Nov 2026)
 - Brain x, defence: the helper Blitz (`hb1`) first, and a little riskier (`hb2`: `hbEarly` 1, `hbTurn` 0.2).
   - Why: v5.88's `hb1` left our marking of drefsante's deep carrier (13+ out) at 45% (44% before). Counters over 125 games: in the
