@@ -2,6 +2,18 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v5.95 (29 Nov 2026)
+- Rosters (the owner's report: the Full / Stats & skills only switch from v4.81 was only on the Teams screen): the roster with its
+  switch is now one block (`HUB.roster` / `rosterBlock`, the full table `fullRoster` out of `detail`), used by the Teams screen, a
+  league's Teams tab (`rosterHtml`: before, SPP, games, TD, CAS and value only, no skills) and a tournament's teams (before, just the
+  players' names). Both views are drawn and the switch shows one, on every roster on screen at once; the choice is still
+  `bb-roster-compact`. The Teams screen's roster styles now apply on the league, tournament and online screens too.
+- Post-game (the owner's report: easy to move on without spending SPP): the advancement window has "← Back to players" at the top
+  (and the bottom, where "Done" was), and the footer's Finish & save is hidden while it's open, with a note to pick an advancement
+  or go back. Finish & save with players who could still take an advancement (`canSpendNow`) first names them in the footer ("can
+  still spend SPP ... Unspent SPP wait until after your next match") with "← Back to players", and the button becomes "Finish
+  without advancing"; tapping it again finishes. New test: `tools/ui-tests/roster-views.js`.
+
 ## v5.94 (29 Nov 2026)
 - Jumps in a person's routes (the owner's report: the route went all the way round a fallen player). The Jump / Leap / Pogo button
   only offered the squares one jump from where the player stood, and the route drawn after the first tap was worked out again leg

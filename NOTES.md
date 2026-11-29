@@ -410,6 +410,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v5.95 (29 Nov): every team roster (Teams, league Teams tab, tournament teams) is `HUB.roster(t)` with the Full / Stats & skills
+  only switch; post-game advancement window has Back to players (Finish & save hidden meanwhile), and Finish & save with SPP still
+  to spend asks first. Test: `tools/ui-tests/roster-views.js`.
 - v5.94 (29 Nov): people's routes can jump (`getValidMoves` plans jumps for everyone; `o.jump: 'only'` for the Jump / Leap button,
   kept through `planRoute` / `movePlan.jump`); the computer's target alone flashes red (no line, no red squares on its other options,
   `aiMark` only while a block is live); Fumblerooski in a Blitz and on a jump. Test: `tools/ui-tests/leap-route.js`. The computer's

@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v5.95 (29 Nov 2026)
+- The roster's Full / Stats & skills only switch is now on every team roster: the Teams screen, a league's Teams tab and a tournament's teams (which only listed names before). One choice for all of them.
+- After a match, a player's advancement window has a "Back to players" button, and Finish & save is out of the way while it's open. Pressing Finish & save while players can still advance names them, with a button back to the players; a second tap finishes anyway.
+
 ## v5.94 (29 Nov 2026)
 - Jumping and leaping: with "Jump over fallen player" (or Leap / Pogo) pressed, you can now pick any square you can reach with a jump on the way, and the route shown jumps instead of walking round the fallen player. An ordinary route also jumps when that is the safest way.
 - When the computer blocks, blitzes or fouls, only its target flashes red: no line, and no red on the other players it could have picked. The mark clears once the block is over.
