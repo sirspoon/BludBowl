@@ -460,6 +460,13 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
     - We also score less after winning the ball back in every shell (8-9% of its deep drives v 14%): no outlets up the pitch.
     - Goal-side never got past 7.6 (the owner 9.5). Leading late (smLead / smLate gates exist) the shell would cost, not save:
       no version slowed drefsante at any number of turns left. Not kept; no paired runs.
+    - Line discipline (the owner: the shape breaks up at once; rows without gaps; keep the rows). `sm7` (`smLine`): in shell mode
+      our turn is the carrier Blitz, Blocks from where the player stands (no follow-up), the rows filled, then the turn ends; rows
+      side by side (5 centred on the carrier's row, 4 `smGap2` 3 behind), kick-off set-up `shellC` (5 side by side 4 back, 3 at 7).
+      The rows now form and hold (pictures), but drefsante scored on 44% (`sm7a`) / 46% (`sm7b`, + `smHold` 8) of its deep drives,
+      16-21% in its first turn (live 5%): 5 side by side cover ~7 of the 15 rows and its carrier runs round the end. `sm8` (study
+      `sm7c`, `smSpread`: the same discipline with the full-width gapped rows 1/4/7/10/13 + 3/7/11): 46%, 15% first turn, share .327
+      - the discipline itself costs (no marking of the carrier, no route-cutting moves, no plugs; receivers left deep).
 - v5.89 (28 Nov): `hb2` (`hbEarly` 1, `hbTurn` 0.2; scratchpad `hb2_edit.js`, reason counters `hbdbg_edit.js` -> `hbd <reason>`,
   `nn/look/dbg/counts_hbdbg.txt` / `counts_hb2.txt`; study `look/dref/study_hb2.jsonl`). Paired v `k_p587` + `k_p587b` -0.002 +- 0.015
   over 1,000. Deep carrier marked 67% (45%) but marked v free now hardly differs - marking deep is not the lever; look next at
