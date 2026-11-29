@@ -1267,16 +1267,24 @@ ol.ci-steps li::marker { content: none; }
 #net-wait { position: fixed; left: 50%; transform: translateX(-50%); z-index: 65; pointer-events: none; font-family: 'Teko', 'Impact', sans-serif; text-transform: uppercase; letter-spacing: .08em; font-size: 22px; line-height: 1; padding: 6px 16px 3px; border-radius: 999px; background: rgba(15,23,42,.55); border: 1px solid rgba(148,163,184,.35); color: #e2e8f0; white-space: nowrap; animation: netPulse 2.2s ease-in-out infinite; }
 #net-wait.hidden { display: none; }
 @keyframes netPulse { 0%, 100% { opacity: .3; } 50% { opacity: .75; } }
-#form-slots { position: fixed; left: 8px; top: 50%; transform: translateY(-50%); z-index: 35; display: flex; flex-direction: column; gap: 6px; align-items: stretch; padding: 6px; border-radius: 10px; background: rgba(15,23,42,.82); border: 1px solid #334155; font-family: Inter, system-ui, sans-serif; }
+#form-slots { position: fixed; left: 8px; top: 50%; transform: translateY(-50%); z-index: 35; display: flex; flex-direction: column; gap: 0; align-items: stretch; padding: 6px; border-radius: 10px; background: rgba(15,23,42,.82); border: 1px solid #334155; font-family: Inter, system-ui, sans-serif; }
 #form-slots.hidden { display: none; }
-#form-slots .fs-cap { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; text-align: center; }
+#form-slots .fs-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .2s ease; }
+#form-slots.rolled .fs-body { grid-template-rows: 0fr; }
+#form-slots .fs-in { overflow: hidden; min-height: 0; }
+#form-slots .fs-pad { display: flex; flex-direction: column; gap: 6px; align-items: stretch; padding-top: 6px; }
+@media (prefers-reduced-motion: reduce) { #form-slots .fs-body { transition: none; } }
 #form-slots button { min-width: 44px; min-height: 34px; border-radius: 7px; border: 1px solid #475569; background: #1e293b; color: #64748b; font-weight: 800; font-size: 14px; cursor: pointer; }
 #form-slots button.filled { color: #fde68a; border-color: #b45309; background: #422006; }
 #form-slots button:disabled { opacity: .45; cursor: default; }
+#form-slots .fs-toggle { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 30px; padding: 3px 6px; background: transparent; border-color: #334155; color: #cbd5e1; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+#form-slots.rolled .fs-toggle { border-color: transparent; }
+#form-slots .fs-tl { max-width: 78px; line-height: 1.15; text-align: center; }
+#form-slots .fs-ch { font-size: 11px; color: #fde68a; }
 #form-slots [data-fsave] { font-size: 11px; color: #e2e8f0; background: #0f766e; border-color: #14b8a6; text-transform: uppercase; }
 #form-slots.saving [data-fsave] { background: #475569; border-color: #94a3b8; }
 #form-slots.saving [data-fslot] { animation: fsPulse 1s ease-in-out infinite; color: #e2e8f0; border-color: #14b8a6; }
-@media (max-height: 520px) { #form-slots { gap: 3px; padding: 4px; } #form-slots button { min-height: 26px; min-width: 38px; font-size: 12px; } #form-slots .fs-cap { display: none; } }
+@media (max-height: 520px) { #form-slots { padding: 4px; } #form-slots .fs-pad { gap: 3px; padding-top: 3px; } #form-slots button { min-height: 26px; min-width: 38px; font-size: 12px; } #form-slots .fs-toggle { font-size: 9px; } }
 @keyframes fsPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(20,184,166,.0); } 50% { box-shadow: 0 0 0 3px rgba(20,184,166,.6); } }
 .net-theirs { opacity: .35 !important; filter: grayscale(1) !important; cursor: not-allowed !important; }
 #league-hub .lg-resolve { grid-column: 1 / -1; margin-top: 6px; padding: 8px 10px; border-radius: 8px; border: 1px solid #b45309; background: rgba(66,32,6,.45); font-size: 13px; color: #fde68a; line-height: 1.35; }
@@ -1311,7 +1319,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v5.90</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v5.91</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -10391,7 +10399,7 @@ ol.ci-steps li::marker { content: none; }
                 updateSetupHUD(); render();
             }
             // ---- the buttons: a column down the left of the screen while you set up ----
-            let saving = false;
+            let saving = false, rolled = true, shown = false;   // starts rolled up each time it appears: a tap on its tab opens it
             function myTeam() {   // the team setting up, if it's this device's to set up
                 if (state.mode !== MODES.SETUP || state.setup.eventSetup || !ROSTERS[0]) return null;
                 const t = state.setup.currentSettingTeam;
@@ -10403,11 +10411,18 @@ ol.ci-steps li::marker { content: none; }
                 const box = $('form-slots'); if (!box) return;
                 const t = myTeam();
                 box.classList.toggle('hidden', t == null);
-                if (t == null) { saving = false; return; }
-                const a = slots(t), sig = t + '|' + lsKey(t) + '|' + saving + '|' + a.map(x => (x ? x.at : 0)).join(',');
+                if (t == null) { saving = false; shown = false; return; }
+                if (!shown) { shown = true; rolled = true; }
+                const a = slots(t), sig = t + '|' + lsKey(t) + '|' + saving + '|' + rolled + '|' + a.map(x => (x ? x.at : 0)).join(',');
                 if (box.dataset.sig === sig) return;
                 box.dataset.sig = sig;
-                const cap = box.querySelector('.fs-cap'); if (cap) cap.textContent = kicking(t) ? 'Defensive formations' : 'Offensive formations';
+                box.classList.toggle('rolled', rolled);
+                const tg = box.querySelector('[data-ftoggle]'), filled = a.filter(Boolean).length;
+                tg.setAttribute('aria-expanded', String(!rolled));
+                tg.title = rolled ? 'Show your saved formations' : 'Roll the formations up';
+                tg.querySelector('.fs-tl').textContent = rolled ? 'Formations' + (filled ? ` (${filled})` : '') : (kicking(t) ? 'Defensive formations' : 'Offensive formations');
+                tg.querySelector('.fs-ch').textContent = rolled ? '▾' : '▴';
+                box.querySelectorAll('.fs-pad button').forEach(b => { b.tabIndex = rolled ? -1 : 0; });
                 box.classList.toggle('saving', saving);
                 const save = box.querySelector('[data-fsave]');
                 save.textContent = saving ? 'Cancel' : 'Save';
@@ -10422,6 +10437,8 @@ ol.ci-steps li::marker { content: none; }
             function tap(e) {
                 const b = e.target.closest('button'); if (!b || b.disabled) return;
                 const t = myTeam(); if (t == null) return;
+                if (b.dataset.ftoggle != null) { rolled = !rolled; if (rolled) saving = false; paint(); return; }
+                if (rolled) return;
                 if (b.dataset.fsave != null) { saving = !saving; paint(); return; }
                 const i = +b.dataset.fslot;
                 if (saving) {
@@ -10433,11 +10450,14 @@ ol.ci-steps li::marker { content: none; }
                     if (NET.guest()) NET.sendForm(f.sq); else apply(t, f.sq);
                     try { sfx('menuClick'); } catch (er) {}
                 }
+                rolled = true;
                 paint();
             }
             function build() {
                 const box = document.createElement('div'); box.id = 'form-slots'; box.className = 'hidden'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Saved formations');
-                box.innerHTML = `<span class="fs-cap">Formations</span><button type="button" data-fsave>Save</button>` + Array.from({ length: N }, (_, i) => `<button type="button" data-fslot="${i}">${i + 1}</button>`).join('');
+                box.className = 'hidden rolled';
+                box.innerHTML = `<button type="button" class="fs-toggle" data-ftoggle aria-expanded="false" aria-controls="form-slots-body"><span class="fs-tl">Formations</span><span class="fs-ch" aria-hidden="true">▾</span></button>`
+                    + `<div class="fs-body" id="form-slots-body"><div class="fs-in"><div class="fs-pad"><button type="button" data-fsave>Save</button>` + Array.from({ length: N }, (_, i) => `<button type="button" data-fslot="${i}">${i + 1}</button>`).join('') + `</div></div></div>`;
                 box.addEventListener('click', tap);
                 document.body.appendChild(box);
             }

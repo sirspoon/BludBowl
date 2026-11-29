@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v5.91 (29 Nov 2026)
+- Set-up: the saved-formations panel (`FORMS`, `#form-slots`) starts rolled up each time it appears, as a small tab on the left
+  ("Formations", with the number of saved slots, and a down arrow). A tap opens it: the heading (Defensive / Offensive formations,
+  now on two lines so the panel is narrower), Save and the five slots, sliding open. It rolls back up from the arrow on its heading,
+  and on its own once a slot has been used (a set-up saved into it, or the team set up from it); rolling it up mid-save cancels the
+  save. On a phone in portrait it takes 109 x 44 px rolled up instead of about 135 x 290 (the owner: it took up a lot of the screen).
+  Check: `tools/ui-tests/formation-slots.js` (phone portrait and landscape, desktop).
+
 ## v5.90 (29 Nov 2026)
 - Brain x, attack: the far-side runner (`fs1` + `fs2`, the owner's idea: drefsante never switches its defence to the less well
   defended side).

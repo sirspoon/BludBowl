@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v5.91 (29 Nov 2026)
+- Setting up, the saved formations start rolled up as a small "Formations" tab on the left, so they no longer cover the pitch on a phone. Tap it to open them; it rolls back up from its arrow, or once you have used a slot.
+
 ## v5.90 (29 Nov 2026)
 - The Experimental computer coach (brain x) sometimes sends a fast player down the far side of the pitch, past the defenders there, where its ball carrier can hand off or pass to him next turn.
 
