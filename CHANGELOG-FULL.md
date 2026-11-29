@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v5.93 (29 Nov 2026)
+- Set-up, the saved formations (`FORMS`, the owner's ask): the tab moves from the middle of the left edge to the top, just under the
+  set-up box (`#setup-controls-container`: lined up with its left edge, 6 px below it; placed again every 250 ms, so it follows the box
+  in every layout). Opened, it is a row instead of a column: Save, then the five slots, each with a mini pitch of its formation
+  (`mini`: our half as it lies on the pitch, line of scrimmage towards the middle, the wide zones dashed, a dot on each saved square;
+  an empty slot plain). Phone portrait 345 x 116 px open (119 x 38 rolled up), landscape 290 x 100 (smaller pitches below 520 px
+  high). `tools/ui-tests/formation-slots.js` also checks the place under the set-up box and the mini pitch's dots.
+
 ## v5.92 (29 Nov 2026)
 - Passing (the owner's idea): while picking a pass target (`TARGET_PASS`), `render` shades every square in throwing range from the
   thrower faintly in its range's colour (`getPassRangeInfo`: Quick green, Short yellow, Long orange, Long Bomb red; in a Blizzard only

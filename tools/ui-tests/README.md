@@ -7,7 +7,7 @@ if anything failed.
 | Script | What it checks | Time |
 | --- | --- | --- |
 | `node tools/ui-tests/team-builder.js` | Team Builder tabs (in the sticky summary box), hiring, Star Players on Hire players and the roster, roster rows, styled menus, landscape layout, desktop and phone | ~30s |
-| `node tools/ui-tests/formation-slots.js` | The saved-formations panel at set-up: starts rolled up as a small tab, opens on a tap, rolls up from its arrow or after a slot is used (saving and setting up from a slot), phone portrait / landscape and desktop | ~40s |
+| `node tools/ui-tests/formation-slots.js` | The saved-formations panel at set-up: a small tab under the set-up box at the top, opens on a tap into a row of mini pitches, rolls up from its arrow or after a slot is used (saving and setting up from a slot), phone portrait / landscape and desktop | ~40s |
 | `node tools/ui-tests/pass-ranges.js` | Passing: the throwing-range shading (every square in range in its range colour, lines between ranges) with a team-mate in each range, desktop and phone | ~30s |
 | `node tools/ui-tests/rulesets.js` | Rulesets screen and sections, copying GW, deleting/restoring examples, a pack team's ruleset check, computer teams drafted legally under every ruleset, the tournament form | ~30s |
 | `node tools/ui-tests/touch.js` | Phone gestures: skill tags (tap vs swipe, closing, highlight), dragging teams between tiers | ~20s |

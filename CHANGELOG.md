@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v5.93 (29 Nov 2026)
+- Setting up, the "Formations" tab now sits at the top, just under the set-up box, and opens downwards into a row: Save, then your five slots, each showing a mini pitch of the formation saved there.
+
 ## v5.92 (29 Nov 2026)
 - Passing: while you pick who to throw to, every square in range is shaded faintly in its range's colour (Quick green, Short yellow, Long orange, Long Bomb red), with a thin line where one range meets the next, so you can see how close a team-mate is to the next range.
 

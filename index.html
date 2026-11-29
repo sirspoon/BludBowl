@@ -1267,24 +1267,25 @@ ol.ci-steps li::marker { content: none; }
 #net-wait { position: fixed; left: 50%; transform: translateX(-50%); z-index: 65; pointer-events: none; font-family: 'Teko', 'Impact', sans-serif; text-transform: uppercase; letter-spacing: .08em; font-size: 22px; line-height: 1; padding: 6px 16px 3px; border-radius: 999px; background: rgba(15,23,42,.55); border: 1px solid rgba(148,163,184,.35); color: #e2e8f0; white-space: nowrap; animation: netPulse 2.2s ease-in-out infinite; }
 #net-wait.hidden { display: none; }
 @keyframes netPulse { 0%, 100% { opacity: .3; } 50% { opacity: .75; } }
-#form-slots { position: fixed; left: 8px; top: 50%; transform: translateY(-50%); z-index: 35; display: flex; flex-direction: column; gap: 0; align-items: stretch; padding: 6px; border-radius: 10px; background: rgba(15,23,42,.82); border: 1px solid #334155; font-family: Inter, system-ui, sans-serif; }
+#form-slots { position: fixed; left: 8px; top: 8px; z-index: 35; display: flex; flex-direction: column; align-items: flex-start; padding: 4px; border-radius: 10px; background: rgba(15,23,42,.88); border: 1px solid #334155; font-family: Inter, system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
 #form-slots.hidden { display: none; }
-#form-slots .fs-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .2s ease; }
-#form-slots.rolled .fs-body { grid-template-rows: 0fr; }
-#form-slots .fs-in { overflow: hidden; min-height: 0; }
-#form-slots .fs-pad { display: flex; flex-direction: column; gap: 6px; align-items: stretch; padding-top: 6px; }
-@media (prefers-reduced-motion: reduce) { #form-slots .fs-body { transition: none; } }
+#form-slots.rolled .fs-body { display: none; }
+#form-slots .fs-pad { display: flex; flex-direction: row; gap: 5px; align-items: stretch; padding: 5px 2px 2px; animation: fsOpen .18s ease-out; }
+@keyframes fsOpen { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #form-slots .fs-pad { animation: none; } }
 #form-slots button { min-width: 44px; min-height: 34px; border-radius: 7px; border: 1px solid #475569; background: #1e293b; color: #64748b; font-weight: 800; font-size: 14px; cursor: pointer; }
+#form-slots [data-fslot] { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 3px 2px; min-width: 0; }
+#form-slots .fs-mw { display: block; line-height: 0; }
+#form-slots .fs-mini { display: block; width: 44px; height: 51px; border-radius: 3px; }
+#form-slots .fs-n { font-size: 11px; line-height: 1; }
 #form-slots button.filled { color: #fde68a; border-color: #b45309; background: #422006; }
 #form-slots button:disabled { opacity: .45; cursor: default; }
-#form-slots .fs-toggle { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 30px; padding: 3px 6px; background: transparent; border-color: #334155; color: #cbd5e1; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
-#form-slots.rolled .fs-toggle { border-color: transparent; }
-#form-slots .fs-tl { max-width: 78px; line-height: 1.15; text-align: center; }
+#form-slots .fs-toggle { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; padding: 3px 9px; background: transparent; border-color: transparent; color: #cbd5e1; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
 #form-slots .fs-ch { font-size: 11px; color: #fde68a; }
-#form-slots [data-fsave] { font-size: 11px; color: #e2e8f0; background: #0f766e; border-color: #14b8a6; text-transform: uppercase; }
+#form-slots [data-fsave] { font-size: 11px; color: #e2e8f0; background: #0f766e; border-color: #14b8a6; text-transform: uppercase; min-width: 46px; padding: 0 4px; }
 #form-slots.saving [data-fsave] { background: #475569; border-color: #94a3b8; }
 #form-slots.saving [data-fslot] { animation: fsPulse 1s ease-in-out infinite; color: #e2e8f0; border-color: #14b8a6; }
-@media (max-height: 520px) { #form-slots { padding: 4px; } #form-slots .fs-pad { gap: 3px; padding-top: 3px; } #form-slots button { min-height: 26px; min-width: 38px; font-size: 12px; } #form-slots .fs-toggle { font-size: 9px; } }
+@media (max-height: 520px) { #form-slots .fs-mini { width: 34px; height: 39px; } #form-slots .fs-pad { gap: 4px; padding-top: 4px; } #form-slots button { min-height: 26px; } #form-slots .fs-toggle { min-height: 24px; } }
 @keyframes fsPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(20,184,166,.0); } 50% { box-shadow: 0 0 0 3px rgba(20,184,166,.6); } }
 .net-theirs { opacity: .35 !important; filter: grayscale(1) !important; cursor: not-allowed !important; }
 #league-hub .lg-resolve { grid-column: 1 / -1; margin-top: 6px; padding: 8px 10px; border-radius: 8px; border: 1px solid #b45309; background: rgba(66,32,6,.45); font-size: 13px; color: #fde68a; line-height: 1.35; }
@@ -1319,7 +1320,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v5.92</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v5.93</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -10413,6 +10414,10 @@ ol.ci-steps li::marker { content: none; }
                 box.classList.toggle('hidden', t == null);
                 if (t == null) { saving = false; shown = false; return; }
                 if (!shown) { shown = true; rolled = true; }
+                // just under the set-up box at the top (Pitch / LOS / Confirm), its left edge lined up with it
+                const hud = $('setup-controls-container'), hr = hud && !hud.classList.contains('hidden') ? hud.getBoundingClientRect() : null;
+                const top = (hr && hr.height ? Math.round(hr.bottom + 6) : 8) + 'px', left = Math.max(4, hr && hr.width ? Math.round(hr.left) : 8) + 'px';
+                if (box.style.top !== top) box.style.top = top; if (box.style.left !== left) box.style.left = left;
                 const a = slots(t), sig = t + '|' + lsKey(t) + '|' + saving + '|' + rolled + '|' + a.map(x => (x ? x.at : 0)).join(',');
                 if (box.dataset.sig === sig) return;
                 box.dataset.sig = sig;
@@ -10429,10 +10434,22 @@ ol.ci-steps li::marker { content: none; }
                 save.title = saving ? 'Stop saving' : 'Save this set-up in a slot';
                 box.querySelectorAll('[data-fslot]').forEach(b => {
                     const i = +b.dataset.fslot, f = a[i];
+                    b.querySelector('.fs-mw').innerHTML = mini(t, f);
                     b.classList.toggle('filled', !!f);
                     b.disabled = !saving && !f;
                     b.title = saving ? `Save this set-up in slot ${i + 1}${f ? ' (replacing the one there)' : ''}` : f ? `Set up as formation ${i + 1}` : `Slot ${i + 1} is empty: tap Save, then this slot`;
                 });
+            }
+            // a slot's mini pitch: our half as it lies on the pitch (line of scrimmage towards the middle), the wide zones marked,
+            // a dot on each square of the formation
+            function mini(team, f) {
+                const W = GEO.los(0) + 1, H = CFG.rows, wz = GEO.wz, left = team === TEAMS.HUMAN, X = x => (left ? x : W - 1 - x);
+                const los = X(W - 1);
+                let g = `<svg class="fs-mini" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><rect width="${W}" height="${H}" fill="${f ? '#14532d' : '#1e293b'}"/>`;
+                g += `<rect x="${los}" width="1" height="${H}" fill="rgba(251,191,36,.22)"/>`;
+                g += `<path d="M0 ${wz}H${W}M0 ${H - wz}H${W}" stroke="rgba(226,232,240,.35)" stroke-width=".12" stroke-dasharray=".5 .4"/>`;
+                if (f && Array.isArray(f.sq)) f.sq.forEach(q => { if (q.x >= 0 && q.x < W && q.y >= 0 && q.y < H) g += `<circle cx="${X(q.x) + .5}" cy="${q.y + .5}" r=".42" fill="#fde68a"/>`; });
+                return g + '</svg>';
             }
             function tap(e) {
                 const b = e.target.closest('button'); if (!b || b.disabled) return;
@@ -10457,7 +10474,7 @@ ol.ci-steps li::marker { content: none; }
                 const box = document.createElement('div'); box.id = 'form-slots'; box.className = 'hidden'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Saved formations');
                 box.className = 'hidden rolled';
                 box.innerHTML = `<button type="button" class="fs-toggle" data-ftoggle aria-expanded="false" aria-controls="form-slots-body"><span class="fs-tl">Formations</span><span class="fs-ch" aria-hidden="true">▾</span></button>`
-                    + `<div class="fs-body" id="form-slots-body"><div class="fs-in"><div class="fs-pad"><button type="button" data-fsave>Save</button>` + Array.from({ length: N }, (_, i) => `<button type="button" data-fslot="${i}">${i + 1}</button>`).join('') + `</div></div></div>`;
+                    + `<div class="fs-body" id="form-slots-body"><div class="fs-in"><div class="fs-pad"><button type="button" data-fsave>Save</button>` + Array.from({ length: N }, (_, i) => `<button type="button" data-fslot="${i}"><span class="fs-mw"></span><span class="fs-n">${i + 1}</span></button>`).join('') + `</div></div></div>`;
                 box.addEventListener('click', tap);
                 document.body.appendChild(box);
             }
