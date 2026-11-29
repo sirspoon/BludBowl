@@ -467,6 +467,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
       16-21% in its first turn (live 5%): 5 side by side cover ~7 of the 15 rows and its carrier runs round the end. `sm8` (study
       `sm7c`, `smSpread`: the same discipline with the full-width gapped rows 1/4/7/10/13 + 3/7/11): 46%, 15% first turn, share .327
       - the discipline itself costs (no marking of the carrier, no route-cutting moves, no plugs; receivers left deep).
+    - Rows across the pitch with forwards on the line (the owner). `sm9` (`smRows`, `nn/look/dbg/edits/sm9_edit.js`): kick-off set-up
+      `shellR` (5 on the line of scrimmage on rows 1/4/7/10/13, 4 three back on 2/5/9/12, 2 six back on 4/10), the same three rows in
+      the drive, `smHold` 12 keeping the front row on the line. `sm9a`: drefsante scored on 44% of its deep drives (22% in its first
+      turn), TD 0.74-1.64; `sm9b` (+ `smStrict`, `smCB` 0: only safe Blocks): 45%, 0.60-1.73. The set-up is right, but the front row
+      on the line is in contact from drefsante's first turn and the rows mix into a scrum by halfway; a Catcher stood unmarked behind
+      our rows for 3 turns (11 row squares for 11 players leave nobody to mark him) and scored from 14 out.
 - v5.89 (28 Nov): `hb2` (`hbEarly` 1, `hbTurn` 0.2; scratchpad `hb2_edit.js`, reason counters `hbdbg_edit.js` -> `hbd <reason>`,
   `nn/look/dbg/counts_hbdbg.txt` / `counts_hb2.txt`; study `look/dref/study_hb2.jsonl`). Paired v `k_p587` + `k_p587b` -0.002 +- 0.015
   over 1,000. Deep carrier marked 67% (45%) but marked v free now hardly differs - marking deep is not the lever; look next at
