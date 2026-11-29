@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v5.92 (29 Nov 2026)
+- Passing: while you pick who to throw to, every square in range is shaded faintly in its range's colour (Quick green, Short yellow, Long orange, Long Bomb red), with a thin line where one range meets the next, so you can see how close a team-mate is to the next range.
+
 ## v5.91 (29 Nov 2026)
 - Setting up, the saved formations start rolled up as a small "Formations" tab on the left, so they no longer cover the pitch on a phone. Tap it to open them; it rolls back up from its arrow, or once you have used a slot.
 

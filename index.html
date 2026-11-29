@@ -1319,7 +1319,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v5.91</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v5.92</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -24475,6 +24475,30 @@ ol.ci-steps li::marker { content: none; }
                 state.targets.forEach(id => { let p = getPlayerById(id); if(p) { ctx.fillStyle='rgba(239, 68, 68, 0.6)'; ctx.fillRect(p.x*ts+2, p.y*ts+2, ts-4, ts-4); ctx.strokeStyle='#f87171'; ctx.lineWidth=2; ctx.strokeRect(p.x*ts+2, p.y*ts+2, ts-4, ts-4); }});
             } 
             if(!quietMarks && [MODES.TARGET_PASS, MODES.TARGET_HANDOFF].includes(state.mode)) {
+                // passing: every square in throwing range faintly in its range's colour (Quick green, Short yellow, Long orange, Long Bomb red),
+                // with a thin line where one range meets the next, so you can see how near a team-mate is to the next range
+                const th = state.mode === MODES.TARGET_PASS ? getPlayerById(state.selectedId) : null;
+                if (th && th.x >= 0) {
+                    const blz = state.weather && state.weather.key === 'blizzard';
+                    const band = (x, y) => { if (x < 0 || y < 0 || x >= CFG.cols || y >= CFG.rows) return -1; const r = getPassRangeInfo(Math.hypot(x - th.x, y - th.y)); return !r || (blz && r.penalty > 1) ? -1 : r.penalty; };
+                    const FILL = ['rgba(34, 197, 94, 0.14)', 'rgba(234, 179, 8, 0.2)', 'rgba(249, 115, 22, 0.2)', 'rgba(239, 68, 68, 0.2)'];
+                    const EDGE = ['rgba(34, 197, 94, 0.75)', 'rgba(234, 179, 8, 0.75)', 'rgba(249, 115, 22, 0.75)', 'rgba(239, 68, 68, 0.75)'];
+                    ctx.save(); ctx.lineWidth = Math.max(1, ts * 0.04);
+                    for (let x = 0; x < CFG.cols; x++) for (let y = 0; y < CFG.rows; y++) {
+                        const b = band(x, y); if (b < 0 || (x === th.x && y === th.y)) continue;
+                        ctx.fillStyle = FILL[b]; ctx.fillRect(x * ts, y * ts, ts, ts);
+                        // the edge to a further range (or out of range) on the right / below / left / above, drawn on this square's side
+                        [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(([dx, dy]) => {
+                            const n = band(x + dx, y + dy); if (n !== -1 && n <= b) return;
+                            if (n === -1 && (x + dx < 0 || y + dy < 0 || x + dx >= CFG.cols || y + dy >= CFG.rows)) return;   // the pitch's own edge
+                            ctx.strokeStyle = EDGE[b]; ctx.beginPath();
+                            const x0 = (x + (dx > 0 ? 1 : 0)) * ts, y0 = (y + (dy > 0 ? 1 : 0)) * ts;
+                            if (dx) { ctx.moveTo(x0, y * ts); ctx.lineTo(x0, (y + 1) * ts); } else { ctx.moveTo(x * ts, y0); ctx.lineTo((x + 1) * ts, y0); }
+                            ctx.stroke();
+                        });
+                    }
+                    ctx.restore();
+                }
                 state.targets.forEach(t => { let p = getPlayerById(t.id); if(p) { ctx.fillStyle=t.info.color; ctx.fillRect(p.x*ts+2, p.y*ts+2, ts-4, ts-4); ctx.strokeStyle=t.info.border; ctx.lineWidth=2; ctx.strokeRect(p.x*ts+2, p.y*ts+2, ts-4, ts-4); }});
             }
 

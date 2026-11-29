@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v5.92 (29 Nov 2026)
+- Passing (the owner's idea): while picking a pass target (`TARGET_PASS`), `render` shades every square in throwing range from the
+  thrower faintly in its range's colour (`getPassRangeInfo`: Quick green, Short yellow, Long orange, Long Bomb red; in a Blizzard only
+  Quick and Short), with a thin line in the nearer range's colour where one range meets the next and round the edge of Long Bomb
+  range. The team-mates in range keep their stronger squares. Not for hand-offs. Check: `tools/ui-tests/pass-ranges.js`.
+
 ## v5.91 (29 Nov 2026)
 - Set-up: the saved-formations panel (`FORMS`, `#form-slots`) starts rolled up each time it appears, as a small tab on the left
   ("Formations", with the number of saved slots, and a down arrow). A tap opens it: the heading (Defensive / Offensive formations,
