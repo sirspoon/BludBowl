@@ -478,8 +478,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
       after the kick-off the line steps back a square out of contact and holds just behind halfway, pinning the carrier on a sideline
       12-14 out. `sm10` (`smPairs`, `edits/sm10_edit.js`, set-up `shellP`, `smHold` 11): first-turn scores 7-10% (sm9 19-22%), mean
       3.2-3.5 turns to score, 25% of drives run out at half-time, but scored 46% (`sm10a`, `smCB` 0) / 44% (`sm10b`) all game.
-      Leading late (small n): 1-2 turns left scored 8% / 7% (live 14%), 3-4 left 22% / 24% (live 28%). Running: the stall gated to
-      `smLead` 1, `smLate` 5 (`study_g10`) v `{"brain":"x"}` (`study_g0`), 600 games each, seeds 770000.
+      Leading late (small n): 1-2 turns left scored 8% / 7% (live 14%), 3-4 left 22% / 24% (live 28%).
+      - Gated to the owner's case (`smLead` 1, `smLate` 5: a touchdown up, 5 or fewer of their turns left; `study_g10` v `{"brain":"x"}`
+        `study_g0`, same build `frozen_sm10`, 600 games each, seeds 770000; `nn/look/dbg/lead_late.py`). Leading with <= 5 of its turns
+        left drefsante scored 30.7% (n 313) v 33.4% (n 386), level or ahead at the half's end 25.9% v 27.2%; <= 3 left 23.2% v 25.6%.
+        But we scored 0.76 a game v 0.85 and points share fell .390 -> .359 (paired -0.031 +- 0.024): no clear gain where it aims,
+        a lean worse overall. Not released.
 - v5.89 (28 Nov): `hb2` (`hbEarly` 1, `hbTurn` 0.2; scratchpad `hb2_edit.js`, reason counters `hbdbg_edit.js` -> `hbd <reason>`,
   `nn/look/dbg/counts_hbdbg.txt` / `counts_hb2.txt`; study `look/dref/study_hb2.jsonl`). Paired v `k_p587` + `k_p587b` -0.002 +- 0.015
   over 1,000. Deep carrier marked 67% (45%) but marked v free now hardly differs - marking deep is not the lever; look next at
