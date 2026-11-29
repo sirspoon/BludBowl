@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v5.97 (29 Nov 2026)
+- Players now show a mark for more lasting effects, not just Stunned and Distracted: 🌱 Rooted (Take Root), 🦷 Chomped, 🙈 Eye Gouge, 🔮 Baleful Hex, 🐸 a frog, ✨ a Chaos Wastes gift and 💉 You Dope!. The unit panel names each one and says what it does.
+
 ## v5.96 (29 Nov 2026)
 - The Halflings' Mootland Green pitch is calmer, so the players are easier to see: a softer green, far fewer and fainter flowers, and the pie and its ring of flowers painted faintly.
 

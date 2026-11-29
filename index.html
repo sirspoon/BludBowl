@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v5.96</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v5.97</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -20618,10 +20618,14 @@ ol.ci-steps li::marker { content: none; }
             return cv;
         }
         // draw a sprite token centred on the current origin (the player's square), standing or lying down
+        // a sprite's drawn size (it stands on its base, ts * 0.33 below the square's centre, and reaches up by this much)
+        function spriteSizeOf(p, ts) {
+            const big = /Ogre|Troll|Kroxigor|Treeman|Big Guy|Deathroller|Mummy|Minotaur|spawn|Pump Wagon|Tomb Guardian|Vargheist/.test(p.type) || !!p.bigGuy, small = smallFig(p);
+            return ts * (big ? 1.12 : small ? 0.8 : p.type === 'Big Un' || p.type === 'Black Orc' ? 1.04 : 0.96) * spriteScale(p);
+        }
         function drawSpriteToken(p, ts, opts = {}) {
             const st = teamStyle(p.team), kit = (st.fill || '#ffffff').slice(0, 7), trim = (st.text || '#000000').slice(0, 7);
-            const big = /Ogre|Troll|Kroxigor|Treeman|Big Guy|Deathroller|Mummy|Minotaur|spawn|Pump Wagon|Tomb Guardian|Vargheist/.test(p.type) || !!p.bigGuy, small = smallFig(p);
-            const size = ts * (big ? 1.12 : small ? 0.8 : p.type === 'Big Un' || p.type === 'Black Orc' ? 1.04 : 0.96) * spriteScale(p);
+            const size = spriteSizeOf(p, ts);
             const baseCol = kit;   // the base is the team's main kit colour, so the two sides stand apart
             const down = p.isDown || p.isStunned;
             if (!opts.flying) {
@@ -24719,8 +24723,7 @@ ol.ci-steps li::marker { content: none; }
                     if (p.actionTaken === 'blitz') rings.push(['#f59e0b', 2, ts * 0.11]);
                     if (p.actionTaken === 'foul') rings.push(['#a8a29e', 2, ts * 0.11]);
                     drawSpriteToken(p, ts, { dim: dim && !p.isFading, rings, glow: markGlow(p) });
-                    if (p.isStunned) { ctx.font = `${ts*0.32}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('💫', ts*0.3, -ts*0.3); }
-                    if (p.isDistracted) { ctx.font = `${ts*0.32}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('❓', ts*0.3, -ts*0.3); }
+                    drawPlayerMarks(p, ts, true);   // (Stunned, Distracted, Rooted, Chomped and the rest: PLAYER_MARKS)
                     if (state.ball.carrierId === p.id && !state.ballAnimation.active) {
                         ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.ellipse(-ts*0.3, ts*0.28, ts*0.16, ts*0.22, -Math.PI/4, 0, Math.PI*2); ctx.fill();
                         ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
@@ -24796,19 +24799,7 @@ ol.ci-steps li::marker { content: none; }
                 ctx.textBaseline='middle'; 
                 ctx.fillText(p.label, 0, 0);
                 
-                if(p.isStunned) {
-                    ctx.font = `${ts*0.35}px sans-serif`;
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText('💫', ts*0.32, -ts*0.32);
-                }
-
-                if(p.isDistracted) {
-                    ctx.font = `${ts*0.35}px sans-serif`;
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText('❓', ts*0.32, -ts*0.32);
-                }
+                drawPlayerMarks(p, ts);
 
                 if(state.ball.carrierId === p.id && !state.ballAnimation.active) {
                     ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.ellipse(ts*0.3, ts*0.3, ts*0.18, ts*0.25, Math.PI/4, 0, Math.PI*2); ctx.fill();
@@ -25644,11 +25635,11 @@ ol.ci-steps li::marker { content: none; }
                 <div class="font-bold text-xs border-b border-slate-700 pb-0.5 mb-1 flex justify-between items-center">
                     <div>
                         <span class="${p.team===TEAMS.HUMAN?'text-blue-400':'text-green-400'}">${p.star ? `${p.name} <span class="text-yellow-300 font-normal">★ Star Player</span>` : p.name ? `${p.name} <span class="text-slate-400 font-normal">(${p.type})</span>` : `${r.name} ${p.type}`}</span>
-                        ${p.isStunned ? '<span class="text-yellow-400 font-bold ml-1 text-[10px] animate-pulse">💫 [STUNNED]</span>' : ''}
-                        ${p.isDistracted ? '<span class="text-orange-400 font-bold ml-1 text-[10px]">❓ [DISTRACTED]</span>' : ''}
+                        ${playerMarks(p).map(m => `<span class="${m[1] === '💫' ? 'text-yellow-400 animate-pulse' : 'text-orange-300'} font-bold ml-1 text-[10px] whitespace-nowrap">${m[1]} [${m[2].toUpperCase()}]</span>`).join('')}
                     </div>
                     <span class="text-slate-400 font-normal">#${pNo(p)}</span>
                 </div>
+                ${playerMarks(p).length ? `<div class="text-[9px] text-orange-200 leading-tight mb-1">${playerMarks(p).map(m => `${m[1]} ${m[3]}`).join('<br>')}</div>` : ''}
                 <div class="flex justify-between bg-slate-950 rounded px-1.5 py-0.5 mb-1 shadow-inner">
                     <div class="text-center"><div class="text-[8px] text-slate-500">MA</div><div class="font-bold text-[10px]">${p.remainingMA}/${p.ma}</div></div>
                     <div class="text-center"><div class="text-[8px] text-slate-500">ST</div><div class="font-bold text-[10px]">${p.st}</div></div>
@@ -25922,6 +25913,30 @@ ol.ci-steps li::marker { content: none; }
             if (r >= 3) { def.chompedBy = atk.id; log(`  CHOMP! ${atk.type} (rolled ${r}) clamps onto ${def.type}: they can't leave their square while ${atk.type} marks them.`, 'text-rose-300 font-bold'); skillPop('Monstrous Mouth'); sfx('blockHit'); }
             else log(`  ${atk.type} snaps at ${def.type} and misses (rolled ${r}).`, 'text-slate-400');
             atk.remainingMA = 0; atk.rushes = 0; atk.hasActed = true; atk.actionTaken = null; state.mode = MODES.IDLE; refreshSelection(atk);
+        }
+        // what lasts on a player, shown over them on the pitch and named in the unit panel: [test, symbol, short name, what it means]
+        const PLAYER_MARKS = [
+            [p => p.isStunned, '💫', 'Stunned', "Stunned: turns over to Prone at the end of their team's next turn"],
+            [p => p.isDistracted, '❓', 'Distracted', 'Distracted: no tackle zone'],
+            [p => p.rooted && !p.isDown, '🌱', 'Rooted', "Take Root: can't move, and isn't pushed back"],
+            [p => { const c = p.chompedBy != null && getPlayerById(p.chompedBy); return !!c && !c.isDown && !c.isStunned && !c.isDistracted && !c.isReserve && !c.isCasualty && !c.isKO && c.x >= 0 && Math.max(Math.abs(c.x - p.x), Math.abs(c.y - p.y)) === 1; }, '🦷', 'Chomped', "Chomped: can't leave this square while the chomper marks them"],
+            [p => p.eyeGouged, '🙈', 'Eye-gouged', "Eye Gouge: can't give assists until they next act"],
+            [p => p.hexed || p.hexHold, '🔮', 'Hexed', "Baleful Hex: can't be activated in their next turn"],
+            [p => !!p.frog, '🐸', 'Frog', 'Turned into a frog until the end of the drive'],
+            [p => !!(p.cwSkills || p.cwDelta), '✨', 'Chaos gift', 'Chaos Wastes: a gift until the end of the drive'],
+            [p => p.doped, '💉', 'Doped', "You Dope!: a D6 at the end of each drive they play, 1-2 and they're Knocked-out"],
+        ];
+        const playerMarks = p => PLAYER_MARKS.filter(m => { try { return !!m[0](p); } catch (e) { return false; } });
+        // the marks over a player (drawn at the player's centre): by the head on the right, then leftwards along the top, each on a small
+        // dark disc so it shows on any pitch (a standing sprite's head: higher and further out on a big player)
+        function drawPlayerMarks(p, ts, sprite) {
+            const ms = playerMarks(p); if (!ms.length) return;
+            const sz = sprite && !p.isDown && !p.isStunned ? spriteSizeOf(p, ts) : ts * 0.96, x0 = Math.max(ts * 0.3, sz * 0.32), y0 = Math.min(-ts * 0.32, ts * 0.33 - sz + ts * 0.18);
+            ctx.save(); ctx.font = `${ts * 0.28}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ms.slice(0, 4).forEach((m, i) => { const mx = x0 - i * ts * 0.3, my = y0;
+                ctx.fillStyle = 'rgba(15,23,42,0.6)'; ctx.beginPath(); ctx.arc(mx, my, ts * 0.16, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fff'; ctx.fillText(m[1], mx, my + ts * 0.01); });
+            ctx.restore();
         }
         // still held by a Chomp? (the hold ends as soon as the chomper stops marking them)
         function chomped(p) {

@@ -2,6 +2,15 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v5.97 (29 Nov 2026)
+- Player marks (the owner asked whether a rooted player shows it): only Stunned (💫) and Distracted (❓) had a mark. Now one list,
+  `PLAYER_MARKS`, drives the marks over players and the unit panel: Stunned, Distracted, 🌱 Rooted (Take Root, standing only),
+  🦷 Chomped (only while the chomper is still next to them), 🙈 Eye Gouge (no assists until they next act), 🔮 Baleful Hex (can't
+  be activated in their next turn), 🐸 turned into a frog, ✨ a Chaos Wastes gift (skills or stats until the end of the drive) and
+  💉 You Dope!. Several marks line up along the top of the player; each sits on a small dark disc so it shows on any pitch, by the
+  head of a standing sprite (higher and further out on big players, `spriteSizeOf`). The unit panel shows a chip for each and a line
+  saying what it means. New test: `tools/ui-tests/player-marks.js`.
+
 ## v5.96 (29 Nov 2026)
 - Mootland Green, the Halflings' pitch (the owner's report: too bright and busy to make out the players): the grass is a softer,
   deeper green with a fainter mown check; the daisies, buttercups and clover are about a third as many and half as strong; the
