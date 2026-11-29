@@ -473,6 +473,13 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
       turn), TD 0.74-1.64; `sm9b` (+ `smStrict`, `smCB` 0: only safe Blocks): 45%, 0.60-1.73. The set-up is right, but the front row
       on the line is in contact from drefsante's first turn and the rows mix into a scrum by halfway; a Catcher stood unmarked behind
       our rows for 3 turns (11 row squares for 11 players leave nobody to mark him) and scored from 14 out.
+    - The owner's own shell (his replays v drefsante, `nn/look/mine` m2/m3 + the 0-0; pictures `nn/look/dbg/owner_pics.py`): five pairs
+      on rows 1/4/7/10/13 (each a player with a team-mate straight behind: rows 4/7/10 on the line, 1/13 a square back), one deep;
+      after the kick-off the line steps back a square out of contact and holds just behind halfway, pinning the carrier on a sideline
+      12-14 out. `sm10` (`smPairs`, `edits/sm10_edit.js`, set-up `shellP`, `smHold` 11): first-turn scores 7-10% (sm9 19-22%), mean
+      3.2-3.5 turns to score, 25% of drives run out at half-time, but scored 46% (`sm10a`, `smCB` 0) / 44% (`sm10b`) all game.
+      Leading late (small n): 1-2 turns left scored 8% / 7% (live 14%), 3-4 left 22% / 24% (live 28%). Running: the stall gated to
+      `smLead` 1, `smLate` 5 (`study_g10`) v `{"brain":"x"}` (`study_g0`), 600 games each, seeds 770000.
 - v5.89 (28 Nov): `hb2` (`hbEarly` 1, `hbTurn` 0.2; scratchpad `hb2_edit.js`, reason counters `hbdbg_edit.js` -> `hbd <reason>`,
   `nn/look/dbg/counts_hbdbg.txt` / `counts_hb2.txt`; study `look/dref/study_hb2.jsonl`). Paired v `k_p587` + `k_p587b` -0.002 +- 0.015
   over 1,000. Deep carrier marked 67% (45%) but marked v free now hardly differs - marking deep is not the lever; look next at
