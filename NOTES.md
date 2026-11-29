@@ -443,6 +443,23 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
     down, the formation places the rest): -0.077 +- 0.027 over 375, WORSE. Study_sm1 at 10-14 out: goal-side 7.3 (the owner 9.5,
     live 6.6), carrier marked 41% (0% / 58%), standing 9.1 (10.1 / 9.0); drefsante scored 42% of its receiving drives. Copying the
     owner's shape through brain x's plans doesn't get there, and the partial copies (zd1/zd2, sh1, sm1) were all worse.
+  - Shell for stalling (the owner, 29 Nov: up by a touchdown late, hold them for 3-5 turns). Edits in `nn/look/dbg/edits/`
+    (sh1 -> sm1 -> sm2 ... sm6, each on the one before), studies `look/dref/study_sm2..sm6.jsonl` (300 games, seeds 760000+, shell
+    always on so the deep drives are many), measures `look/dbg/stall.py` / `stall2.py` (drefsante's deep drives: carrier 10+ out at
+    a turn start, scored / time to score / by turns left), `counter.py` (we score after it loses the ball), `shell_gap.py`, pictures
+    `shell_pics.py` (PIL; `--kick 1` from the kick-off). Its drives scored: live (hb2) 29%, sm1 32%, and every stricter shell worse:
+    - `sm2` (`smPeel`: marked players behind the ball dodge back goal-side, 67%+): 38%; free-behind 0.6 -> 0.3, marked-behind
+      stays 1.3 (re-marked), more of ours down.
+    - `sm3` (`smSkew`, the owner's lopsided shell: strong-side rows `smDrop` 2 deeper, `smOut` 2 outlets high on the weak side): 35%.
+    - `sm4a` (`smSetup`: a 'shell' kick-off set-up, 3 on the line, walls 4 and 7 back): 35%; `sm4b` (+ `smK` 3, screen 3 in front
+      of the carrier): 37%. Pictures: the set-up is right at the kick-off, but on our first turn everyone goes up to the carrier
+      (the screen sits 2-3 in front of him, deep in his own half) and into contact.
+    - `sm5` (`smAsym` lopsided set-up, deep side random, and the kick (`smKickY` 2) to that side - landed there 64%): 37%.
+    - `sm6` (`smHold` 8: the screen waits 8 from our end zone until the carrier comes): 42%, share .299. Lines hold for a turn or two,
+      the carrier walks up unopposed and the blocks / Blitz plans still pull players into contact.
+    - We also score less after winning the ball back in every shell (8-9% of its deep drives v 14%): no outlets up the pitch.
+    - Goal-side never got past 7.6 (the owner 9.5). Leading late (smLead / smLate gates exist) the shell would cost, not save:
+      no version slowed drefsante at any number of turns left. Not kept; no paired runs.
 - v5.89 (28 Nov): `hb2` (`hbEarly` 1, `hbTurn` 0.2; scratchpad `hb2_edit.js`, reason counters `hbdbg_edit.js` -> `hbd <reason>`,
   `nn/look/dbg/counts_hbdbg.txt` / `counts_hb2.txt`; study `look/dref/study_hb2.jsonl`). Paired v `k_p587` + `k_p587b` -0.002 +- 0.015
   over 1,000. Deep carrier marked 67% (45%) but marked v free now hardly differs - marking deep is not the lever; look next at
