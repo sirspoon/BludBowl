@@ -2,6 +2,11 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v5.94 (29 Nov 2026)
+- Jumping and leaping: with "Jump over fallen player" (or Leap / Pogo) pressed, you can now pick any square you can reach with a jump on the way, and the route shown jumps instead of walking round the fallen player. An ordinary route also jumps when that is the safest way.
+- When the computer blocks, blitzes or fouls, only its target flashes red: no line, and no red on the other players it could have picked. The mark clears once the block is over.
+- Fumblerooski works in a Blitz as well as a Move, and when jumping or leaping (the ball stays in the take-off square).
+
 ## v5.93 (29 Nov 2026)
 - Setting up, the "Formations" tab now sits at the top, just under the set-up box, and opens downwards into a row: Save, then your five slots, each showing a mini pitch of the formation saved there.
 

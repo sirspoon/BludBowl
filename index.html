@@ -1320,7 +1320,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v5.93</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v5.94</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -12525,7 +12525,7 @@ ol.ci-steps li::marker { content: none; }
             'Defensive': 'During the opposition\'s turn, opponents this player marks cannot use Guard or Put the Boot In.',
             'Hit and Run': 'After a Block or Stab, if still standing, may take one free step to a square where they are neither marked by nor marking any opponent.',
             'Eye Gouge': 'An opponent this player pushes back cannot give assists until they are next activated.',
-            'Fumblerooski': 'During a Move with the ball, may leave the ball in a square they move out of. No Turnover.',
+            'Fumblerooski': 'During a Move or Blitz with the ball, may leave the ball in any square they move out of (it does not bounce). No Turnover.',
             'Lethal Flight': 'When thrown and landing on an opponent, +1 to the armour or injury roll; a Casualty earns this player SPP.',
             'Lone Fouler': 'When fouling with no offensive or defensive assists, may re-roll a failed armour roll.',
             'Pile Driver': 'After knocking an opponent down with a Block, may make a free Foul on them; this player is then placed Prone and the activation ends.',
@@ -16417,8 +16417,10 @@ ol.ci-steps li::marker { content: none; }
             let initialCanDodge = o.canDodge != null ? o.canDodge : (!player.usedSkills.includes('Dodge') && player.skills.includes('Dodge'));
             // (skills2) the odds count an opponent's Diving Tackle (-2 after the dodge roll) and this player's Sure Feet (a Rush re-roll)
             const sk2 = AIX.on(player.team, 'skills2'), sureFeet = o.canSF != null ? o.canSF : sk2 && player.skills.includes('Sure Feet') && !player.usedSkills.includes('Sure Feet');
-            let q = [{ x: ox, y: oy, dist: 0, path: [], prob: 1.0, canDodge: initialCanDodge, canSF: sureFeet, ms: 1 }];
-            visited.set(`${ox},${oy}`, 0);
+            // o.jump 'only' (the Jump / Leap button): just the routes with a jump in them, worked out apart from the walking ones
+            const JO = o.jump === 'only', K = (x, y, j) => JO ? x + ',' + y + ',' + j : x + ',' + y;
+            let q = [{ x: ox, y: oy, dist: 0, path: [], prob: 1.0, canDodge: initialCanDodge, canSF: sureFeet, ms: 1, j: 0 }];
+            visited.set(K(ox, oy, 0), 0);
             
             const valid = [];
             const dirs = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
@@ -16438,13 +16440,12 @@ ol.ci-steps li::marker { content: none; }
                     const k = y * W + x; tzG[k]++; if (nt) tzNT[k]++; if (tl) tailG[k]++; if (tk) tackG[k]++;
                 }
             });
-            let pogo = false;
-            try { pogo = AI.isAI(player.team) && !legFrom; } catch (e) {}   // the computer plans jumps into its routes; people use the Jump button
+            const pogo = !o.noJump;   // jumps go into routes, the computer's and a person's (the safest way there can be a jump over a fallen player)
 
             let qi = 0;
             while(qi < q.length) {
                 let curr = q[qi++];
-                if(curr.dist > 0) {
+                if(curr.dist > 0 && (!JO || curr.j)) {
                     let requiresDodge = false;
                     for(let step of curr.path) { if(step.jump || tzG[step.prevY * W + step.prevX] > 0) requiresDodge = true; }
                     let isRush = curr.dist + dist0 > player.remainingMA;
@@ -16455,7 +16456,7 @@ ol.ci-steps li::marker { content: none; }
                 if(curr.dist >= legMax) continue;
 
                 for(let d of dirs) {
-                    let nx = curr.x + d[0], ny = curr.y + d[1], key = `${nx},${ny}`;
+                    let nx = curr.x + d[0], ny = curr.y + d[1], key = K(nx, ny, curr.j);
                     if(nx>=0 && nx<CFG.cols && ny>=0 && ny<CFG.rows && !occ[ny * W + nx]) {
                         {
                             let stepProb = 1.0; 
@@ -16493,7 +16494,7 @@ ol.ci-steps li::marker { content: none; }
                             if (bp === undefined || np > bp + 1e-9 || nd < bd) {
                                 if (bp === undefined || np > bp) bestP.set(key, np);
                                 if (bd === undefined || nd < bd) visited.set(key, nd);
-                                q.push({ x: nx, y: ny, dist: nd, path: [...curr.path, {x:nx, y:ny, prevX: curr.x, prevY: curr.y}], prob: np, canDodge: newCanDodge, canSF: newCanSF, ms: Math.min(curr.ms != null ? curr.ms : 1, stepProb) });
+                                q.push({ x: nx, y: ny, j: curr.j, dist: nd, path: [...curr.path, {x:nx, y:ny, prevX: curr.x, prevY: curr.y}], prob: np, canDodge: newCanDodge, canSF: newCanSF, ms: Math.min(curr.ms != null ? curr.ms : 1, stepProb) });
                             }
                         }
                     }
@@ -16501,9 +16502,8 @@ ol.ci-steps li::marker { content: none; }
                 // Pogo: bounce over any one adjacent square into an empty square beyond (2 squares of movement, a plain AG test, no dodge)
                 if (pogo && curr.dist + 2 <= totalAvailableMovement) {
                     for (const js of jumpSquares(player, curr.x, curr.y)) {
-                        const nx = js.x, ny = js.y, key = `${nx},${ny}`;
-                        if (visited.has(key) && visited.get(key) <= curr.dist + 2) continue;
-                        visited.set(key, curr.dist + 2);
+                        const nx = js.x, ny = js.y, key = K(nx, ny, 1);
+                        if (!JO) { if (visited.has(key) && visited.get(key) <= curr.dist + 2) continue; visited.set(key, curr.dist + 2); }
                         let stepProb = (7 - jumpTarget(player, curr.x, curr.y, nx, ny)) / 6;
                         const rushSq = Math.max(0, Math.min(2, curr.dist + 2 - Math.max(player.remainingMA, curr.dist)));
                         for (let i = 0; i < rushSq; i++) stepProb *= (7 - Math.min(6, 2 + weatherTargetMod('RUSH'))) / 6;
@@ -16513,7 +16513,12 @@ ol.ci-steps li::marker { content: none; }
                             if (player.skills.includes('Sure Hands') && !player.usedSkills.includes('Sure Hands') && player.actionTaken !== 'secure_ball') bp = 1 - Math.pow(1 - bp, 2);
                             stepProb *= bp;
                         }
-                        q.push({ x: nx, y: ny, dist: curr.dist + 2, path: [...curr.path, { x: nx, y: ny, prevX: curr.x, prevY: curr.y, jump: true }], prob: curr.prob * stepProb, canDodge: curr.canDodge, ms: Math.min(curr.ms != null ? curr.ms : 1, stepProb) });
+                        if (JO) {   // (as for a step: the safest way yet to this square with a jump, or the shortest)
+                            const np = curr.prob * stepProb, nd = curr.dist + 2, bp = bestP.get(key), bd = visited.get(key);
+                            if (!(bp === undefined || np > bp + 1e-9 || nd < bd)) continue;
+                            if (bp === undefined || np > bp) bestP.set(key, np); if (bd === undefined || nd < bd) visited.set(key, nd);
+                        }
+                        q.push({ x: nx, y: ny, j: 1, dist: curr.dist + 2, path: [...curr.path, { x: nx, y: ny, prevX: curr.x, prevY: curr.y, jump: true }], prob: curr.prob * stepProb, canDodge: curr.canDodge, ms: Math.min(curr.ms != null ? curr.ms : 1, stepProb) });
                     }
                 }
             }
@@ -16541,6 +16546,7 @@ ol.ci-steps li::marker { content: none; }
 
         function processNextStep(player, skipDodge = false, skipRush = false, skipPickup = false) {
             if ((state.pathData.drive || 0) !== (state.driveId || 0)) return;   // a move left over from the previous drive
+            if (state.pathData.pid != null && state.pathData.pid !== player.id) return;   // (a step left over from someone else's move: a jump's landing that finished late)
             state.pathData.t = Date.now();
             if(state.pathData.stepIndex >= state.pathData.path.length) { state.pathData.done = true; updateValidActions(player); return; }
 
@@ -16702,16 +16708,6 @@ ol.ci-steps li::marker { content: none; }
             const mod = player.skills.includes('Leap') ? (m > 0 ? Math.max(1, m - 1) : 0) : m;   // an ordinary jump takes the full penalty
             return Math.max(2, Math.min(6, player.ag + mod - (player.skills.includes('Very Long Legs') ? 1 : 0)));
         }
-        // the squares offered when the Jump / Pogo / Leap button is pressed: one jump from where the player stands
-        function jumpMoves(p) {
-            if (p.isDown || p.rooted || p.hasActed || p.remainingMA + p.rushes < 2 || chomped(p)) return [];
-            const rushP = (7 - Math.min(6, 2 + weatherTargetMod('RUSH'))) / 6, rushes = Math.max(0, 2 - p.remainingMA);
-            return jumpSquares(p, p.x, p.y).map(s => {
-                let pr = (7 - jumpTarget(p, p.x, p.y, s.x, s.y)) / 6 * Math.pow(rushP, rushes);
-                if (!state.ball.carrierId && state.ball.x === s.x && state.ball.y === s.y) pr *= (7 - Math.min(6, getPickupTarget(p, s.x, s.y) + weatherTargetMod('PICKUP'))) / 6;
-                return { x: s.x, y: s.y, path: [{ x: s.x, y: s.y, prevX: p.x, prevY: p.y, jump: true }], requiresDodge: true, isRush: rushes > 0, prob: Math.round(pr * 100), cost: 2 };
-            });
-        }
         // Pogo / Leap: any Rushes first, then the jump itself (Agility test; a natural 1 falls in their own square)
         function pogoJump(player, st, rushesDone) {
             const need = Math.min(2, Math.max(0, 2 - player.remainingMA));
@@ -16736,6 +16732,7 @@ ol.ci-steps li::marker { content: none; }
             const word = jumpSkill(player) || 'Jump', leap = word !== 'Pogo';
             const land = () => {
                 state.pathData.jumpedIdx = state.pathData.stepIndex;
+                fumbleDrop(player);   // (Fumblerooski: left in the take-off square)
                 if (!leap) sfx('boing'); if (word !== 'Jump' && !player.usedSkills.includes('PogoPop')) { player.usedSkills.push('PogoPop'); skillPop(word); }
                 const drive = state.driveId;
                 state.mode = MODES.LOCKED;
@@ -16854,7 +16851,7 @@ ol.ci-steps li::marker { content: none; }
         }
         // where to draw a player: part-way between squares while walking (or sliding after a push)
         // the one acting, made plain: a pulsing yellow ring and a bobbing pointer over them, and for a block, blitz, foul or hand-off a
-        // red ring on the target with a dashed line to it (the replays, and the computer's players in a match)
+        // flashing red ring on the target (the replays, and the computer's players in a match)
         function actorMark(c, ts, p, q) {
             if (!p || p.isReserve || p.x < 0) return;
             const t = (() => { try { return CLOCK.real(); } catch (e) { return performance.now(); } })();
@@ -16865,10 +16862,8 @@ ol.ci-steps li::marker { content: none; }
             c.fillStyle = '#facc15'; c.strokeStyle = '#1b1d2a'; c.lineWidth = ts * 0.05;
             c.beginPath(); c.moveTo(cx - ts * 0.22, by - ts * 0.2); c.lineTo(cx + ts * 0.22, by - ts * 0.2); c.lineTo(cx, by + ts * 0.08); c.closePath(); c.fill(); c.stroke();
             if (q && q !== p && !q.isReserve && q.x >= 0) {
-                const dq = drawPos(q), tx = (dq.x + 0.5) * ts, ty = (dq.y + 0.5) * ts, L = Math.hypot(tx - cx, ty - cy) || 1, ux = (tx - cx) / L, uy = (ty - cy) / L;
-                if (L > ts * 1.1) { c.setLineDash([ts * 0.14, ts * 0.1]); c.strokeStyle = 'rgba(248,113,113,0.9)'; c.lineWidth = ts * 0.06;
-                    c.beginPath(); c.moveTo(cx + ux * ts * 0.55, cy + uy * ts * 0.55); c.lineTo(tx - ux * ts * 0.55, ty - uy * ts * 0.55); c.stroke(); c.setLineDash([]); }
-                if (!spriteFor(q)) { c.strokeStyle = `rgba(239,68,68,${0.6 + 0.4 * k})`; c.lineWidth = ts * 0.08; c.beginPath(); c.arc(tx, ty, ts * (0.5 + 0.05 * k), 0, Math.PI * 2); c.stroke(); }
+                const dq = drawPos(q), tx = (dq.x + 0.5) * ts, ty = (dq.y + 0.5) * ts, f = 0.5 + 0.5 * Math.sin(t / 140);
+                if (!spriteFor(q)) { c.strokeStyle = `rgba(239,68,68,${0.25 + 0.75 * f})`; c.lineWidth = ts * 0.1; c.beginPath(); c.arc(tx, ty, ts * (0.5 + 0.06 * f), 0, Math.PI * 2); c.stroke(); }
             }
             c.restore();
         }
@@ -16890,16 +16885,23 @@ ol.ci-steps li::marker { content: none; }
             const role = m.p === p ? 'a' : m.q === p ? 't' : null; if (!role) return null;
             const t = (() => { try { return CLOCK.real(); } catch (e) { return performance.now(); } })(), t0 = markSince.get(p.id + ':' + role);
             const flare = t0 == null ? 0 : Math.max(0, 1 - (t - t0) / 700), pulse = 0.5 + 0.5 * Math.sin(t / 230);
-            return { col: role === 'a' ? [250, 204, 21] : [239, 68, 68], a: Math.min(1, 0.4 + 0.35 * pulse + 0.6 * flare), grow: 0.35 * flare + 0.08 * pulse };
+            if (role === 't') { const f = 0.5 + 0.5 * Math.sin(t / 140); return { col: [239, 68, 68], a: Math.min(1, 0.25 + 0.75 * f + 0.6 * flare), grow: 0.35 * flare + 0.14 * f }; }   // (the target flashes)
+            return { col: [250, 204, 21], a: Math.min(1, 0.4 + 0.35 * pulse + 0.6 * flare), grow: 0.35 * flare + 0.08 * pulse };
         }
         // in a match: the computer's player while it plays them (the one it has picked, its target once it has one)
+        const AIM_KINDS = ['block', 'blitz', 'foul', 'stab', 'chainsaw', 'vomit', 'chomp', 'gaze'];
         function aiMark() {
             if (!state.players || state.isGameOver || document.body.classList.contains('sim-max')) return null;
             const tm = state.activeTeam; if (!AI.isOn(tm)) return null;
             const f = AI.focus(), sel = state.selectedId != null ? getPlayerById(state.selectedId) : null;
             const p = (f && getPlayerById(f.pid)) || sel;
-            if (!p || p.team !== tm || (p.hasActed && !(state.combat && state.combat.atk === p))) return null;
-            const q = state.combat && state.combat.atk === p ? state.combat.def : f && f.pid === p.id && f.target != null ? getPlayerById(f.target) : null;
+            // a block going on now (its dice, pushes, follow-up; not one finished, or left over from an earlier turn: state.combat stays set)
+            const inBlock = !!(p && state.combat && state.combat.atk === p && p.hasBlocked && (state.blockHold || [MODES.ROLL_PROMPT, MODES.PUSH_CHOICE, MODES.FOLLOWUP_CHOICE, MODES.LOCKED].includes(state.mode)));
+            if (!p || p.team !== tm || (p.hasActed && !inBlock)) return null;
+            // the target: the one being blocked now, or the opponent its block, blitz, foul (etc.) is going for; none once the blitz's block is made
+            let q = inBlock ? state.combat.def
+                : f && f.pid === p.id && f.target != null && AIM_KINDS.includes(f.kind) && !(f.kind === 'blitz' && p.hasBlocked) ? getPlayerById(f.target) : null;
+            if (q && (q.team === p.team || !onPitchP(q))) q = null;
             return { p, q };
         }
         function drawPos(p) {
@@ -16923,11 +16925,14 @@ ol.ci-steps li::marker { content: none; }
             const k = (typeof a.ease === 'function' ? a.ease : (e => e))(Math.max(0, t));
             return { x: a.fx + (p.x - a.fx) * k, y: a.fy + (p.y - a.fy) * k };
         }
+        // Fumblerooski (armed): the ball stays in the square the player is leaving, without bouncing, and no Turnover
+        function fumbleDrop(player) {
+            if (state.fumbleArmed !== player.id || state.ball.carrierId !== player.id) return;
+            state.fumbleArmed = null; state.ball.carrierId = null; state.ball.x = player.x; state.ball.y = player.y;
+            log(`  Fumblerooski! ${player.type} leaves the ball at [${player.x}, ${player.y}].`, 'text-yellow-300 font-bold'); skillPop('Fumblerooski');
+        }
         function executeStep(player, nx, ny) {
-            if (state.fumbleArmed === player.id && state.ball.carrierId === player.id) {
-                state.fumbleArmed = null; state.ball.carrierId = null; state.ball.x = player.x; state.ball.y = player.y;
-                log(`  Fumblerooski! ${player.type} leaves the ball at [${player.x}, ${player.y}].`, 'text-yellow-300 font-bold'); skillPop('Fumblerooski');
-            }
+            fumbleDrop(player);
             walkStepAnim(player, nx, ny);
             player.x = nx; player.y = ny; 
             if (player.shadowFrom) { const f = player.shadowFrom; player.shadowFrom = null; shadowFollow(player, f.x, f.y, () => finishStep(player)); return; }
@@ -24488,7 +24493,8 @@ ol.ci-steps li::marker { content: none; }
             }
             try { drawPlan(ts); } catch (e) {}
             if (state.mode === MODES.HIT_RUN && state.hitRun) state.hitRun.squares.forEach(s => { ctx.fillStyle = 'rgba(56, 189, 248, 0.5)'; ctx.fillRect(s.x*ts+2, s.y*ts+2, ts-4, ts-4); ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2; ctx.strokeRect(s.x*ts+2, s.y*ts+2, ts-4, ts-4); });
-            if(!quietMarks && [MODES.ACTION_BLOCK, MODES.ACTION_BLITZ, MODES.ACTION_FOUL, MODES.ACTION_VOMIT, MODES.ACTION_STAB, MODES.ACTION_CHAINSAW, MODES.ACTION_CHOMP].includes(state.mode)) {
+            let aiActs = false; try { aiActs = AI.isAI(state.activeTeam); } catch (e) {}   // (the computer's: just its own target flashes, markGlow)
+            if(!quietMarks && !aiActs && [MODES.ACTION_BLOCK, MODES.ACTION_BLITZ, MODES.ACTION_FOUL, MODES.ACTION_VOMIT, MODES.ACTION_STAB, MODES.ACTION_CHAINSAW, MODES.ACTION_CHOMP].includes(state.mode)) {
                 state.targets.forEach(id => { let p = getPlayerById(id); if(p) { ctx.fillStyle='rgba(239, 68, 68, 0.6)'; ctx.fillRect(p.x*ts+2, p.y*ts+2, ts-4, ts-4); ctx.strokeStyle='#f87171'; ctx.lineWidth=2; ctx.strokeRect(p.x*ts+2, p.y*ts+2, ts-4, ts-4); }});
             } 
             if(!quietMarks && [MODES.TARGET_PASS, MODES.TARGET_HANDOFF].includes(state.mode)) {
@@ -25191,22 +25197,26 @@ ol.ci-steps li::marker { content: none; }
             const P = planOf(p); return !(P && P.dest.x === x && P.dest.y === y);
         }
         // the route through each square in turn (null: it can't be done)
-        function planRoute(p, dest, vias) {
-            const pts = [...vias, dest]; let from = { x: p.x, y: p.y }, used = 0, cd = null, csf = null, path = [], prob = 1;
-            for (const to of pts) {
+        // jump: a route with a jump in it (the Jump / Leap button): the last leg jumps if none before it has
+        function planRoute(p, dest, vias, jump) {
+            const pts = [...vias, dest]; let from = { x: p.x, y: p.y }, used = 0, cd = null, csf = null, path = [], prob = 1, jumped = false;
+            for (let i = 0; i < pts.length; i++) {
+                const to = pts[i];
                 if (to.x === from.x && to.y === from.y) return null;
-                const leg = getValidMoves(p, { from, dist0: used, canDodge: cd, canSF: csf, maxDist: cheb1(from, to) === 1 ? 1 : undefined }).find(q => q.x === to.x && q.y === to.y);
+                const need = !!jump && !jumped && i === pts.length - 1;
+                const leg = getValidMoves(p, { from, dist0: used, canDodge: cd, canSF: csf, maxDist: !need && cheb1(from, to) === 1 ? 1 : undefined, jump: need ? 'only' : undefined }).find(q => q.x === to.x && q.y === to.y);
                 if (!leg) return null;
+                if (leg.path.some(st => st.jump)) jumped = true;
                 path = path.concat(leg.path); prob *= leg.raw; used += leg.cost; cd = leg.endCanDodge; csf = leg.endCanSF; from = to;
             }
             return { path, prob, cost: used };
         }
-        function setPlan(p, dest, vias) {
-            const r = planRoute(p, dest, vias);
+        function setPlan(p, dest, vias, jump = !!state.jumpArmed) {
+            const r = planRoute(p, dest, vias, jump);
             if (!r) return false;
             const oppTeam = 1 - p.team; let used = 0;
             const steps = r.path.map(st => { used += st.jump ? 2 : 1; return { x: st.x, y: st.y, d: !!st.jump || getTackleZones(st.prevX, st.prevY, oppTeam) > 0, r: used > p.remainingMA }; });
-            state.movePlan = { pid: p.id, ox: p.x, oy: p.y, dest: { x: dest.x, y: dest.y }, vias: vias.map(v => ({ x: v.x, y: v.y })), path: r.path, steps, prob: Math.round(r.prob * 100), cost: r.cost };
+            state.movePlan = { pid: p.id, ox: p.x, oy: p.y, dest: { x: dest.x, y: dest.y }, vias: vias.map(v => ({ x: v.x, y: v.y })), jump, path: r.path, steps, prob: Math.round(r.prob * 100), cost: r.cost };
             if (!planHinted) { planHinted = true; log(`  Tap the square again to move there. Drag the route's dots to change the way they go.`, 'text-slate-400'); }
             return true;
         }
@@ -25215,7 +25225,7 @@ ol.ci-steps li::marker { content: none; }
             const P = state.movePlan; if (!P || NET.guest()) return;   // (the other device just shows the host's)
             const p = getPlayerById(P.pid);
             if (!planOf(p) || p.id !== state.selectedId || !state.moves.some(m => m.x === P.dest.x && m.y === P.dest.y)) { state.movePlan = null; return; }
-            if (!setPlan(p, P.dest, P.vias)) state.movePlan = null;
+            if (!setPlan(p, P.dest, P.vias, P.jump)) state.movePlan = null;
         }
         // a dot dragged to square (x, y): step i of the route now goes through it (the last step: the route ends there)
         function planVia(i, x, y) {
@@ -25227,7 +25237,7 @@ ol.ci-steps li::marker { content: none; }
                 const at = v => P.path.findIndex(st => st.x === v.x && st.y === v.y);
                 vias = [...P.vias.filter(v => at(v) < i), { x, y }, ...P.vias.filter(v => at(v) > i)];
             }
-            if (setPlan(p, dest, vias)) return true;
+            if (setPlan(p, dest, vias, P.jump)) return true;
             log(`  The route can't go that way (no square free, or not enough movement left).`, 'text-slate-400');
             return false;
         }
@@ -25574,11 +25584,16 @@ ol.ci-steps li::marker { content: none; }
         }
 
         function updateValidActions(p) {
-            state.moves = []; state.targets = [];
+            state.moves = []; state.targets = []; state.jumpCan = false;
             if (state.movePlan) setTimeout(planCheck, 0);   // (after the moves below are worked out)
             checkChargeProgress();
             if (p && p.team === state.activeTeam && !p.hasActed && !p.isStunned) { 
-                if ([MODES.ACTION_MOVE, MODES.ACTION_BLITZ, MODES.ACTION_FOUL, MODES.ACTION_PASS, MODES.ACTION_HANDOFF, MODES.ACTION_SECURE_BALL, MODES.ACTION_TTM].includes(state.mode)) state.moves = state.jumpArmed ? jumpMoves(p) : getValidMoves(p); 
+                if ([MODES.ACTION_MOVE, MODES.ACTION_BLITZ, MODES.ACTION_FOUL, MODES.ACTION_PASS, MODES.ACTION_HANDOFF, MODES.ACTION_SECURE_BALL, MODES.ACTION_TTM].includes(state.mode)) {
+                    state.moves = state.jumpArmed ? getValidMoves(p, { jump: 'only' }) : getValidMoves(p);
+                    // (a person's: is there a jump within reach, for the Jump / Leap button)
+                    let ai = false; try { ai = AI.isAI(p.team); } catch (e) {}
+                    state.jumpCan = state.jumpArmed ? state.moves.length > 0 : !ai && getValidMoves(p, { jump: 'only' }).length > 0;
+                }
                 if (state.mode === MODES.ACTION_BLOCK || state.mode === MODES.ACTION_VOMIT || state.mode === MODES.ACTION_STAB || state.mode === MODES.ACTION_CHAINSAW || state.mode === MODES.ACTION_CHOMP || (state.mode === MODES.ACTION_BLITZ && !p.hasBlocked)) state.targets = getValidBlocks(p);
                 if (state.mode === MODES.ACTION_CHAINSAW && starIs(p, 'nobbla') && starFree(p, 'kick'))
                     state.players.forEach(q => { if (q.team !== p.team && (q.isDown || q.isStunned) && onPitchP(q) && Math.max(Math.abs(q.x - p.x), Math.abs(q.y - p.y)) === 1 && !state.targets.includes(q.id)) state.targets.push(q.id); });
@@ -25715,7 +25730,7 @@ ol.ci-steps li::marker { content: none; }
                         vb.textContent = state.vomitArmed ? (fire ? 'Fire ARMED (tap to cancel)' : 'Vomit ARMED (tap to cancel)') : (fire ? 'Fire instead of Block' : 'Vomit instead of Block');
                     }
                     if ([MODES.ACTION_MOVE, MODES.ACTION_BLITZ, MODES.ACTION_FOUL, MODES.ACTION_PASS, MODES.ACTION_HANDOFF, MODES.ACTION_SECURE_BALL, MODES.ACTION_TTM].includes(state.mode)
-                        && (state.jumpArmed || jumpMoves(p).length)) {
+                        && (state.jumpArmed || state.jumpCan)) {
                         const jb = document.getElementById('btn-action-jump'), w = jumpSkill(p) || 'Jump';
                         jb.classList.remove('hidden');
                         jb.textContent = state.jumpArmed ? `${w}: pick a square (tap to cancel)` : w === 'Jump' ? 'Jump over fallen player' : w;
@@ -25726,9 +25741,9 @@ ol.ci-steps li::marker { content: none; }
                         hb.textContent = state.hailArmed ? 'Hail Mary: tap any square (tap to cancel)' : 'Hail Mary Pass';
                     }
                     if (p.actionTaken === 'punt' && state.ball.carrierId === p.id && state.mode === MODES.ACTION_MOVE) document.getElementById('btn-execute-punt').classList.remove('hidden');
-                    if (state.mode === MODES.ACTION_MOVE && p.actionTaken === 'move' && state.ball.carrierId === p.id && p.skills.includes('Fumblerooski')) {
+                    if ((state.mode === MODES.ACTION_MOVE && p.actionTaken === 'move' || state.mode === MODES.ACTION_BLITZ && p.actionTaken === 'blitz') && state.ball.carrierId === p.id && p.skills.includes('Fumblerooski')) {
                         const fb = document.getElementById('btn-action-fumble'); fb.classList.remove('hidden');
-                        fb.textContent = state.fumbleArmed === p.id ? 'Fumblerooski: ball drops as you move (tap to cancel)' : 'Fumblerooski';
+                        fb.textContent = state.fumbleArmed === p.id ? 'Fumblerooski: the ball stays in the square you leave next (tap to cancel)' : 'Fumblerooski';
                     }
                     if (state.mode === MODES.ACTION_MOVE && p.actionTaken === 'move' && p.skills.includes('Hypnotic Gaze') && gazeTargets(p).length) document.getElementById('btn-action-gaze').classList.remove('hidden');
                     if(state.mode === MODES.ACTION_HANDOFF && state.ball.carrierId === p.id) document.getElementById('btn-execute-handoff').classList.remove('hidden');
@@ -28473,8 +28488,8 @@ ol.ci-steps li::marker { content: none; }
 
         document.getElementById('btn-action-jump').onclick = () => {
             const p = getPlayerById(state.selectedId); if (!p) return;
-            state.jumpArmed = !state.jumpArmed;
-            if (state.jumpArmed) log(`  ${p.type} gets ready to ${(jumpSkill(p) || 'jump').toLowerCase()}: pick the square to land in.`, 'text-emerald-300');
+            state.jumpArmed = !state.jumpArmed; state.movePlan = null;
+            if (state.jumpArmed) log(`  ${p.type} gets ready to ${(jumpSkill(p) || 'jump').toLowerCase()}: pick where to go (the route ${jumpSkill(p) === 'Leap' ? 'leaps' : 'jumps'} on the way).`, 'text-emerald-300');
             updateValidActions(p); render();
         };
         document.getElementById('btn-action-vomit').onclick = () => {

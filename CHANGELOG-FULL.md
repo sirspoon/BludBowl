@@ -2,6 +2,25 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v5.94 (29 Nov 2026)
+- Jumps in a person's routes (the owner's report: the route went all the way round a fallen player). The Jump / Leap / Pogo button
+  only offered the squares one jump from where the player stood, and the route drawn after the first tap was worked out again leg
+  by leg by `planRoute`, whose legs never jumped, so it walked round. Now `getValidMoves` plans jumps for people too (the computer
+  already did), and `o.jump: 'only'` keeps just the routes with a jump in them (worked out apart from the walking ones, so a safe walk
+  round doesn't hide them). Armed, the button offers every square a route with a jump reaches; the shown route (`setPlan` /
+  `planRoute`, `movePlan.jump`) keeps its jump, dragged dots included. The button shows whenever such a route exists this action
+  (`state.jumpCan`). Without the button, a route only jumps when that is the safest way there (as before for the computer).
+  `jumpMoves` is gone. `processNextStep` ignores a step for anyone but the player whose route it is (a jump's landing finishing late).
+- The computer's target (the owner's report: the red line wasn't always right, and several players flashed red): the dashed line from
+  the acting player to its target is gone (`actorMark`, replays too); the target's ring / base glow flashes more strongly
+  (`markGlow`). During the computer's turn the red squares on every player it could block or foul are no longer drawn (only its
+  target, `aiMark`). `aiMark` marks only an opponent, only for a block, blitz, foul, stab, chainsaw, vomit, chomp or gaze, none once a
+  blitz's block is made, and the one being blocked only while that block is going on (`state.combat` stays set after a block, so the
+  previous target could stay marked until the next player was picked).
+- Fumblerooski (BB2025: during a Move or Blitz with the ball, the ball may be left in any square the player moves out of, no bounce,
+  no Turnover): the button is offered in a Blitz too, and a jump / leap leaves the ball in the take-off square (`fumbleDrop`). Skill
+  text updated. New test: `tools/ui-tests/leap-route.js` (jump route, Fumblerooski in a Blitz, the computer's target).
+
 ## v5.93 (29 Nov 2026)
 - Set-up, the saved formations (`FORMS`, the owner's ask): the tab moves from the middle of the left edge to the top, just under the
   set-up box (`#setup-controls-container`: lined up with its left edge, 6 px below it; placed again every 250 ms, so it follows the box

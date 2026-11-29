@@ -410,6 +410,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v5.94 (29 Nov): people's routes can jump (`getValidMoves` plans jumps for everyone; `o.jump: 'only'` for the Jump / Leap button,
+  kept through `planRoute` / `movePlan.jump`); the computer's target alone flashes red (no line, no red squares on its other options,
+  `aiMark` only while a block is live); Fumblerooski in a Blitz and on a jump. Test: `tools/ui-tests/leap-route.js`. The computer's
+  own routes are unchanged (the non-'only' jump search is as before).
 - v5.90 (29 Nov): `fs3` (fs1 + fs2 edits, `fsGo` 10, `fsReachC` 1, `fsCatch` 0, `fsPast` 2; counters `counts_fs2dbg.txt` /
   `counts_fs3dbg.txt` - fs2's blockers: no free Catcher, then 'past'). Paired v `k_p587` + `k_p587b` -0.007 +- 0.014 over 1,125; 0.10
   a game, too rare to show an effect - kept as the owner's coach-like idea, not worse.
