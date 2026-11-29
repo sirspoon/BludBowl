@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v5.96 (29 Nov 2026)
+- Mootland Green, the Halflings' pitch (the owner's report: too bright and busy to make out the players): the grass is a softer,
+  deeper green with a fainter mown check; the daisies, buttercups and clover are about a third as many and half as strong; the
+  ring of wildflowers round the pie has 30 smaller, muted flowers instead of 40 bright ones; and the pie is drawn at half strength
+  in softer colours, without the glaze shine (`mootDressing`, and the `moot` grass colour in the pitch texture).
+
 ## v5.95 (29 Nov 2026)
 - Rosters (the owner's report: the Full / Stats & skills only switch from v4.81 was only on the Teams screen): the roster with its
   switch is now one block (`HUB.roster` / `rosterBlock`, the full table `fullRoster` out of `detail`), used by the Teams screen, a

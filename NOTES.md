@@ -410,6 +410,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v5.96 (29 Nov): Mootland Green (Halflings' pitch) toned down: softer grass, fewer/fainter flowers, pie and flower ring at half strength.
 - v5.95 (29 Nov): every team roster (Teams, league Teams tab, tournament teams) is `HUB.roster(t)` with the Full / Stats & skills
   only switch; post-game advancement window has Back to players (Finish & save hidden meanwhile), and Finish & save with SPP still
   to spend asks first. Test: `tools/ui-tests/roster-views.js`.

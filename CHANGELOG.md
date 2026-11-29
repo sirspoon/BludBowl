@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v5.96 (29 Nov 2026)
+- The Halflings' Mootland Green pitch is calmer, so the players are easier to see: a softer green, far fewer and fainter flowers, and the pie and its ring of flowers painted faintly.
+
 ## v5.95 (29 Nov 2026)
 - The roster's Full / Stats & skills only switch is now on every team roster: the Teams screen, a league's Teams tab and a tournament's teams (which only listed names before). One choice for all of them.
 - After a match, a player's advancement window has a "Back to players" button, and Finish & save is out of the way while it's open. Pressing Finish & save while players can still advance names them, with a button back to the players; a second tap finishes anyway.
