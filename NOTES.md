@@ -439,6 +439,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   - `fs1`: fires 0.46 a game; -0.046 +- 0.020 over 625, WORSE. Study_fs1: turn starts with a free far-side player within 10 of
     scoring 46 v 41 (no real change - the runner ends too far out or covered by our next turn), our receiving drives scored 24% v 29%
     (one player fewer round the ball).
+  - `sm1` shell mode (`sm1_edit.js` on sh1, `smOn` + `shOn`: with their carrier 10+ out hbPlan / caPlan / dpMovePlan / plugPlan stand
+    down, the formation places the rest): -0.077 +- 0.027 over 375, WORSE. Study_sm1 at 10-14 out: goal-side 7.3 (the owner 9.5,
+    live 6.6), carrier marked 41% (0% / 58%), standing 9.1 (10.1 / 9.0); drefsante scored 42% of its receiving drives. Copying the
+    owner's shape through brain x's plans doesn't get there, and the partial copies (zd1/zd2, sh1, sm1) were all worse.
 - v5.89 (28 Nov): `hb2` (`hbEarly` 1, `hbTurn` 0.2; scratchpad `hb2_edit.js`, reason counters `hbdbg_edit.js` -> `hbd <reason>`,
   `nn/look/dbg/counts_hbdbg.txt` / `counts_hb2.txt`; study `look/dref/study_hb2.jsonl`). Paired v `k_p587` + `k_p587b` -0.002 +- 0.015
   over 1,000. Deep carrier marked 67% (45%) but marked v free now hardly differs - marking deep is not the lever; look next at
