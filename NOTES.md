@@ -410,6 +410,14 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.02 (30 Nov): brain x last-ditch defence `ldx` (`ldxEmergency` / `ldxAssist` / `ldxMarks`, after `dpDone`): on when their
+  carrier's own run in needs <= `ldxRolls` 2 rolls (`dpThreat(...).run`, new) and <= `ldxReach` 2 of ours can get next to him
+  (memo per turn + carrier square). Assist for a 2-dice Blitz before `caPlan`; else marks with dice (sure ones at once, risky
+  ones kept out of the formation and made last; `ldx` plans skip tplan's risky deferral). Counters `ldx on/assist/mark/sure`.
+  Test `tools/ui-tests/last-ditch.js`. drefsante: ldx2 v ldx0 control (same build, `ldxOn` 0), 750 seeds: +0.010 +- 0.016,
+  NOT WORSE (`nn/look/dbg/k_ldx2.txt`, `k_ldx0.txt`). Open: the control itself is -0.028 +- 0.013 v v5.87 (k_p587/b) - the
+  base has drifted down since v5.87 (v5.88-5.90 each tested a bit below); worth finding. Also parked: the "mob" (everyone
+  running the same way when they don't need to).
 - v6.01: White Lion raises one paw ready to strike (claw tips at the top); lowered hand's claws straighter.
 - v6.00: White Lion claws seen side-on, curving in (v5.99 had them splayed); "What's new" rolled up for v6.00.
 - v5.99: White Lion claws redrawn on the 32x32 sprite (pelt paws, curved claws, not forks); `?hd` 1.5x regenerated.

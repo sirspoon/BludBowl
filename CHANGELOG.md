@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.02 (30 Nov 2026)
+- Computer coach: when your ball carrier can walk or Rush in to score next turn and only one or two of its players can reach
+  him, it now goes for him: an assist for a 2-dice Blitz, or at least a player next to him, Rushing or dodging if it must.
+
 ## v6.01 (30 Nov 2026)
 - The White Lion now raises one paw beside his head, ready to strike, with the claw tips showing at the top; the claws on his
   lowered hand are straighter.

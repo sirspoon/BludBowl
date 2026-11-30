@@ -2,6 +2,18 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.02 (30 Nov 2026)
+- **Computer coach (brain x): last-ditch defence** (the owner, from league play: about to score, and nobody even came next to
+  him). Every defensive plan used only moves with no dice. Now, when their carrier can score next turn on his own with at most
+  2 Rushes / dodges (`ldxRolls`) and no more than 2 of ours can get next to him this turn, dice allowed (`ldxReach`) - so
+  there's nothing to lose - it (a) steps a team-mate in, dice allowed, when that assist makes the Blitz on him more likely
+  to knock him down (`ldxAssist`), or (b) puts tackle zones on him, or on whoever would score, Rushing or dodging if need be
+  (`ldxMarks`; the risky moves are left to the end of the turn). With more of ours in reach it isn't desperate and the usual
+  careful defence plays. Decided once per turn (`ldxEmergency`, `ldxOn`). New test `tools/ui-tests/last-ditch.js`.
+- Tested against drefsante (BotBowl), 750 games on the same seeds as the same build with it switched off: +0.010 +- 0.016
+  score share, not worse (it acts in only a few games in a thousand there). A first version that switched on whenever their
+  chance of scoring was 60%+ fired about once in 4 games and tested -0.012 +- 0.016 v v5.90, so it was narrowed.
+
 ## v6.01 (30 Nov 2026)
 - **Sprite:** the White Lion again (the owner: both hands down "look like they're playing a piano"). His left arm (viewer's
   left) is now raised beside the lion hood, ready to strike: bare upper arm, steel bracer, the pelt paw at head height with
