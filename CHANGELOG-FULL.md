@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.00 (30 Nov 2026)
+- **Sprite:** the White Lion's claws again (the owner: show them slightly sideways on, curving inwards, not splayed out). Each
+  pelt paw now has two pale claws seen a little from the side, hooking down and in under the paw toward the body (mirrored on
+  the other hand), instead of three fanned out. The 1.5x HD version (`?hd`) is regenerated to match.
+- "What's new" (CHANGELOG.md) rolled up for the major version: v5.01-v5.99 in one entry.
+
 ## v5.99 (30 Nov 2026)
 - **Sprite:** the White Lion's hands (the owner: "they look a bit like forks"). Each was a grey steel block with three
   straight grey prongs under it; now a lion's paw in the pelt colour (its forelegs worn as gauntlets) with three pale claws

@@ -410,6 +410,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.00: White Lion claws seen side-on, curving in (v5.99 had them splayed); "What's new" rolled up for v6.00.
 - v5.99: White Lion claws redrawn on the 32x32 sprite (pelt paws, curved claws, not forks); `?hd` 1.5x regenerated.
 - v5.98 (29 Nov): new drive clears the selection/unit panel; `cameraToLOS` at each set-up and after the kick lands (in
   `beginDriveActivePhase`); `followAction` to the kick's landing in `resolveKickoff`. Test: `tools/ui-tests/drive-camera.js`.
@@ -1134,5 +1135,5 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   A team stores `t.rules`; a tournament stores `cp.rules`; computer teams are drafted to the tournament's rules.
 - Star Players that are Exhibition-only use their own flag (not `secret`, which is for the chest-menu Stars) and never
   appear for league or tournament teams.
-- "What's new" (CHANGELOG.md) is rolled up into one entry at each major version (v4.00, v5.00); CHANGELOG-FULL.md keeps all.
+- "What's new" (CHANGELOG.md) is rolled up into one entry at each major version (v4.00, v5.00, v6.00); CHANGELOG-FULL.md keeps all.
 - Several sessions can push to `main`: pull and rebase first, and take the next free version number.
