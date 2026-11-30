@@ -2,6 +2,11 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.03 (30 Nov 2026)
+- Computer coach: fixed a bug that let its "what if this player stood there?" checks leave wrong moves behind for its later
+  choices - it plays noticeably better against a strong bot again. In a last-ditch defence a player next to your carrier now
+  blocks him even on one die and follows up to keep him in a tackle zone. Its Blitz on a carrier's helper is off for now.
+
 ## v6.02 (30 Nov 2026)
 - Computer coach: when your ball carrier can walk or Rush in to score next turn and only one or two of its players can reach
   him, it now goes for him: an assist for a 2-dice Blitz, or at least a player next to him, Rushing or dodging if it must.

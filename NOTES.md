@@ -410,6 +410,13 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.03 (30 Nov): `moveMemo` key + `boardSig()` (where everyone stands, the ball; brain x only, `memoFix` 0 turns it off) - trial
+  moves (caPlan, ldxAssist) used to leave made-up-board moves in the store, so any plan that asked early (hb1, fs3) changed the
+  others' choices. Helper Blitz off (`hbOn` / `hbEarly` 0). `ldxBlock` + `ldxTurn` follow-up. `fsDry` test switch. Runs in
+  `nn/look/dbg` (k_v587r = v5.87 re-run today .409; nohbfs, nohb, nofs, mfon, mfoff, mfnohb, fsdry, ldxb), studies
+  `look/dref/study_both_on/off.jsonl`, `look/dbg/hb_why.py`, `hb_pics.py`. Noise lesson: fsdry (same play as mfoff) .400 v .425 -
+  a 750-game pair can differ by 0.025 by luck; judge small effects on 1,500+. Open: retest bd1, bo2, sm10 (pairs stall), ldx v1
+  on v6.03; audit other part-keyed stores (`laneCache` keyed by our carrier only); re-tune `caGain` now its trials are right.
 - v6.02 (30 Nov): brain x last-ditch defence `ldx` (`ldxEmergency` / `ldxAssist` / `ldxMarks`, after `dpDone`): on when their
   carrier's own run in needs <= `ldxRolls` 2 rolls (`dpThreat(...).run`, new) and <= `ldxReach` 2 of ours can get next to him
   (memo per turn + carrier square). Assist for a 2-dice Blitz before `caPlan`; else marks with dice (sure ones at once, risky

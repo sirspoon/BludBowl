@@ -2,6 +2,27 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.03 (30 Nov 2026)
+- **Computer coach (brain x): stale moves fixed.** `movesFor` keeps each player's moves for the rest of a decision (`moveMemo`),
+  looked up by that player alone (square, movement and Rushes left, down, acted, skills used). Some plans try a player on another
+  square for a moment (`caPlan`'s assists for the Blitz on their carrier, `ldxAssist`) and ask for everyone else's moves while he's
+  there; those answers were kept and used afterwards as if real (a route through a square that's in fact taken, dodge odds for
+  tackle zones that aren't there) - or, the other way round, the trial got the real-board answers if another plan had asked first.
+  So switching a plan on (the helper Blitz, the far-side runner) changed what the others saw, even in turns where it did nothing.
+  The key now includes where everyone stands and where the ball is (`boardSig`; brain x, `memoFix`). Found tracking down why brain
+  x had slipped against drefsante since v5.87 (v6.02 with ldx off: -0.028 +- 0.013 v v5.87's runs; v5.87 re-run today .409, v5.93
+  .383, both helper Blitz and far-side runner off .422-.424). With the fix, both on: .400 v .371 without (+0.029 +- 0.017, 750
+  games on the same seeds); both off unchanged (.425 v .422).
+- **Helper Blitz off** (`hbOn` / `hbEarly` 0, v5.88-v5.89). 300 recorded games each way (before the fix): when it Blitzed a helper
+  of their carrier 13+ out, he was marked after 91% of the time but drefsante kept the ball 87% and scored 45% of those drives;
+  our players bunched round him deep in its half and its receivers ran free (its receiving drives scored 40% v 36% with it off).
+  With the fix it no longer shows a cost (.400 on v .399 off), but it's off until it's shown to help. The far-side runner (v5.90)
+  stays: a dry run (`fsDry`: worked out, never made) played like it switched off.
+- **Last-ditch defence:** a player of ours already next to their carrier blocks him, even on one die (`ldxBlock`, after the Blitz
+  on him), and when he's pushed but still up the blocker always follows up to keep him in a tackle zone (`ldxTurn`, followUp).
+  v drefsante (with the helper Blitz and runner off): -0.003 +- 0.016 over 750, not worse. Test `last-ditch.js` has the case.
+- Versus v6.02 as released (both on, no fix): the new set-up +0.027 +- 0.019 over 750 games on the same seeds.
+
 ## v6.02 (30 Nov 2026)
 - **Computer coach (brain x): last-ditch defence** (the owner, from league play: about to score, and nobody even came next to
   him). Every defensive plan used only moves with no dice. Now, when their carrier can score next turn on his own with at most

@@ -3,11 +3,12 @@
 // 2-dice Blitz on him when it can, or (b) at least puts tackle zones on him, dice allowed - but only when no more than two of ours
 // can reach him (with more in reach it isn't desperate: the usual careful defence). Each case is set up and the computer's turn
 // played; the same board with ldxOn 0 shows what it did before, and a board with four of ours in reach shows it staying off.
+// A player already next to him blocks him, even on one die, and follows up to keep him in a tackle zone.
 // usage: node tools/ui-tests/last-ditch.js [outDir]
 const { chromium, check, done, openGame } = require('./lib');
 (async () => {
   const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'chrome' : undefined });
-  const run = async (name, ldx, blitzFar, many) => {
+  const run = async (name, ldx, blitzFar, many, adj) => {
     const { ctx, page, errors } = await openGame(browser, { viewport: { width: 1280, height: 800 }, query: '?simtest' });
     const wait = ms => page.waitForTimeout(ms);
     await page.evaluate(() => { try { localStorage.setItem('bb-replays', '0'); } catch (e) {}
@@ -24,7 +25,7 @@ const { chromium, check, done, openGame } = require('./lib');
       if (await page.evaluate(() => state.mode === MODES.IDLE && !state.isResolvingKickoff && !state.combat)) break;
       await page.evaluate(() => { const t = state.activeTeam; AI.set(t, true); setTimeout(() => AI.set(t, false), 150); });
     }
-    const set = await page.evaluate(([ldx, blitzFar, many]) => {
+    const set = await page.evaluate(([ldx, blitzFar, many, adj]) => {
       const me = state.activeTeam, them = 1 - me, ez = them === 0 ? CFG.cols - 1 : 0, dir = them === 0 ? 1 : -1;   // (they run towards ez)
       window.AIP[me] = { brain: 'x', ldxOn: ldx };
       const mine = state.players.filter(p => p.team === me && p.x >= 0 && !p.isReserve), theirs = state.players.filter(p => p.team === them && p.x >= 0 && !p.isReserve);
@@ -39,11 +40,12 @@ const { chromium, check, done, openGame } = require('./lib');
       mine.forEach((p, i) => { p.x = c.x - dir * 13; p.y = 1 + (i * 2) % 13; });
       mine.filter(p => /Catcher/i.test(p.type)).forEach((p, i) => { p.x = c.x - dir * 10; p.y = 5 + i * 4; });
       if (many) mine.filter(p => /Blitzer/i.test(p.type)).forEach((p, i) => { p.x = c.x - dir * 9; p.y = 6 + i * 2; });
+      if (adj) { const k = mine.find(p => /Catcher/i.test(p.type)); k.x = c.x - dir; k.y = c.y; }   // (adj: one Catcher already next to him - ST 2 v 2, one die)
       if (blitzFar) { const b = mine.find(p => /Blitzer/i.test(p.type)); if (b) { b.x = c.x - dir * 5; b.y = 7; } }
       state.ball.carrierId = c.id; state.ball.x = c.x; state.ball.y = c.y;
       state.blitzUsed = !blitzFar;   // (the marks case: the Blitz already used, as in the owner's game)
       return { me, cid: c.id, cx: c.x, cy: c.y };
-    }, [ldx, blitzFar, many]);
+    }, [ldx, blitzFar, many, adj]);
     if (process.env.LDX_DEBUG) console.log(name, 'ldx', JSON.stringify(await page.evaluate(() => AI.debugX.ldx())));
     if (process.env.LDX_DEBUG) console.log(name, 'first plan', JSON.stringify(await page.evaluate(() => { const pl = AI.debugX.choose(); return pl && { pid: pl.pid, kind: pl.kind, who: pl.pid != null && getPlayerById(pl.pid).type, mode: state.mode, turn: state.turn, blitz: state.blitzUsed }; })));
     await page.evaluate(me => { AIX.st[me] = {}; AI.reset(); AI.start(); AI.set(me, true); }, set.me);   // (reset: forget the players it had used this turn)
@@ -63,11 +65,14 @@ const { chromium, check, done, openGame } = require('./lib');
   const a = await run('marks, ldx on', 1, false);
   const a0 = await run('marks, ldx off', 0, false);
   check(a.adj >= 1 || a.cDown, 'ldx on: at least one of ours ends next to their carrier (or he is down)', a);
-  check((a.st['ldx mark'] || 0) + (a.st['ldx sure'] || 0) + (a.st['ldx assist'] || 0) >= 1, 'ldx on: the last-ditch plan acted', a.st);
+  check((a.st['ldx mark'] || 0) + (a.st['ldx sure'] || 0) + (a.st['ldx assist'] || 0) + (a.st['dp1'] || 0) >= 1, 'ldx on: the last-ditch plan (or a sure move, dp1, when one reached him) acted', a.st);
   check(!(a0.st['ldx mark'] || a0.st['ldx sure']), 'ldx off: it never acts', a0.st);
   const m = await run('four in reach, ldx on', 1, false, true);
   check(!(m.st['ldx on'] || m.st['ldx mark'] || m.st['ldx sure'] || m.st['ldx assist']), 'four of ours in reach: not desperate, ldx stays off', m.st);
+  const k = await run('one next to him, ldx on', 1, false, false, true);
+  check((k.st['ldx block'] || 0) >= 1, 'ldx on, one of ours next to him: he blocks him, even on one die', k.st);
+  check(k.cDown || k.adj >= 1, 'after the block: he is down, or still in a tackle zone (the follow-up)', k);
   const b = await run('blitz, ldx on', 1, true);
-  check((b.st['ldx assist'] || 0) + (b.st['ldx mark'] || 0) + (b.st['ldx sure'] || 0) >= 1 || b.cDown, 'ldx on, Blitzer in reach: an assist / marks, or he is down', b);
+  check((b.st['ldx assist'] || 0) + (b.st['ldx mark'] || 0) + (b.st['ldx sure'] || 0) + (b.st['ca1 hit'] || 0) >= 1 || b.cDown, 'Blitzer in reach: the Blitz on him (or an assist / marks), or he is down', b);
   await done(browser);
 })();
