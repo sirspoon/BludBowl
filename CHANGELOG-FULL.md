@@ -2,6 +2,11 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v5.99 (30 Nov 2026)
+- **Sprite:** the White Lion's hands (the owner: "they look a bit like forks"). Each was a grey steel block with three
+  straight grey prongs under it; now a lion's paw in the pelt colour (its forelegs worn as gauntlets) with three pale claws
+  that fan out and hook down, each outlined on its own. The 1.5x HD version (`?hd`) is regenerated from it to match.
+
 ## v5.98 (29 Nov 2026)
 - New drive (the owner's report: after a touchdown the view stayed at the end zone, and the unit panel still showed the scorer
   with Jump over fallen player, Fumblerooski and End activation during the set-up): `resetPitch` and `startTeamSetup` now clear the

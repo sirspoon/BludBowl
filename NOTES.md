@@ -410,6 +410,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v5.99: White Lion claws redrawn on the 32x32 sprite (pelt paws, curved claws, not forks); `?hd` 1.5x regenerated.
 - v5.98 (29 Nov): new drive clears the selection/unit panel; `cameraToLOS` at each set-up and after the kick lands (in
   `beginDriveActivePhase`); `followAction` to the kick's landing in `resolveKickoff`. Test: `tools/ui-tests/drive-camera.js`.
 - v5.97 (29 Nov): `PLAYER_MARKS` / `drawPlayerMarks`: marks over players for Rooted, Chomped, Eye Gouge, Baleful Hex, frog, Chaos
