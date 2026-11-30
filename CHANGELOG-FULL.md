@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.04 (30 Nov 2026)
+- **Sprite:** the White Lion reposed with the owner, after GW's 2026 miniature (the owner's photo), keeping his lion hood,
+  hair and kit: crouched in a wide lunge, the left knee bent forward in a steel greave and the right leg stretched out behind;
+  the left arm thrust up and out at head height, its paw's three claws pointing up (the middle one tallest), the lion pelt
+  joined from the hood along the top of the arm, round the wrist into the paw and hanging below it in a ragged drape, the bare
+  forearm outlined so it shows through the fur; the right arm angled smoothly out from the hip to a plain fist (no claws, no
+  right-angle bend). The figure sits a pixel right of before to fit the reach. `?hd` 1.5x regenerated to match.
+
 ## v6.03 (30 Nov 2026)
 - **Computer coach (brain x): stale moves fixed.** `movesFor` keeps each player's moves for the rest of a decision (`moveMemo`),
   looked up by that player alone (square, movement and Rushes left, down, acted, skills used). Some plans try a player on another

@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.04 (30 Nov 2026)
+- The White Lion has a new pose after the miniature: crouched in a wide lunge, one paw thrust up at head height with its claws
+  out and the lion pelt hanging from his arm into the hood, the other hand held low.
+
 ## v6.03 (30 Nov 2026)
 - Computer coach: fixed a bug that let its "what if this player stood there?" checks leave wrong moves behind for its later
   choices - it plays noticeably better against a strong bot again. In a last-ditch defence a player next to your carrier now

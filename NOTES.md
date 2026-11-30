@@ -410,6 +410,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.04: White Lion reposed with the owner after the miniature (lunge, clawed paw up with the pelt along the arm, plain fist low).
 - v6.03 (30 Nov): `moveMemo` key + `boardSig()` (where everyone stands, the ball; brain x only, `memoFix` 0 turns it off) - trial
   moves (caPlan, ldxAssist) used to leave made-up-board moves in the store, so any plan that asked early (hb1, fs3) changed the
   others' choices. Helper Blitz off (`hbOn` / `hbEarly` 0). `ldxBlock` + `ldxTurn` follow-up. `fsDry` test switch. Runs in
