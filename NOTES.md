@@ -410,6 +410,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.05 (30 Nov): bd1 in brain x (`bdMin` 0.5, `bdTurn` 0.2; `bdef` in blockOK). Retests on v6.03 (`nn/look/dbg/retest_v603.sh`,
+  pairs with `k_mfnohb` = v6.03 ldx off, 1,500 games, .404): r_bd1 +0.010 +- 0.012 (1,500), r_bo2 -0.019, r_sm10 -0.061 (worse),
+  r_ldx1 -0.009 (750 each). Open: v6.03 is -0.020 +- 0.012 v both-off-no-fix (k_nohbfs .424) - mfoff / fsdry being run to 1,500
+  to see if the far-side runner still costs.
 - v6.04: White Lion reposed with the owner after the miniature (lunge, clawed paw up with the pelt along the arm, plain fist low).
 - v6.03 (30 Nov): `moveMemo` key + `boardSig()` (where everyone stands, the ball; brain x only, `memoFix` 0 turns it off) - trial
   moves (caPlan, ldxAssist) used to leave made-up-board moves in the store, so any plan that asked early (hb1, fs3) changed the

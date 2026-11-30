@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.05 (30 Nov 2026)
+- **Computer coach (brain x): Block bars on defence** (`bd1`, first tried 28 Nov). While the other side has the ball, a Block is
+  taken at worth `bdMin` 0.5 (was `blkMin` 1.5) and a Turnover chance up to `bdTurn` 0.2 (was `blkTurn` 0.17). Retested on v6.03
+  (the move-store fix could have hidden it before): +0.010 +- 0.012 over 1,500 games on the same seeds v drefsante - not worse,
+  in the direction the coach research points (the AI blocks far less than strong coaches). Kept for now.
+- Also retested on v6.03 and still not kept: `bo2` (early Blitz at any target) -0.019 +- 0.018, `sm10` gated to a late lead
+  -0.061 +- 0.019 (worse), the first last-ditch gate (60%+ chance of scoring) -0.009 +- 0.018.
+
 ## v6.04 (30 Nov 2026)
 - **Sprite:** the White Lion reposed with the owner, after GW's 2026 miniature (the owner's photo), keeping his lion hood,
   hair and kit: crouched in a wide lunge, the left knee bent forward in a steel greave and the right leg stretched out behind;

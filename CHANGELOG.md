@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.05 (30 Nov 2026)
+- Computer coach: blocks a little more readily while you have the ball (it was more cautious on defence than strong coaches).
+
 ## v6.04 (30 Nov 2026)
 - The White Lion has a new pose after the miniature: crouched in a wide lunge, one paw thrust up at head height with its claws
   out and the lion pelt hanging from his arm into the hood, the other hand held low.
