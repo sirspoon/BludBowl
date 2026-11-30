@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.01 (30 Nov 2026)
+- The White Lion now raises one paw beside his head, ready to strike, with the claw tips showing at the top; the claws on his
+  lowered hand are straighter.
+
 ## v6.00 (30 Nov 2026)
 - The White Lion's claws no longer look like forks: each hand is a lion's paw in the pelt colour, with two pale claws seen
   slightly from the side, curving in under the paw.

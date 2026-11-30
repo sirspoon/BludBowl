@@ -410,6 +410,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.01: White Lion raises one paw ready to strike (claw tips at the top); lowered hand's claws straighter.
 - v6.00: White Lion claws seen side-on, curving in (v5.99 had them splayed); "What's new" rolled up for v6.00.
 - v5.99: White Lion claws redrawn on the 32x32 sprite (pelt paws, curved claws, not forks); `?hd` 1.5x regenerated.
 - v5.98 (29 Nov): new drive clears the selection/unit panel; `cameraToLOS` at each set-up and after the kick lands (in
