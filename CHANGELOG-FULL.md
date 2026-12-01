@@ -2,6 +2,24 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.06 (1 Dec 2026)
+- **Computer coach (brain x): the turn planner's tries start from the same state** (`psFix`, `planSnap` / `planRestore`). `choose()`
+  asks `choose0()` several times per decision (tplan sets a risky plan aside and asks again; lane1 too), and every ask left marks
+  even when its plan was never made: a plan's allowance for the turn used up (`caN`, `dpN`, `bpN`, `cbN`, `csN`, `seN`, `cdN`),
+  formation squares claimed, players set aside, counters. Asked twice, a decision could come out differently (2-4 in 30). Now each
+  ask starts from the state before the decision and only the returned plan keeps what it changed - except the plans' intents
+  (`psKeep`): where the carrier will stop (cagefirst), a switch or long ball under way, a Blitz's follow-up target, a throw held
+  back carry over from every ask, as the cage-first turn needs (putting them back too: .396; kept: .427, 750 games v drefsante).
+- **Two more stale stores** (the v6.03 kind): `sw4Memo` (switch-play options) and `supCtx` (who can really get next to our carrier,
+  reused for the same player whatever had changed) now carry where everyone stands (`boardSig`) and who is set aside.
+- **The far-side runner off** (`fsOn` 0) for now; on v the planner fix it made no difference (+0.006 +- 0.011 over 1,500).
+- New test `tools/ui-tests/ai-repeat.js`: brain x asked three times at each of ~25 decision points from the same position
+  (`AI.debugX.choosePure`) must agree; on a mismatch it prints what in its memory differed (`AI.debugX.mem`). 'ret' counters
+  count the plans actually played (as against every ask's).
+- v drefsante, 750 games on the same seeds: .427, +0.010 +- 0.018 v v6.05 (+0.039 +- 0.016 v the planner fix without psKeep).
+- Also in (off): `tmAssign` / `tmSpread`, a first team-level check (the formation's squares given out to all the free players at
+  once; spare players spread out rather than at the ball) - v6.05 + it: -0.001 +- 0.020 over 750, to retest on the new planner.
+
 ## v6.05 (30 Nov 2026)
 - **Computer coach (brain x): Block bars on defence** (`bd1`, first tried 28 Nov). While the other side has the ball, a Block is
   taken at worth `bdMin` 0.5 (was `blkMin` 1.5) and a Turnover chance up to `bdTurn` 0.2 (was `blkTurn` 0.17). Retested on v6.03

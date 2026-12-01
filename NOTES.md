@@ -410,6 +410,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.06 (1 Dec): turn planner `psFix` + `psKeep` (choose -> planSnap / planRestore, choose1 = the old choose body), `sw4Memo` /
+  `supCtx` keys, `fsOn` 0, `AI.debugX.mem` / `choosePure`, 'ret' counters, test `ai-repeat.js`. Runs (nn/look/dbg, 1,500 paired
+  unless said): ps1 (psFix, no psKeep, fs off) .396, psfs (fs on) .403, pskeep .427 (750), mfoff .424, r_bd1 (v6.05) .414; ret
+  counts (counts_retfix / retold): played plans hardly change with psFix (se1 dodge 25 -> 76 the exception). Team check tm1
+  (`tmAssign`, `tmSpread`; counters 'tm <role>', 'fm <role>', 'sp <goal>'; `look/dbg/mob.py` measures the mob: loose ball we close
+  on it 66% v drefsante 59%, bunched 33% v 25%) -0.001 +- 0.020 on v6.05 - retest on v6.06. Open: retest tm1 and fsOn on v6.06.
 - v6.05 (30 Nov): bd1 in brain x (`bdMin` 0.5, `bdTurn` 0.2; `bdef` in blockOK). Retests on v6.03 (`nn/look/dbg/retest_v603.sh`,
   pairs with `k_mfnohb` = v6.03 ldx off, 1,500 games, .404): r_bd1 +0.010 +- 0.012 (1,500), r_bo2 -0.019, r_sm10 -0.061 (worse),
   r_ldx1 -0.009 (750 each). Open: v6.03 is -0.020 +- 0.012 v both-off-no-fix (k_nohbfs .424) - mfoff / fsdry being run to 1,500

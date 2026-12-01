@@ -2,6 +2,11 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.06 (1 Dec 2026)
+- Computer coach: its turn planner no longer lets moves it considered and then put off use up what it may do that turn, and it
+  now always makes the same choice in the same position (two more remembered results that went stale are fixed). Its run down
+  the far side of the pitch is off for now.
+
 ## v6.05 (30 Nov 2026)
 - Computer coach: blocks a little more readily while you have the ball (it was more cautious on defence than strong coaches).
 
