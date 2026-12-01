@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.07 (1 Dec 2026)
+- No change in play. Brain x experiments kept, switched off (both tested worse v drefsante on v6.06, see NOTES):
+  `lbx` (a loose ball: once `lbEnough` of ours are within 2 of it, the rest go up the pitch; two outlet squares in the loose-ball
+  formation), -0.037 +- 0.016 over 750; and `tmAssign` 2 (the same formation jobs as before, who does which chosen together; a
+  player with nothing useful to do set aside), -0.048 / -0.073. Counter 'sp ball out'. Also the assist-plan thresholds were swept
+  on v6.06 (caGain, dpGain, bpGain halved and doubled): the current values are best.
+
 ## v6.06 (1 Dec 2026)
 - **Computer coach (brain x): the turn planner's tries start from the same state** (`psFix`, `planSnap` / `planRestore`). `choose()`
   asks `choose0()` several times per decision (tplan sets a risky plan aside and asks again; lane1 too), and every ask left marks

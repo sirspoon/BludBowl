@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.06</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.07</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -31273,6 +31273,16 @@ ol.ci-steps li::marker { content: none; }
                     }
                     return { pt: c, kind: 'hunt' };
                 }
+                // (brain x: lbx) the loose ball: once lbEnough of ours are within 2 of it, the rest find space up the pitch for when we
+                // have it, as for their carrier above (the owner, 30 Nov: everyone runs the same way - at a loose ball 66% of our movers
+                // closed on it v drefsante's 59%, 33% of ours ended bunched v 25%; nn/look/dbg/mob.py)
+                if (state.ball.x >= 0 && AIX.x(me) && AIX.p(me, 'lbx', 0) > 0) {
+                    const b = { x: state.ball.x, y: state.ball.y };
+                    if (cheb(p, b) > 2 && huntersNear(b, me, p.id) >= AIX.p(me, 'lbEnough', 3)) {
+                        const o = outletSquares(me).sort((a, c2) => cheb(p, a) - cheb(p, c2))[0];
+                        if (o) return { pt: o, kind: 'ball', lbx: true };
+                    }
+                }
                 if (state.ball.x >= 0) return { pt: { x: state.ball.x, y: state.ball.y }, kind: 'ball' };
                 if (state.kickoff && state.kickoff.landing && state.kickoff.landing.x >= 0) return { pt: state.kickoff.landing, kind: 'ball' };   // Charge!: run at where the kick will come down
                 return null;
@@ -31464,6 +31474,8 @@ ol.ci-steps li::marker { content: none; }
                     // a full-width screen between the ball and our end zone, in case they pick it up
                     const sx = Math.max(0, Math.min(CFG.cols - 1, b.x - 3 * fwd));
                     SCREEN_ROWS.slice().sort((a, c2) => Math.abs(a - b.y) - Math.abs(c2 - b.y)).forEach(y => add(sx, y, 'screen'));
+                    // (brain x: lbx) and space up the pitch, for a hand-off or pass once one of ours has it
+                    if (AIX.x(me) && AIX.p(me, 'lbx', 0) > 0) outletSquares(me).slice(0, 2).forEach(o => add(o.x, o.y, 'outlet'));
                 }
                 return T;
             }
@@ -31594,9 +31606,12 @@ ol.ci-steps li::marker { content: none; }
                     if ((used.get(t.role) || 0) >= CAPS[t.role]) continue;
                     used.set(t.role, (used.get(t.role) || 0) + 1); open.push(t);
                 }
-                const P = movers.filter(p => !taken.has(p.id));
+                let P = movers.filter(p => !taken.has(p.id));
                 if (!open.length || !P.length) return null;
-                const W = AIX.p(me, 'tmPrio', 2), K = open.length;
+                // (tmAssign 2) the same jobs the one-at-a-time way fills - the first squares in priority order, one per free player - and only
+                // who does which is chosen together (tmAssign 1's priority-for-distance trade sent half as many to mark their carrier)
+                if (AIX.p(me, 'tmAssign', 0) >= 2) open.splice(Math.min(open.length, P.length));
+                const W = AIX.p(me, 'tmAssign', 0) >= 2 ? 0 : AIX.p(me, 'tmPrio', 2), K = open.length;
                 // columns: the open squares, plus one 'nothing' column per player (worth 0) when there are more players than squares
                 const cols = K + Math.max(0, P.length - K);
                 const C = P.map(p => { const mk = !!(c && c.team !== me && cheb(p, c) <= 1), row = []; for (let j = 0; j < cols; j++) row.push(j < K ? tmCost(p, open[j], mk) - W * (K - j) : 0); return row; });
@@ -31610,8 +31625,10 @@ ol.ci-steps li::marker { content: none; }
                         AIX.count(me, 'tm ' + t.role);
                         return { pid: p.id, kind: 'move', pick };
                     }
+                    tried.add(p.id);   // (as the one-at-a-time way: nothing useful for him now - set aside, and the formation goes on)
                 }
-                return null;
+                // all of them set aside: the one-at-a-time way for whatever squares are left
+                return pairs.length ? undefined : null;
             }
             // tmSpread: a left-over player's square - where he adds most to the team's spread, near enough the ball to matter
             function tmSpreadPick(moves, p) {
@@ -34326,7 +34343,7 @@ ol.ci-steps li::marker { content: none; }
                         if (m || p.isDown) { AIX.count(me, 'tm spread'); return { pid: p.id, kind: 'move', pick: (ms, q) => tmSpreadPick(ms, q) || (q.isDown ? supportPick(ms, q) : null) }; }
                     }
                     const m = supportPick(movesFor(p), p);
-                    if (m || p.isDown) { AIX.count(me, 'sp ' + ((supportGoal(p, me) || {}).kind || '-')); return { pid: p.id, kind: 'move', pick: supportPick }; }
+                    if (m || p.isDown) { const sg = supportGoal(p, me) || {}; AIX.count(me, 'sp ' + (sg.kind || '-') + (sg.lbx ? ' out' : '')); return { pid: p.id, kind: 'move', pick: supportPick }; }
                     tried.add(p.id);
                 }
                 // (blk1) everyone else has moved: a player still next to an opponent blocks if it's a good trade - strong FUMBBL
