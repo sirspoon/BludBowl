@@ -410,6 +410,13 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 1 Dec, after v6.06 (not released): loose-ball mob fix `lbx` (once `lbEnough` 3 of ours are within 2 of a loose ball the rest go
+  to outlet squares; 2 outlets in the loose-ball formation) -0.037 +- 0.016 over 750 and the mob measure unchanged (closing on the
+  ball 64% -> 63%, bunched 32% -> 33%; it fired 22 times in 750 games - the bunch is ballguards + picker + its protection, on
+  purpose). Team check `tmAssign` 2 (same jobs, who does which chosen together) -0.048 / -0.073 (with set-aside) - all tm variants
+  worse on v6.06; code kept, off. Assist-plan sweep on v6.06 (750 each v k_pskeep, whose first 750 were a lucky .427 - its 1,500
+  .417): caGain 0.02 .415, 0.08 .419; dpGain 0.02 .382, 0.08 .399; bpGain 0.015 .387, 0.06 .404 - the current 0.04 / 0.04 / 0.03
+  are best; no change. Far-side runner on v6.06 -0.025 +- 0.011 (stays off).
 - v6.06 (1 Dec): turn planner `psFix` + `psKeep` (choose -> planSnap / planRestore, choose1 = the old choose body), `sw4Memo` /
   `supCtx` keys, `fsOn` 0, `AI.debugX.mem` / `choosePure`, 'ret' counters, test `ai-repeat.js`. Runs (nn/look/dbg, 1,500 paired
   unless said): ps1 (psFix, no psKeep, fs off) .396, psfs (fs on) .403, pskeep .427 (750), mfoff .424, r_bd1 (v6.05) .414; ret
