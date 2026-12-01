@@ -410,6 +410,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.09 (1 Dec, no change in play): look-ahead machinery - `teamV` (calibrated end-of-turn score), `ro1` play-outs (`rollFrom`,
+  `rollTurn`), `roBlitz` level v drefsante (-0.014 +- 0.016, x6ro). Calibration script scratch vcal.js (40 AI v AI matches) - redo it
+  v drefsante (the bridge would need to log turn ends and outcomes). Bridge 'turn' decisions take ~80-105 ms; a play-out ~1 s.
+  Next: calibrate v drefsante; use play-outs for which Blitz target / the order of blocks (chains).
 - v6.08 (1 Dec, no change in play): the attack study and options (see CHANGELOG-FULL), audit counters, `AIX.outer` fix, bridge
   error file, tests escape-handoff / blitz-open / chain-block. Scripts: nn/look/dbg/off_leaks.py, off_dodge.py, first_turn.py.
   Baselines: k_pskeep (v6.06, 1,500, .417; its first 750 .427) and k_x6base (v6.06 again, first 750, .397) - judge 750-game tests with

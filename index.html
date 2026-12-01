@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.08</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.09</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -33520,8 +33520,114 @@ ol.ci-steps li::marker { content: none; }
             }
             // ('ret <counter>': the plans actually returned - played - as against every ask's counters, so the fixed and old planners compare)
             const stUp = (a, b) => Object.keys(b || {}).filter(k => (b[k] || 0) > ((a || {})[k] || 0) && !k.startsWith('ret '));
+            // ---- (brain x: tv1) the team's position at the end of our turn, as numbers the AI already works out: whose ball; their chance
+            // of scoring in their next turn (dpThreat), the chance our carrier still has it at our next turn (1 - spRisk), our chance of
+            // scoring in our next turn (dpThreat seen from their side). The owner (1 Dec): plan ahead across the team - first check these
+            // say what then happens (window.VLOG, AI v AI), then compare key choices by them
+            function teamVParts(me) {
+                const them = other(me), c = state.ball.carrierId ? getPlayerById(state.ball.carrierId) : null, o = { ball: 'loose', thr: 0, keep: 0, ours: 0 };
+                if (c && onPitch(c) && !c.isDown) {
+                    if (c.team === them) { o.ball = 'theirs'; o.thr = dpThreat(me, c).T; }
+                    else { o.ball = 'ours'; o.keep = 1 - spRisk(me, c, c.x, c.y); o.ours = dpThreat(them, c).T; }
+                }
+                o.up = state.players.filter(q => q.team === me && onPitch(q) && !q.isDown && !q.isStunned).length - state.players.filter(q => q.team === them && onPitch(q) && !q.isDown && !q.isStunned).length;
+                return o;
+            }
+            // ---- (brain x: ro1) playing out the rest of our turn (the owner, 1 Dec: plan ahead across the team) ----
+            // A copy of the turn: the board and the AI's planning state saved, the rest of our turn played with choose() itself - each
+            // roll the likely way, its failure (the turn over there and then) booked as a branch scored on the spot - the end scored with
+            // teamV, then everything put back. First use (roBlitz): about to Blitz, the turn played out with the Blitz now and with the
+            // best other action now (the Blitz still to come); the better one goes first.
+            let inRoll = false;
+            // the end-of-turn score: our chance of scoring next minus theirs. teamVParts' numbers order positions well but are far off as chances
+            // (737 turn ends, brain x v brain x, 1 Dec: their 'scoring chance' 0.22 / 0.41 / 0.90 came true 0.02 / 0.17 / 0.69; ours 0.43 / 0.62
+            // / 0.91 came 0.03 / 0.20 / 0.32 - drefsante gets its turn first; the ball 'kept' 0.08 / 0.41 / 0.80 was still ours 0.86 / 0.86 /
+            // 1.00), so each goes through its curve first
+            const tvCurve = (x, pts) => { for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return pts[pts.length - 1][1]; };
+            const TV_THR = [[0, 0], [0.3, 0.02], [0.5, 0.15], [0.9, 0.69], [1, 0.8]], TV_OURS = [[0, 0], [0.5, 0.05], [0.65, 0.2], [0.9, 0.32], [1, 0.4]];
+            function teamV(me) {
+                const v = teamVParts(me), up = AIX.p(me, 'roUp', 0.01) * v.up;
+                if (v.ball === 'theirs') return -AIX.p(me, 'roThr', 1) * tvCurve(v.thr, TV_THR) + up;
+                if (v.ball === 'ours') { const lost = 1 - (AIX.p(me, 'roKeep0', 0.8) + (1 - AIX.p(me, 'roKeep0', 0.8)) * v.keep);
+                    return AIX.p(me, 'roOurs', 1) * tvCurve(v.ours, TV_OURS) * (1 - lost) - lost * AIX.p(me, 'roLost', 0.3) + up; }
+                return up;
+            }
+            function boardSnap() {
+                return { P: state.players.map(q => [q, q.x, q.y, q.isDown, q.isStunned, q.hasActed, q.remainingMA, q.rushes, (q.usedSkills || []).slice(), q.actionTaken, q.hasBlocked]),
+                    ball: Object.assign({}, state.ball), f: [state.blitzUsed, state.passUsed, state.handoffUsed, state.foulUsed, state.aiStalling, state.ttmUsed, state.secureUsed],
+                    ai: planSnap(), tried: new Set(tried) };
+            }
+            function boardRestore(z) {
+                z.P.forEach(([q, x, y, d, st, a, ma, ru, us, at, hb]) => { q.x = x; q.y = y; q.isDown = d; q.isStunned = st; q.hasActed = a; q.remainingMA = ma; q.rushes = ru; q.usedSkills = us.slice(); q.actionTaken = at; q.hasBlocked = hb; });
+                state.ball = Object.assign({}, z.ball);
+                [state.blitzUsed, state.passUsed, state.handoffUsed, state.foulUsed, state.aiStalling, state.ttmUsed, state.secureUsed] = z.f;
+                planRestore(z.ai, true); tried = new Set(z.tried);
+                moveMemo = new Map(); laneCache = null; reachMemo = null; sw4Memo = null; supCtx = null; bpMemo = null;
+            }
+            // one action on the copy: { q: the chance it works, ok(): the board if it does, fail(): the board if it doesn't } (null: can't play it)
+            function rollAct(pl, p) {
+                const loseBall = q => { if (state.ball.carrierId === q.id) { state.ball = { x: q.x, y: q.y, carrierId: null }; } };
+                const t = pl.target != null ? getPlayerById(pl.target) : null, r = pl.receiver != null ? getPlayerById(pl.receiver) : null;
+                const pickM = () => { try { return pl.pick ? pl.pick(movesFor(p), p) : null; } catch (e) { return null; } };
+                const goTo = m => { if (p.isDown) { p.isDown = false; } if (m) { p.x = m.x; p.y = m.y; if (!state.ball.carrierId && state.ball.x === m.x && state.ball.y === m.y) state.ball = { x: -1, y: -1, carrierId: p.id }; } p.remainingMA = 0; };
+                const k = pl.kind;
+                if (k === 'move' || k === 'pickup' || k === 'secure') {
+                    const m = (pl.stay ? null : pickM());
+                    if (!m && !p.isDown) return { q: 1, ok() {}, fail() {} };
+                    const q = m ? pPlan(p, m, true) / 100 : 1;
+                    return { q, ok() { goTo(m); }, fail() { if (m) { p.x = m.x; p.y = m.y; } p.isDown = true; loseBall(p); } };
+                }
+                if ((k === 'block' || k === 'blitz') && t) {
+                    const m = k === 'blitz' && cheb(p, t) !== 1 ? pickM() : null;
+                    if (k === 'blitz' && cheb(p, t) !== 1 && !m) return null;
+                    const fx = m ? m.x : p.x, fy = m ? m.y : p.y;
+                    blitzCtx = k === 'blitz'; let e = null; try { e = blockEval(p, t, fx, fy); } finally { blitzCtx = false; }
+                    const qm = m ? pPlan(p, m, true) / 100 : 1;
+                    return { q: qm * (1 - e.pTurn), ok() { if (m) goTo(m); if (k === 'blitz') state.blitzUsed = true; if (e.pDown >= 0.5) { t.isDown = true; loseBall(t); } },
+                        fail() { if (m) { p.x = m.x; p.y = m.y; } p.isDown = true; loseBall(p); if (k === 'blitz') state.blitzUsed = true; } };
+                }
+                if ((k === 'handoff' || k === 'pass') && r) {
+                    const m = pl.stay ? null : pickM(), fx = m ? m.x : p.x, fy = m ? m.y : p.y;
+                    const qm = m ? pPlan(p, m, true) / 100 : 1;
+                    const qc = k === 'handoff' ? catchProb(r) : passOdds(p, fx, fy, r);
+                    return { q: qm * qc, ok() { if (m) goTo(m); state.ball = { x: -1, y: -1, carrierId: r.id }; if (k === 'handoff') state.handoffUsed = true; else state.passUsed = true; },
+                        fail() { if (m) { p.x = m.x; p.y = m.y; } state.ball = { x: r.x, y: r.y, carrierId: null }; } };
+                }
+                if (k === 'foul') return { q: 1, ok() { state.foulUsed = true; }, fail() {} };
+                return null;
+            }
+            // the rest of our turn from here, played with choose(): the expected end-of-turn score
+            function rollTurn(me, maxSteps) {
+                let w = 1, acc = 0;
+                for (let i = 0; i < maxSteps; i++) {
+                    let pl = null; try { pl = choose(); } catch (e) { break; }
+                    if (!pl || pl.pid == null) break;
+                    const p = getPlayerById(pl.pid); if (!p || p.hasActed) break;
+                    const r = rollAct(pl, p); if (!r) break;
+                    if (r.q < 1) { const z = boardSnap(); try { r.fail(); acc += w * (1 - r.q) * teamV(me); } finally { boardRestore(z); } w *= r.q; }
+                    r.ok(); p.hasActed = true; moveMemo = new Map();
+                    if (w < 0.05) break;
+                }
+                return acc + w * teamV(me);
+            }
+            // play a first action, then the rest of the turn; the board put back after
+            function rollFrom(me, pl) {
+                const z = boardSnap(), keepLog = window.VLOG, keepSt = AIX.st.map(o => Object.assign({}, o));
+                inRoll = true; window.VLOG = null;
+                try {
+                    const p = getPlayerById(pl.pid); const r = p && rollAct(pl, p); if (!r) return null;
+                    let acc = 0, w = 1;
+                    if (r.q < 1) { const z2 = boardSnap(); try { r.fail(); acc += (1 - r.q) * teamV(me); } finally { boardRestore(z2); } w = r.q; }
+                    r.ok(); p.hasActed = true; moveMemo = new Map();
+                    return acc + w * rollTurn(me, AIX.p(me, 'roSteps', 10));
+                } catch (e) { console.error('ro1', e); return null; }
+                finally { inRoll = false; window.VLOG = keepLog; boardRestore(z); AIX.st = keepSt; }
+            }
+            let vlogKey = '';
             function choose() {
                 const me = state.activeTeam;
+                // (tv1) the first decision of each of our turns: whose ball, the score (what happened in their turn, for VLOG)
+                if (window.VLOG) { const k = state.half + ':' + me + ':' + state.turn[me]; if (k !== vlogKey) { vlogKey = k; try { const c0 = state.ball.carrierId ? getPlayerById(state.ball.carrierId) : null; window.VLOG.push({ start: 1, team: me, half: state.half, turn: state.turn[me], score: [state.score[0], state.score[1]], ball: c0 && onPitch(c0) && !c0.isDown ? (c0.team === me ? 'ours' : 'theirs') : 'loose' }); } catch (e) {} } }
                 if (!(AIX.x(me) && AIX.p(me, 'psFix', 1) > 0)) {
                     if (!AIX.x(me)) return choose1(me, choose0);
                     const ask0 = () => { const s0 = Object.assign({}, AIX.st[me]); const r = choose0(); if (r) r.psKeys = stUp(s0, AIX.st[me]); return r; };
@@ -33538,12 +33644,27 @@ ol.ci-steps li::marker { content: none; }
                 const fin = out && out.psAfter ? out.psAfter : last;
                 planRestore(fin); fin.add0.forEach(id => tried.add(id));
                 outer.forEach(([t, k]) => { AIX.st[t][k] = (AIX.st[t][k] || 0) + 1; });
+                if (!out && window.VLOG) { try { const v = teamVParts(me); window.VLOG.push(Object.assign(v, { team: me, half: state.half, turn: state.turn[me], score: [state.score[0], state.score[1]] })); } catch (e) { console.error('tv1', e); } }
                 // (v6.08 audit) the turn ends: our standing players who haven't acted - set aside (tried) or not - and whether they could have moved
-                if (!out) state.players.forEach(q => { if (q.team !== me || !onPitch(q) || q.hasActed || q.isStunned) return;
+                if (!out && !inRoll) state.players.forEach(q => { if (q.team !== me || !onPitch(q) || q.hasActed || q.isStunned) return;
                     const mv = !q.isDown && movesFor(q).some(m => m.prob >= 100 && (m.x !== q.x || m.y !== q.y));
                     let bk = ''; if (!q.isDown && !state.charge) { let best = null; adjacentTargets(q).forEach(d => { const e = blockEval(q, d); if (!best || e.pDown - e.pTurn > best.pDown - best.pTurn) best = e; });
                         if (best) bk = best.chooser === me && best.n >= 2 ? ' | 2+ dice ours' : best.n === 1 ? ' | 1 die' : ' | theirs to pick'; }
                     AIX.count(me, 'end unused ' + (q.isDown ? 'down' : tried.has(q.id) ? 'set aside' : 'not set aside') + (mv ? ' (could move)' : '') + (tzFor(q.x, q.y, me) > 0 ? ' marked' : '') + bk); });
+                // (brain x: ro1, roBlitz) about to Blitz: played out with the Blitz now and with the best other action now (the Blitz kept)
+                if (out && out.kind === 'blitz' && !inRoll && AIX.p(me, 'roBlitz', 0) > 0 && !state.blitzUsed) {
+                    try {
+                        const vA = rollFrom(me, out);
+                        const z = boardSnap(); let alt = null;
+                        inRoll = true; const keepLog = window.VLOG; window.VLOG = null;
+                        try { state.blitzUsed = true; alt = choose(); } finally { inRoll = false; window.VLOG = keepLog; boardRestore(z); }
+                        if (alt && alt.pid != null && alt.kind !== 'blitz') {
+                            const vB = rollFrom(me, alt);
+                            if (vA != null && vB != null && vB > vA + AIX.p(me, 'roMargin', 0.02)) { AIX.count(me, 'ro later'); out = alt; }
+                            else AIX.count(me, 'ro now');
+                        }
+                    } catch (e) { console.error('roBlitz', e); }
+                }
                 if (out) { const ks = stUp(base.st[me], AIX.st[me]); ks.forEach(k => AIX.count(me, 'ret ' + k)); out.src = ks.join('+') || '-'; const op = out.pid != null ? getPlayerById(out.pid) : null; out.wasDown = !!(op && op.isDown); delete out.psAfter; }
                 return out;
             }

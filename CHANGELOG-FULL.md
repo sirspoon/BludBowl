@@ -2,6 +2,17 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.09 (1 Dec 2026)
+- No change in play. Brain x look-ahead (the owner: plan ahead across the team), switched off:
+  - `teamVParts` / `teamV`: the end-of-turn score - their chance of scoring next turn (dpThreat), our carrier keeping the ball (spRisk),
+    our chance of scoring next turn (dpThreat from their side) - each through a calibration curve (737 turn ends, brain x v brain x:
+    the raw numbers order positions well but are far off as chances, e.g. their 0.41 came true 0.17, ours 0.91 came 0.32).
+    `window.VLOG` logs them at each turn start and end.
+  - `ro1`: the rest of our turn played out on a copy (`boardSnap` / `boardRestore`, `rollAct`, `rollTurn`, `rollFrom`): the AI's own
+    choices, each roll the likely way, its failure booked as a branch scored on the spot. `roBlitz`: about to Blitz, the turn played out
+    with the Blitz now and with the best other action now; the better one first. v drefsante: -0.014 +- 0.016 over 750 (level); it moved
+    the Blitz later in ~13% of Blitz decisions.
+
 ## v6.08 (1 Dec 2026)
 - No change in play. The attack study (300 games of v6.06 v drefsante: with the ball we dodge 0.45 times a turn v 0.18, lose it in our
   own turn 14% v 7%, turn over in the receiving drive's first turn 27% v 16%; our Blitzes with the ball fail with 7.3 players still to

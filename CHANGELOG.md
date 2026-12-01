@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.09 (1 Dec 2026)
+- No change in play: the computer coach can now play out the rest of its turn in its head (switched off while it's tested).
+
 ## v6.08 (1 Dec 2026)
 - No change in play: more computer-coach experiments kept in the game, switched off, and new checks on how it plans its turn.
 
