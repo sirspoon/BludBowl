@@ -410,6 +410,14 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.08 (1 Dec, no change in play): the attack study and options (see CHANGELOG-FULL), audit counters, `AIX.outer` fix, bridge
+  error file, tests escape-handoff / blitz-open / chain-block. Scripts: nn/look/dbg/off_leaks.py, off_dodge.py, first_turn.py.
+  Baselines: k_pskeep (v6.06, 1,500, .417; its first 750 .427) and k_x6base (v6.06 again, first 750, .397) - judge 750-game tests with
+  `--pair k_pskeep k_x6base`. Noise: identical builds differ by up to 0.03 over 750. Results v both (750 unless said): bf85 +0.006
+  (1,500), ca_hi +0.007, ca_lo +0.004, x6eh -0.010, ch1 -0.012, cbz0 -0.016, tp8 -0.021, x6hold2 -0.030, bzOpen 1 -0.049, look60 /
+  obl / obl12 / dp_lo / bp_lo -0.03 to -0.05. Old run names reused by mistake (eh1, esc1 existed): check `ls look/dbg/k_<name>.txt` first.
+  Next idea (the owner, 1 Dec): plan ahead across the team - an end-of-turn position value, then play-outs of the rest of the turn for
+  key decisions (the Blitz first).
 - 1 Dec, after v6.06 (not released): loose-ball mob fix `lbx` (once `lbEnough` 3 of ours are within 2 of a loose ball the rest go
   to outlet squares; 2 outlets in the loose-ball formation) -0.037 +- 0.016 over 750 and the mob measure unchanged (closing on the
   ball 64% -> 63%, bunched 32% -> 33%; it fired 22 times in 750 games - the bunch is ballguards + picker + its protection, on

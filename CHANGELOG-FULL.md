@@ -2,6 +2,23 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.08 (1 Dec 2026)
+- No change in play. The attack study (300 games of v6.06 v drefsante: with the ball we dodge 0.45 times a turn v 0.18, lose it in our
+  own turn 14% v 7%, turn over in the receiving drive's first turn 27% v 16%; our Blitzes with the ball fail with 7.3 players still to
+  act v 5.3) led to these brain x options, all tested worse or level v drefsante and kept off: `bpBaseFail` (the carrier's own move
+  charged like a dodge for a fall; 0.85: +0.006 over 1,500, 1.2 worse), `cbzOn` 0 (no Blitz with the ball, worse), `obl` / `oblTurn`
+  (holding the ball, Blitzes and riskier blocks wait for the dice-free moves: worse), `ehOn` (a marked carrier's escape hand-off),
+  `ehHold` (the receiver of a lined-up hand-off waits for the carrier; switch-play steps exempt: worse), `bzOpen` (a Blitz valued by
+  the team-mates it frees and the carrier lane it opens: worse - freeing a player is worth less than hitting a threat), `ch1` (a block
+  that frees a team-mate to Blitz the player marking our carrier, and the marked Blitzer keeps the Blitz for that: level, rare).
+  Also `dpLook` / `bpLook` 60 and `tplanTries` 8 (a deeper look): worse.
+- Fixed: counters counted by the turn planner itself between its asks were wiped by the asks' put-backs (`AIX.outer`).
+- Audit tools: 'pick null' counters (a plan whose square is gone when it's carried out - none found but players standing up), 'end
+  unused' (our players left unused at a turn's end, and the block they had), `out.src` (which plan a move came from), the bridge's
+  caught errors written beside its counters (<file>.err; none in the drefsante games), `AI.debugX.bePlan`. New set-up tests
+  `escape-handoff.js`, `blitz-open.js`, `chain-block.js`.
+- Two runs of the same v6.06 on the same 750 seeds scored .427 and .397: tests are now judged against both.
+
 ## v6.07 (1 Dec 2026)
 - No change in play. Brain x experiments kept, switched off (both tested worse v drefsante on v6.06, see NOTES):
   `lbx` (a loose ball: once `lbEnough` of ours are within 2 of it, the rest go up the pitch; two outlet squares in the loose-ball

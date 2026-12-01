@@ -8,6 +8,9 @@ if anything failed.
 | --- | --- | --- |
 | `node tools/ui-tests/team-builder.js` | Team Builder tabs (in the sticky summary box), hiring, Star Players on Hire players and the roster, roster rows, styled menus, landscape layout, desktop and phone | ~30s |
 | `node tools/ui-tests/formation-slots.js` | The saved-formations panel at set-up: a small tab under the set-up box at the top, opens on a tap into a row of mini pitches, rolls up from its arrow or after a slot is used (saving and setting up from a slot), phone portrait / landscape and desktop | ~40s |
+| `node tools/ui-tests/escape-handoff.js` | Our carrier marked by two, a free Catcher beside him: with `ehHold` the turn ends with the ball handed to the Catcher (not dodged out) | ~1 min |
+| `node tools/ui-tests/blitz-open.js` | With `bzOpen` the early Blitz goes for the lone player marking one of ours (knocking him down frees ours) | ~1 min |
+| `node tools/ui-tests/chain-block.js` | The chain (`ch1`): a block on our Blitzer's only marker comes first, keeping the Blitz for the player marking our carrier | ~2 min |
 | `node tools/ui-tests/ai-repeat.js` | Brain x asked three times at each of ~25 decision points from the same position gives the same answer (the planner and its stores keep nothing over from asks it didn't play); on a mismatch, what in its memory differed | ~3 min |
 | `node tools/ui-tests/last-ditch.js` | Brain x's last-ditch defence: their carrier can walk in and only two of ours can reach him - an assist for a 2-dice Blitz, or a player next to him (Rushing); off with `ldxOn` 0 and with four of ours in reach | ~60s |
 | `node tools/ui-tests/drive-camera.js` | After a touchdown: the set-up with nobody selected (no buttons left from the scorer) and the view on the line of scrimmage; the kick-off view following the kick, then back to the line | ~60s |

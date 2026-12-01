@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.08 (1 Dec 2026)
+- No change in play: more computer-coach experiments kept in the game, switched off, and new checks on how it plans its turn.
+
 ## v6.07 (1 Dec 2026)
 - No change in play: two computer-coach experiments kept in the game, switched off (they tested worse).
 

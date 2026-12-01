@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.07</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.08</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -30131,7 +30131,7 @@ ol.ci-steps li::marker { content: none; }
             X: { tpN: 1, tpRoute: 0, dpN: 3, bpN: 4, caAt: 1, caGain: 0.04, caN: 3, bpProg: 0.1, bpEdge: 0.15, cbN: 4, btOn: 1, beAt: 1, cbThreat: 0.4, bpDodge: 1, bpBlk: 1, imW: 0, imBall: 1, imMin: 1, imDef: 0, fwD: 2, kkOn: 1, losHit: 1, sp1: 1, spW: 2, thDeep: 1, pupKick: 1, lr1: 1, gsOn: 1, csOn: 1, seOn: 1, seMark: 0, abOn: 1, abMove: 1, pupLeg: 1, pupMove: 80, passMove: 80, pkMin: 45, cbzOn: 1, ajbOn: 1, ho3: 1, lbOn: 1, ho4Clr: 1, deepN: 2, deepSafe: 99, deepNoBlock: 0, sw5: 1, hbOn: 0, hbEarly: 0, hbTurn: 0.2, fsOn: 0, fsGo: 10, fsReachC: 1, fsCatch: 0, fsPast: 2, ldxOn: 1, bdMin: 0.5, bdTurn: 0.2 },   // (v6.06: fsOn 0, psFix / psKeep - see choose; v6.05: bdMin / bdTurn, brain x's Block bars on defence - bd1; v6.03: hbOn / hbEarly 0 - the helper Blitz off, see CHANGELOG-FULL; v6.02: ldxOn, the last-ditch defence when their carrier can walk in and few of ours can reach him - see ldxEmergency) (v5.90: fsOn, a quick runner down the far side of the pitch past their players there, within 10 squares of scoring and in reach of our carrier's hand-off or pass next turn - see fs1 in choose0) (v5.89: hbEarly, the helper Blitz asked before the other early Blitzes (ajb1, cs1, se1); hbTurn 0.2, a one-die Blitz by a Blitzer with Block allowed) (v5.88: hbOn, with their carrier 13+ squares out and unmarked, a Blitz on a team-mate next to him and the follow-up into that square, to mark him - see hbPlan) (v5.87: sw5, the mid-drive hand-off with team-mates stepping in round the receiver's landing first, and passes only to a safer square or a scorer next turn, see switchPlay / sw4Best) (v5.86: ho3, a team re-roll counted on a two-throw chain, last turn only (chainBar left off); lbOn, the long ball that sets up next turn's touchdown, see longBall; ho4Clr, a block or Blitz first on a player whose tackle zone is in the chain's way, see ho4Clear; deepN 2 + deepSafe 99 + deepNoBlock 0, two receivers sent up the pitch whatever the danger, Blitzers too) (v5.85: cbzOn, the marked carrier's Blitz on a player next to him, 2 dice only (cbzDice), an assist stepped in first (cbzAst); ajbOn, a marked player needed elsewhere Blitzes his way free - see ajbPlan) (v5.84: ab1/ab2 abOn + abMove, the Blitzer's move after his block, see afterBlitz; pupLeg + pupMove 80 and passMove 80, a nearer throwing square, a Rush allowed; pkMin 45, the least odds for a pick-up) (v5.83: se1 seOn 1 + seMark 0, off the sideline when pinned, see sePlan) (v5.82: cs1 csOn 1, into the crowd, see csPlan) (v5.78: gs1 gsOn 1, the sideline gang-up, see gsPlan) (v5.73: lr1, the last turns, see lastRunPlan) (v5.70: th1 thDeep 1 + pupKick 1, see thDeep) (v5.50: sp2 sp1 1 + spW 2, see spRisk) (v5.49: kk1 kkOn 1, see kickPick; lh1 losHit 1, see losHit) (v5.48: fwD 2, see formationTargets; im1 imW 0, see imTimes) (v5.47: bpBlk 1, see bpEnd) (v5.46: bpDodge 1, see bpEnd) (v5.45: cbThreat 0.4, see cbMovePlan) (v5.44: bt1 + be1, the targeted Blitz mid-turn, see btWorth) (v5.42: cb1 cbN 4, see cbDone) (v5.40: bpEdge 0.15, see bpEnd) (v5.38: bpProg 0.1, see bpEnd) (v5.37 ca1: assists first, then the hit on their carrier, see caPlan) (the plan: v5.23 tp1 in attack, see turnPlan; v5.24 dp1 in defence, see dpThreat; v5.25 bp1 protecting the ball, see bpEnd)
             x(t) { const P = this.P(t); return !!(P && (P.brain === 'x' || P.brain === 'dref')); },
             // counts of how often an experiment acted, per team (tests read AIX.st: e.g. brain x's cd1 moves)
-            st: [{}, {}], count(t, k) { if (t === 0 || t === 1) this.st[t][k] = (this.st[t][k] || 0) + 1; } };
+            st: [{}, {}], count(t, k) { if (t === 0 || t === 1) { this.st[t][k] = (this.st[t][k] || 0) + 1; if (this.outer && !this.inAsk) this.outer.push([t, k]); } }, outer: null, inAsk: false };
         const AI = (function () {
             const on = { 0: false, 1: false };
             try { const s = JSON.parse(localStorage.getItem('bb-ai') || '{}'); on[0] = !!s[0]; on[1] = !!s[1]; } catch (e) {}
@@ -30827,7 +30827,15 @@ ol.ci-steps li::marker { content: none; }
                     let res = null;
                     try {
                         const ez = endX(me), reachG = q => ref - Math.min(toGo(q.x, me), ...(!q.hasActed && !q.isDown ? movesFor(q).filter(m => m.prob >= 100 && !m.isRush && m.x !== ez).map(m => toGo(m.x, me)) : [99]));
-                        const gC = reachG(c), minG = AIX.p(me, 'sw4Gain', 3);
+                        // (brain x: eh1) our carrier marked: a hand-off just to get the ball out of trouble - to a team-mate clearly likelier to
+                        // keep it (ehSafer) - counts without the 3-square gain; the carrier's own best dodge is in what it has to beat (the owner,
+                        // 1 Dec: when a dodge or Blitz is risky for the carrier, is a hand-off to a better-placed neighbour considered? - it wasn't)
+                        const ehM = AIX.p(me, 'ehOn', 0) > 0 && tzFor(c.x, c.y, me) > 0;
+                        const gC = reachG(c), minG = ehM ? AIX.p(me, 'ehGain', 0) : AIX.p(me, 'sw4Gain', 3);
+                        const S0f = () => { const z = sw4Best(me, c, ref, new Set([c.id])); if (!z || !ehM) return z;
+                            const lam4 = AIX.p(me, 'sw2Sq', 0.06); let dv = -1;
+                            movesFor(c).forEach(m => { if (m.prob >= 100 || m.prob < 40 || m.x === ez) return; const v = pPlan(c, m, true) / 100 * (1 - spRisk(me, c, m.x, m.y)) * (1 + lam4 * (ref - toGo(m.x, me))); if (v > dv) dv = v; });
+                            return dv > z.v ? Object.assign({}, z, { v: dv }) : z; };
                         let S = null;
                         receivers.forEach(r => {
                             if (r.x === ez) return;
@@ -30841,13 +30849,13 @@ ol.ci-steps li::marker { content: none; }
                                 opts.forEach(([kind, p]) => {
                                     const pc = kind === 'handoff' ? (rr ? 1 - Math.pow(1 - p, 2) * 0.9 : p) : Math.min(1, p + AIX.p(me, 'sw2PassAdj', 0.03));
                                     if (pc < AIX.p(me, kind === 'handoff' ? 'sw4HoMin' : 'sw4PaMin', kind === 'handoff' ? 0.8 : 0.65)) return;
-                                    if (!S) S = sw4Best(me, c, ref, new Set([c.id]));
+                                    if (!S) S = S0f();
                                     if (!A) A = sw4Best(me, r, ref, new Set([c.id, r.id]));
                                     if (!A || !S || A.g - S.g < minG) return;
                                     const next = toGo(A.x, me) <= (r.ma || 6) + 2;
-                                    if (!(A.keep >= S.keep + AIX.p(me, 'sw4Safer', 0) || (next && A.keep >= AIX.p(me, 'sw4ScoreKeep', 0.5)))) return;
+                                    if (!(A.keep >= S.keep + (ehM ? AIX.p(me, 'ehSafer', 0.1) : AIX.p(me, 'sw4Safer', 0)) || (next && A.keep >= AIX.p(me, 'sw4ScoreKeep', 0.5)))) return;
                                     const ev = pc * A.v - S.v;
-                                    if (ev > AIX.p(me, 'sw4Ev', 0.03) && (!res || ev > res.ev)) res = { ev, kind, r, s, sw4: true, land: { x: A.x, y: A.y }, sup: A.sup, next };
+                                    if (ev > AIX.p(me, 'sw4Ev', 0.03) && (!res || ev > res.ev)) res = { ev, kind, r, s, sw4: true, land: { x: A.x, y: A.y }, sup: A.sup, next, eh: ehM && reachG(r) - gC < AIX.p(me, 'sw4Gain', 3) };
                                 });
                             });
                         });
@@ -32012,7 +32020,7 @@ ol.ci-steps li::marker { content: none; }
                 if (base.x === endX(me)) return (bpMemo = { x: base.x, y: base.y, m: m0 });
                 // (tried, not kept - v5.45 NOTES: bpAlone, a cost for finishing with nobody of ours next to him and 2+ of theirs able to get at
                 // him: lone exposed runs 0.26 -> 0.16 a game, but 750 games v drefsante .374 v .409 - he held back and we scored less)
-                const prog = AIX.p(me, 'bpProg', 0.025), edgeW = AIX.p(me, 'bpEdge', 0), val = o => -bpRisk(me, c, o.x, o.y) + (go0 - toGo(o.x, me)) * prog - (1 - o.prob / 100) * 0.5 - (edgeW ? edgeRisk(o.x, o.y, me, c.id) * edgeW : 0);   // (bpEdge: the sideline, where a push alone loses the ball)
+                const prog = AIX.p(me, 'bpProg', 0.025), edgeW = AIX.p(me, 'bpEdge', 0), val = o => -bpRisk(me, c, o.x, o.y) + (go0 - toGo(o.x, me)) * prog - (1 - o.prob / 100) * AIX.p(me, 'bpBaseFail', 0.5) - (edgeW ? edgeRisk(o.x, o.y, me, c.id) * edgeW : 0);   // (bpEdge: the sideline, where a push alone loses the ball)
                 let best = base, bv = val(base) + AIX.p(me, 'bpMargin', 0.05);
                 [stay, ...ms.filter(o => o.prob >= 100 && !o.isRush && o.x !== endX(me) && toGo(o.x, me) <= go0 + AIX.p(me, 'bpGive', 4))]
                     .sort((a, b) => toGo(a.x, me) - toGo(b.x, me)).slice(0, AIX.p(me, 'bpLook', 30)).forEach(o => { if (o === base) return; const v = val(o); if (v > bv) { bv = v; best = o; } });
@@ -32518,11 +32526,33 @@ ol.ci-steps li::marker { content: none; }
                 const bm = best.m, base = blitzOn(best.p, best.d.id);
                 return { pid: best.p.id, kind: 'blitz', target: best.d.id, pick: (ms, q) => ms.find(x => x.x === bm.x && x.y === bm.y) || base.pick(ms, q) };
             }
+            // (brain x: bzOpen) what a Blitz opens for the players still to act: knocking the target down (the Blitzer moved to where he blocks
+            // from), how many of our team-mates still to act are no longer marked - free to move without a dodge - and how much further our
+            // carrier, still to move, can get at lanePr odds (carrierReach). The owner (1 Dec): when a Blitz is likely to open space, is that
+            // weighed when the others' moves are decided? - it was only guessed at (bz5: +1 if the target marks one of ours, +1.5 in the
+            // carrier's path)
+            function bzOpenGain(me, p, m, d) {
+                const bc = state.ball.carrierId ? getPlayerById(state.ball.carrierId) : null;
+                const pid = p ? p.id : -1;
+                const cOurs = bc && bc.team === me && onPitch(bc) && !bc.hasActed && bc.id !== pid ? bc : null;
+                const rest = state.players.filter(q => q.team === me && q.id !== pid && onPitch(q) && !q.hasActed && !q.isDown && !q.isStunned && !q.isDistracted);
+                const freeN = () => rest.filter(q => tzFor(q.x, q.y, me) === 0).length;
+                const f0 = freeN(), r0 = cOurs ? carrierReach(cOurs) : 0;
+                const ox = p ? p.x : 0, oy = p ? p.y : 0, od = p ? p.isDown : false, dd = d.isDown;
+                let f1 = f0, r1 = r0;
+                if (p) { p.x = m.x; p.y = m.y; p.isDown = false; } d.isDown = true;
+                try { f1 = freeN(); r1 = cOurs ? carrierReach(cOurs) : 0; } finally { if (p) { p.x = ox; p.y = oy; p.isDown = od; } d.isDown = dd; }
+                return AIX.p(me, 'bzoFree', 1) * Math.max(0, f1 - f0) + AIX.p(me, 'bzoLane', 0.4) * Math.max(0, r0 - r1);
+            }
             function bePlan(me, act, c) {
                 if (state.blitzUsed || state.charge) return null;
                 if (c && c.team !== me && onPitch(c) && carrierBlitz(me, act, c)) return null;   // (the Blitz is for their carrier)
                 const ourC = c && c.team === me && onPitch(c) ? c : null, minP = AIX.p(me, 'beProb', 100), lim = AIX.p(me, 'bzTurn', 0.12), extra = bzExtra(me), cands = [];
                 const bt = AIX.p(me, 'btOn', 0) ? btWorth(me) : null;   // (brain x: bt1) only at the owner's targets, worth more
+                // (brain x: bzOpen) what knocking each of theirs down opens for ours still to act (players freed, the carrier's lane): a target in
+                // its own right, and worth that much more
+                const bzo = AIX.x(me) && AIX.p(me, 'bzOpen', 0) > 0 ? new Map() : null;
+                if (bzo) state.players.forEach(d => { if (d.team !== me && onPitch(d) && !d.isDown && !d.isStunned) { const g = bzOpenGain(me, null, null, d); if (g > 0) bzo.set(d.id, g); } });
                 let keep = null;
                 if (!c && state.ball.x >= 0) { const pk = lbPicker(me, act); if (pk && pk.pr >= 50) keep = pk.p.id; }
                 act.forEach(p => {
@@ -32535,9 +32565,9 @@ ol.ci-steps li::marker { content: none; }
                             if (d.team === me || !onPitch(d) || d.isDown || Math.max(Math.abs(m.x - d.x), Math.abs(m.y - d.y)) !== 1) return;
                             blitzCtx = true; const e = blockEval(p, d, m.x, m.y); blitzCtx = false;
                             if (e.chooser !== me || e.n < 2 || e.pTurn > lim) return;
-                            const pr = mp / 100 * (left >= 1 ? 1 : 5 / 6), w = bt ? bt(d) : 0;
-                            if (bt && w <= 0) return;
-                            cands.push({ p, d, m, e, pr, s: pr * (e.ev + e.pDown * extra(p, d)) - (1 - pr) * 8 - e.pTurn * 6 + (d.st >= 4 ? 0.5 : 0) + AIX.p(me, 'btW', 2) * w * pr * e.pDown });
+                            const pr = mp / 100 * (left >= 1 ? 1 : 5 / 6), w = bt ? bt(d) : 0, go = bzo ? (bzo.get(d.id) || 0) : 0;
+                            if (bt && w <= 0 && go <= 0) return;
+                            cands.push({ p, d, m, e, pr, s: pr * (e.ev + e.pDown * extra(p, d)) - (1 - pr) * 8 - e.pTurn * 6 + (d.st >= 4 ? 0.5 : 0) + AIX.p(me, 'btW', 2) * w * pr * e.pDown + (go ? AIX.p(me, 'bzOpen', 0) * go * pr * e.pDown : 0) });
                         });
                     });
                 });
@@ -32558,7 +32588,7 @@ ol.ci-steps li::marker { content: none; }
                         d.isDown = true;
                         try { dn = blocksAhead(me, skip, d.id); } finally { d.isDown = false; }
                     } finally { p.x = ox; p.y = oy; p.isDown = od; }
-                    const t = o.s + w * o.pr * (e.pDown * dn + (1 - e.pDown) * up - A0);
+                    let t = o.s + w * o.pr * (e.pDown * dn + (1 - e.pDown) * up - A0);
                     if (!best || t > best.t) best = { p, d, m, t };
                 }
                 if (!best || best.t < AIX.p(me, 'beMin', 1.5)) return null;
@@ -32818,6 +32848,7 @@ ol.ci-steps li::marker { content: none; }
             function cbzPlan(me, act, carrier) {
                 if (!(AIX.x(me) && AIX.p(me, 'cbzOn', 0) > 0) || state.blitzUsed || state.charge || !carrier || carrier.team !== me || !onPitch(carrier) || carrier.isDown || carrier.hasActed || tzFor(carrier.x, carrier.y, me) === 0 || !act.includes(carrier)) return null;
                 if (movesFor(carrier).some(m => m.prob >= AIX.p(me, 'cbzDodge', 90) && tzFor(m.x, m.y, me) === 0)) return null;
+                if (AIX.p(me, 'ehOn', 0) > 0) { let sw = null; try { sw = switchPlay(carrier, me); } catch (e) {} if (sw && sw.sw4) return null; }   // (brain x: eh1) a safer hand-off first
                 const here = tzFor(carrier.x, carrier.y, me);
                 // (the risk to beat: his best way out without the Blitz - the move to a free square most likely to work)
                 let escape = 0; movesFor(carrier).forEach(m => { if (tzFor(m.x, m.y, me) === 0) escape = Math.max(escape, pPlan(carrier, m, true)); });
@@ -32868,6 +32899,10 @@ ol.ci-steps li::marker { content: none; }
                     if (p.isDown || (carrier && carrier.id === p.id) || p.remainingMA < AIX.p(me, 'ajbMA', 3) || tzFor(p.x, p.y, me) === 0 || hasSk(p, 'Ball & Chain')) return;
                     adjacentTargets(p).forEach(d => {
                         if (d.isStunned || hasSk(d, 'Stand Firm')) return;
+                        // (brain x: ch1) our carrier marked: a team-mate can block d as well (2+ dice ours, little risk) - keep the Blitz for the
+                        // carrier's marker (the chain: the block frees him, he Blitzes, the carrier goes on); a set-up test, 1 Dec
+                        if (AIX.p(me, 'chOn', 0) > 0 && carrier && carrier.team === me && onPitch(carrier) && tzFor(carrier.x, carrier.y, me) > 0 && cheb(d, carrier) !== 1
+                            && act.some(q => q.id !== p.id && q.id !== carrier.id && !q.isDown && cheb(q, d) === 1 && (() => { const e = blockEval(q, d); return e.chooser === me && e.n >= 2 && e.pTurn <= AIX.p(me, 'ajbTurn', 0.12); })())) return;
                         const f = ajbFree(p, d);
                         if (f.e.chooser !== me || f.e.n < dice || f.e.pTurn > AIX.p(me, 'ajbTurn', 0.12) || f.pFree < AIX.p(me, 'ajbFreeMin', 0.5)) return;
                         // the board after a knock-down: the defender lying in a push square (or off the pitch), ours where he's free
@@ -33497,11 +33532,19 @@ ol.ci-steps li::marker { content: none; }
                 const base = planSnap();
                 let last = base;
                 // (the players an ask sets aside for good - nothing useful to do - stay aside only if its plan is the one returned)
-                const ask = () => { const t0 = new Set(tried); planRestore(base); const r = choose0(); const add0 = [...tried].filter(id => !t0.has(id)); add0.forEach(id => tried.delete(id)); last = planSnap(); last.add0 = add0; if (r) r.psAfter = last; return r; };
-                const out = choose1(me, ask);
+                AIX.outer = [];   // (counters counted by the planner itself, between its asks: kept through the asks' put-backs)
+                const ask = () => { const t0 = new Set(tried); planRestore(base); AIX.inAsk = true; let r = null; try { r = choose0(); } finally { AIX.inAsk = false; } const add0 = [...tried].filter(id => !t0.has(id)); add0.forEach(id => tried.delete(id)); last = planSnap(); last.add0 = add0; if (r) r.psAfter = last; return r; };
+                let out = null; try { out = choose1(me, ask); } finally { var outer = AIX.outer || []; AIX.outer = null; }
                 const fin = out && out.psAfter ? out.psAfter : last;
                 planRestore(fin); fin.add0.forEach(id => tried.add(id));
-                if (out) { stUp(base.st[me], AIX.st[me]).forEach(k => AIX.count(me, 'ret ' + k)); delete out.psAfter; }
+                outer.forEach(([t, k]) => { AIX.st[t][k] = (AIX.st[t][k] || 0) + 1; });
+                // (v6.08 audit) the turn ends: our standing players who haven't acted - set aside (tried) or not - and whether they could have moved
+                if (!out) state.players.forEach(q => { if (q.team !== me || !onPitch(q) || q.hasActed || q.isStunned) return;
+                    const mv = !q.isDown && movesFor(q).some(m => m.prob >= 100 && (m.x !== q.x || m.y !== q.y));
+                    let bk = ''; if (!q.isDown && !state.charge) { let best = null; adjacentTargets(q).forEach(d => { const e = blockEval(q, d); if (!best || e.pDown - e.pTurn > best.pDown - best.pTurn) best = e; });
+                        if (best) bk = best.chooser === me && best.n >= 2 ? ' | 2+ dice ours' : best.n === 1 ? ' | 1 die' : ' | theirs to pick'; }
+                    AIX.count(me, 'end unused ' + (q.isDown ? 'down' : tried.has(q.id) ? 'set aside' : 'not set aside') + (mv ? ' (could move)' : '') + (tzFor(q.x, q.y, me) > 0 ? ' marked' : '') + bk); });
+                if (out) { const ks = stUp(base.st[me], AIX.st[me]); ks.forEach(k => AIX.count(me, 'ret ' + k)); out.src = ks.join('+') || '-'; const op = out.pid != null ? getPlayerById(out.pid) : null; out.wasDown = !!(op && op.isDown); delete out.psAfter; }
                 return out;
             }
             function choose1(me, choose0) {
@@ -33525,7 +33568,35 @@ ol.ci-steps li::marker { content: none; }
                     try { for (let i = 0; i < 4 && first && cutsLane(me, first); i++) { tried.add(first.pid); added.push(first.pid); moveMemo = new Map(); first = choose0(); } }
                     finally { added.forEach(id => tried.delete(id)); moveMemo = new Map(); }
                 }
-                if (!first || first.pid == null || !AIX.on(me, 'tplan') || state.turn[me] >= TURNS || planRisk(first) !== 'risky' || first.pus || first.chain || first.ldx) return first;   // (ho2: a chain goes now - it needs its other two players unused)
+                // (brain x: obl) holding the ball, a Blitz - and a block with a oblTurn+ chance of us going down - waits too, till the dice-free
+                // moves (the cage, the screen) are made: with the ball, our Blitzes failed with 7.3 players still to act (drefsante's 5.3) and
+                // cost 683 actions in 300 games to its 121 (nn/look/dbg, study_v606) - the carrier left with nothing round him
+                const riskOf = pl => {
+                    const r = planRisk(pl);
+                    if (r !== 'block' || !(AIX.x(me) && AIX.p(me, 'obl', 0) > 0) || !pl || pl.pid == null) return r;
+                    const bc = state.ball.carrierId ? getPlayerById(state.ball.carrierId) : null;
+                    if (!bc || bc.team !== me || !onPitch(bc)) return r;
+                    if (pl.kind === 'blitz') return 'risky';
+                    const p = getPlayerById(pl.pid), d = pl.target != null ? getPlayerById(pl.target) : null;
+                    if (!p || !d) return r;
+                    let e = null; try { e = blockEval(p, d); } catch (x) { return r; }
+                    return e && e.pTurn >= AIX.p(me, 'oblTurn', 0.05) ? 'risky' : r;
+                };
+                // (brain x: ehHold) our carrier, still to act, has a hand-off lined up (switchPlay): its receiver isn't sent off elsewhere first
+                // (a set-up test, 1 Dec: a free Catcher next to the marked carrier was moved away by another plan, and the carrier dodged)
+                if (AIX.x(me) && AIX.p(me, 'ehHold', 0) > 0 && first && first.pid != null && !first.sw4 && (first.kind === 'move' || first.kind === 'blitz')) {
+                    const bc = state.ball.carrierId ? getPlayerById(state.ball.carrierId) : null;
+                    if (bc && bc.team === me && onPitch(bc) && !bc.hasActed && first.pid !== bc.id) {
+                        let sw = null; try { sw = switchPlay(bc, me); } catch (e) {}
+                        if (sw && sw.kind === 'handoff' && sw.r && sw.r.id === first.pid) {
+                            const added = [];
+                            try { for (let i = 0; i < 3 && first && first.pid === sw.r.id; i++) { tried.add(first.pid); added.push(first.pid); first = choose0(); } }
+                            finally { added.forEach(id => tried.delete(id)); }
+                            AIX.count(me, 'eh hold');
+                        }
+                    }
+                }
+                if (!first || first.pid == null || !AIX.on(me, 'tplan') || state.turn[me] >= TURNS || riskOf(first) !== 'risky' || first.pus || first.chain || first.ldx) return first;   // (ho2: a chain goes now - it needs its other two players unused)
                 const stall = state.aiStalling, carrier = state.ball.carrierId ? getPlayerById(state.ball.carrierId) : null;
                 const ourC = carrier && carrier.team === me && onPitch(carrier) ? carrier : null;
                 // a risky move by our carrier (or a hand-off, a pass): the cage round where it stands now would be wasted - those wait
@@ -33537,7 +33608,7 @@ ol.ci-steps li::marker { content: none; }
                     for (let i = 0; i < AIX.p(me, 'tplanTries', 4) && !alt; i++) {
                         const c = choose0();
                         if (!c || c.pid == null) break;
-                        const r = planRisk(c);
+                        const r = riskOf(c);
                         let ok = r !== 'risky';
                         // (tdf1) a risky run in to score waits only for moves with no dice: a block first could end the turn (a skull,
                         // both down) before the carrier moves - in the scoring turns strong FUMBBL coaches converted, the AI's carrier
@@ -33769,6 +33840,31 @@ ol.ci-steps li::marker { content: none; }
                 const ourC = carrier && carrier.team === me && act.includes(carrier) && onPitch(carrier) && !state.charge ? carrier : null;
                 laneCache = null;
                 const markersOf = c => c ? state.players.filter(q => q.team === them && onPitch(q) && !q.isDown && !q.isStunned && !q.isDistracted && cheb(q, c) === 1) : [];
+                // (brain x: ch1) a chain (the owner, 1 Dec): this block frees a team-mate (d was his only marker), who can then Blitz a player
+                // marking our carrier (as 5b does: 80%+ to get there), so the carrier moves on unmarked or further - the block is worth the
+                // odds of the whole chain times what it opens for the carrier. On a trial board: d down; then that marker down too
+                const chainBonus = (p, d, e) => {
+                    if (!(AIX.x(me) && AIX.p(me, 'chOn', 0) > 0) || state.blitzUsed || !ourC || tzFor(ourC.x, ourC.y, me) === 0) return 0;
+                    const markers = state.players.filter(q => q.team === them && onPitch(q) && !q.isDown && !q.isStunned && !q.isDistracted && q.id !== d.id && cheb(q, ourC) === 1);
+                    const freed = act.filter(q => q.id !== p.id && q.id !== ourC.id && !q.isDown && !q.isStunned && cheb(q, d) === 1 && tzFor(q.x, q.y, me) === 1);
+                    if (!markers.length || !freed.length) return 0;
+                    let best = 0; const dd = d.isDown; d.isDown = true;
+                    try {
+                        const r0 = carrierReach(ourC);
+                        freed.forEach(F => markers.forEach(M => movesFor(F).forEach(m => {
+                            if (cheb(m, M) !== 1 || (m.x === ourC.x && m.y === ourC.y)) return;
+                            const left = F.remainingMA - m.path.length, pr = m.prob / 100 * (left >= 1 ? 1 : 5 / 6);
+                            if (pr < 0.8) return;
+                            blitzCtx = true; let eb = null; try { eb = blockEval(F, M, m.x, m.y); } finally { blitzCtx = false; }
+                            if (!eb || eb.pTurn > 0.2) return;
+                            const md = M.isDown; M.isDown = true; let r1 = r0, freeC = false;
+                            try { r1 = carrierReach(ourC); freeC = tzFor(ourC.x, ourC.y, me) === 0; } finally { M.isDown = md; }
+                            const g = pr * eb.pDown * (AIX.p(me, 'chLane', 0.4) * Math.max(0, r0 - r1) + (freeC ? AIX.p(me, 'chFree', 1) : 0));
+                            if (g > best) best = g;
+                        })));
+                    } finally { d.isDown = dd; }
+                    return e.pDown * best;
+                };
                 const blockOK = (p, d, e) => {
                     const isCarrier = state.ball.carrierId === d.id;
                     const gain = ourC && p.id !== ourC.id ? laneGain(ourC, d) : 0;
@@ -33784,7 +33880,8 @@ ol.ci-steps li::marker { content: none; }
                     const v = e.ev + laneValue(e, gain + freesC) + (AIX.p(me, 'tgW', 0) > 0 && deepThreat(d) ? AIX.p(me, 'tgW', 0) * e.pDown : 0)   // (brain x: tg1)
                         + (tpHits.has(d.id) ? AIX.p(me, 'tpW', 1.5) * e.pDown : 0)   // (brain x: tp1)
                         + (dpHits.get(d.id) || 0) * AIX.p(me, 'dpW', 6) * e.pDown;   // (brain x: dp1)
-                    return { ok: e.pTurn <= limit && v >= (isCarrier ? 1 : bdef ? AIX.p(me, 'bdMin', AIX.p(me, 'blkMin', 1.5)) : AIX.p(me, 'blkMin', 1.5)), v, gain };
+                    const ch = AIX.x(me) && AIX.p(me, 'chOn', 0) > 0 ? chainBonus(p, d, e) : 0, vc = v + AIX.p(me, 'chOn', 0) * ch;   // (brain x: ch1)
+                    return { ok: e.pTurn <= limit && vc >= (isCarrier ? 1 : bdef ? AIX.p(me, 'bdMin', AIX.p(me, 'blkMin', 1.5)) : AIX.p(me, 'blkMin', 1.5)), v: vc, gain, ch };
                 };
                 // block candidates
                 const blocks = [];
@@ -33792,7 +33889,7 @@ ol.ci-steps li::marker { content: none; }
                     if (state.charge) return;
                     adjacentTargets(p).forEach(d => {
                         const e = blockEval(p, d), k = blockOK(p, d, e);
-                        if (k.ok) blocks.push({ p, d, e, v: k.v });
+                        if (k.ok) blocks.push({ p, d, e, v: k.v, ch: k.ch });
                     });
                 });
                 blocks.sort((a, b) => (a.e.pTurn < 0.05) !== (b.e.pTurn < 0.05) ? (a.e.pTurn < 0.05 ? -1 : 1) : (b.v - b.e.pTurn * 10) - (a.v - a.e.pTurn * 10));
@@ -33811,7 +33908,7 @@ ol.ci-steps li::marker { content: none; }
                     });
                     blocks.sort((a, b) => (a.e.pTurn < 0.05) !== (b.e.pTurn < 0.05) ? (a.e.pTurn < 0.05 ? -1 : 1) : b.seq - a.seq);
                 }
-                const blockPlan = b => ({ pid: b.p.id, kind: 'block', target: b.d.id });
+                const blockPlan = b => { if (b.ch > 0.05) AIX.count(me, 'ch1 block'); return { pid: b.p.id, kind: 'block', target: b.d.id }; };
 
                 // babysit a Really Stupid player before he goes: a team-mate next to him (not Really Stupid) adds 2 to his roll
                 if (AIX.on(me, 'babysit')) { const bs = babysitPlan(me, act, carrier); if (bs) return bs; }
@@ -34231,7 +34328,7 @@ ol.ci-steps li::marker { content: none; }
                         if (sw.sw3) AIX.count(me, 'sw3 ' + sw.kind);
                         if (sw.sw4) {
                             const key = state.half + ':' + state.turn[me];
-                            AIX.count(me, 'sw4 ' + sw.kind + (sw.next ? ' next' : '') + ' sup' + sw.sup.length);
+                            AIX.count(me, 'sw4 ' + sw.kind + (sw.next ? ' next' : '') + ' sup' + sw.sup.length + (sw.eh ? ' eh' : ''));
                             sw4Plan = { key, c: carrier.id, kind: sw.kind, r: sw.r.id, s: { x: sw.s.x, y: sw.s.y }, land: sw.land, sup: sw.sup.slice() };
                             const pl = sw4Step(me, carrier);
                             if (pl) return pl;
@@ -34835,7 +34932,8 @@ ol.ci-steps li::marker { content: none; }
                     if (plan.kind === 'foul' && t && cheb(p, t) === 1) { doFoul(p); return; }
                     if ((plan.kind === 'pass' || plan.kind === 'handoff') && plan.stay) { doThrow(p); return; }
                     const m = feedPick(state.moves, p, herdPick(state.moves, p, plan.pick(state.moves, p)));
-                    if (!m) { if (plan.kind === 'pass' || plan.kind === 'handoff') doThrow(p); else endAction(p); return; }
+                    if (!m) { if (plan.kind !== 'pass' && plan.kind !== 'handoff' && !p.isDown) AIX.count(p.team, plan.wasDown ? 'pick null (stood up) ' + plan.kind : 'pick null ' + plan.kind + ' ' + (plan.src || '?') + (plan.pick(movesFor(p), p) ? ' (movesFor has it)' : ''));   // (v6.08 audit)
+                        if (plan.kind === 'pass' || plan.kind === 'handoff') doThrow(p); else endAction(p); return; }
                     cameraFocus([p, m, plan.target != null ? getPlayerById(plan.target) : null, plan.receiver != null ? getPlayerById(plan.receiver) : null], 380);
                     plan.step = 2;
                     act(() => startPath(p, m.path));
@@ -35831,6 +35929,8 @@ ol.ci-steps li::marker { content: none; }
                     const adj = q => q && Math.max(Math.abs(q.x - p.x), Math.abs(q.y - p.y)) === 1;
                     const already = (pl.kind === 'blitz' || pl.kind === 'foul') && adj(t) || ((pl.kind === 'handoff' || pl.kind === 'pass') && pl.stay);
                     if (!already && pl.pick) { try { const m = pl.pick(movesFor(p), p); if (m && m.path) route = m.path.map(s => ({ x: s.x, y: s.y })); } catch (e) { console.error('bridge pick', e); } }
+                    // (v6.08 audit) a plan whose square is gone by now: the player would be spent for nothing (BotBowl starts and ends his action)
+                    if (!already && pl.pick && !route.length && (pl.kind === 'move' || pl.kind === 'blitz') && !p.isDown) AIX.count(state.activeTeam, 'pick null ' + pl.kind);
                     // (pus1) picked up on the way to the throw: the route carries on to where the hand-off or pass is made from, as runPlan's leg2
                     // does in the game (before 19 Nov BotBowl threw from the ball's square)
                     if (pl.leg2 && route.length) {
@@ -36233,6 +36333,7 @@ ol.ci-steps li::marker { content: none; }
                 debugX: { choose: () => { moveMemo = new Map(); return choose(); },
                     // (v6.06) a decision asked without keeping anything it changed (the planner's state put back after): two such asks
                     // from the same position must agree (tools/ui-tests/ai-repeat.js)
+                    bePlan: () => { moveMemo = new Map(); const me = state.activeTeam, c = state.ball.carrierId && getPlayerById(state.ball.carrierId); const pl = bePlan(me, avail(me), c || null); return pl && { pid: pl.pid, target: pl.target }; },
                     choosePure: () => { const z = planSnap(), t = new Set(tried), st = state.aiStalling; moveMemo = new Map(); try { return choose(); } finally { planRestore(z, true); tried = t; state.aiStalling = st; } },
                     // (v6.06) the AI's memory between decisions, for tools/ui-tests/ai-repeat.js: what changes between two asks is a leak
                     mem: () => { const j = v => { try { return JSON.stringify(v, (k, x) => x instanceof Map ? [...x] : x instanceof Set ? [...x] : (x && typeof x === 'object' && x.id != null && x.team != null && x.ma != null ? 'P' + x.id : x)); } catch (e) { return '?'; } };

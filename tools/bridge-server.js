@@ -9,7 +9,7 @@ const TIMING = !!process.env.BRIDGE_TIMING, TIMES = { load: 0, op: 0, out: 0, n:
 const { openGame } = require('./headless-match');
 
 (async () => {
-  const { window: w } = await openGame({ simtest: false });   // (the normal clock: test mode's runs flat out even when idle)
+  const { window: w, errors } = await openGame({ simtest: false });   // (the normal clock: test mode's runs flat out even when idle)
   // a Human v Human match, with nobody playing it: only there to give the AI its teams and a game to put positions into
   w.eval(`AI.set(0, false); AI.set(1, false); window.launchMatch('human', 'human', { replaceOk: true });`);
   // BRIDGE_AIP='{"deepN":0}': tuning values for the AI on both sides (window.AIP), e.g. to test a feature off (nn/evaluate.py --aip)
@@ -64,6 +64,8 @@ const { openGame } = require('./headless-match');
   const report = () => { if (!TIMING || !TIMES.n) return; process.stderr.write(`bridge timing: ${TIMES.n} questions; load ${(TIMES.load / TIMES.n).toFixed(1)} ms, answer ${(TIMES.op / TIMES.n).toFixed(1)} ms, send back ${(TIMES.out / TIMES.n).toFixed(1)} ms each; by kind: ` +
     Object.entries(TIMES.by).map(([k, v]) => `${k} ${v[0]} x ${(v[1] / v[0]).toFixed(1)} ms (${Math.round(v[2] / v[0] / 1024)} KB in)`).join(', ') + '\n'); };
   // (BRIDGE_COUNTS=file: on closing, append the AI's own counters - brain x's AIX.count tallies, per team - to that file as one JSON line)
-  const counts = () => { const f = process.env.BRIDGE_COUNTS; if (!f) return; try { require('fs').appendFileSync(f, w.eval('JSON.stringify(AIX.st)') + '\n'); } catch (e) { process.stderr.write('bridge counts: ' + e.message + '\n'); } };
+  // (and, beside it in <file>.err, the page's console errors - the AI's caught exceptions, which nothing printed - tallied by their start)
+  const counts = () => { const f = process.env.BRIDGE_COUNTS; if (!f) return; try { require('fs').appendFileSync(f, w.eval('JSON.stringify(AIX.st)') + '\n');
+    if (errors && errors.length) { const t = {}; errors.forEach(e => { const k = String(e).slice(0, 90); t[k] = (t[k] || 0) + 1; }); require('fs').appendFileSync(f + '.err', JSON.stringify(t) + '\n'); } } catch (e) { process.stderr.write('bridge counts: ' + e.message + '\n'); } };
   rl.on('close', () => { report(); counts(); process.exit(0); }); process.stdin.on('end', () => { report(); counts(); process.exit(0); });
 })();
