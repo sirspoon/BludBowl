@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.13</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.14</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -33564,6 +33564,7 @@ ol.ci-steps li::marker { content: none; }
             function boardSnap() {
                 return { rem: roRem.slice(), P: state.players.map(q => [q, q.x, q.y, q.isDown, q.isStunned, q.hasActed, q.remainingMA, q.rushes, (q.usedSkills || []).slice(), q.actionTaken, q.hasBlocked]),
                     ball: Object.assign({}, state.ball), f: [state.blitzUsed, state.passUsed, state.handoffUsed, state.foulUsed, state.aiStalling, state.ttmUsed, state.secureUsed],
+                    active: state.activeTeam, turn: [state.turn[0], state.turn[1]],
                     ai: planSnap(), tried: new Set(tried) };
             }
             function boardRestore(z) {
@@ -33571,6 +33572,7 @@ ol.ci-steps li::marker { content: none; }
                 z.P.forEach(([q, x, y, d, st, a, ma, ru, us, at, hb]) => { q.x = x; q.y = y; q.isDown = d; q.isStunned = st; q.hasActed = a; q.remainingMA = ma; q.rushes = ru; q.usedSkills = us.slice(); q.actionTaken = at; q.hasBlocked = hb; });
                 state.ball = Object.assign({}, z.ball);
                 [state.blitzUsed, state.passUsed, state.handoffUsed, state.foulUsed, state.aiStalling, state.ttmUsed, state.secureUsed] = z.f;
+                if (z.active != null) state.activeTeam = z.active; if (z.turn) { state.turn[0] = z.turn[0]; state.turn[1] = z.turn[1]; }
                 planRestore(z.ai, true); tried = new Set(z.tried);
                 moveMemo = new Map(); laneCache = null; reachMemo = null; sw4Memo = null; supCtx = null; bpMemo = null;
             }
@@ -33630,7 +33632,7 @@ ol.ci-steps li::marker { content: none; }
             function rollFailV(me, r) { if (!(r.fail.q > 0)) return 0; const z = boardSnap(); try { r.fail.apply(); return teamV(me); } finally { boardRestore(z); } }
             // the rest of our turn from here, played with choose(): the expected end-of-turn score. Each action's failure branch is scored at once;
             // the play goes on down its likeliest other outcome, weighted by all of them
-            function rollTurn(me, maxSteps) {
+            function rollTurn(me, maxSteps, open) {
                 let w = 1, acc = 0;
                 for (let i = 0; i < maxSteps; i++) {
                     let pl = null; try { pl = choose(); } catch (e) { break; }
@@ -33642,8 +33644,44 @@ ol.ci-steps li::marker { content: none; }
                     top.apply(); p.hasActed = true; moveMemo = new Map();
                     w *= okQ;
                     if (w < 0.05) break;
+                    if (state.ball.carrierId) { const bc = getPlayerById(state.ball.carrierId); if (bc && bc.x === endX(bc.team)) break; }   // (a touchdown ends the turn)
                 }
+                if (open) return { acc, w };
                 return acc + w * teamV(me);
+            }
+            // (brain x: ro2ply) their turn after ours, played by our AI for them (the owner, 2 Dec: play out drefsante's turn too): fresh actions
+            // for their players, the same outcomes as ours; scored at its end from our side - they scored (-1), our chance of scoring in the
+            // turn we then have (dpThreat, raw: no turn in between now, x ro2Ours), their threat for the turn after (half), the players
+            function rollTheirs(me) {
+                const them = other(me);
+                const ourC = () => { const c = state.ball.carrierId ? getPlayerById(state.ball.carrierId) : null; return c && onPitch(c) && !c.isDown ? c : null; };
+                const scored = () => { const c = ourC(); return c && c.team === them && c.x === endX(them); };
+                state.activeTeam = them; state.turn[them] = (state.turn[them] || 0) + 1;
+                state.blitzUsed = false; state.passUsed = false; state.handoffUsed = false; state.foulUsed = false; state.ttmUsed = false; state.secureUsed = false; state.aiStalling = false;
+                state.players.forEach(q => { if (q.team !== them || !onPitch(q)) return; if (q.isStunned) { q.isStunned = false; q.hasActed = true; return; } q.hasActed = false; q.remainingMA = q.ma; q.rushes = 2; q.usedSkills = []; q.actionTaken = null; q.hasBlocked = false; });
+                tried = new Set(); moveMemo = new Map();
+                let w = 1, acc = 0;
+                const endV = () => {
+                    const c = ourC(), up = AIX.p(me, 'roUp', 0.046) * (state.players.filter(q => q.team === me && onPitch(q) && !q.isDown && !q.isStunned).length - state.players.filter(q => q.team === them && onPitch(q) && !q.isDown && !q.isStunned).length)
+                        + AIX.p(me, 'roOn', 0.084) * (state.players.filter(q => q.team === me && onPitch(q)).length - state.players.filter(q => q.team === them && onPitch(q)).length + roRem[them] - roRem[me]);
+                    if (scored()) return -1 + up;
+                    if (c && c.team === me) return AIX.p(me, 'ro2Ours', 0.7) * dpThreat(them, c).T + up;
+                    if (c && c.team === them) return -0.5 * tvCurve(dpThreat(me, c).T, TV_THR) + up;
+                    return up;
+                };
+                for (let i = 0; i < AIX.p(me, 'ro2Steps', 11); i++) {
+                    if (scored()) break;
+                    let pl = null; try { pl = choose(); } catch (e) { break; }
+                    if (!pl || pl.pid == null) break;
+                    const p = getPlayerById(pl.pid); if (!p || p.hasActed || p.team !== them) break;
+                    const r = rollAct(pl, p); if (!r || !r.ok.length) break;
+                    if (r.fail.q > 0) { const z = boardSnap(); try { r.fail.apply(); acc += w * r.fail.q * endV(); } finally { boardRestore(z); } }
+                    const okQ = r.ok.reduce((a, o) => a + o.q, 0), top = r.ok.reduce((a, o) => (o.q > a.q ? o : a));
+                    top.apply(); p.hasActed = true; moveMemo = new Map();
+                    w *= okQ;
+                    if (w < 0.05) break;
+                }
+                return acc + w * endV();
             }
             // play a first action - every outcome of it, each followed by the rest of the turn - and put the board back after
             function rollFrom(me, pl) {
@@ -33655,7 +33693,9 @@ ol.ci-steps li::marker { content: none; }
                     const z1 = boardSnap();
                     r.ok.forEach(o => {
                         if (o.q < AIX.p(me, 'roMinQ', 0.04)) { acc += o.q * teamV(me); return; }   // (an unlikely outcome: the board as it stands)
-                        try { o.apply(); p.hasActed = true; moveMemo = new Map(); acc += o.q * rollTurn(me, AIX.p(me, 'roSteps', 10)); } finally { boardRestore(z1); }
+                        try { o.apply(); p.hasActed = true; moveMemo = new Map();
+                            if (AIX.p(me, 'ro2ply', 0) > 0) { const t = rollTurn(me, AIX.p(me, 'roSteps', 10), true); acc += o.q * (t.acc + t.w * rollTheirs(me)); }
+                            else acc += o.q * rollTurn(me, AIX.p(me, 'roSteps', 10)); } finally { boardRestore(z1); }
                     });
                     return acc;
                 } catch (e) { console.error('ro1', e); return null; }

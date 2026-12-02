@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.14 (2 Dec 2026)
+- No change in play. `ro2ply` (off; the owner: play out drefsante's turn too): after our turn, theirs played by our AI for them (`rollTheirs`:
+  fresh actions, the same outcomes, a carrier in our end zone a touchdown), scored at its end (they scored -1; our chance of scoring next,
+  `ro2Ours`; their next threat at half weight; the players). With `roTarget`, 250 games v drefsante: -0.030 +- 0.034 v both v6.06 runs, -0.038
+  v the one-turn version on the same seeds; it switched 49% of Blitz targets; games took ~160 s (5x). Their turn is our AI's guess at drefsante.
+
 ## v6.13 (2 Dec 2026)
 - No change in play. Sharper play-outs (`ro2`, off): a block's target not knocked down is pushed (`rollPush`: straight back if free, else a free
   diagonal; off the pitch: out of the drive, `roCrowd`), the attacker follows up when no more marked or to stay on their carrier; every outcome
