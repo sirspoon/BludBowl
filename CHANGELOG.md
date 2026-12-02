@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.10 (2 Dec 2026)
+- No change in play: the computer coach's look-ahead now judges positions by what really happens against a strong bot (still off).
+
 ## v6.09 (1 Dec 2026)
 - No change in play: the computer coach can now play out the rest of its turn in its head (switched off while it's tested).
 

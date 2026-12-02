@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.09</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.10</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -33544,11 +33544,13 @@ ol.ci-steps li::marker { content: none; }
             // / 0.91 came 0.03 / 0.20 / 0.32 - drefsante gets its turn first; the ball 'kept' 0.08 / 0.41 / 0.80 was still ours 0.86 / 0.86 /
             // 1.00), so each goes through its curve first
             const tvCurve = (x, pts) => { for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return pts[pts.length - 1][1]; };
-            const TV_THR = [[0, 0], [0.3, 0.02], [0.5, 0.15], [0.9, 0.69], [1, 0.8]], TV_OURS = [[0, 0], [0.5, 0.05], [0.65, 0.2], [0.9, 0.32], [1, 0.4]];
+            // (v drefsante, 2,701 turn ends, 300 games, nn/look/dbg/vcal_dref.py, 2 Dec: theirs 0.24 / 0.40 / 0.60 / 0.81 / 0.98 came true 0.03 / 0.15 /
+            // 0.22 / 0.47 / 0.91; ours 0.43 / 0.81 / 0.98 came 0.09 / 0.17 / 0.51; the ball 'kept' 0.07 / 0.42 / 0.79 was still ours 0.75 / 0.82 / 0.96)
+            const TV_THR = [[0, 0.02], [0.25, 0.03], [0.4, 0.15], [0.6, 0.22], [0.8, 0.47], [0.98, 0.91], [1, 0.92]], TV_OURS = [[0, 0], [0.15, 0], [0.25, 0.04], [0.6, 0.09], [0.8, 0.17], [0.98, 0.51], [1, 0.52]];
             function teamV(me) {
                 const v = teamVParts(me), up = AIX.p(me, 'roUp', 0.01) * v.up;
                 if (v.ball === 'theirs') return -AIX.p(me, 'roThr', 1) * tvCurve(v.thr, TV_THR) + up;
-                if (v.ball === 'ours') { const lost = 1 - (AIX.p(me, 'roKeep0', 0.8) + (1 - AIX.p(me, 'roKeep0', 0.8)) * v.keep);
+                if (v.ball === 'ours') { const lost = 1 - (AIX.p(me, 'roKeep0', 0.72) + AIX.p(me, 'roKeepK', 0.28) * v.keep);
                     return AIX.p(me, 'roOurs', 1) * tvCurve(v.ours, TV_OURS) * (1 - lost) - lost * AIX.p(me, 'roLost', 0.3) + up; }
                 return up;
             }
@@ -36017,6 +36019,7 @@ ol.ci-steps li::marker { content: none; }
                     lastMe = d.me != null ? d.me : state.activeTeam;
                     if (Array.isArray(d.score)) { state.score[0] = d.score[0] || 0; state.score[1] = d.score[1] || 0; }
                     state.turn = [d.turn ? d.turn[0] : 1, d.turn ? d.turn[1] : 1]; state.rr = [d.rr ? d.rr[0] : 0, d.rr ? d.rr[1] : 0];
+                    if (Array.isArray(d.score)) state.score = [d.score[0] || 0, d.score[1] || 0];   // (the score, when sent: VLOG's outcomes)
                     state.teamRRUsedThisTurn = !!d.rrUsed;
                     const u = d.used || {}; state.blitzUsed = !!u.blitz; state.passUsed = !!u.pass; state.handoffUsed = !!u.handoff; state.foulUsed = !!u.foul; state.ttmUsed = !!u.ttm;
                     const c = d.ball && d.ball.carrier != null ? P(d.ball.carrier) : null;

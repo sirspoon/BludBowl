@@ -185,10 +185,11 @@ class BludBowlBot(ProcBot):
         ball = {'carrier': carrier.player_id if carrier else None, 'x': bpos.x - 1 if bpos else None, 'y': bpos.y - 1 if bpos else None}
         teams = (game.state.home_team, game.state.away_team)
         sides = {t.team_id: self.side(game, t) for t in teams}   # (BotBowl's teams can't be dictionary keys themselves)
-        turn = [0, 0]; rr = [0, 0]
+        turn = [0, 0]; rr = [0, 0]; score = [0, 0]
         for t in teams:
             turn[sides[t.team_id]] = t.state.turn
             rr[sides[t.team_id]] = t.state.rerolls
+            score[sides[t.team_id]] = t.state.score   # (the score: BludBowl's end-of-turn numbers checked against what happened, BRIDGE_VLOG)
         mine = cur is not None and cur.team_id == me.team_id
         used = {'blitz': mine and not game.is_blitz_available(), 'pass': mine and not game.is_pass_available(),
                 'handoff': mine and not game.is_handoff_available(), 'foul': mine and not game.is_foul_available()}
@@ -202,7 +203,7 @@ class BludBowlBot(ProcBot):
         for t in teams:
             races[sides[t.team_id]] = t.race
             score[sides[t.team_id]] = t.state.score
-        return {'races': races, 'me': sides[me.team_id], 'active': sides[cur.team_id] if cur is not None else sides[me.team_id], 'half': game.state.half, 'turn': turn, 'rr': rr, 'rrUsed': False,
+        return {'races': races, 'me': sides[me.team_id], 'active': sides[cur.team_id] if cur is not None else sides[me.team_id], 'half': game.state.half, 'turn': turn, 'rr': rr, 'score': score, 'rrUsed': False,
                 'used': used, 'weather': WEATHER.get(game.get_weather().name, 'perfect'), 'ball': ball, 'players': players, 'kick': kick, 'score': score,
                 'tried': sorted(self.tried)}
 

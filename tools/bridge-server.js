@@ -14,6 +14,8 @@ const { openGame } = require('./headless-match');
   w.eval(`AI.set(0, false); AI.set(1, false); window.launchMatch('human', 'human', { replaceOk: true });`);
   // BRIDGE_AIP='{"deepN":0}': tuning values for the AI on both sides (window.AIP), e.g. to test a feature off (nn/evaluate.py --aip)
   if (process.env.BRIDGE_AIP) { const aip = JSON.parse(process.env.BRIDGE_AIP); w.AIP = [aip, aip]; }
+  // BRIDGE_VLOG=file: brain x's end-of-turn numbers at each of its turn starts and ends (window.VLOG), one JSON line per bridge on closing
+  if (process.env.BRIDGE_VLOG) w.VLOG = [];
   await new Promise(r => setTimeout(r, 1500));
   // nobody sees this game: stop the page's repeating chores (its setInterval ids are 'iv1', 'iv2', ...: autosave every 0.7 s, repaints, and the
   // pitch-texture check, which in jsdom never finds a drawn pitch and rebuilds it every 5 s - ~13% of a BotBowl game's time v drefsante). The
@@ -67,5 +69,6 @@ const { openGame } = require('./headless-match');
   // (and, beside it in <file>.err, the page's console errors - the AI's caught exceptions, which nothing printed - tallied by their start)
   const counts = () => { const f = process.env.BRIDGE_COUNTS; if (!f) return; try { require('fs').appendFileSync(f, w.eval('JSON.stringify(AIX.st)') + '\n');
     if (errors && errors.length) { const t = {}; errors.forEach(e => { const k = String(e).slice(0, 90); t[k] = (t[k] || 0) + 1; }); require('fs').appendFileSync(f + '.err', JSON.stringify(t) + '\n'); } } catch (e) { process.stderr.write('bridge counts: ' + e.message + '\n'); } };
-  rl.on('close', () => { report(); counts(); process.exit(0); }); process.stdin.on('end', () => { report(); counts(); process.exit(0); });
+  const vlog = () => { const f = process.env.BRIDGE_VLOG; if (!f || !w.VLOG || !w.VLOG.length) return; try { require('fs').appendFileSync(f, JSON.stringify({ pid: process.pid, v: w.VLOG }) + '\n'); } catch (e) { process.stderr.write('bridge vlog: ' + e.message + '\n'); } };
+  rl.on('close', () => { report(); counts(); vlog(); process.exit(0); }); process.stdin.on('end', () => { report(); counts(); vlog(); process.exit(0); });
 })();

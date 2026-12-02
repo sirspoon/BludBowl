@@ -410,6 +410,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.10 (2 Dec, no change in play): teamV calibrated v drefsante (vlog_dref.txt, vcal_dref.py; BRIDGE_VLOG + 'score' in the bridge desc).
+  roBlitz with it level (x6ro2 -0.009 +- 0.017). Next uses of the play-outs to try: which Blitz target; the order of blocks.
 - v6.09 (1 Dec, no change in play): look-ahead machinery - `teamV` (calibrated end-of-turn score), `ro1` play-outs (`rollFrom`,
   `rollTurn`), `roBlitz` level v drefsante (-0.014 +- 0.016, x6ro). Calibration script scratch vcal.js (40 AI v AI matches) - redo it
   v drefsante (the bridge would need to log turn ends and outcomes). Bridge 'turn' decisions take ~80-105 ms; a play-out ~1 s.

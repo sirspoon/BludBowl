@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.10 (2 Dec 2026)
+- No change in play. `teamV`'s curves re-fitted v drefsante (2,701 turn ends in 300 games, `nn/look/dbg/vcal_dref.py`): their 'scoring
+  chance' 0.40 / 0.81 / 0.98 came true 0.15 / 0.47 / 0.91, ours 0.81 / 0.98 came 0.17 / 0.51, the ball 'kept' 0.07 / 0.79 was still ours
+  0.75 / 0.96 (`roKeep0` 0.72 + `roKeepK` 0.28 x). The bridge can log these: BotBowl's bot now sends the score with each position,
+  `BRIDGE_VLOG=file` writes `window.VLOG` per bridge. `roBlitz` with them: -0.009 +- 0.017 over 750 v drefsante (level; still off).
+
 ## v6.09 (1 Dec 2026)
 - No change in play. Brain x look-ahead (the owner: plan ahead across the team), switched off:
   - `teamVParts` / `teamV`: the end-of-turn score - their chance of scoring next turn (dpThreat), our carrier keeping the ball (spRisk),
