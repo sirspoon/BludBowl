@@ -27,7 +27,10 @@ WEATHER = {'NICE': 'perfect', 'VERY_SUNNY': 'sunny', 'POURING_RAIN': 'rain', 'BL
 FACE = {BBDieResult.ATTACKER_DOWN: 1, BBDieResult.BOTH_DOWN: 2, BBDieResult.PUSH: 3, BBDieResult.DEFENDER_STUMBLES: 5, BBDieResult.DEFENDER_DOWN: 6}
 SELECT = {1: ActionType.SELECT_ATTACKER_DOWN, 2: ActionType.SELECT_BOTH_DOWN, 3: ActionType.SELECT_PUSH, 4: ActionType.SELECT_PUSH,
           5: ActionType.SELECT_DEFENDER_STUMBLES, 6: ActionType.SELECT_DEFENDER_DOWN}
-ROLL_TYPE = {'Dodge': 'DODGE', 'GFI': 'RUSH', 'Pickup': 'PICKUP', 'Catch': 'CATCH', 'PassAttempt': 'PASS', 'Jump': 'JUMP', 'SecureBall': 'PICKUP'}
+# (Season 3's dodge is 'Season3Escape' and its pass 'Season3PassAttempt': before 2 Dec 2026 neither was here, so BludBowl's AI was never
+# asked and every failed dodge went un-re-rolled in BotBowl - 0 dodge re-rolls in 300 games v drefsante's 0.26 a game)
+ROLL_TYPE = {'Dodge': 'DODGE', 'Season3Escape': 'DODGE', 'GFI': 'RUSH', 'Pickup': 'PICKUP', 'Catch': 'CATCH', 'PassAttempt': 'PASS', 'Season3PassAttempt': 'PASS',
+             'Jump': 'JUMP', 'SecureBall': 'PICKUP'}
 START = {'move': ActionType.START_MOVE, 'block': ActionType.START_BLOCK, 'blitz': ActionType.START_BLITZ, 'handoff': ActionType.START_HANDOFF,
          'pass': ActionType.START_PASS, 'foul': ActionType.START_FOUL, 'secure': ActionType.START_SECURE_BALL, 'pickup': ActionType.START_MOVE,
          'stab': ActionType.START_STAB, 'vomit': ActionType.START_PROJECTILE_VOMIT, 'chainsaw': ActionType.START_CHAINSAW,
@@ -491,9 +494,12 @@ class BludBowlBot(ProcBot):
         player = getattr(ctx, 'player', None) or getattr(proc, 'player', None)
         roll = getattr(ctx, 'roll', None)
         target = getattr(roll, 'target', 4) if roll is not None else 4
-        if kind and player is not None and self.ask('reroll', self.describe(game), {'type': kind, 'player': player.player_id, 'target': target}):
-            return Action(ActionType.USE_REROLL)
-        return Action(ActionType.DONT_USE_REROLL)
+        ans = bool(kind and player is not None and self.ask('reroll', self.describe(game), {'type': kind, 'player': player.player_id, 'target': target}))
+        if os.environ.get('BB_RRLOG'):   # (each re-roll question: its context, the kind asked, the answer)
+            with open(os.environ['BB_RRLOG'], 'a') as fh:
+                fh.write(json.dumps({'ctx': type(ctx).__name__, 'proc': type(proc).__name__, 'kind': kind, 'player': bool(player), 'ans': ans,
+                                     'acts': [a.action_type.name for a in game.get_available_actions()]}) + '\n')
+        return Action(ActionType.USE_REROLL) if ans else Action(ActionType.DONT_USE_REROLL)
 
     def push(self, game):
         proc = game.get_procedure()

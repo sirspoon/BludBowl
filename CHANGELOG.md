@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.15 (2 Dec 2026)
+- Computer coach (brain x) follows up after its blocks more often, as strong coaches do.
+
 ## v6.14 (2 Dec 2026)
 - No change in play: the computer coach's look-ahead can also play out the other side's turn (switched off - it tested worse).
 

@@ -410,6 +410,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.15 (2 Dec): brain x `fuSlack` 3 (follow up more; x7fu3 .462, +0.028 +- 0.015 over 1,500 v k_x7base; fu2 +0.013, fu9 -0.014 v fu3).
+  Bridge dodge re-roll fix (Season3Escape / Season3PassAttempt in ROLL_TYPE) - new baseline k_x7base (v6.06 play + fix, .434, 1,500);
+  baseline for v6.15 tests: k_x7fu3 (1,500). Note: tests run `ldxOn` 0, the game keeps ldx on (r_ldx1 -0.009 on v6.03) - retest it.
+  Platform check (nn/look/dbg/plat_cmp.py, 24 BludBowl matches via the drefsante server v 300 BotBowl): stats agree closely; BotBowl
+  pick-ups fail more (56% v 45%, unexplained) and catches (72% v 50%, mostly bounce catches my BludBowl count misses). Block-dice
+  re-rolls work (2.6 a game v drefsante's 4.3). Next: retest the switched-off options on v6.15 (hbOn, fsOn, cdN, frW, ldx, ...).
 - v6.14 (2 Dec, no change in play): ro2ply two-turn play-outs - 250 games x6r2p -0.030 +- 0.034, leaning worse, 5x slower. Look-ahead paused:
   six versions, the more they overrule brain x's Blitz choice the worse. Kept (all off): teamV (calibrated v drefsante, player values),
   rollFrom / rollTurn / rollTheirs, roBlitz, roTarget, ro2ply.

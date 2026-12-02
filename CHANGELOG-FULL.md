@@ -2,6 +2,15 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.15 (2 Dec 2026)
+- **Brain x follows up more** (`fuSlack` 3, followUp): a pushed-back block is followed up even when the square ahead is up to 3 tackle
+  zones busier than where the blocker stands. drefsante follows up after 49% of its blocks, brain x did 38% (`nn/look/dbg/small_dec.py`).
+  v drefsante, paired on 1,500 seeds: .462 v .434, +0.028 +- 0.015 (won 32.6% / drew 27.2% / lost 40.2%, was 30.7 / 25.3 / 43.9).
+  fuSlack 2: +0.013 (1,500); fuSlack 9: -0.014 v fuSlack 3 (750).
+- BotBowl bridge (`tools/botbowl/bludbowl_bot.py`, not the game): Season 3's dodge (`Season3Escape`) and pass (`Season3PassAttempt`) now ask
+  BludBowl's AI about a team re-roll - before, a failed dodge was never re-rolled in BotBowl tests (0 in 300 games, drefsante 0.26 a game).
+  That alone: +0.017 v drefsante (.434 over 1,500, the new baseline `k_x7base`). `BB_RRLOG` logs each re-roll question.
+
 ## v6.14 (2 Dec 2026)
 - No change in play. `ro2ply` (off; the owner: play out drefsante's turn too): after our turn, theirs played by our AI for them (`rollTheirs`:
   fresh actions, the same outcomes, a carrier in our end zone a touchdown), scored at its end (they scored -1; our chance of scoring next,
