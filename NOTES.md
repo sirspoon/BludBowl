@@ -1118,6 +1118,17 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   scripted bot: about 60% wins, up from 55% at v4.24.
 
 ## Ideas and open threads
+- **Brain x beyond Humans (the owner, 2 Dec; plan, nothing run yet).** Brain x is tuned on Humans v Humans only. (1) Where drefsante
+  stands with other teams: it plays every race in BotBowl (18 Nov fix), but its interface can't Gaze / Stab / bomb / Chainsaw /
+  Vomit / Ball & Chain / Breathe Fire / Kick Team-Mate and it never threw a team-mate; it ignores BB2025-only skills. "Weaker with
+  other teams" (18 Nov, ~10 games a race, stunty pairs dominating) was never shown beyond luck. Next: mirror matches of plain races
+  where neither side is handicapped (orc, dwarf, chaos chosen, lizardmen, wood elf, skaven, underworld-free...), ~100 a race, plus
+  a rerun of `nn/look/dbg/dref_skilluse.py` with brain x. (2) Team styles: a race-profile layer in `AIX.p` (P[k] -> profile[race][k]
+  -> X[k] -> default), e.g. bash teams follow up / stick (fuSlack high), agile teams less and pass more; tune per group v drefsante
+  mirrors. (3) Team rules in the AI: Really Stupid babysit (`babysitPlan`) and Bloodlust feeding (`feedPick`) exist and are on;
+  Squig Rage's forced Block is handled; Squig Restraint only nudges a Herder's move (`herdPick`, <= 2 squares) - no Herders-first
+  order, Squigs don't keep within 3 of a Herder. Bone Head can't be helped by a team-mate (2+ alone, BB2025); Animal Savagery /
+  Unchannelled Fury get +2 for a Block or Blitz. Night Goblins (Squigs) aren't in BotBowl: test those in BludBowl (ai-match.js).
 - **AI, defence: knock down their free receivers (from the position study, 18 Nov).** When the opponent holds the ball and has a
   team-mate deep with a free run in (in hand-off / pass reach of the carrier), Blitz or block that player down rather than the
   far-off, caged carrier. Test v drefsante.
