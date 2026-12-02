@@ -410,6 +410,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.12 (2 Dec, no change in play): teamV player values (roOn 0.084, roUp 0.046, roRem in play-outs). roTarget re-tested level (x6rotm
+  -0.008 +- 0.018). Look-ahead summary: roBlitz -0.014 / -0.009, roTarget -0.005 / -0.008 - all level. numpy's lstsq crashes on the PC
+  (LAPACK DLL, 0xc06d007f): fit in plain Python (mat_value.py).
 - v6.11 (2 Dec, no change in play): `roTarget` play-outs for the Blitz target - level (x6rot -0.005 +- 0.017); switched 3.6 of 13 Blitzes
   a game. All look-ahead uses so far level (roBlitz -0.009, roTarget -0.005). Idea: teamV needs what a player removed (KO / CAS / sent
   off) is worth - fit it from study data - before the play-outs can weigh hits against next turn's chances.
