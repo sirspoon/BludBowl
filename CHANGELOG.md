@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.13 (2 Dec 2026)
+- No change in play: the computer coach's look-ahead now plays out pushes too (still switched off).
+
 ## v6.12 (2 Dec 2026)
 - No change in play: the computer coach's look-ahead now values knocking players out (still switched off).
 

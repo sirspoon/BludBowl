@@ -410,6 +410,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.13 (2 Dec, no change in play): ro2 play-outs (pushes, follow-ups, all outcomes of the first action). roTarget with them worse (x6ro3
+  -0.028 +- 0.018, switched 36% of Blitzes). Look-ahead results: roBlitz -0.014 / -0.009, roTarget -0.005 / -0.008 / -0.028. Lesson: one-turn
+  play-outs scored by teamV don't beat brain x's hand-tuned Blitz rules; a real step would play their reply (2-ply) - much heavier.
 - v6.12 (2 Dec, no change in play): teamV player values (roOn 0.084, roUp 0.046, roRem in play-outs). roTarget re-tested level (x6rotm
   -0.008 +- 0.018). Look-ahead summary: roBlitz -0.014 / -0.009, roTarget -0.005 / -0.008 - all level. numpy's lstsq crashes on the PC
   (LAPACK DLL, 0xc06d007f): fit in plain Python (mat_value.py).

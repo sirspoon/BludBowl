@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.13 (2 Dec 2026)
+- No change in play. Sharper play-outs (`ro2`, off): a block's target not knocked down is pushed (`rollPush`: straight back if free, else a free
+  diagonal; off the pitch: out of the drive, `roCrowd`), the attacker follows up when no more marked or to stay on their carrier; every outcome
+  of the first action (down / pushed / nothing / failure) played out and weighted (`roMinQ`). `roTarget` with it changed the Blitz target in
+  ~36% of Blitzes and did worse v drefsante: -0.028 +- 0.018 over 750. Across five look-ahead versions, the more they overrule the AI's own
+  Blitz choice, the worse - the play-outs stop at the end of our turn and don't play drefsante's reply.
+
 ## v6.12 (2 Dec 2026)
 - No change in play. `teamV` values the players (`nn/look/dbg/mat_value.py`, 38,071 turn starts v drefsante: over the rest of the half each
   one more on the pitch +0.084 touchdowns, each one more standing +0.046 - `roOn`, `roUp`); in a play-out each knock-down adds its chance
