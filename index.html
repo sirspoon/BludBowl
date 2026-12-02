@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.10</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.11</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -33625,6 +33625,32 @@ ol.ci-steps li::marker { content: none; }
                 } catch (e) { console.error('ro1', e); return null; }
                 finally { inRoll = false; window.VLOG = keepLog; boardRestore(z); AIX.st = keepSt; }
             }
+            // (brain x: ro1, roTarget) the Blitz's best few alternatives (any player still to act on any of theirs he can reach), scored the
+            // early Blitz's way - the odds of getting there, the dice, what the target is worth (bzExtra, btWorth) - for the play-outs to choose from
+            function roBlitzCands(me, n, skip) {
+                const extra = bzExtra(me), bt = AIX.p(me, 'btOn', 0) ? btWorth(me) : null, out = [];
+                const bc = state.ball.carrierId ? getPlayerById(state.ball.carrierId) : null;
+                avail(me).forEach(p => {
+                    if (p.isStunned || (bc && bc.id === p.id && AIX.p(me, 'roCarrier', 0) <= 0)) return;
+                    const ms = movesFor(p);
+                    state.players.forEach(d => {
+                        if (d.team === me || !onPitch(d) || d.isDown || d.isStunned) return;
+                        let best = null;
+                        ms.forEach(m => {
+                            if (cheb(m, d) !== 1) return;
+                            const left = (p.isDown ? Math.max(0, p.remainingMA - 3) : p.remainingMA) - m.path.length, pr = pPlan(p, m, true) / 100 * (left >= 1 ? 1 : 5 / 6);
+                            if (pr < 0.6) return;
+                            blitzCtx = true; let e = null; try { e = blockEval(p, d, m.x, m.y); } finally { blitzCtx = false; }
+                            if (!(e.chooser === me || (e.n === 1 && bc && bc.id === d.id))) return;
+                            const w = bt ? bt(d) : 0, sc = pr * (e.ev + e.pDown * extra(p, d)) - (1 - pr) * 8 - e.pTurn * 6 + AIX.p(me, 'btW', 2) * w * pr * e.pDown;
+                            if (!best || sc > best.sc) best = { p, d, m, sc };
+                        });
+                        if (best && !(skip && skip.pid === p.id && skip.target === d.id)) out.push(best);
+                    });
+                });
+                return out.sort((a, b) => b.sc - a.sc).slice(0, n).map(o => { const base = blitzOn(o.p, o.d.id), mx = o.m.x, my = o.m.y;
+                    return { pid: o.p.id, kind: 'blitz', target: o.d.id, pick: (ms, q) => ms.find(x => x.x === mx && x.y === my) || base.pick(ms, q) }; });
+            }
             let vlogKey = '';
             function choose() {
                 const me = state.activeTeam;
@@ -33666,6 +33692,17 @@ ol.ci-steps li::marker { content: none; }
                             else AIX.count(me, 'ro now');
                         }
                     } catch (e) { console.error('roBlitz', e); }
+                }
+                // (brain x: ro1, roTarget) about to Blitz: the rest of the turn played out for this Blitz and its best few alternatives
+                if (out && out.kind === 'blitz' && !inRoll && AIX.p(me, 'roTarget', 0) > 0 && !state.blitzUsed) {
+                    try {
+                        const alts = roBlitzCands(me, AIX.p(me, 'roTarget', 0) >= 2 ? AIX.p(me, 'roTarget', 0) : 3, out);
+                        if (alts.length) {
+                            const v0 = rollFrom(me, out); let best = null, bv = v0;
+                            alts.forEach(a => { const v = rollFrom(me, a); if (v != null && (bv == null || v > bv)) { bv = v; best = a; } });
+                            if (best && v0 != null && bv > v0 + AIX.p(me, 'roMargin', 0.02)) { AIX.count(me, 'ro target'); out = best; } else AIX.count(me, 'ro same');
+                        }
+                    } catch (e) { console.error('roTarget', e); }
                 }
                 if (out) { const ks = stUp(base.st[me], AIX.st[me]); ks.forEach(k => AIX.count(me, 'ret ' + k)); out.src = ks.join('+') || '-'; const op = out.pid != null ? getPlayerById(out.pid) : null; out.wasDown = !!(op && op.isDown); delete out.psAfter; }
                 return out;

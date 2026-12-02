@@ -410,6 +410,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.11 (2 Dec, no change in play): `roTarget` play-outs for the Blitz target - level (x6rot -0.005 +- 0.017); switched 3.6 of 13 Blitzes
+  a game. All look-ahead uses so far level (roBlitz -0.009, roTarget -0.005). Idea: teamV needs what a player removed (KO / CAS / sent
+  off) is worth - fit it from study data - before the play-outs can weigh hits against next turn's chances.
 - v6.10 (2 Dec, no change in play): teamV calibrated v drefsante (vlog_dref.txt, vcal_dref.py; BRIDGE_VLOG + 'score' in the bridge desc).
   roBlitz with it level (x6ro2 -0.009 +- 0.017). Next uses of the play-outs to try: which Blitz target; the order of blocks.
 - v6.09 (1 Dec, no change in play): look-ahead machinery - `teamV` (calibrated end-of-turn score), `ro1` play-outs (`rollFrom`,

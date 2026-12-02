@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.11 (2 Dec 2026)
+- No change in play. Brain x `roTarget` (off): about to Blitz, the rest of the turn played out for this Blitz and its 3 best alternatives
+  (`roBlitzCands`: any player still to act on any of theirs he can reach, scored as the early Blitz scores them); the best is made. It
+  changed the target in ~27% of Blitz decisions; v drefsante -0.005 +- 0.017 over 750 (level). teamV counts a player knocked out of the
+  game at only 0.01 (roUp), so it may trade hits for small changes in next turn's chances.
+
 ## v6.10 (2 Dec 2026)
 - No change in play. `teamV`'s curves re-fitted v drefsante (2,701 turn ends in 300 games, `nn/look/dbg/vcal_dref.py`): their 'scoring
   chance' 0.40 / 0.81 / 0.98 came true 0.15 / 0.47 / 0.91, ours 0.81 / 0.98 came 0.17 / 0.51, the ball 'kept' 0.07 / 0.79 was still ours
