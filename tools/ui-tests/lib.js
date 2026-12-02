@@ -1,7 +1,8 @@
 // Shared helpers for the browser checks in tools/ui-tests (run them from the repo root: node tools/ui-tests/<name>.js [outDir]).
 // They open index.html in the pre-installed Chromium with Playwright, poke the game's own modules (TB, TRULES, CUP, FREP, ...)
 // and print PASS / FAIL lines. Screenshots go to outDir (default /tmp/bb-ui). The exit code is the number of failures.
-const { chromium, devices } = require('playwright');
+let pw; try { pw = require('playwright'); } catch (e) { pw = require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright'); }   // (a global install, as on the owner's PC)
+const { chromium, devices } = pw;
 const path = require('path'), fs = require('fs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
