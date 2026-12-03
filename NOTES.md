@@ -411,6 +411,13 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
 
 ## Recently done (newest first)
 - v6.16 (3 Dec): brain x picks up to score (pk1 `pkRun` 0.55, pk2 `pkPick` 1) - see the losses review below.
+- 3 Dec, break-out (owner: "moving sideways and forwards"; `nn/look/dbg/lateral.py`). Deep (13+ out) drefsante's carrier moves 2.35
+  squares sideways and 3.3 forward a turn, ours 1.76 / 2.15; 25% of our deep turns had 4+ of theirs in the lane ahead and an empty lane 3-7
+  rows over. bpEnd only looked at the 30 most forward sure squares and ignored the lane. bo1 (`boW`, `boFrom` 13: every sure square, each
+  of theirs within 2 rows / 6 squares ahead costs boW; `look/dbg/frozen_bo.html`): boW 0.05 +0.004 +- 0.016, boW 0.1 -0.002 +- 0.017 (750
+  v both) - level, more TDs both ways (830-870). But it didn't change the carrier's moves (study_bo5, 150 games: deep sideways 1.60 v
+  1.68; free deep carrier forward 2.55 v 2.50, drefsante's 3.75-4.2; ball lost deep 31% v 26%): our carrier starts most deep turns marked
+  (bpEnd then only weighs staying or a dodge), and free he still gains far less than drefsante's. Not kept.
 - 3 Dec, steals (`nn/look/dbg/steal.py`, `loose_td.py`, `loose_miss.py`, `deep_kd.py`, study_x7; no test). Our defence hits their carrier
   as often as drefsante's hits ours (43.5% v 42.9% of defending turns), knocks him down more (34.5% v 31.3%) and ends with the ball more
   (19.5% v 15.2%). drefsante's 103 TDs from turns it starts without the ball are mostly re-pick-ups near our end zone (42 within 6 of
