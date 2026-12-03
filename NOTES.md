@@ -411,6 +411,16 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
 
 ## Recently done (newest first)
 - v6.16 (3 Dec): brain x picks up to score (pk1 `pkRun` 0.55, pk2 `pkPick` 1) - see the losses review below.
+- 3 Dec, pace (owner: "pushing forwards quicker"; `nn/look/dbg/advance.py`, `marked_carrier.py`, `marked_fail.py`, `marked_to.py`,
+  `get_marked.py`, `how_marked.py`, `open_sq.py`, `hunt_why.py`, `free_first.py`, study_x7). Our carrier gains as much as drefsante's
+  when free (3.8 v 4.0 squares a turn) or marked (2.1 v 2.2) - but starts our turn marked 68% v 45%. Not our cage: with no square next
+  to him open to walk into he's still marked next turn 83% (drefsante's 28%); it knocks cage players over (Blitz / Block follow-ups
+  0.59 a turn) and walks more in (0.73), 2+ markers 55% v 17%. We don't do it back: with 2+ free players able to reach their carrier we
+  end with 2+ next to him 28% (it 59%), none 49% (12%), mostly with no Turnover - our free players stop 2 squares away (dp1 / screen).
+  hn1 (`huntN`, up to N sure hunt squares before the screen, cap N, 8 squares at 4+; `look/dbg/frozen_hn.html`): huntN 4 -0.007 +-
+  0.016, huntN 3 -0.016 +- 0.014 (750 v both) - and it hardly moved the marking (study_hn4: 0.83 -> 0.90 next to him): the hunt step
+  isn't the bottleneck, dp1 / the screen take those players first. Freeing our marked carrier: drefsante blocks his markers before he
+  acts in 88% of those turns, we 51% (49% he acts at once: his own Blitz cbz2 18%, dodge 14%, hand-off 9%). Testing cbzOn 0 on v6.16.
 - 3 Dec, losses review (no game change yet; `nn/look/dbg/losses.py`, `carrier_safe.py`, `cage_shape.py`, `cage_gaps.py`, `cage_who.py`,
   `pace.py`, `td_turn.py`, `loose_turn.py`, `loose_near.py`, `pick_noscore.py`, `pick_who.py`, `stall.py`, all on study_x7). Drives:
   drefsante receiving scores 38%, we steal 20%; we receive and score 31%, it steals 25% - nearly every steal a carrier knocked down in
