@@ -410,6 +410,17 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 3 Dec, losses review (no game change yet; `nn/look/dbg/losses.py`, `carrier_safe.py`, `cage_shape.py`, `cage_gaps.py`, `cage_who.py`,
+  `pace.py`, `td_turn.py`, `loose_turn.py`, `loose_near.py`, `pick_noscore.py`, `pick_who.py`, `stall.py`, all on study_x7). Drives:
+  drefsante receiving scores 38%, we steal 20%; we receive and score 31%, it steals 25% - nearly every steal a carrier knocked down in
+  the defender's turn. Per turn our carrier is no less safe (lost 28% v 32%), but we carry 13+ out far more (1,447 v 956 turns).
+  Cages: drefsante's 4-man cages are mostly 3-4 corners (131/176), ours often 2 corners + 2 sides (84/207, lost 14%); our side squares
+  are filled by moves (659 v 168), mostly bp1. cg1 (`bpCorner` 0.03, bp1 favours corners; `look/dbg/frozen_cg.html`): **-0.041 +-
+  0.019 v both - worse, dropped.** Biggest gap: 103 of drefsante's 370 TDs come in a turn it starts without the ball (76 loose, 27
+  ours), ours 34 of 305. Loose ball within 8 of scoring: it scores 43 from 91 pick-ups, we 13 from 58; a picker able to walk in on
+  squares alone scored 21/21 for it, 6/15 for us. Why: after a pick-up `carrierPick` (carry() in the bridge) only takes 75%+ moves, no
+  dodge, no re-roll (step 1 runs in at 55% with one), and step 4 / `lbPicker` take the best pick-up odds, not who can score. Testing
+  pk1 (`pkRun` 0.55) and pk2 (`pkPick` 1) in `look/dbg/frozen_cgpk.html` (`run_pk.sh`). Pace speed-ups not retried (failed before).
 - v6.15 (2 Dec): brain x `fuSlack` 3 (follow up more; x7fu3 .462, +0.028 +- 0.015 over 1,500 v k_x7base; fu2 +0.013, fu9 -0.014 v fu3).
   Bridge dodge re-roll fix (Season3Escape / Season3PassAttempt in ROLL_TYPE) - new baseline k_x7base (v6.06 play + fix, .434, 1,500);
   baseline for v6.15 tests: k_x7fu3 (1,500). Note: tests run `ldxOn` 0, the game keeps ldx on (r_ldx1 -0.009 on v6.03) - retest it.
