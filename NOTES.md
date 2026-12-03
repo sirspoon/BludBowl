@@ -419,8 +419,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
 - **Baseline luck (3 Dec): k_x7fu3's first 750 seeds were a lucky .489 (its 1,500 .462); the control k_x7fu3b (v6.15 again, same 750
   seeds) .461. Judge 750-game tests with `--pair k_x7fu3 k_x7fu3b` (re-judge old runs: `k_seq.py NAME x --pair k_x7fu3 k_x7fu3b --judge`).**
   Re-judged v both (750 each): ldxOn 1 +0.005, fsOn +0.006, fuSlack 9 0.000, cdN 2 -0.007, hbOn -0.012, fmRiskA -0.013, fmSafeD -0.017
-  (all level); qbN 1 -0.027, fmSafeA -0.028 (leaning worse); dsN 1 -0.036, pu1 -0.038, pu4 -0.040, bkD 1 -0.046 (worse). pu1 / pu4 being
-  extended to 1,500 (opposite directions both ~-0.04 - suspicious).
+  (all level); qbN 1 -0.027, fmSafeA -0.028 (leaning worse); dsN 1 -0.036, bkD 1 -0.046 (worse).
+  Push squares (`pushChoice`; test copies `look/dbg/frozen_pu.html` / `frozen_pu2.html`, not in the game; `look/dbg/push_cmp.py`: we push
+  next to our players 79% / 71% (to act / acted), drefsante doesn't care; it pushes away from the carrier 64% v 5% and towards the
+  sideline 38% v 27%, we neither): pu1 (acted neighbours not counted, `puActW` 0) and pu4 (`puAdjW` / `puActW` 1.6) -0.038 / -0.040 on
+  750 v both, but -0.022 +- 0.014 / -0.022 +- 0.013 over 1,500 v k_x7fu3 (level on the second 750); pu6 away from the ball (`puBallW` 1)
+  -0.021, pu7 towards the sideline (`puEdgeW` 0.4) -0.049 (750 v both). The current push choice stays; not a lever.
 - 2 Dec, after v6.15 (no game change). Retests on v6.15 (`nn/look/dbg/retest_v615.sh`, 750 each v k_x7fu3 alone - too negative by
   ~0.027, see above): ldxOn 1 -0.009, fsOn -0.008, cdN 2 -0.021, hbOn -0.026, qbN 1 -0.041, dsN 1 -0.050, bkD 1 -0.060.
   Blocks / dodges v drefsante (`look/dbg/block_skip.py`, `block_made.py`, study_x7): it throws 2.9 blocks+Blitzes a turn (4+ in 37% of
