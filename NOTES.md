@@ -410,6 +410,14 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.17 (3 Dec): brain x's carrier moves on further, guards a ring out (owner: "make the free carrier go further... screening him a
+  little further out"). `bpProg` 0.2, `bpAdj` 0.03 (bp1: next to the carrier costs 0.03, ring 2 tried first), `cageN` 2 (formationPlan).
+  FUMBBL stronger coaches v us, deep (14+ to go; `ai-training/fumbbl-pace.py`, ours `nn/look/dbg/fumbbl_cmp.py` on 150-game studies):
+  marked at own turn start 22% v 66% (now 62%); forward a turn 3.0 v 1.9 (now 2.6); mates next to him / 2 away 1.3 / 1.2 v 2.4 / 1.4
+  (now 1.5 / 1.6); nearest opp 3+ away 89% v 52% (now 58%). Screen out alone (so1, bpProg 0.1) moved mates out but no faster, .427 in
+  150 games - not run long. 750 paired v both v6.15 runs / v6.16: bpProg 0.2 + screen +0.009 / +0.005 (not worse, kept); bpProg 0.2
+  alone -0.007 / -0.011; 0.3 -0.017 / -0.020. Still the gap: our carrier starts deep turns marked 3x as often as the coaches'; their
+  defence reaches him whatever the shape - the next lever is likely where he ends (out of reach) rather than how far he goes.
 - v6.16 (3 Dec): brain x picks up to score (pk1 `pkRun` 0.55, pk2 `pkPick` 1) - see the losses review below.
 - 3 Dec, break-out (owner: "moving sideways and forwards"; `nn/look/dbg/lateral.py`). Deep (13+ out) drefsante's carrier moves 2.35
   squares sideways and 3.3 forward a turn, ours 1.76 / 2.15; 25% of our deep turns had 4+ of theirs in the lane ahead and an empty lane 3-7

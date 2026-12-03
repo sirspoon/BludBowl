@@ -2,6 +2,15 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.17 (3 Dec 2026)
+- **Brain x's carrier moves on, his guards a ring further out** (`bpProg` 0.1 -> 0.2 in `bpEnd`; `bpAdj` 0.03 in bp1, `bpMovePlan`: a
+  guard's move next to the carrier costs 0.03 and the squares 2 away are tried first; `cageN` 2 in `formationPlan`: at most 2 cage
+  corners). The owner's idea: make the free carrier go further and screen him further out, for more room. FUMBBL's stronger coaches
+  (`ai-training/fumbbl-pace.py`), deep in their own half (14+ to go): carrier marked at their turn start 22%, forward 3.0 squares a turn,
+  team-mates next to him / 2 away 1.3 / 1.2, nearest opponent 3+ away 89%. Brain x v drefsante (150 games each): before 66%, 1.9,
+  2.4 / 1.4, 52%; now 62%, 2.6, 1.5 / 1.6, 58%. v drefsante, paired on 750 seeds against two v6.15 runs: +0.009 +- 0.019 (.484), and
+  +0.005 +- 0.020 against v6.16 - not worse, kept as the coach-like way. bpProg 0.2 alone -0.007 / -0.011, bpProg 0.3 -0.017 / -0.020.
+
 ## v6.16 (3 Dec 2026)
 - **Brain x picks up to score** (pk1 `pkRun` 0.55 in `carrierPick`; pk2 `pkPick` 1 in `lbPicker` and step 4's pick-up). A losses review v
   drefsante (`nn/look/dbg/losses.py` and friends, 300 games) found 103 of its 370 touchdowns came in a turn it started without the ball, ours
