@@ -420,7 +420,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   hn1 (`huntN`, up to N sure hunt squares before the screen, cap N, 8 squares at 4+; `look/dbg/frozen_hn.html`): huntN 4 -0.007 +-
   0.016, huntN 3 -0.016 +- 0.014 (750 v both) - and it hardly moved the marking (study_hn4: 0.83 -> 0.90 next to him): the hunt step
   isn't the bottleneck, dp1 / the screen take those players first. Freeing our marked carrier: drefsante blocks his markers before he
-  acts in 88% of those turns, we 51% (49% he acts at once: his own Blitz cbz2 18%, dodge 14%, hand-off 9%). Testing cbzOn 0 on v6.16.
+  acts in 88% of those turns, we 51% (49% he acts at once: his own Blitz cbz2 18%, dodge 14%, hand-off 9%). cbzOn 0 on v6.16
+  (markers blocked by others first): **-0.031 +- 0.016 - worse, cbz2 stays.** dm1 (`dpMark` 0.05: dp1 values a sure move next to their
+  carrier 7+ out, and runs then even with their threat low; `look/dbg/frozen_dm.html`): -0.013 +- 0.016 (level). It did mark more
+  (study_dm5, 150 games: 0.83 -> 1.05 next to him, 2+ when able 29% -> 39%, their carrier marked next turn 48% -> 53%) but drefsante's
+  carrier advanced no slower (3.07 -> 3.23 a turn): marking alone doesn't slow it - its carrier copes (frees him with blocks first).
+  So the pace gap is drefsante's defence (break the cage, flood in) and its coping; none of hn1 / cbz0 / dm1 helped. Not kept.
 - 3 Dec, losses review (no game change yet; `nn/look/dbg/losses.py`, `carrier_safe.py`, `cage_shape.py`, `cage_gaps.py`, `cage_who.py`,
   `pace.py`, `td_turn.py`, `loose_turn.py`, `loose_near.py`, `pick_noscore.py`, `pick_who.py`, `stall.py`, all on study_x7). Drives:
   drefsante receiving scores 38%, we steal 20%; we receive and score 31%, it steals 25% - nearly every steal a carrier knocked down in
