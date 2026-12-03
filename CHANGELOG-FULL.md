@@ -2,6 +2,15 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.16 (3 Dec 2026)
+- **Brain x picks up to score** (pk1 `pkRun` 0.55 in `carrierPick`; pk2 `pkPick` 1 in `lbPicker` and step 4's pick-up). A losses review v
+  drefsante (`nn/look/dbg/losses.py` and friends, 300 games) found 103 of its 370 touchdowns came in a turn it started without the ball, ours
+  34 of 305; with a loose ball within 8 squares of scoring it scored 43 times from 91 pick-ups, we 13 from 58, and a picker able to walk in
+  scored 21 of 21 for it, 6 of 15 for us. Now, after a pick-up on the move the carrier runs in at the same odds as from the turn's start
+  (55%, a team re-roll counted; before: 75%+, no dodge, no re-roll), and the picker is chosen by pick-up chance x (1 + chance to run it in).
+  v drefsante, paired on 750 seeds against two v6.15 runs: pk1 -0.009 +- 0.014, pk1 + pk2 +0.003 +- 0.015 - level (it fires ~0.12 times a
+  game, too rarely to show); kept as the way strong coaches play. Tried and dropped: cage corners favoured in bp1 (`bpCorner`), -0.041.
+
 ## v6.15 (2 Dec 2026)
 - **Brain x follows up more** (`fuSlack` 3, followUp): a pushed-back block is followed up even when the square ahead is up to 3 tackle
   zones busier than where the blocker stands. drefsante follows up after 49% of its blocks, brain x did 38% (`nn/look/dbg/small_dec.py`).
