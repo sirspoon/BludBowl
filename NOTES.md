@@ -416,8 +416,13 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   Platform check (nn/look/dbg/plat_cmp.py, 24 BludBowl matches via the drefsante server v 300 BotBowl): stats agree closely; BotBowl
   pick-ups fail more (56% v 45%, unexplained) and catches (72% v 50%, mostly bounce catches my BludBowl count misses). Block-dice
   re-rolls work (2.6 a game v drefsante's 4.3). Next: retest the switched-off options on v6.15 (hbOn, fsOn, cdN, frW, ldx, ...).
-- 2 Dec, after v6.15 (no game change). Retests on v6.15 (`nn/look/dbg/retest_v615.sh`, 750 each v k_x7fu3): ldxOn 1 -0.009 (level -
-  the game keeps it on), fsOn -0.008, cdN 2 -0.021, hbOn -0.026, qbN 1 -0.041, dsN 1 -0.050, bkD 1 -0.060: none helps, all stay off.
+- **Baseline luck (3 Dec): k_x7fu3's first 750 seeds were a lucky .489 (its 1,500 .462); the control k_x7fu3b (v6.15 again, same 750
+  seeds) .461. Judge 750-game tests with `--pair k_x7fu3 k_x7fu3b` (re-judge old runs: `k_seq.py NAME x --pair k_x7fu3 k_x7fu3b --judge`).**
+  Re-judged v both (750 each): ldxOn 1 +0.005, fsOn +0.006, fuSlack 9 0.000, cdN 2 -0.007, hbOn -0.012, fmRiskA -0.013, fmSafeD -0.017
+  (all level); qbN 1 -0.027, fmSafeA -0.028 (leaning worse); dsN 1 -0.036, pu1 -0.038, pu4 -0.040, bkD 1 -0.046 (worse). pu1 / pu4 being
+  extended to 1,500 (opposite directions both ~-0.04 - suspicious).
+- 2 Dec, after v6.15 (no game change). Retests on v6.15 (`nn/look/dbg/retest_v615.sh`, 750 each v k_x7fu3 alone - too negative by
+  ~0.027, see above): ldxOn 1 -0.009, fsOn -0.008, cdN 2 -0.021, hbOn -0.026, qbN 1 -0.041, dsN 1 -0.050, bkD 1 -0.060.
   Blocks / dodges v drefsante (`look/dbg/block_skip.py`, `block_made.py`, study_x7): it throws 2.9 blocks+Blitzes a turn (4+ in 37% of
   turns), we 2.1 (16%); Blocks 33.7 v 20.2 a game, 2-dice share 82% v 88% (it also throws 6.2 one-die Blocks v our 2.3). Its extra
   2-dice Blocks come from assists moved in first (0.9-1.0 a turn v our 0.5-0.6) - tried before (bo1-3, v6.03): worse. Debug copy
