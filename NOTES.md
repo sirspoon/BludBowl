@@ -411,6 +411,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
 
 ## Recently done (newest first)
 - v6.16 (3 Dec): brain x picks up to score (pk1 `pkRun` 0.55, pk2 `pkPick` 1) - see the losses review below.
+- 3 Dec, steals (`nn/look/dbg/steal.py`, `loose_td.py`, `loose_miss.py`, `deep_kd.py`, study_x7; no test). Our defence hits their carrier
+  as often as drefsante's hits ours (43.5% v 42.9% of defending turns), knocks him down more (34.5% v 31.3%) and ends with the ball more
+  (19.5% v 15.2%). drefsante's 103 TDs from turns it starts without the ball are mostly re-pick-ups near our end zone (42 within 6 of
+  scoring) and knock-downs of our carrier stuck deep: our carrier still 13+ out after 4-5 of our turns loses the ball 49% of its
+  defending turns, it then scores 5% (drefsante's in the same spot: 37-41%, 0-2%), and we have 334 such turns v its 196. So the steal gap is
+  the same story as pace: our drives stall deep under its swarm. Per situation our steals are as good or better - not the lever.
 - 3 Dec, pace (owner: "pushing forwards quicker"; `nn/look/dbg/advance.py`, `marked_carrier.py`, `marked_fail.py`, `marked_to.py`,
   `get_marked.py`, `how_marked.py`, `open_sq.py`, `hunt_why.py`, `free_first.py`, study_x7). Our carrier gains as much as drefsante's
   when free (3.8 v 4.0 squares a turn) or marked (2.1 v 2.2) - but starts our turn marked 68% v 45%. Not our cage: with no square next
