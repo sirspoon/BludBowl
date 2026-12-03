@@ -410,6 +410,15 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 3 Dec, carrier out of reach + room for support (owner: "where the carrier ends so they can't reach him... other players can move
+  around it to support the carrier"; `nn/look/dbg/mk_patch.py` builds `frozen_mk.html`, `reach_end.py`). Deep, at the end of our turn,
+  7+ of theirs within 6 squares of our carrier 45% of the time (drefsante's carrier 25%); marked by our next turn 53% (its 38%, FUMBBL 22%).
+  mk1 (`bpMark`): spRisk also counts the markers he'd have (those next to him + each other's best way to a free square next to him,
+  capped by the free squares), bpMark per marker, in bpEnd and bp1's guard moves. mk2 (`bpJoint` 4, `bpJN` 3): the best 4 end squares
+  judged again after up to 3 greedy bp1 guard moves round each. 150-game studies v v6.17 (deep marked at own turn start / forward):
+  v6.17 61.7% / 2.57; mk1 0.1 55.0% / 2.54; mk2 59.6% / 2.78; both 56.1% / 2.72; mk1 0.25 59.7% / 1.82 (held back, .41). 750 paired v
+  v6.17 (k_x7sopg): mk1 -0.012 +- 0.021, mk2 -0.023, both -0.023 (v both v6.15 runs -0.003 / -0.014 / -0.015) - no verdict, a little
+  worse; not kept. The crowd is the limit: in half our deep turn ends no square he can reach is clear of 7+ of theirs.
 - v6.17 (3 Dec): brain x's carrier moves on further, guards a ring out (owner: "make the free carrier go further... screening him a
   little further out"). `bpProg` 0.2, `bpAdj` 0.03 (bp1: next to the carrier costs 0.03, ring 2 tried first), `cageN` 2 (formationPlan).
   FUMBBL stronger coaches v us, deep (14+ to go; `ai-training/fumbbl-pace.py`, ours `nn/look/dbg/fumbbl_cmp.py` on 150-game studies):
