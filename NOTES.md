@@ -417,7 +417,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   pick-ups fail more (56% v 45%, unexplained) and catches (72% v 50%, mostly bounce catches my BludBowl count misses). Block-dice
   re-rolls work (2.6 a game v drefsante's 4.3). Next: retest the switched-off options on v6.15 (hbOn, fsOn, cdN, frW, ldx, ...).
 - **Baseline luck (3 Dec): k_x7fu3's first 750 seeds were a lucky .489 (its 1,500 .462); the control k_x7fu3b (v6.15 again, same 750
-  seeds) .461. Judge 750-game tests with `--pair k_x7fu3 k_x7fu3b` (re-judge old runs: `k_seq.py NAME x --pair k_x7fu3 k_x7fu3b --judge`).**
+  seeds) .461; over 1,500 k_x7fu3b .452 - v6.15's level is about .457. Judge tests with `--pair k_x7fu3 k_x7fu3b` (both 1,500; re-judge
+  old runs: `k_seq.py NAME x --pair k_x7fu3 k_x7fu3b --judge`). pu1 / pu4 over 1,500 v both: -0.017 +- 0.012 each.**
   Re-judged v both (750 each): ldxOn 1 +0.005, fsOn +0.006, fuSlack 9 0.000, cdN 2 -0.007, hbOn -0.012, fmRiskA -0.013, fmSafeD -0.017
   (all level); qbN 1 -0.027, fmSafeA -0.028 (leaning worse); dsN 1 -0.036, bkD 1 -0.046 (worse).
   Push squares (`pushChoice`; test copies `look/dbg/frozen_pu.html` / `frozen_pu2.html`, not in the game; `look/dbg/push_cmp.py`: we push
