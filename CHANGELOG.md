@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.18 (3 Dec 2026)
+- Computer coach (brain x): when its ball carrier is marked, team-mates knock the markers away first, then he runs.
+
 ## v6.17 (3 Dec 2026)
 - Computer coach (brain x): the ball carrier moves on further each turn, with his guards a little further out round him.
 

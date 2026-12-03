@@ -2,6 +2,18 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.18 (3 Dec 2026)
+- **Brain x frees its marked carrier first** (un1, `unPlan`; `unOn` 1, `unTurn` 0.1, `unMin` 0.45). The owner: get the ball out of the
+  crowd, something more tactical. Deep (13+ to go) with its carrier marked at the start of its turn, drefsante knocks the marker away
+  before he acts 92% of the time with one marker (we 60%), takes 2+ markers from 2.4 to 1.1 (we 2.7 to 2.0), and its carrier then moves 3+
+  squares 60% of those turns (we 30%); it hardly hands off from a crowd (7% v our 27%) and never Blitzes with the carrier (we 19%)
+  (`nn/look/dbg/crowd.py`, `crowd2.py`, `crowd3.py`, `unpin.py`). Now, before the carrier does anything (and before cbz2's carrier
+  Blitz), while he is marked and has no 90%+ way out: a block on one of his markers by a team-mate next to it, by the chance of knocking
+  him over or pushing him off (pushes 0.6), at most 10% risk; if no block gets 50%, the Blitz on one (an 80%+ way there) - the best at
+  45%+, up to 3 a turn. 150 games: freed before he acts 1 marker 60% -> 73%, 2+ markers 2.67 -> 1.94; forward deep 2.57 -> 2.92 a turn.
+  v drefsante, 750 paired seeds: won 280 drew 185 lost 285, touchdowns 894-875 (.497); +0.021 +- 0.018 v the two v6.15 runs, +0.013 +-
+  0.017 v v6.17 - not worse, slightly up. The bolder setting (`unTurn` 0.17, `unMin` 0.3: 1 marker freed 87%) +0.019 / +0.011.
+
 ## v6.17 (3 Dec 2026)
 - **Brain x's carrier moves on, his guards a ring further out** (`bpProg` 0.1 -> 0.2 in `bpEnd`; `bpAdj` 0.03 in bp1, `bpMovePlan`: a
   guard's move next to the carrier costs 0.03 and the squares 2 away are tried first; `cageN` 2 in `formationPlan`: at most 2 cage

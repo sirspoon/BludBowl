@@ -410,6 +410,13 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.18 (3 Dec): brain x frees its marked carrier first (un1 `unOn`, `unPlan`; owner: "ball out of the crowd... something more
+  tactical"). Crowded deep turns (`nn/look/dbg/crowd.py` / `crowd2.py` / `crowd3.py`, study_x7): 7+ of theirs within 6 of our carrier at 74%
+  of our deep turn starts (drefsante's 59%); there it throws 3.6 hits a turn v our 2.4 (same 0.56-0.59 knocked over a hit), its carrier
+  stays put 22% (ours 51%: hand-off from the spot 37%, nothing 37%, mostly marked 2+), ends unmarked 91% (76%). `unpin.py`: marked at
+  start, freed before his action 1 marker 92% v 60%, 2+ 38% v 16%. un1: blocks (then the Blitz) on his markers before he or cbz2 acts.
+  750 paired: un2 (unTurn 0.1, unMin 0.45) .497, +0.021 / +0.013 v v6.17 - kept; un1 (0.17 / 0.3) .495, +0.019 / +0.011. Next: 2+ markers
+  are still freed only 15-28% (drefsante 38%) - assists stepped in first, or the carrier's own block (drefsante 22% with 2+) may help.
 - 3 Dec, carrier out of reach + room for support (owner: "where the carrier ends so they can't reach him... other players can move
   around it to support the carrier"; `nn/look/dbg/mk_patch.py` builds `frozen_mk.html`, `reach_end.py`). Deep, at the end of our turn,
   7+ of theirs within 6 squares of our carrier 45% of the time (drefsante's carrier 25%); marked by our next turn 53% (its 38%, FUMBBL 22%).
