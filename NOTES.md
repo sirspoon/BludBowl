@@ -410,6 +410,19 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 4 Dec, support round a stuck deep carrier (owner: "let's try it"; not kept, no paired test - nothing it aimed at moved; studies
+  300 games each on seeds 770000 v study_qs1 = v6.19). ss1 (`nn/look/dbg/ss_patch.py`): our carrier marked 13+ out and done for the
+  turn, the players still to act take the sure moves that most cut spRisk on his square, before the cage/formation - fired ONCE in
+  300 games: by then almost nobody near him is left to move (gate counters: 70 of 74 times no sure move within 3 of him). Where the
+  turns differ (`stuck_acts.py`, turns starting with our carrier marked 14+ out): team-mates' end positions are about level (guards
+  1.42 v 1.43, ours next to a marker 0.29 v 0.18), but drefsante blocks 2.74 a turn there (we 1.45, moves 2.86 v 4.42) and a carrier
+  still marked at the end has fewer of ours within 3 of him (2.25 v our 3.23 of theirs; it knocks more down). Our stuck carrier is a
+  Thrower or Catcher 64% of the time (its: Lineman or Blitzer 56%). ss2 (`ss2_patch.py`): with him stuck and staying put (bpEnd his own
+  square), blocks on whoever would get at him (dpHits) count ssMul 2 times as much and take ssTurn more Turnover risk. ssTurn 0.05:
+  blocks a stuck turn 1.45 -> 1.41 (counters: no block went from rejected to taken - the ones left were all too risky, mostly 1 die);
+  ssTurn 0.2: 1.37, carrier marked at the end lost next turn 64% -> 80% (small samples, 70-75 turns). Score shares .486/.488 v .469 are
+  300-game noise. Left: why the block count doesn't rise even with 1-die blocks allowed (the carrier dodges first in most of these
+  turns, so ssHot is off; blocks may come after he moves).
 - 4 Dec, ball loss (owner: "let's look at the ball loss"; no test yet; `nn/look/dbg/ball_flow.py`, `own_loss2.py`, `handoffs.py`,
   `car_dodge.py`, `takeaway.py`, `deep_hit.py`, `end_marked.py`; v6.18 studies un1-un4 share seeds 760000, so checked on study_qs1
   (770000), sopg, fu too). The "turns 3-4" split in drive_loss.py is mostly survivorship (we score more on turn 3: 96 v 63 drives).
