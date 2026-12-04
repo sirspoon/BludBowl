@@ -410,6 +410,20 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 4 Dec, ball loss (owner: "let's look at the ball loss"; no test yet; `nn/look/dbg/ball_flow.py`, `own_loss2.py`, `handoffs.py`,
+  `car_dodge.py`, `takeaway.py`, `deep_hit.py`, `end_marked.py`; v6.18 studies un1-un4 share seeds 760000, so checked on study_qs1
+  (770000), sopg, fu too). The "turns 3-4" split in drive_loss.py is mostly survivorship (we score more on turn 3: 96 v 63 drives).
+  Per turn the ball flows level: holding it we keep 87.7% (it 89.4%), loose we get it 62% (62%), theirs we take 18% + 14% loose (it
+  16.7 + 14.0); we win it back as often (1.49 v 1.47 a game) and convert the same by distance - but its takeaways are nearer our end
+  zone (13 or less to go 705 v our 567), worth ~0.04 TDs a game. Why: our ball sits 14+ out through its turn more (52% v 43% of
+  those turns) and is lost there more (24.8% v 20.6%; qs1 seeds 24.6 v 21.4). The whole gap is blocks on a carrier who ends our turn
+  marked (5.1% v 2.0% of turns; Blitzes level at 19.1%): 97% of those were marked at our turn start and stuck (54% didn't act), twice
+  as many as its (149 v 73 in 600 games), lost next turn 62% v 49%, team-mates next to him 1.33 v 1.60; with one marker at the end
+  lost 64% v 37%. Own-turn losses: carrier free we lose less (6.6% v 8.5%); marked more (15.3 v 12.5: dodges 7.3 v 5.4, hand-offs
+  dropped 3.9 v 1.6) but marked turns score more (1 marker 29% v 24%). Hand-offs: 1.16 a game v 0.62, the switch (sw4) makes 564 of
+  our 578 deep ones (11+ to go, no score) - cutting them lost at v5.87 (sw2, sw4), so not a lever. spRisk already counts the dice on
+  a marked carrier (assists both ways). Since v6.18 freeing him is level (1 marker 87% v 89%, 2+ 28% v 31%); what's left is being
+  stuck deep more often in the first place, and what the stuck carrier's team-mates do round him.
 - 4 Dec, kick-offs again (owner: there must be an early advantage somewhere; `nn/look/dbg/kick2.py`, `quick2.py`..`quick5.py`,
   `last_turn.py`, `drive_loss.py`, `qs_patch.py`; 750 v6.18-like study games un1-un4). Level: kicks (both aim 7-8 deep, centre;
   touchbacks ours 5% / its 10%), the kick-off table (nothing outside noise), first two turns (ball held at the receivers' 2nd turn us
