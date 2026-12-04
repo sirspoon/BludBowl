@@ -419,7 +419,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   kick-off we kicked, else a full centre line) stand next to them - rows 4, 5, 10 v drefsante, 9 -> 4 next to them. 150 games: its first-turn
   hits 3.31 -> 2.81, ours knocked over 2.25 -> 1.97, its receiving drives scored 26.6% -> 30.2% (noise). 750 paired v v6.18 (k_x7un2):
   -0.018 +- 0.020 (.479; v the v6.15 runs +0.003) - not kept. Note: the last five tests all came out -0.015..-0.023 v k_x7un2 but level v
-  the v6.15 runs: v6.18's own run (.497) may have been a lucky draw.
+  the v6.15 runs: v6.18's own run (.497) may have been a lucky draw. Checked: a second v6.18 run (`k_x7un2b`, `look/dbg/frozen_v618.html`)
+  also .497 (won 276 drew 194 lost 280, touchdowns 848-857) - v6.18 really is level-ish with drefsante. Against both runs: un4 -0.015,
+  unSelf -0.020, ks1 -0.018 (no verdicts, all stay out). Judge new ideas with `--pair k_x7un2 k_x7un2b`.
 - 4 Dec, 2+ markers (owner: "give it a go"; `nn/look/dbg/un3_patch.py` -> frozen_un3 / frozen_un4, `unpin2.py`). Marked by 2+ at our
   turn start, deep: freed before he acts we 15% (v6.18), drefsante 38%; freed, both keep the ball ~60%; still marked, drefsante's carrier
   blocks a marker himself 40% (kept 58%), ours did nothing 13% (kept 20%) or Blitzed 14% (32%). Stuck carrier's own options (debug
