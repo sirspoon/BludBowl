@@ -410,6 +410,18 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 4 Dec, tackle-zone cover round the carrier (owner: "move players around the carrier to cover as many zones round him as possible";
+  cv1, `nn/look/dbg/cv_patch.py`, `cover.py`, `cover2.py`; NOT KEPT - k_x7cv1 WORSE). Cover at their turn start, ball 14+ out (1,200
+  games): we already cover more of the free squares next to our carrier than drefsante (3.74 v 3.15; two away level, open 5.50 v 5.16).
+  But with every free square next to a free carrier covered it loses the ball 1.4% (a tight cage: 3.55 guards next to him, 0.75 of ours
+  able to reach him without a dodge), we 9.3% (2.67 guards, 1.22). bp1 only weighed its first bpLook+6 = 36 player/square pairs, sorted
+  ring-2-first since v6.17 (bpAdj), so the squares next to him were hardly tried. cv1: every free square within 3 of his end square once
+  (nearest player), no cost next to him (cvAdj 0), cvW 0.01 per square within 2 newly in our tackle zones. Study (300 games, seeds
+  770000 v study_qs1): bp1 451 -> 4,979 moves (d1 2,623, d2 1,432, d3 924), guards next to a deep carrier 1.70 -> 1.92, open next to him
+  2.07 -> 1.85, two away 5.61 -> 5.20 - but the deep ball lost no less (25.4% -> 27.3%). Paired 750 games v k_x7un2 + k_x7un2b: won 243
+  drew 195 lost 312, touchdowns 790-882, .454, difference -0.043 +- 0.018, evidence -2.76: WORSE. Those moves cost the team elsewhere
+  (bpN 4 sure moves a turn spent round him, not up the pitch or on the formation). If coming back to this: a cheaper form (cvR 2, a
+  higher bpGain, or the fuller search only when he's within reach of 2+ of theirs).
 - 4 Dec, support round a stuck deep carrier (owner: "let's try it"; not kept, no paired test - nothing it aimed at moved; studies
   300 games each on seeds 770000 v study_qs1 = v6.19). ss1 (`nn/look/dbg/ss_patch.py`): our carrier marked 13+ out and done for the
   turn, the players still to act take the sure moves that most cut spRisk on his square, before the cage/formation - fired ONCE in
