@@ -410,6 +410,14 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 4 Dec, 2+ markers (owner: "give it a go"; `nn/look/dbg/un3_patch.py` -> frozen_un3 / frozen_un4, `unpin2.py`). Marked by 2+ at our
+  turn start, deep: freed before he acts we 15% (v6.18), drefsante 38%; freed, both keep the ball ~60%; still marked, drefsante's carrier
+  blocks a marker himself 40% (kept 58%), ours did nothing 13% (kept 20%) or Blitzed 14% (32%). Stuck carrier's own options (debug
+  counters, 100 games): 2 dice his choice only 24%, a 70%+ dodge to a free square 62%; our carriers are the same roles as drefsante's.
+  un3 (`unAst`, a team-mate steps in next to a marker as an assist first): fires ~0.2 a game, freed 2+ 15% -> 18%. un4 package (un3 +
+  `unTwo` bolder for 2+: unTurn2 0.17 / unMin2 0.3 + `unSelf`, the carrier's own 2-dice block, unSelfTurn 0.2): freed 2+ 24%, markers
+  2.72 -> 1.64, carrier blocks 24% (kept 47%) - but 2+ turns kept 44% v 49%. 750 paired v v6.18 (k_x7un2): package -0.015 +- 0.018 (.482),
+  unSelf alone -0.020 +- 0.017 (.477) - no verdict, a little worse; not kept.
 - v6.18 (3 Dec): brain x frees its marked carrier first (un1 `unOn`, `unPlan`; owner: "ball out of the crowd... something more
   tactical"). Crowded deep turns (`nn/look/dbg/crowd.py` / `crowd2.py` / `crowd3.py`, study_x7): 7+ of theirs within 6 of our carrier at 74%
   of our deep turn starts (drefsante's 59%); there it throws 3.6 hits a turn v our 2.4 (same 0.56-0.59 knocked over a hit), its carrier
