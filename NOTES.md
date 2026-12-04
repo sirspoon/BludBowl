@@ -410,6 +410,16 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 4 Dec, kick-offs (owner: how drefsante sets up, whether it reacts to ours, can we predict it; `nn/look/dbg/setups.py`, `drive_start.py`,
+  `ks_patch.py` -> frozen_ks). drefsante's set-ups are fixed tables (`FixedSetupTeam` in its jar, javap): kicking, receiving, perfect
+  defence - it never looks at ours. Receiving (58% exactly, the rest the same less injured): 9 on the line, rows 1, 2, 5-9, 12, 13 (0-based),
+  two 6 back on rows 4 and 10. Kicking (78%): 3 on the line rows 6-8, two 1 back rows 4 / 10, pairs 2 back on rows 1-2 / 12-13, two 4 back.
+  First turns are level (both 3.3 hits in the receivers' first turn, ball held ~80-86%); the gap is later in the drive (its receiving drives
+  score 34%, ours 27%). ks1 (`ksLine`, `ksPrior`): kicking, our 3 line players go where the fewest of their line (remembered from the last
+  kick-off we kicked, else a full centre line) stand next to them - rows 4, 5, 10 v drefsante, 9 -> 4 next to them. 150 games: its first-turn
+  hits 3.31 -> 2.81, ours knocked over 2.25 -> 1.97, its receiving drives scored 26.6% -> 30.2% (noise). 750 paired v v6.18 (k_x7un2):
+  -0.018 +- 0.020 (.479; v the v6.15 runs +0.003) - not kept. Note: the last five tests all came out -0.015..-0.023 v k_x7un2 but level v
+  the v6.15 runs: v6.18's own run (.497) may have been a lucky draw.
 - 4 Dec, 2+ markers (owner: "give it a go"; `nn/look/dbg/un3_patch.py` -> frozen_un3 / frozen_un4, `unpin2.py`). Marked by 2+ at our
   turn start, deep: freed before he acts we 15% (v6.18), drefsante 38%; freed, both keep the ball ~60%; still marked, drefsante's carrier
   blocks a marker himself 40% (kept 58%), ours did nothing 13% (kept 20%) or Blitzed 14% (32%). Stuck carrier's own options (debug
