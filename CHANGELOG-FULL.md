@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.20 (4 Dec 2026)
+- **Brain x's far-side runner is back on** (fs1, `fsOn` 1; off since v6.06). With our carrier 11+ squares out and off the middle row, a
+  quick free player goes down the other side of the pitch, past their players near that row, within 10 squares of scoring and in reach
+  of the carrier's hand-off or pass next turn (the owner's idea: drefsante doesn't switch sides). Tested on v6.19 against drefsante, 750
+  games paired on the same seeds as both v6.18 runs: won 289 drew 169 lost 292, touchdowns 852-859, score share .498, difference
+  +0.001 +- 0.014 - not worse, so in (coach-like). Tested alongside it and not changed: brain x's last-ditch defence (`ldxOn` 1,
+  already on in the game; the tests run it off) stopped after 375 games at -0.023 +- 0.021, no gain.
+
 ## v6.19 (4 Dec 2026)
 - **Brain x sends receivers forward before the pick-up on the turn before the last** (qs1, `qsPre`; `qsOn` 1). The owner asked for
   another look at kick-offs. Set-ups, kicks, the kick-off table and the first two turns of a drive are level with drefsante (who holds

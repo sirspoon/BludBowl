@@ -410,6 +410,15 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.20 (4 Dec): brain x's far-side runner back on (`fsOn` 1). Owner: "start with 1 (retest ldx and fs), quickly so we can move on".
+  Quick sequential tests on v6.19 play (`frozen_qs.html` + qsOn 1; `--alpha 0.2 --beta 0.2`, stops at +-1.39; `look/dbg/run_lf.sh`), paired
+  v k_x7un2 + k_x7un2b. `ldxOn` 1 (x7ldx2): 125 -0.016, 250 -0.011, 375 -0.023 +- 0.021 (won 132 drew 104 lost 139) - stopped by hand, no
+  gain; the game keeps ldx on (tests run it off; three runs now -0.009 / +0.005 / -0.023, level-ish). `fsOn` 1 (x7fs2): quick verdict NOT
+  WORSE at 250 (+0.013), topped up to 750: won 289 drew 169 lost 292, touchdowns 852-859, .498, +0.001 +- 0.014 - released as coach-like,
+  no gain. Note: a 125-game block now takes ~5 min (was ~20). Tests from now: AIP '{"brain":"x","ldxOn":0}' with `--html
+  look/dbg/frozen_v620.html` (v6.20 has qsOn and fsOn on), and `--pair k_x7un2 k_x7un2b k_x7fs2` (k_x7fs2 = v6.20 play, 750 seeds).
+  Still open to break even: the last-turn attack (14+ out on the last turn drefsante throws 70% / scores 24%, we 22% / 7%), blocks round a
+  stuck carrier (2.74 v 1.45 a turn), a lighter cv1.
 - 4 Dec, tackle-zone cover round the carrier (owner: "move players around the carrier to cover as many zones round him as possible";
   cv1, `nn/look/dbg/cv_patch.py`, `cover.py`, `cover2.py`; NOT KEPT - k_x7cv1 WORSE). Cover at their turn start, ball 14+ out (1,200
   games): we already cover more of the free squares next to our carrier than drefsante (3.74 v 3.15; two away level, open 5.50 v 5.16).
