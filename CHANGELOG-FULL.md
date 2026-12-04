@@ -2,6 +2,18 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.19 (4 Dec 2026)
+- **Brain x sends receivers forward before the pick-up on the turn before the last** (qs1, `qsPre`; `qsOn` 1). The owner asked for
+  another look at kick-offs. Set-ups, kicks, the kick-off table and the first two turns of a drive are level with drefsante (who holds
+  the ball at the start of the receivers' second turn: us 81%, drefsante 75%); drives split on turns 3-4. The one kick-off gap: receiving
+  with exactly 2 turns left in the half we scored 1% of drives, drefsante 22% (it throws long on its last turn). We ended the first turn
+  with 0.11 free players within Move + 2 of the end zone (drefsante 0.97): lr1's step that sends receivers up the turn before the last
+  needs our carrier, and with the ball still on the ground lb1's plan moves used the catchers before the pick-up. Now, on that turn with
+  the ball on the ground and one of ours to pick it up, up to two quick free players (MA 7+, Block players last; never the picker) first
+  step with sure moves to squares out of every tackle zone within their Move + 2 of the end zone. Study (300 games): 0.11 -> 0.33 free in
+  range at the first turn's end, but drefsante marks most of them (0.18 left at our last turn). 750 games paired v v6.18's two runs:
+  won 274 drew 197 lost 279, touchdowns 892-883, score share .497, -0.000 +- 0.014 - not worse (rare: about once in five games).
+
 ## v6.18 (3 Dec 2026)
 - **Brain x frees its marked carrier first** (un1, `unPlan`; `unOn` 1, `unTurn` 0.1, `unMin` 0.45). The owner: get the ball out of the
   crowd, something more tactical. Deep (13+ to go) with its carrier marked at the start of its turn, drefsante knocks the marker away

@@ -410,6 +410,17 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 4 Dec, kick-offs again (owner: there must be an early advantage somewhere; `nn/look/dbg/kick2.py`, `quick2.py`..`quick5.py`,
+  `last_turn.py`, `drive_loss.py`, `qs_patch.py`; 750 v6.18-like study games un1-un4). Level: kicks (both aim 7-8 deep, centre;
+  touchbacks ours 5% / its 10%), the kick-off table (nothing outside noise), first two turns (ball held at the receivers' 2nd turn us
+  81%, it 75%). Drives with 6+ turns left split on turns 3-4: at the kickers' 4th turn the receivers still have it us 47%, it 61%.
+  Receiving with exactly 2 turns left: we scored 1% (120 drives), it 22% (113) - part of the last-turn gap (14+ out on the last turn
+  it throws 70%, scores 24%; we 22%, 7%; still, after lr1). Cause on our side: the first turn's plan moves (lb1) used the catchers
+  before the pick-up; lrPre needs a carrier. v6.19 `qs1` (`qsOn`): those receivers go first. Free in range at the first turn's end
+  0.11 -> 0.33 (it 0.97), at our last turn 0.05 -> 0.18 (it 0.78): drefsante marks them, and our carrier (47% v our 7% on its); scored
+  2% of 49 (study_qs1, seeds 770000). k_x7qs1 v k_x7un2 + k_x7un2b: .497, -0.000 +- 0.014, not worse - released. Left: drefsante's
+  turn-7 defence marking our receivers and carrier; our turn-7 defence leaves its receivers free (0.97 -> 0.78) - lm1 tried that
+  before and didn't win games.
 - 4 Dec, kick-offs (owner: how drefsante sets up, whether it reacts to ours, can we predict it; `nn/look/dbg/setups.py`, `drive_start.py`,
   `ks_patch.py` -> frozen_ks). drefsante's set-ups are fixed tables (`FixedSetupTeam` in its jar, javap): kicking, receiving, perfect
   defence - it never looks at ours. Receiving (58% exactly, the rest the same less injured): 9 on the line, rows 1, 2, 5-9, 12, 13 (0-based),

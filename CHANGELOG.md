@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.19 (4 Dec 2026)
+- Computer coach (brain x): receiving with two turns left in a half, quick players run into scoring range before the ball is picked up.
+
 ## v6.18 (3 Dec 2026)
 - Computer coach (brain x): when its ball carrier is marked, team-mates knock the markers away first, then he runs.
 
