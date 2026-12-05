@@ -410,6 +410,15 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.23 (5 Dec): brain x fouls less (`foBar` 0.45). Where v6.22 still loses (study_v622, 300 games seeds 770000 v study_qs1; drive_funnel,
+  first_turn, losses): receiving drives score 33% (v6.19 30%, drefsante 34%), kickers steal 23% (25%, 23%), half ends with us holding it 39% of
+  no-score drives (46%, 32%). Turnover in the receivers' 1st turn still 30% v 21%: failed pick-ups level (62 v 61) but fouls (32 v 6) and blocks
+  after we have the ball (39 v 5). Whole games: we foul 545 (1.8 a game) v 97, players sent off 97 v 11, coach 22 v 5 (coach sent off = no
+  more Argue the Call). Quick tests v k_x7un2 + k_x7un2b + k_x7fs2 + k_x7gf5 (`fo_patch.py`, `fo3_patch.py`): foOff WORSE -0.061 +- 0.031 / 250;
+  foBar 0.45 .616 after 125 (luck), 750: won 280 drew 195 lost 275, .503, +0.005 +- 0.015 - released; fo3 (owner: Lineman fouler, positional
+  victim incl. Blitzers, 1+ assists, more per assist; `fo3On`, off) 750: .494, -0.004 +- 0.016. Early stops at 125 games mislead (+0.09 -> +0.005):
+  top up to 750 before trusting a quick win. Next: fo3 + foBar together; the post-pick-up blocks in the receivers' first turn (39 v 5 Turnovers).
+  Tests from now: `--html look/dbg/frozen_v623.html`, AIP '{"brain":"x","ldxOn":0}', `--pair k_x7un2 k_x7un2b k_x7fs2 k_x7gf5` (+ k_x7fo2).
 - v6.22 (5 Dec): gf2 on, two turns early (`gfPre` 1, `gfPreT` 2, `gfPreM` 2; `nn/look/dbg/gf3_patch.py` -> frozen_gf3.html, run_gf3.sh).
   **First full test level with drefsante: 750 paired, won 282 drew 186 lost 282, touchdowns 865-852, .500, +0.003 +- 0.015.** Owner: try gf2 a
   turn earlier and with risky moves, and spend re-rolls at the end of a half. Quick tests v k_x7un2 + k_x7un2b + k_x7fs2: `gfRR` alone (rrWorth

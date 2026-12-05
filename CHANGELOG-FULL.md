@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.23 (5 Dec 2026)
+- **Brain x fouls only when it's clearly worth it** (`foBar` 0.45; foulPlan's bar was 0.25). In a 300-game study of v6.22 against drefsante
+  brain x fouled 545 times (1.8 a game) to drefsante's 97, and had 97 players sent off (0.32 a game) to its 11. Tested against drefsante, 750
+  games paired on the same seeds as four v6.18-v6.22 runs: won 280 drew 195 lost 275, touchdowns 882-869, score share .503, difference +0.005
+  +- 0.015 - not worse. Never fouling (`foOff` 1) was worse (-0.061 +- 0.031 over 250 games): fouls help, the poor ones don't. The owner's
+  version (`fo3On`: a skill-less fouler costs 0.05 and anyone else 0.4, Blitzers count as positional victims, at least one assist and 0.05 more
+  per assist) was level too (.494, -0.004 +- 0.016 over 750); it's in the code, off.
+
 ## v6.22 (5 Dec 2026)
 - **Brain x gets team-mates into range for the last turn** (gf2, `gfPre` 1, `gfPreT` 2, `gfPreM` 2). The owner: "if we don't have someone in
   range then that's an important consideration for the previous turn". With our carrier out of reach of the end zone, two turns before the

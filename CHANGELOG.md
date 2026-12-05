@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.23 (5 Dec 2026)
+- Computer coach (brain x): fewer fouls, only the clearly worthwhile ones - fewer players sent off.
+
 ## v6.22 (5 Dec 2026)
 - Computer coach (brain x): over the two turns before the end of a half, team-mates get into range of the end zone for a last-turn throw. Level with drefsante for the first time.
 
