@@ -1336,6 +1336,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   scripted bot: about 60% wins, up from 55% at v4.24.
 
 ## Ideas and open threads
+- **Pixel-art ball (scoping, 5 Dec, not in the game).** The ball is a smooth vector ellipse (orange, white rim, a black stroke)
+  in five places: loose on the pitch, carried on a token, in flight (all in the main render, search `'#ea580c'`), `clashBall`
+  (block close-ups), the replay viewer's `drawBall`, and the coach mini-view. Drafts in `tools/hd-test/ball-drafts.js`
+  (`shots/ball-drafts.png`): an orange football with the sprites' dark outline, shading and white laces reads best on grass
+  (brown blends in at phone size; spikes are noise). To add: one cached sprite canvas drawn with smoothing off at ~ts/32 a pixel
+  (about the current size), smaller when carried; the bomb stays as it is.
 - **Brain x beyond Humans (the owner, 2 Dec; plan, nothing run yet).** Brain x is tuned on Humans v Humans only. (1) Where drefsante
   stands with other teams: it plays every race in BotBowl (18 Nov fix), but its interface can't Gaze / Stab / bomb / Chainsaw /
   Vomit / Ball & Chain / Breathe Fire / Kick Team-Mate and it never threw a team-mate; it ignores BB2025-only skills. "Weaker with
