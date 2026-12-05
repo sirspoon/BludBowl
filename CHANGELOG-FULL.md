@@ -2,6 +2,15 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.25 (5 Dec 2026)
+- **Graphics:** the ball is now pixel art matching the players (the owner picked the "brown tilted" draft): a 17x13 leather
+  football on the sprites' pixel scale, tilted, lit from the upper left with the sprites' dark outline and white laces
+  (`BALL_SPRITE`, painted once and cached, drawn with `drawBallSprite` and smoothing off). It replaces the vector ellipses in
+  every place the ball was drawn: loose, carried (sprite and round tokens), carried by a thrown team-mate, in flight and the
+  pick-up marker on the pitch; `clashBall` in block close-ups; the pass / kick / Throw Team-mate replays (`PASSFX` drawBall, still
+  spinning); and the coach's diagrams and block mini-view. Sizes are about as before. The bomb is unchanged.
+  `tools/ui-tests/hd-sprites.js` checks the sprite and that the old vector ball code is gone.
+
 ## v6.24 (5 Dec 2026)
 - **Brain x fouls the owner's way** (`fo3On` 1, on top of v6.23's `foBar` 0.45). The owner: weigh "who's doing it (ideally a lineman), who it's to
   (ideally positional), and how many assists they will get - the more the more worth it". A fouler with no skills costs 0.05, anyone else 0.4

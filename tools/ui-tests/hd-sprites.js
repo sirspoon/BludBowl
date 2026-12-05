@@ -62,6 +62,10 @@ async function shots(browser, tag, query) {
   check(!g.bad.length, 'HD grids are 48x48 / 64x64 and use known palette letters', g.bad);
   check(!g.missing.length, 'every High Elf position has both HD sprites', g.missing);
   check(!g.off, 'HD is off by default');
+  // the ball: one pixel sprite (BALL_SPRITE) drawn everywhere; no leftover vector ball code
+  const bl = await page.evaluate(() => { const g = BALL_SPRITE, pal = Object.assign({ '.': 1 }, SPRITE_FIXED); const src = document.documentElement.outerHTML;
+    return { w: g[0].length, rect: g.every(r => r.length === g[0].length), letters: [...new Set(g.join(''))].filter(c => !pal[c]).join(''), cv: ballSprite().width, old: (src.match(/fillStyle = '#ea580c'; ctx.beginPath/g) || []).length }; });
+  check(bl.rect && !bl.letters && bl.cv === bl.w && bl.old === 0, 'the pixel ball sprite is sound and the old vector ball is gone', bl);
   // Settings switch
   const steps = [];
   for (let i = 0; i < 3; i++) steps.push(await page.evaluate(() => { document.getElementById('st-hd').click(); return [HD.size, localStorage.getItem('bb-hd-sprites'), document.getElementById('st-hd').textContent].join(' '); }));

@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.25 (5 Dec 2026)
+- A new ball: a brown leather football drawn in the same pixel style as the players, everywhere the ball appears: on the
+  pitch, in the block close-ups, the pass and kick replays, and the coach's pictures.
+
 ## v6.24 (5 Dec 2026)
 - Computer coach (brain x): fouls the coach's way - a Lineman does it, on a positional player, with team-mates assisting.
 

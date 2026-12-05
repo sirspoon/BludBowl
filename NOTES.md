@@ -410,6 +410,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.25: the ball is a pixel-art brown football (`BALL_SPRITE`), on the pitch, close-ups, replays and coach pictures.
 - 5 Dec, brain x v the Classic coach, all races (owner, via the Mini Painter chat: "a test of brainx against our current standard AI" and
   mirror matches per team, to see which do better / same / worse before tailoring parameters per team). v6.24, `tools/ai-match.js --races
   <31> --n 40 --par 12 --newp '{"brain":"x"}'` (`nn/look/dbg/guard_v624.txt/.jsonl`, sorter `guard_sort.py`): won 497 drew 390 lost 353,
@@ -1336,12 +1337,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   scripted bot: about 60% wins, up from 55% at v4.24.
 
 ## Ideas and open threads
-- **Pixel-art ball (scoping, 5 Dec, not in the game).** The ball is a smooth vector ellipse (orange, white rim, a black stroke)
-  in five places: loose on the pitch, carried on a token, in flight (all in the main render, search `'#ea580c'`), `clashBall`
-  (block close-ups), the replay viewer's `drawBall`, and the coach mini-view. Drafts in `tools/hd-test/ball-drafts.js`
-  (`shots/ball-drafts.png`): an orange football with the sprites' dark outline, shading and white laces reads best on grass
-  (brown blends in at phone size; spikes are noise). To add: one cached sprite canvas drawn with smoothing off at ~ts/32 a pixel
-  (about the current size), smaller when carried; the bomb stays as it is.
+- Pixel-art ball: done in v6.25 (brown tilted draft, `BALL_SPRITE` / `drawBallSprite`, everywhere the ball is drawn).
 - **Brain x beyond Humans (the owner, 2 Dec; plan, nothing run yet).** Brain x is tuned on Humans v Humans only. (1) Where drefsante
   stands with other teams: it plays every race in BotBowl (18 Nov fix), but its interface can't Gaze / Stab / bomb / Chainsaw /
   Vomit / Ball & Chain / Breathe Fire / Kick Team-Mate and it never threw a team-mate; it ignores BB2025-only skills. "Weaker with

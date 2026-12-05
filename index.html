@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.24</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.25</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -9576,7 +9576,7 @@ ol.ci-steps li::marker { content: none; }
                     const px = (q.x - x0) * S, py = (q.y - y0) * S;
                     if (q.isDown) { c.save(); c.globalAlpha = 0.7; c.translate(px + S / 2, py + S * 0.55); c.rotate(Math.PI / 2); c.drawImage(sp, -S * 0.4, -S * 0.4, S * 0.8, S * 0.8); c.restore(); }
                     else c.drawImage(sp, px + S * 0.06, py - S * 0.04, S * 0.88, S * 0.88);
-                    if (state.ball.carrierId === q.id) { c.fillStyle = '#92400e'; c.strokeStyle = '#1c1917'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(px + S * 0.22, py + S * 0.7, S * 0.13, S * 0.09, -0.5, 0, Math.PI * 2); c.fill(); c.stroke(); }
+                    if (state.ball.carrierId === q.id) drawBallSprite(c, px + S * 0.22, py + S * 0.7, S * 0.34);
                 });
                 marks.forEach((m, id) => { const q = getPlayerById(id); if (q) tag(q, m[0], m[1]); });
             }
@@ -9759,10 +9759,7 @@ ol.ci-steps li::marker { content: none; }
                 c.imageSmoothingEnabled = false; c.drawImage(cv, x * S + S * 0.06, y * S - S * 0.04, S * 0.88, S * 0.88);
             }
             function dot(c, x, y, S, col) { c.fillStyle = col; c.strokeStyle = '#0f172a'; c.lineWidth = 1.5; c.beginPath(); c.arc((x + 0.5) * S, (y + 0.5) * S, S * 0.36, 0, Math.PI * 2); c.fill(); c.stroke(); }
-            function ballAt(c, cx, cy, S) {
-                c.fillStyle = '#92400e'; c.strokeStyle = '#1c1917'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(cx * S, cy * S, S * 0.2, S * 0.13, -0.5, 0, Math.PI * 2); c.fill(); c.stroke();
-                c.strokeStyle = '#fef3c7'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(cx * S - S * 0.07, cy * S + S * 0.04); c.lineTo(cx * S + S * 0.07, cy * S - S * 0.04); c.stroke();
-            }
+            function ballAt(c, cx, cy, S) { drawBallSprite(c, cx * S, cy * S, S * 0.5); }
             function arrow(c, x1, y1, x2, y2, S, col, k = 1) {
                 const ax = (x1 + 0.5) * S, ay = (y1 + 0.5) * S, bx0 = (x2 + 0.5) * S, by0 = (y2 + 0.5) * S;
                 const bx = ax + (bx0 - ax) * k, by = ay + (by0 - ay) * k, an = Math.atan2(by - ay, bx - ax), h = S * 0.22;
@@ -18901,15 +18898,7 @@ ol.ci-steps li::marker { content: none; }
         }
         const CLASH_IN = 260, CLASH_TOTAL = 1350;
         // the ball, drawn small and pixel-style: in a carrier's hand in the clash, or popping loose
-        function clashBall(c, x, y, r, spin = 0) {
-            c.save(); c.translate(Math.round(x), Math.round(y)); c.rotate(spin);
-            c.fillStyle = '#1c0a02'; c.beginPath(); c.ellipse(0, 0, r * 1.3 + 1.5, r * 0.88 + 1.5, 0, 0, Math.PI * 2); c.fill();
-            c.fillStyle = '#c2410c'; c.beginPath(); c.ellipse(0, 0, r * 1.3, r * 0.88, 0, 0, Math.PI * 2); c.fill();
-            c.fillStyle = '#fff7ed'; const w = Math.max(1, Math.round(r * 0.22));
-            c.fillRect(Math.round(-r * 0.6), -Math.floor(w / 2), Math.round(r * 1.2), w);   // the seam and its laces
-            for (let i = -1; i <= 1; i++) c.fillRect(Math.round(i * r * 0.4) - Math.floor(w / 2), Math.round(-r * 0.32), w, Math.round(r * 0.64));
-            c.restore();
-        }
+        function clashBall(c, x, y, r, spin = 0) { drawBallSprite(c, x, y, r * 3, spin); }
         const clashCarrying = p => !!p && state.ball && state.ball.carrierId === p.id;
         function clashFigure(c, p, x, footY, h, rot, flip, holding = false) {
             c.save(); c.translate(x, footY - h * 0.34 * Math.abs(Math.sin(rot))); c.rotate(rot);   // lying down: lift so the body rests on the ground
@@ -20608,6 +20597,16 @@ ol.ci-steps li::marker { content: none; }
             cv = paintSprite(grid, kit, trim, dim, flip);
             spriteCache.set(key, cv);
             return cv;
+        }
+        // the ball: a pixel-art leather football, tilted, on the players' pixel scale (17 of a sprite's 32 pixels wide); every place that
+        // draws the ball uses it (the pitch, block close-ups, pass and kick replays, the coach's diagrams). tools/hd-test/ball-drafts.js
+        const BALL_SPRITE = [".......ooooooo...", ".....ooppbbbbboo.", "....oppppbbbbbbBo", "...opppbbwbbbbBco", "..opppbwbwbbBBcco", "..oppwbwwbWBBBco.", ".opbbwwbWbBBBcco.", ".obbbbWbbBBBcco..", "obbbbbbBBBBccco..", "obbbBBBBBBccco...", "obBBBBBccccco....", ".oocccccccoo.....", "...ooooooo......."];
+        let ballSpriteCv = null;
+        const ballSprite = () => ballSpriteCv || (ballSpriteCv = paintSprite(BALL_SPRITE, '#000000', '#000000', false, false));
+        function drawBallSprite(c, x, y, w, rot = 0) {   // centred on x, y, w pixels wide
+            const img = ballSprite(), h = w * img.height / img.width, prev = c.imageSmoothingEnabled;
+            c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.imageSmoothingEnabled = false;
+            c.drawImage(img, -w / 2, -h / 2, w, h); c.imageSmoothingEnabled = prev; c.restore();
         }
         // a sprite grid painted in a kit (also used for the Team Builder preview)
         function paintSprite(grid, kit, trim, dim, flip) {
@@ -24730,9 +24729,7 @@ ol.ci-steps li::marker { content: none; }
                     drawSpriteToken(p, ts, { dim: dim && !p.isFading, rings, glow: markGlow(p) });
                     drawPlayerMarks(p, ts, true);   // (Stunned, Distracted, Rooted, Chomped and the rest: PLAYER_MARKS)
                     if (state.ball.carrierId === p.id && !state.ballAnimation.active) {
-                        ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.ellipse(-ts*0.3, ts*0.28, ts*0.16, ts*0.22, -Math.PI/4, 0, Math.PI*2); ctx.fill();
-                        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-                        ctx.beginPath(); ctx.moveTo(-ts*0.38, ts*0.2); ctx.lineTo(-ts*0.22, ts*0.36); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke();
+                        drawBallSprite(ctx, -ts * 0.3, ts * 0.28, ts * 0.46);
                     }
                     ctx.restore();
                     return;
@@ -24807,9 +24804,7 @@ ol.ci-steps li::marker { content: none; }
                 drawPlayerMarks(p, ts);
 
                 if(state.ball.carrierId === p.id && !state.ballAnimation.active) {
-                    ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.ellipse(ts*0.3, ts*0.3, ts*0.18, ts*0.25, Math.PI/4, 0, Math.PI*2); ctx.fill();
-                    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-                    ctx.beginPath(); ctx.moveTo(ts*0.2, ts*0.4); ctx.lineTo(ts*0.4, ts*0.2); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke();
+                    drawBallSprite(ctx, ts * 0.3, ts * 0.3, ts * 0.5);
                 }
                 ctx.restore();
             });
@@ -24842,8 +24837,7 @@ ol.ci-steps li::marker { content: none; }
 
                 // Ball with player if carrying
                 if (state.ball.carrierId === p.id) {
-                    ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.ellipse(ts*0.2, ts*0.2, ts*0.14, ts*0.2, Math.PI/4, 0, Math.PI*2); ctx.fill();
-                    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+                    drawBallSprite(ctx, ts * 0.2, ts * 0.2, ts * 0.42);
                 }
                 ctx.restore();
 
@@ -24866,21 +24860,7 @@ ol.ci-steps li::marker { content: none; }
                 let currentY = state.ballAnimation.startY + (state.ballAnimation.endY - state.ballAnimation.startY) * easeT;
                 let arcOffset = state.ballAnimation.isArc ? Math.sin(t * Math.PI) * (ts * 2.2) : 0;
 
-                ctx.save();
-                ctx.fillStyle = '#ea580c'; 
-                ctx.beginPath(); 
-                ctx.ellipse(currentX, currentY - arcOffset, ts*0.24, ts*0.35, Math.PI/4, 0, Math.PI*2); 
-                ctx.fill();
-                ctx.strokeStyle = '#fff'; 
-                ctx.lineWidth = 2; 
-                ctx.stroke();
-                ctx.beginPath(); 
-                ctx.moveTo(currentX - ts*0.1, currentY - arcOffset + ts*0.1); 
-                ctx.lineTo(currentX + ts*0.1, currentY - arcOffset - ts*0.1); 
-                ctx.strokeStyle = '#000'; 
-                ctx.lineWidth = 1.5; 
-                ctx.stroke();
-                ctx.restore();
+                drawBallSprite(ctx, currentX, currentY - arcOffset, ts * 0.62);
 
                 if (t >= 1.0 && !state.ballAnimation.timed) {
                     state.ballAnimation.active = false;
@@ -24891,21 +24871,7 @@ ol.ci-steps li::marker { content: none; }
                     }
                 }
             } else if(!state.ball.carrierId && state.ball.x >= 0 && state.ball.y >= 0) {
-                ctx.save();
-                ctx.fillStyle = '#ea580c'; 
-                ctx.beginPath(); 
-                ctx.ellipse(state.ball.x*ts + ts/2, state.ball.y*ts + ts/2, ts*0.2, ts*0.3, Math.PI/4, 0, Math.PI*2); 
-                ctx.fill();
-                ctx.strokeStyle = '#fff'; 
-                ctx.lineWidth = 2; 
-                ctx.stroke();
-                ctx.beginPath(); 
-                ctx.moveTo(state.ball.x*ts + ts*0.4, state.ball.y*ts + ts*0.6); 
-                ctx.lineTo(state.ball.x*ts + ts*0.6, state.ball.y*ts + ts*0.4); 
-                ctx.strokeStyle = '#000'; 
-                ctx.lineWidth = 1.5; 
-                ctx.stroke();
-                ctx.restore();
+                drawBallSprite(ctx, state.ball.x * ts + ts / 2, state.ball.y * ts + ts / 2, ts * 0.56);
             }
 
             drawBombLayer(ts);
@@ -24945,9 +24911,8 @@ ol.ci-steps li::marker { content: none; }
                     ctx.strokeStyle = `rgba(251, 191, 36, ${0.5 + 0.4 * pulse})`; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
                     ctx.beginPath(); ctx.arc(cx, cy, ts * (0.38 + 0.08 * pulse), 0, Math.PI * 2); ctx.stroke();
                     ctx.setLineDash([]);
-                    ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.ellipse(cx, cy - ts * 0.25, ts * 0.16, ts * 0.24, Math.PI / 4, 0, Math.PI * 2); ctx.fill();
-                    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
                     ctx.restore();
+                    drawBallSprite(ctx, cx, cy - ts * 0.25, ts * 0.5);
                 }
             }
             if (STADIUM.active()) try { STADIUM.drawFront(ctx); } catch (e) { console.error(e); }   // (players being carried off)
@@ -26477,10 +26442,7 @@ ol.ci-steps li::marker { content: none; }
                     sg.addColorStop(0, '#fffbe0'); sg.addColorStop(0.4, '#fde047'); sg.addColorStop(1, 'rgba(249,115,22,0)');
                     g.fillStyle = sg; g.beginPath(); g.arc(br * 1.2, -br * 1.3, br * 0.7 * fl, 0, Math.PI * 2); g.fill();
                 } else {
-                    g.rotate(ball.spin);
-                    g.fillStyle = '#c2410c'; g.beginPath(); g.ellipse(0, 0, r * 1.25, r * 0.85, 0, 0, Math.PI * 2); g.fill();
-                    g.strokeStyle = '#fff7ed'; g.lineWidth = Math.max(1, r * 0.18); g.beginPath(); g.moveTo(-r * 0.55, 0); g.lineTo(r * 0.55, 0); g.stroke();
-                    for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * r * 0.22, -r * 0.2); g.lineTo(i * r * 0.22, r * 0.2); g.stroke(); }
+                    drawBallSprite(g, 0, 0, r * 2.9, ball.spin);
                 }
                 g.restore();
             }
