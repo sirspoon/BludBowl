@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.24 (5 Dec 2026)
+- **Brain x fouls the owner's way** (`fo3On` 1, on top of v6.23's `foBar` 0.45). The owner: weigh "who's doing it (ideally a lineman), who it's to
+  (ideally positional), and how many assists they will get - the more the more worth it". A fouler with no skills costs 0.05, anyone else 0.4
+  (a positional player sent off costs far more); Blitzers count as positional victims (1.35, as Catchers and Throwers); at least one assist,
+  and 0.05 more worth for each. Tested against drefsante, 750 games paired on the same seeds as five v6.18-v6.23 runs: won 286 drew 190 lost
+  274, touchdowns 888-839, score share .508, difference +0.009 +- 0.016 - not worse, the best full test yet. On its own (v6.22's bar) it was
+  level (.494); a bar of 0.5 alone was a little behind (.488, -0.011 +- 0.015).
+
 ## v6.23 (5 Dec 2026)
 - **Brain x fouls only when it's clearly worth it** (`foBar` 0.45; foulPlan's bar was 0.25). In a 300-game study of v6.22 against drefsante
   brain x fouled 545 times (1.8 a game) to drefsante's 97, and had 97 players sent off (0.32 a game) to its 11. Tested against drefsante, 750

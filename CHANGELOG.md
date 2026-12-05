@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.24 (5 Dec 2026)
+- Computer coach (brain x): fouls the coach's way - a Lineman does it, on a positional player, with team-mates assisting.
+
 ## v6.23 (5 Dec 2026)
 - Computer coach (brain x): fewer fouls, only the clearly worthwhile ones - fewer players sent off.
 

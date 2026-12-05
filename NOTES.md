@@ -410,6 +410,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.24 (5 Dec): fo3 on with foBar 0.45 (owner: "try both rules at the same time"). 750 paired v k_x7un2 + k_x7un2b + k_x7fs2 + k_x7gf5 +
+  k_x7fo2 (x7fo6): won 286 drew 190 lost 274, touchdowns 888-839, .508, +0.009 +- 0.016 - released, best full test so far. foBar 0.5 alone (x7fo5):
+  .488, -0.011 +- 0.015 - not kept. Tests from now: `--html look/dbg/frozen_v624.html`, AIP '{"brain":"x","ldxOn":0}', `--pair k_x7un2 k_x7un2b
+  k_x7fs2 k_x7gf5 k_x7fo2 k_x7fo6`. Next lever from study_v622: blocks after we hold the ball in the receivers' first turn (39 v 5 Turnovers).
 - v6.23 (5 Dec): brain x fouls less (`foBar` 0.45). Where v6.22 still loses (study_v622, 300 games seeds 770000 v study_qs1; drive_funnel,
   first_turn, losses): receiving drives score 33% (v6.19 30%, drefsante 34%), kickers steal 23% (25%, 23%), half ends with us holding it 39% of
   no-score drives (46%, 32%). Turnover in the receivers' 1st turn still 30% v 21%: failed pick-ups level (62 v 61) but fouls (32 v 6) and blocks
