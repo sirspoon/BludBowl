@@ -410,6 +410,17 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.21 (5 Dec): brain x goes for it on its last turn (gf1, `gfOn` 1; owner: "going for it no matter the odds as nothing to lose";
+  `nn/look/dbg/gf_patch.py` -> frozen_gf.html, `gfcount.py`). Last turn: the scoring step's bars 0.5% (`gfBar`), its planned moves any odds
+  (`gfMove` 1). Quick paired test (v k_x7un2 + k_x7un2b + k_x7fs2): 375 games .516, +0.002 +- 0.019 - NOT WORSE, released. Counters
+  (counts_gf1): ball 14+ out at our last turn: a chance 30/74 (8 below the old bars), none 44 - and in 39 of those no team-mate within Move + 2
+  of the end zone at all, the nearest usually 3-5 squares short. Owner: "if we don't have someone in range then that's an important
+  consideration for the previous turn". gf2 (`gfPre`, off; gfPreN 3, gfPreMa 6, gfPreP 100, gfPreM 2 squares to spare, before tp1/bp1):
+  276 moves in 625 games, but none-at-last-turn 59% -> 56% and -0.013 +- 0.014 (quick NOT WORSE at 625, below gf1 alone) - not kept.
+  At our turn 7 with the carrier out of range nobody could reach range with a sure move 184 of 320 times (ready0 can0): the team is too
+  far back by then - next tries: start a turn earlier (turn 6), or allow risky moves (gfPreP 67, 48-game smoke only).
+  Tests from now: `--html look/dbg/frozen_v621.html`, AIP '{"brain":"x","ldxOn":0}', `--pair k_x7un2 k_x7un2b k_x7fs2` (v6.21 is level
+  with them; k_x7gf1 375 games). The score-share plot (artifact 8MfWzwJheSLEPyPGEU2pFt, page in the session scratchpad) runs to v6.20.
 - v6.20 (4 Dec): brain x's far-side runner back on (`fsOn` 1). Owner: "start with 1 (retest ldx and fs), quickly so we can move on".
   Quick sequential tests on v6.19 play (`frozen_qs.html` + qsOn 1; `--alpha 0.2 --beta 0.2`, stops at +-1.39; `look/dbg/run_lf.sh`), paired
   v k_x7un2 + k_x7un2b. `ldxOn` 1 (x7ldx2): 125 -0.016, 250 -0.011, 375 -0.023 +- 0.021 (won 132 drew 104 lost 139) - stopped by hand, no

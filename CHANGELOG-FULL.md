@@ -2,6 +2,17 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.21 (5 Dec 2026)
+- **Brain x goes for it on its last turn of a half** (gf1, `gfNow`; `gfOn` 1). The owner: "we should be going for it no matter the odds as
+  nothing to lose". On the last turn the scoring step's bars drop to 0.5% (`gfBar`; they were 8% for a hand-off or pass to a team-mate
+  who runs in, 5% for a chain, 8% for lr1's run-and-throw) and every move it plans with may take any odds (`gfMove` 1%; they were 40-50%).
+  Tested on v6.20 against drefsante, paired on the same seeds as three v6.18-v6.20 runs: 375 games, won 147 drew 93 lost 135,
+  touchdowns 444-414, score share .516, difference +0.002 +- 0.019 - not worse (quick test). Counters: with the ball 14+ out on our
+  last turn there was a chance in 30 of 74 (8 only below the old bars); in 39 of the other 44 no team-mate was within his Move + 2 of
+  the end zone. `gfPre` (gf2: on the turn before the last, up to 3 team-mates into range first, any player with Move 6+, sure moves,
+  2 squares to spare) is in the code but off: -0.013 +- 0.014 over 625 and it hardly changed that (nobody could reach range with a sure
+  move in 184 of 320 such turns).
+
 ## v6.20 (4 Dec 2026)
 - **Brain x's far-side runner is back on** (fs1, `fsOn` 1; off since v6.06). With our carrier 11+ squares out and off the middle row, a
   quick free player goes down the other side of the pitch, past their players near that row, within 10 squares of scoring and in reach

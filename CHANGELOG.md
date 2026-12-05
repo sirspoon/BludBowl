@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.21 (5 Dec 2026)
+- Computer coach (brain x): on its last turn of a half it goes for the touchdown whatever the odds - a long throw, a run with dodges and Rushes, a chain of hand-offs and passes.
+
 ## v6.20 (4 Dec 2026)
 - Computer coach (brain x): with the ball still far from scoring, a quick player runs down the far side of the pitch, ready for a hand-off or pass.
 
