@@ -410,6 +410,16 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.22 (5 Dec): gf2 on, two turns early (`gfPre` 1, `gfPreT` 2, `gfPreM` 2; `nn/look/dbg/gf3_patch.py` -> frozen_gf3.html, run_gf3.sh).
+  **First full test level with drefsante: 750 paired, won 282 drew 186 lost 282, touchdowns 865-852, .500, +0.003 +- 0.015.** Owner: try gf2 a
+  turn earlier and with risky moves, and spend re-rolls at the end of a half. Quick tests v k_x7un2 + k_x7un2b + k_x7fs2: `gfRR` alone (rrWorth
+  yes to any team re-roll in our last two turns, so pPlan counts it then) TOO CLOSE after 750, -0.021 +- 0.014; gfRR + gf2 from 2 turns out
+  (x7gf3) +0.008 +- 0.021 / 375; gfRR + gf2 risky (`gfPreP` 67, pPlan odds; x7gf4) WORSE -0.038 +- 0.020 / 375; gf2 from 2 turns out alone
+  (x7gf5) +0.005 / 375, topped up to 750 -> released. Owner's check: re-rolls on the last turn were already always used on a failure
+  (rrWorth: turn >= TURNS -> yes; block dice re-rolled when the face is bad for us; the BotBowl bridge asks the same rrWorth).
+  Counters (gf moved / prep / noprep, 144-game smoke): of 11 far last turns with no chance, 7 had nobody able to reach range with a sure move
+  the turn before (marked or too far back), 3 had no ball the turn before, 1 had a gf2 move - when gf2 moves someone he's still there.
+  Tests from now: `--html look/dbg/frozen_v622.html`, AIP '{"brain":"x","ldxOn":0}', `--pair k_x7un2 k_x7un2b k_x7fs2` (or add k_x7gf5).
 - v6.21 (5 Dec): brain x goes for it on its last turn (gf1, `gfOn` 1; owner: "going for it no matter the odds as nothing to lose";
   `nn/look/dbg/gf_patch.py` -> frozen_gf.html, `gfcount.py`). Last turn: the scoring step's bars 0.5% (`gfBar`), its planned moves any odds
   (`gfMove` 1). Quick paired test (v k_x7un2 + k_x7un2b + k_x7fs2): 375 games .516, +0.002 +- 0.019 - NOT WORSE, released. Counters

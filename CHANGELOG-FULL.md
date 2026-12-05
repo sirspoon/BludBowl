@@ -2,6 +2,16 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.22 (5 Dec 2026)
+- **Brain x gets team-mates into range for the last turn** (gf2, `gfPre` 1, `gfPreT` 2, `gfPreM` 2). The owner: "if we don't have someone in
+  range then that's an important consideration for the previous turn". With our carrier out of reach of the end zone, two turns before the
+  end of a half up to 3 team-mates (any with Move 6+, not big guys) go within one more move of range, and on the turn before the last into
+  range (within their Move of the end zone: 2 squares to spare for their turn's pushes), out of their tackle zones, with sure moves, before
+  the turn plan, the guard moves and the cage use them up. Tested on v6.21 against drefsante, 750 games paired on the same seeds as three
+  v6.18-v6.20 runs: won 282 drew 186 lost 282, touchdowns 865-852, score share .500 - level with drefsante; difference +0.003 +- 0.015, not
+  worse. Tried with it and left off: `gfRR` (every team re-roll spent in our last two turns; it already was on the last turn) -0.021 +- 0.014
+  alone over 750, +0.008 with gf2 over 375; `gfPreP` 67 (risky moves into range) -0.038 +- 0.020, worse.
+
 ## v6.21 (5 Dec 2026)
 - **Brain x goes for it on its last turn of a half** (gf1, `gfNow`; `gfOn` 1). The owner: "we should be going for it no matter the odds as
   nothing to lose". On the last turn the scoring step's bars drop to 0.5% (`gfBar`; they were 8% for a hand-off or pass to a team-mate
