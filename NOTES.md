@@ -410,6 +410,17 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 5 Dec, brain x v the Classic coach, all races (owner, via the Mini Painter chat: "a test of brainx against our current standard AI" and
+  mirror matches per team, to see which do better / same / worse before tailoring parameters per team). v6.24, `tools/ai-match.js --races
+  <31> --n 40 --par 12 --newp '{"brain":"x"}'` (`nn/look/dbg/guard_v624.txt/.jsonl`, sorter `guard_sort.py`): won 497 drew 390 lost 353,
+  touchdowns 1287-1030, .558, margin +0.21 +- 0.04 a match - clearly ahead (v5.37 was level; a cloud v6.15 run of 31 x 4 was level, 48-28-48).
+  Humans 200 more (`guard_v624_human`): won 104 drew 45 lost 51, 281-186, .632, +0.47 +- 0.10. Per race (40 each, margin +- ~0.2; with 31
+  races one or two |z| >= 2 by luck): better (z >= 2) woodelf +0.95, elvenunion +0.85, highelf +0.70, darkelf +0.62, vampire +0.50,
+  bretonnian +0.45, human +0.42, renegades +0.40; leaning better necromantic, chaosdwarf, imperial, nurgle, orc; level the rest; none clearly
+  worse; leaning worse ogre -0.23 (z -1.2), snotling -0.15, dwarf -0.12 (share .388), nightgoblin -0.10, halfling, gnome (-1.77 casualties a
+  match). Brain x throws fewer blocks (36.9 v 41.9 a team a match) and causes fewer casualties (2216 v 2583). Per-team tuning candidates: the
+  stunty / slow bash group (ogre, snotling, dwarf, night goblin, halfling, gnome) - likely blocks and caution (bash teams want more hits),
+  first with a bigger run of those 6 (100+ each) to confirm before tuning; then a race-profile layer in AIX.p (see Ideas: "Brain x beyond Humans").
 - v6.24 (5 Dec): fo3 on with foBar 0.45 (owner: "try both rules at the same time"). 750 paired v k_x7un2 + k_x7un2b + k_x7fs2 + k_x7gf5 +
   k_x7fo2 (x7fo6): won 286 drew 190 lost 274, touchdowns 888-839, .508, +0.009 +- 0.016 - released, best full test so far. foBar 0.5 alone (x7fo5):
   .488, -0.011 +- 0.015 - not kept. Tests from now: `--html look/dbg/frozen_v624.html`, AIP '{"brain":"x","ldxOn":0}', `--pair k_x7un2 k_x7un2b
