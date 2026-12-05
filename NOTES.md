@@ -421,6 +421,14 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   match). Brain x throws fewer blocks (36.9 v 41.9 a team a match) and causes fewer casualties (2216 v 2583). Per-team tuning candidates: the
   stunty / slow bash group (ogre, snotling, dwarf, night goblin, halfling, gnome) - likely blocks and caution (bash teams want more hits),
   first with a bigger run of those 6 (100+ each) to confirm before tuning; then a race-profile layer in AIX.p (see Ideas: "Brain x beyond Humans").
+  Confirmed (owner: "confirm the weaker teams first"; 120 more each, `guard_v624_weak`, 160 a race with the first 40): none worse - all six
+  level with Classic, -0.017 +- 0.036 a match together: gnome -0.13 +- 0.09 (46-53-61), snotling -0.09 +- 0.09, halfling -0.01, ogre -0.01,
+  dwarf +0.04, nightgoblin +0.11. So the first run's "leaning worse" was mostly luck; what's real is that brain x gains nothing for these teams
+  while the Human-like and agile ones gain +0.4 to +0.95. Owner's reading: teams like Humans (Blitzers, Catchers, similar Move/ST) do well,
+  teams of weak players relying on a few strong or special players do worse. In the code: brain x's newer plans pick players by Move (deepMa 7,
+  qs1 MA 7+, gfPreMa 6) and assume Human-style cages; it blocks less (37.3 v 39.0 a team a match here); team rules and weapons have no brain x
+  plans. Proposed groups for a race-profile layer: Human-like (leave), slow bash (Move relative to the team, more blocks), stunty + big guys /
+  weapons (plans round the strong few, fragile players out of risky squares).
 - v6.24 (5 Dec): fo3 on with foBar 0.45 (owner: "try both rules at the same time"). 750 paired v k_x7un2 + k_x7un2b + k_x7fs2 + k_x7gf5 +
   k_x7fo2 (x7fo6): won 286 drew 190 lost 274, touchdowns 888-839, .508, +0.009 +- 0.016 - released, best full test so far. foBar 0.5 alone (x7fo5):
   .488, -0.011 +- 0.015 - not kept. Tests from now: `--html look/dbg/frozen_v624.html`, AIP '{"brain":"x","ldxOn":0}', `--pair k_x7un2 k_x7un2b
