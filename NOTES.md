@@ -426,6 +426,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   styles; Human-like teams play as v6.24. Released on top of another session's v6.25 (pixel football). Not run: an all-races check of v6.26 v
   Classic (the per-style mirrors stand in for it). Next ideas: big guys guarding the carrier / hitting his cage, Treemen idle turns, the
   first-turn blocks v drefsante (39 v 5 Turnovers).
+  All-races check of v6.26 v Classic (owner: "all team check"; 31 x 40, `guard_v626.jsonl`, `guard_cmp.py` v guard_v624): won 533 drew 361 lost 346,
+  touchdowns 1307-992, .576, +0.25 +- 0.04 a match (v6.24 +0.21). By style, before -> after: agile +0.55 -> +0.55, bash +0.09 -> +0.20, stunty -0.10
+  (-0.03 with the 160-a-race runs) -> +0.00, human +0.26 -> +0.26 (unchanged code: the same level both runs). The style changes move bash and stunty
+  the right way, each +0.10 +- 0.10 - within luck. No race clearly worse; goblin -0.25 +- 0.17 and ogre -0.20 +- 0.19 lean worse (stunty).
 - v6.25: the ball is a pixel-art brown football (`BALL_SPRITE`), on the pitch, close-ups, replays and coach pictures.
 - 5 Dec, brain x v the Classic coach, all races (owner, via the Mini Painter chat: "a test of brainx against our current standard AI" and
   mirror matches per team, to see which do better / same / worse before tailoring parameters per team). v6.24, `tools/ai-match.js --races
