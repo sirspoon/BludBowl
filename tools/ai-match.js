@@ -14,12 +14,14 @@
 // --new / --old  which AI improvements (the AIX switches in index.html) each side has: 'all' (as in play), 'none',
 //                or a comma list. With the same setting on both sides it just plays matches (e.g. to read the stats).
 // The new AI takes the home side in even-numbered matches and the away side in odd ones, so kick-off order evens out.
+// --html file  play a test copy of the game instead of index.html (both sides use it).
 // Needs Playwright (with its Chromium, or the installed Chrome). Serves index.html itself, so no web server is needed.
 const http = require('http'), fs = require('fs'), path = require('path');
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright')); }
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
+const HTML = arg('html', null) ? require('path').resolve(arg('html', null)) : null;   // --html file: serve this copy of the game instead of index.html (both sides)
 const DEV = process.argv.includes('--dev'), DEVNEW = JSON.parse(arg('devnew', 'null')), DEVOLD = JSON.parse(arg('devold', 'null')), NEWP = JSON.parse(arg('newp', '{}')), OLDP = JSON.parse(arg('oldp', '{}')), N = +arg('n', 4), PAR = +arg('par', 4), NEW = arg('new', 'all'), OLD = arg('old', 'all'), OUT = arg('out', null), LIMIT = +arg('limit', 240) * 1000;
 const jobs = [];
 (arg('races', '') ? arg('races').split(',') : []).forEach(r => { for (let i = 0; i < N; i++) jobs.push({ a: r, b: r, i }); });
@@ -29,7 +31,8 @@ const flags = f => f === 'all' ? null : f === 'none' ? [] : f.split(',');
 
 const ROOT = path.join(__dirname, '..');
 const server = http.createServer((req, res) => {
-  const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
+  let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
+  if (HTML && f === path.join(ROOT, 'index.html')) { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(fs.readFileSync(HTML)); return; }   // --html: a test copy
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'Content-Type': f.endsWith('.html') ? 'text/html' : f.endsWith('.md') ? 'text/markdown' : 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
@@ -39,10 +42,21 @@ async function play(browser, port, job) {
   const newHome = job.i % 2 === 0, f0 = newHome ? NEW : OLD, f1 = newHome ? OLD : NEW;
   const ctx = await browser.newContext({ viewport: { width: 900, height: 700 } }), p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.addInitScript(() => { window.AI_TRACE = []; window.HO_COUNT = [0, 0]; window.NEG_COUNT = [0, 0]; window.LATE = [null, null]; window.SKX = { surf: [0, 0], vomit: [0, 0], gaze: [0, 0] };
+  await p.addInitScript(() => { window.AI_TRACE = [];
+    // (big guys) every AI plan by a big guy, by team: its kind, where he stood (squares from the ball), and his target's type; each turn start,
+    // the big guys standing. Read back as res.big. The trace array stays a plain array for the stuck-game report.
+    window.BIG = [{ plans: {}, near: {}, tgt: {}, avail: 0, down: 0 }, { plans: {}, near: {}, tgt: {}, avail: 0, down: 0 }];
+    const tp = Array.prototype.push;
+    window.AI_TRACE.push = function (s) { try { const m = /^(\w+) ([^@]+)@(\d+),(\d+)(?: -> (\d+))?/.exec(String(s));
+      if (m && /Ogre|Troll|Kroxigor|Treeman|Mummy|Minotaur|spawn|Pump Wagon|Tomb Guardian|Vargheist/.test(m[2])) { const B = window.BIG[state.activeTeam], k = m[1];
+        B.plans[k] = (B.plans[k] || 0) + 1; const bx = state.ball.x, by = state.ball.y, d = bx >= 0 ? Math.max(Math.abs(bx - +m[3]), Math.abs(by - +m[4])) : 99;
+        const db = d <= 1 ? '0-1' : d <= 3 ? '2-3' : d <= 6 ? '4-6' : '7+'; B.near[k + ' ' + db] = (B.near[k + ' ' + db] || 0) + 1;
+        if (m[5] != null) { const q = getPlayerById(+m[5]) || getPlayerById(m[5]); const ty = q ? (state.ball.carrierId === q.id ? 'CARRIER' : q.type) : '?'; B.tgt[k + ' ' + ty] = (B.tgt[k + ' ' + ty] || 0) + 1; } } } catch (e) {}
+      return tp.apply(this, arguments); }; window.HO_COUNT = [0, 0]; window.NEG_COUNT = [0, 0]; window.LATE = [null, null]; window.SKX = { surf: [0, 0], vomit: [0, 0], gaze: [0, 0] };
     const t = setInterval(() => { if (typeof log !== 'function' || window.__hoHook) return; window.__hoHook = 1; clearInterval(t); const L = log;
       window.log = function (m) { try { if (/Handing off to/.test(String(m))) window.HO_COUNT[state.activeTeam]++; if (/becomes DISTRACTED|LASHES OUT|bellows and stamps/.test(String(m))) window.NEG_COUNT[state.activeTeam]++;
         if (/is CROWD SURFED/.test(String(m))) window.SKX.surf[state.activeTeam]++; if (/uses PROJECTILE VOMIT/.test(String(m))) window.SKX.vomit[state.activeTeam]++; if (/with a HYPNOTIC GAZE/.test(String(m))) window.SKX.gaze[state.activeTeam]++;
+        if (/--- .* Turn \d+ ---/.test(String(m))) state.players.forEach(q => { if (q.team === state.activeTeam && q.x >= 0 && /Ogre|Troll|Kroxigor|Treeman|Mummy|Minotaur|spawn|Pump Wagon|Tomb Guardian|Vargheist/.test(q.type)) { if (q.isDown || q.isStunned) window.BIG[q.team].down++; else window.BIG[q.team].avail++; } });
         const t = state.activeTeam; if (/--- .* Turn \d+ ---/.test(String(m)) && state.half >= 2 && window.LATE[t] == null && (TURNS - state.turn[t]) <= 2) window.LATE[t] = state.score[t] - state.score[1 - t]; } catch (e) {} return L.apply(this, arguments); }; }, 50);
     try { localStorage.setItem('bb-replays', '0'); localStorage.setItem('bb-ex-ind', 'off'); } catch (e) {} });
   await p.route(/cdn\.tailwindcss\.com/, r => r.fulfill({ body: '' }));   // styling only; keeps the run offline
@@ -73,7 +87,7 @@ async function play(browser, port, job) {
       }));
     });
     res = await p.evaluate(() => ({ over: !!state.isGameOver, half: state.half, turn: [state.turn[0], state.turn[1]], score: [state.score[0], state.score[1]],
-      cas: [0, 1].map(t => state.players.filter(q => q.team !== t && q.isCasualty).length), to: MATCH.data ? MATCH.data.turnovers.slice() : [0, 0], bl: MATCH.data ? MATCH.data.blocks.slice() : [0, 0], rr: MATCH.data ? MATCH.data.rerolls.slice() : [0, 0], cp: [0, 1].map(t => state.players.filter(q => q.team === t).reduce((a, q) => a + ((q.gStats || {}).cp || 0), 0)), ho: window.HO_COUNT || [0, 0], neg: window.NEG_COUNT || [0, 0], late: window.LATE || [null, null], skx: window.SKX || null }));
+      cas: [0, 1].map(t => state.players.filter(q => q.team !== t && q.isCasualty).length), to: MATCH.data ? MATCH.data.turnovers.slice() : [0, 0], bl: MATCH.data ? MATCH.data.blocks.slice() : [0, 0], rr: MATCH.data ? MATCH.data.rerolls.slice() : [0, 0], cp: [0, 1].map(t => state.players.filter(q => q.team === t).reduce((a, q) => a + ((q.gStats || {}).cp || 0), 0)), ho: window.HO_COUNT || [0, 0], big: window.BIG || null, ax: (typeof AIX !== 'undefined' && AIX.st) ? AIX.st : null, neg: window.NEG_COUNT || [0, 0], late: window.LATE || [null, null], skx: window.SKX || null }));
     if (res.over) break;
   }
   const rec = await p.evaluate(() => window.BB_STALLS || []).catch(() => []);
