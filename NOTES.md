@@ -410,6 +410,22 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.26 (6 Dec): brain x team styles (`AIX.STYLE` race -> bash / agile / stunty / human, `AIX.XS` per-style settings between AIP and X).
+  Owner: which rules suit bashy v agile (thrown) teams; how big guys are used, maybe rules of their own; big guys should value positional targets
+  (Mighty Blow); Ogre / stunty teams should throw team-mates more ("fun normally beats winning"): a ball carrier who hasn't moved, so he can run
+  in, or into the cage round their carrier. Tools: `tools/ai-match.js --html` (a test copy) and res.big / res.ax in --out; `nn/look/dbg/style/`
+  (run_style.sh, run_bg.sh, run_tt*.sh, run_conf.sh), `style_report.py`, `big_report.py`, patches `bg_patch.py`, `tt_patch.py`.
+  Rules by style (brain x + rule v brain x, 240 each; groups bash = dwarf chaosdwarf blackorc khorne orc chaoschosen, agile = woodelf highelf darkelf
+  elvenunion skaven amazon, stunty = snotling halfling gnome goblin nightgoblin ogre): nothing |z| >= 2; leans bz bash +0.12 / agile -0.13, ds1 bash
+  +0.10, bk1 agile +0.18, late stunty -0.15. Confirmed to 480: bk1 agile +0.10 +- 0.08, ds1 bash +0.06 +- 0.05, bz bash +0.03 (dropped) - every
+  first-240 lean shrank. Big guys (360 v Classic): brain x's block 41% of their turns (Classic 52%), Blitz 19% (12%), down 12% (9%), within 3 of
+  the ball 11%; Treemen idle 23-27%. bgBz 3 (Blitz penalty) barely moved it (18 -> 16%), level; bgPos 1.5 hits on positionals 43 -> 48%, level.
+  Throw team-mate: all bars lower (ttmBar 0.2, ktmBar 0.5, ttmHold 0.4 + tt1) 2.7x throws, WORSE -0.25 +- 0.08; tt1 alone (ttRun: a landing from
+  which the not-yet-acted carrier runs in counts; ttScore 0.15) +0.17 at 240, +0.08 +- 0.06 at 480; + ttCage 0.15 (cage throws) level, off.
+  Candidate with bgPos + tt1 for every team v drefsante (Humans): TOO CLOSE -0.011 +- 0.014 / 750 - so v6.26 puts bgPos and tt1 only in the three
+  styles; Human-like teams play as v6.24. Released on top of another session's v6.25 (pixel football). Not run: an all-races check of v6.26 v
+  Classic (the per-style mirrors stand in for it). Next ideas: big guys guarding the carrier / hitting his cage, Treemen idle turns, the
+  first-turn blocks v drefsante (39 v 5 Turnovers).
 - v6.25: the ball is a pixel-art brown football (`BALL_SPRITE`), on the pitch, close-ups, replays and coach pictures.
 - 5 Dec, brain x v the Classic coach, all races (owner, via the Mini Painter chat: "a test of brainx against our current standard AI" and
   mirror matches per team, to see which do better / same / worse before tailoring parameters per team). v6.24, `tools/ai-match.js --races

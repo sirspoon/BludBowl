@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.26 (6 Dec 2026)
+- Computer coach (brain x): plays to its team's style - agile, bashy and stunty teams each get their own settings; their big guys go for positional players; stunty and Ogre teams throw a ball-carrying team-mate who can then run in.
+
 ## v6.25 (5 Dec 2026)
 - A new ball: a brown leather football drawn in the same pixel style as the players, everywhere the ball appears: on the
   pitch, in the block close-ups, the pass and kick replays, and the coach's pictures.

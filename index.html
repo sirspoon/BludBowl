@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.25</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.26</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -30062,7 +30062,19 @@ ol.ci-steps li::marker { content: none; }
         // to compare the new play with the old: rr, blitz, screen, babysit, pass, ttm, touchback, loose, bloodlust, safepos, claim, stick, anchor, rrturn, flank, hitskills, vomit, gaze, skills2
         const AIX = { flags: [null, null], on(t, f) { const F = this.flags[t]; return F == null || F.includes(f); },
             // tuning values a test run can set per team (window.AIP = [{...}, {...}]) to try different tolerances; the default is what's played
-            p(t, k, d) { const P = this.P(t); return P && P[k] != null ? P[k] : (P && (P.brain === 'x' || P.brain === 'dref') && this.X[k] != null ? this.X[k] : d); },
+            p(t, k, d) { const P = this.P(t); if (P && P[k] != null) return P[k]; if (!(P && (P.brain === 'x' || P.brain === 'dref'))) return d;
+                const S = this.XS[this.style(t)]; return S && S[k] != null ? S[k] : this.X[k] != null ? this.X[k] : d; },
+            // (v6.26) team styles: brain x's settings can differ by how a team plays (owner, 5 Dec: "which rules/parameters to tweak for the more
+            // bashy teams Vs the more agile possibly thrown teams"). Mirror tests, brain x + the setting v brain x, 480 matches a group:
+            // agile bkD 1 +0.10 +- 0.08, bash dsN 1 +0.06 +- 0.05 (nn/look/dbg/style/). Human-like teams (and any race not listed) keep X.
+            // bgPos (bg1: a big guy's hit on a positional player is worth more, x1.5 with Mighty Blow; 18 big-guy races, 360: +0.00 +- 0.07) and
+            // ttRun + ttScore (tt1: a thrown ball carrier who lands and runs in counts, from 15%; throwing races, 480: +0.08 +- 0.06) are on for
+            // the three styles but not Human-like teams: with them on, Humans v drefsante were too close to call (-0.011 +- 0.014 over 750).
+            STYLE: { dwarf: 'bash', chaosdwarf: 'bash', blackorc: 'bash', khorne: 'bash', orc: 'bash', chaoschosen: 'bash', nurgle: 'bash',
+                woodelf: 'agile', highelf: 'agile', darkelf: 'agile', elvenunion: 'agile', skaven: 'agile', amazon: 'agile',
+                snotling: 'stunty', halfling: 'stunty', gnome: 'stunty', goblin: 'stunty', nightgoblin: 'stunty', ogre: 'stunty' },
+            XS: { bash: { dsN: 1, bgPos: 1.5 }, agile: { bkD: 1, bgPos: 1.5 }, stunty: { ttRun: 1, ttScore: 0.15, bgPos: 1.5 } },
+            style(t) { try { const R = typeof ROSTERS !== 'undefined' && ROSTERS[t]; return R ? this.STYLE[R.race || R.key] || 'human' : 'human'; } catch (e) { return 'human'; } },
             // (brain: x) the experimental AI, worked on to beat drefsante (Humans v Humans in BotBowl). A test run asks for it with
             // '{"brain":"x"}' (nn/evaluate.py --aip, tools/ai-match.js --newp); without that, test runs get the Classic AI as before. Since
             // v5.43 a person playing the game faces brain x unless Settings -> Computer coach is set to Classic (localStorage 'bb-brain':
@@ -32491,6 +32503,11 @@ ol.ci-steps li::marker { content: none; }
             // Before (old bridge, any target): OFF (beAt 0). It did Blitz early (87% of turns, half of them as the 1st or 2nd action) but over 1,000 games v drefsante, against 207-245-548, touchdowns
             // 697-1337: beAt 1 192-272-536, 676-1294; beAt 2 189-256-555, 646-1310; beAt 2 + beProb 75 199-250-551, 683-1319. Blocks a game fell (39.7 -> 37.5-37.9)
             // and knock-downs stayed at 25.3: the early Blitz took the place of blocks thrown later in the turn.
+            function bgPosW(me, p, d) {   // (brain x: bg1) a big guy's hit on a positional player
+                if (!AIX.x(me) || !(AIX.p(me, 'bgPos', 0) > 0) || !isBigGuy(p) || isBigGuy(d)) return 0;
+                if (!(foulWorth(d) > 1 || hasSk(d, 'Block'))) return 0;
+                return AIX.p(me, 'bgPos', 0) * (hasSk(p, 'Mighty Blow') ? AIX.p(me, 'bgMB', 1.5) : 1);
+            }
             function bzExtra(me) {   // what knocking this target down is worth on top of the block itself
                 // (brain x: fr1) knocking down one of their free receivers is worth frW more (by the chance of knocking him down)
                 const frW = AIX.p(me, 'frW', 0), frees = frW > 0 ? freeReceivers(me) : null;
@@ -32502,6 +32519,8 @@ ol.ci-steps li::marker { content: none; }
                 const ourB = z5 && bc && bc.team === me && onPitch(bc) ? bc : null, theirB = z5 && bc && bc.team !== me && onPitch(bc) && !bc.isDown ? bc : null;
                 const extra = (p, d) => {
                     let v = frees && frees.has(d.id) ? frW : 0;
+                    v += bgPosW(me, p, d);   // (brain x: bg1)
+                    if (AIX.x(me) && AIX.p(me, 'bgBz', 0) > 0 && isBigGuy(p) && state.ball.carrierId !== d.id) v -= AIX.p(me, 'bgBz', 0);   // (brain x: bg1) leave the Blitz to the Blitzers
                     if (tgW > 0 && deepThreat(d)) v += tgW;
                     if (tpHits.has(d.id)) v += AIX.p(me, 'tpW', 1.5);   // (brain x: tp1)
                     if (dpHits.has(d.id)) v += dpHits.get(d.id) * AIX.p(me, 'dpW', 6);   // (brain x: dp1)
@@ -33114,18 +33133,21 @@ ol.ci-steps li::marker { content: none; }
                 const c = state.ball.carrierId ? getPlayerById(state.ball.carrierId) : null, pair = ttmPair(act);
                 if (!c || c.team !== me || !pair || pair.g.id !== c.id) return null;
                 const best = ttmScoreBest(pair, c, me);
-                if (!best || (best.pr < 0.3 && !lastTurn)) return null;
+                if (!best || (best.pr < (AIX.x(me) ? AIX.p(me, 'ttScore', 0.3) : 0.3) && !lastTurn)) return null;
+                if (AIX.x(me)) AIX.count(me, 'tt score ' + (best.pr < 0.3 ? 'long' : 'ok'));
                 return { pid: pair.t.id, kind: pair.kick ? 'ktm' : 'ttm', tx: best.x, ty: best.y };
             }
             // the best square to throw (or kick) a ball-carrying team-mate at to score, and the chance it works
             function ttmScoreBest(pair, c, me) {
                 let best = null;
                 const ez = endX(me);
+                const run = AIX.x(me) && AIX.p(me, 'ttRun', 0) > 0 && !c.hasActed, ma = c.ma || 6;   // (brain x: tt1) he lands, then runs in
+                const runIn = (sx, sy) => { const g = toGo(sx, me); return (g === 0 ? 1 : g <= ma ? 0.9 : g <= ma + 2 ? 0.5 : 0) * (g > 0 && tzFor(sx, sy, me) > 0 ? 0.6 : 1); };
                 for (let x = 0; x < CFG.cols; x++) for (let y = 0; y < CFG.rows; y++) {
-                    if (Math.abs(x - ez) > 4 || (x === pair.t.x && y === pair.t.y)) continue;
+                    if (Math.abs(x - ez) > (run ? ma + 2 + 3 : 4) || (x === pair.t.x && y === pair.t.y)) continue;
                     let pr;
                     if (pair.kick) { if (x !== ez || getPlayer(x, y)) continue; pr = ttmOdds(pair.t, x, y) * landProb(c, x, y); }
-                    else pr = ttmValue(pair.t, c, x, y, (sx, sy, landP, q) => q ? 0 : sx === ez ? landP : 0);   // scatters 3 from the target square
+                    else pr = ttmValue(pair.t, c, x, y, (sx, sy, landP, q) => q ? 0 : sx === ez ? landP : run ? landP * runIn(sx, sy) : 0);   // scatters 3 from the target square
                     if (pr > 0 && (!best || pr > best.pr)) best = { x, y, pr };
                 }
                 return best;
@@ -33163,7 +33185,8 @@ ol.ci-steps li::marker { content: none; }
                     for (let x = 0; x < CFG.cols; x++) for (let y = 0; y < CFG.rows; y++) {
                         if (Math.hypot(x - t.x, y - t.y) > 6.4 || (x === t.x && y === t.y)) continue;
                         const ev = ttmValue(t, g, x, y, fin);
-                        if (ev >= bar && (!best || ev > best.ev)) best = { ev, x, y };
+                        const nearC = AIX.x(me) && theirs && Math.max(Math.abs(x - theirs.x), Math.abs(y - theirs.y)) <= 1;   // (brain x: tt1) into the cage
+                        if ((ev >= bar || (nearC && ev >= AIX.p(me, 'ttCage', bar))) && (!best || ev > best.ev)) best = { ev, x, y, nearC };
                     }
                     if (!best && AIX.on(me, 'ttm') && state.players.filter(q => q.team === me && onPitch(q) && hasSk(q, 'Right Stuff')).length >= (r2 ? 1 : 2)) {
                         const open = (x, y) => !state.players.some(q => q.team !== me && onPitch(q) && !q.isDown && Math.max(Math.abs(q.x - x), Math.abs(q.y - y)) <= 1);
@@ -33174,6 +33197,7 @@ ol.ci-steps li::marker { content: none; }
                             if (ev >= (last ? AIX.p(me, 'ttmLast', 0.05) : bar) && (!best || ev > best.ev)) best = { ev, x, y };
                         }
                     }
+                    if (best && AIX.x(me)) AIX.count(me, 'tt end' + (best.nearC ? ' cage' : '') + (best.ev < bar ? ' low' : ''));
                     return best ? { pid: t.id, kind: 'ttm', tx: best.x, ty: best.y, reserve: [t.id, g.id], ev: best.ev } : null;
                 }
                 state.players.forEach(q => {
@@ -34228,7 +34252,8 @@ ol.ci-steps li::marker { content: none; }
                     const limit = isCarrier ? 0.34 : (carrier && carrier.id === p.id ? 0.03 : agileTeam(me) ? agileLim : (bdef ? AIX.p(me, 'bdTurn', AIX.p(me, 'blkTurn', 0.17)) : AIX.p(me, 'blkTurn', 0.17))) + (gain >= 3 || freesC ? 0.08 : 0);
                     const v = e.ev + laneValue(e, gain + freesC) + (AIX.p(me, 'tgW', 0) > 0 && deepThreat(d) ? AIX.p(me, 'tgW', 0) * e.pDown : 0)   // (brain x: tg1)
                         + (tpHits.has(d.id) ? AIX.p(me, 'tpW', 1.5) * e.pDown : 0)   // (brain x: tp1)
-                        + (dpHits.get(d.id) || 0) * AIX.p(me, 'dpW', 6) * e.pDown;   // (brain x: dp1)
+                        + (dpHits.get(d.id) || 0) * AIX.p(me, 'dpW', 6) * e.pDown   // (brain x: dp1)
+                        + bgPosW(me, p, d) * e.pDown;   // (brain x: bg1)
                     const ch = AIX.x(me) && AIX.p(me, 'chOn', 0) > 0 ? chainBonus(p, d, e) : 0, vc = v + AIX.p(me, 'chOn', 0) * ch;   // (brain x: ch1)
                     return { ok: e.pTurn <= limit && vc >= (isCarrier ? 1 : bdef ? AIX.p(me, 'bdMin', AIX.p(me, 'blkMin', 1.5)) : AIX.p(me, 'blkMin', 1.5)), v: vc, gain, ch };
                 };

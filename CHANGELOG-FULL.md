@@ -2,6 +2,24 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.26 (6 Dec 2026)
+- **Brain x plays to its team's style** (`AIX.STYLE`, `AIX.XS`, `AIX.style`; the owner: "assess which rules/parameters to tweak for the more
+  bashy teams Vs the more agile possibly thrown teams"). Each race maps to a style - bashy (Dwarf, Chaos Dwarf, Black Orc, Khorne, Orc, Chaos
+  Chosen, Nurgle), agile (Wood, High and Dark Elves, Elven Union, Skaven, Amazon), stunty (Snotling, Halfling, Gnome, Goblin, Night Goblin,
+  Ogre) or Human-like (the rest) - and a style can change brain x's settings. Found with mirror matches of brain x with one setting changed
+  against brain x as it was, 480 a group: agile teams take 1-die blocks on defence (`bkD` 1, +0.10 +- 0.08 touchdowns a match), bashy teams
+  keep a deep safety (`dsN` 1, +0.06 +- 0.05). Of eight settings tried per group, none was clearly better or worse at 240 games.
+- **Big guys go for positional players** (`bgPos` 1.5, the three styles; the owner: big guys are likelier to knock them over and many have
+  Mighty Blow - x1.5 with it). Their hits on positional players 43% -> 48%; 360 mirror matches over 18 big-guy races: level (+0.00 +- 0.07).
+  Measured: brain x's big guys block 41% of their turns (Classic's 52%), Blitz 19% (12%), act within 3 squares of the ball 11%; leaving the
+  Blitz to the Blitzers (`bgBz`) hardly changed that and is off.
+- **Throwing a team-mate to score counts his run after landing** (`ttRun` 1, `ttScore` 0.15, stunty style; the owner: be more open to throwing
+  a team-mate who has the ball and hasn't moved, so he can run in). A thrown player who hasn't acted may act after landing; before, only a
+  landing in the end zone counted. 480 mirror matches (Ogre, Halfling, Snotling, Goblin, Human, Black Orc): +0.08 +- 0.06. Lower bars for every
+  throw (2.7x as many throws) were clearly worse (-0.25 +- 0.08); a low bar for throws into their carrier's cage was level (`ttCage`, off).
+- Human-like teams (Humans among them) play as in v6.24: with the big-guy and throwing rules on for them, Humans v drefsante were too close to
+  call (-0.011 +- 0.014 over 750 paired games).
+
 ## v6.25 (5 Dec 2026)
 - **Graphics:** the ball is now pixel art matching the players (the owner picked the "brown tilted" draft): a 17x13 leather
   football on the sprites' pixel scale, tilted, lit from the upper left with the sprites' dark outline and white laces
