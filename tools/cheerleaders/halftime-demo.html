@@ -3231,6 +3231,12 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
         })();
 
 const pick = (n, race) => { document.getElementById('t' + n).value = race; document.getElementById('k' + n).value = KITS[race][0]; document.getElementById('r' + n).value = KITS[race][1]; };
+document.getElementById('intro').addEventListener('click', e => {
+  e.stopPropagation();
+  ROSTERS[0] = { key: document.getElementById('t0').value, name: document.getElementById('t0').selectedOptions[0].text.replace(/ \(.*/, '') };
+  ROSTERS[1] = { key: document.getElementById('t1').value, name: document.getElementById('t1').selectedOptions[0].text.replace(/ \(.*/, '') };
+  VSINTRO.show(() => {});
+});
 pick(0, 'human'); pick(1, 'orc');
 [0, 1].forEach(n => document.getElementById('t' + n).addEventListener('change', e => pick(n, e.target.value)));
 document.getElementById('go').addEventListener('click', e => {
