@@ -960,6 +960,40 @@ FIG.chaoschosen = {
   sock: 'P', shoe: 'e',
 };
 
+// Renegades: a punk rebel with a tall mohawk in the trim colour, shaved sides, a scowl, red lips, hoop earrings,
+// a ripped top with a safety pin, a studded belt, dark tights and big boots
+FIG.renegades = {
+  skin: ['s', 'S'], leg: ['e', 'I'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    '...t.tT.T...',
+    '...ttttTT...',
+    '..tttttTTT..',
+    '..StttTTTS..',
+    '.SssssssssS.',
+    '.sesssssseS.',
+    'gssessssesSg',
+    '.sssessessS.',
+    '.sjssSssjSS.',
+    '..ssrRRrsS..',
+    '...ssssSS...',
+    '....sSSs....'],
+  headAt: [10, 0],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkkWkkkkd.',
+    '.kkkkkksskd.',
+    '..kkkkkkkd..',
+    '..ssssssSS..',
+    '..sssssSSS..',
+    '..eWeWeWeI..',
+    '.kkkkkkkkkd.',
+    'kktkktkktkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 21], [18, 21]], foot: 30,
+  sock: 'c', shoe: 'c',
+};
+
 function poses(f) {
   const [sl, sr] = f.shoulder, [hl, hr] = f.hip, F = f.foot, big = !!f.big, hy = f.handY || (big ? 5 : 4);
   const P = [];
