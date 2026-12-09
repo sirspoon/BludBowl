@@ -348,21 +348,25 @@ FIG.darkelf = {
   sock: 'e', shoe: 'e',
 };
 
-// Goblin: green, huge pointed ears, a black tuft of hair, red eyes, a long nose and red lipstick
+// Goblin: short and green, huge pointed ears, big hairsprayed blonde cheerleader hair, red eyes, a long nose and red kiss lips
 FIG.goblin = {
   skin: ['u', 'U'], leg: ['u', 'U'], armW: 2, legW: 2, pomR: 3.2,
   head: [
-    '.......cc.......',
-    '......cccc......',
-    'uu...uuuuuu...uu',
-    'uUu.uuuuuuuu.uUu',
-    '.uUuuReuueRuuUu.',
-    '..uuuuuuuuuuuU..',
-    '....uuuuQuuuU...',
-    '....uurrrruuU...',
-    '.....uuuuuuU....',
-    '.......uUU......'],
-  headAt: [8, 6],
+    '.......hhYhhh.....',
+    '.....hhhYhhhhhH...',
+    '....hhYhhhhhhhhH..',
+    '...hhhhhhhhhhhhhH.',
+    'uu.hhuuuuuuuuuuhH.uu',
+    '.uUuhhuuuuuuuuhhuUu.',
+    '...uUhuReuueRuhUu.',
+    '....hhuuuuuuuuhH..',
+    '....hhuuuuQuuuhH..',
+    '....hhuuruuruuhH..',
+    '....hhuurRRruuhH..',
+    '.....huuurruuuH...',
+    '.......uuuuuU.....',
+    '.........uUU......'],
+  headAt: [6, 2],
   torso: [
     '..kkkkkkkk..',
     '.kKkktkkkkd.',
@@ -372,7 +376,7 @@ FIG.goblin = {
     '.kkkkkkkkkd.',
     'tttttttttttT'],
   torsoAt: [10, 16],
-  shoulder: [[11, 17], [20, 17]], hip: [[13, 23], [18, 23]], foot: 30, handY: 8,
+  shoulder: [[11, 17], [20, 17]], hip: [[13, 23], [18, 23]], foot: 30, handY: 5,
   sock: 'k', shoe: 'c',
 };
 
