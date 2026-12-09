@@ -2985,12 +2985,14 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
             // backdrop of the replay close-ups, darkened, with camera flashes in the crowd), quick cuts with a white flash between:
             // the three side by side, a close-up of one, a pan along the line, and the pyramid
             // It's timed in bars of the pitch's music, which plays sped up to fit (MUSIC.show): the walk-on, the routine and the pyramid
-            // three bars, the routine five. Without music, at 150 bpm.
-            const ZOOM = 1.22, RES = 4, PARTS = [['breakdown', 3], ['drive', 5], ['chorus', 3]];
-            let BAR = 1600, T_WALK, T_CUT, T_S2, T_S3, T_S4, T_DANCE, T_CLIMB, T_END;
+            // three bars, the routine seven. Without music, at 150 bpm.
+            const ZOOM = 1.22, RES = 4, PARTS = [['breakdown', 3], ['drive', 7], ['chorus', 3]];
+            // where each one's face is in her sprite (for the big close-up)
+            const FACE_AT = {human:[16,7],highelf:[16,7],orc:[16,8],ogre:[16,8],dwarf:[17,12],woodelf:[16,7],skaven:[16,8],lizardmen:[17,7],darkelf:[16,7],goblin:[16,11],undead:[17,7],norse:[16,8],amazon:[16,7],halfling:[16,12],nurgle:[15,8],vampire:[16,7],blackorc:[16,7],bretonnian:[17,8],khorne:[16,6],snotling:[16,16],chaosdwarf:[17,14],tombkings:[16,7],gnome:[16,12],necromantic:[16,7],imperial:[16,7],elvenunion:[16,7],nightgoblin:[16,11],chaoschosen:[16,7],renegades:[16,6]};
+            let BAR = 1600, T_WALK, T_CUT, T_S2, T_S3, T_S4, T_S5, T_DANCE, T_CLIMB, T_END;
             function timing(bpm) {
                 BAR = 240000 / bpm;
-                T_CUT = 3 * BAR; T_WALK = T_CUT - 500; T_S2 = 4 * BAR; T_S3 = 5 * BAR; T_S4 = 6 * BAR; T_DANCE = 8 * BAR; T_CLIMB = T_DANCE + 800; T_END = 11 * BAR;
+                T_CUT = 3 * BAR; T_WALK = T_CUT - 500; T_S2 = 4 * BAR; T_S3 = 5 * BAR; T_S4 = 6 * BAR; T_S5 = 8 * BAR; T_DANCE = 10 * BAR; T_CLIMB = T_DANCE + 800; T_END = 13 * BAR;
             }
             timing(150);
             let el = null, run = null;
@@ -3030,8 +3032,12 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                     const k = (t - T_S2) / (T_S3 - T_S2), z = 2.2 + 0.3 * k;
                     return { z, e: cx - (L.line[2][0] + 16) * z, f: mid - (L.FOOT - 20) * z };
                 }
+                if (t >= T_S5 && t < T_DANCE) {   // last, right in on one face
+                    const k = (t - T_S5) / (T_DANCE - T_S5), z = 4.6 + 0.5 * k, fc = FACE_AT[L.mem[1]] || [16, 7];
+                    return { z, e: cx - (L.line[1][0] + fc[0]) * z, f: mid - (L.line[1][1] + fc[1]) * z };
+                }
                 if (t >= T_S4 && t < T_DANCE) {   // the top half of one of them, held for a couple of bars, drifting in
-                    const k = (t - T_S4) / (T_DANCE - T_S4), z = 3 + 0.35 * k;
+                    const k = (t - T_S4) / (T_S5 - T_S4), z = 3 + 0.35 * k;
                     return { z, e: cx - (L.line[0][0] + 16 + 1.5 * k) * z, f: mid - (L.FOOT - 24.5) * z };
                 }
                 if (t >= T_S3 && t < T_DANCE) {   // a pan from one end of the line to the other
@@ -3119,14 +3125,14 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 }
                 const black = t >= T_WALK && t < T_CUT ? cl((t - T_WALK) / (T_CUT - T_WALK)) : t >= T_CUT && t < T_CUT + 300 ? 1 - (t - T_CUT) / 300 : 0;
                 if (black > 0) { c.fillStyle = 'rgba(0,0,0,' + black.toFixed(3) + ')'; c.fillRect(0, 0, LW, LH); }
-                const white = Math.max(...[T_S2, T_S3, T_S4, T_DANCE].map(tc => t >= tc && t < tc + 160 ? 0.85 * (1 - (t - tc) / 160) : 0));   // a white flash on each cut
+                const white = Math.max(...[T_S2, T_S3, T_S4, T_S5, T_DANCE].map(tc => t >= tc && t < tc + 160 ? 0.85 * (1 - (t - tc) / 160) : 0));   // a white flash on each cut
                 if (white > 0) { c.fillStyle = 'rgba(255,255,255,' + white.toFixed(3) + ')'; c.fillRect(0, 0, LW, LH); }
             }
             function frame() {
                 if (!run) return;
                 const t = performance.now() - run.t0;
                 // the crowd: a roar as the lights come on, cheers on each cut, and a huge one for the pyramid and at the end
-                [[T_CUT, 'crowdBig'], [T_S2, 'crowdYeah'], [T_S3, 'crowdYeah'], [T_S4, 'crowdYeah'], [T_CLIMB, 'crowdHuge'], [T_END - BAR, 'crowdHuge'], [T_END - BAR, 'applause']].forEach(([at, k], j) => {
+                [[T_CUT, 'crowdBig'], [T_S2, 'crowdYeah'], [T_S3, 'crowdYeah'], [T_S4, 'crowdYeah'], [T_S5, 'crowdYeah'], [T_CLIMB, 'crowdHuge'], [T_END - BAR, 'crowdHuge'], [T_END - BAR, 'applause']].forEach(([at, k], j) => {
                     if (t >= at && !run.said[j]) { run.said[j] = true; try { sfx(k); } catch (e) {} }
                 });
                 if (t >= T_END) return finish();
