@@ -14858,14 +14858,32 @@ ol.ci-steps li::marker { content: none; }
     if (!run || !ctx) return; const e = run.el, B = run.B;
     while (run.next < ctx.currentTime + 0.7) {
       if (e.bar === 0) run.style = styleNow();
-      const ST = STYLES[run.style] || STYLES.electro, target = ST.bpm[e.mode]; e.bpm += Math.max(-6, Math.min(6, target - e.bpm));
-      const spb = 60 / e.bpm, kind = e.cur, tense = e.mode === 'tense', ph = e.bar, i = ph % 4, len = kind === 'chorus' ? 8 : 4;
+      const ST = STYLES[run.style] || STYLES.electro, target = ST.bpm[e.mode], sh = run.show;
+      if (sh) e.bpm = sh.bpm; else e.bpm += Math.max(-6, Math.min(6, target - e.bpm));
+      const spb = 60 / e.bpm, kind = e.cur, tense = sh ? true : e.mode === 'tense', ph = e.bar, i = ph % 4, len = sh ? sh.parts[sh.idx][1] : kind === 'chorus' ? 8 : 4;
+      if (sh) roar(B, run.next, spb * 4.3, [0.06, 0.1, 0.15][Math.min(2, sh.idx)]);   // the half-time show: the crowd roaring, louder as it goes
       B.bus.gain.setTargetAtTime(LEVEL[kind] * (tense ? 1.05 : 1) * (ST.gain || 1), run.next, .25);
       try { ST.bar(kind, i, run.next, spb, B, tense, ph === len - 1 && e.next !== 'calm', ph, e.next, e.prev); } catch (x) { console.warn('music:', x && x.message); }
       run.next += spb * 4; e.bar++;
-      if (e.bar === len) { e.bar = 0; e.prev = e.cur; e.cur = e.next; e.next = elPick(e, e.cur); }
+      if (e.bar === len) {
+        e.bar = 0; e.prev = e.cur; e.cur = e.next;
+        if (sh) { sh.idx++; if (sh.idx >= sh.parts.length) { run.show = null; sh.idx = sh.parts.length - 1; } }
+        e.next = run.show && sh.parts[sh.idx + 1] ? sh.parts[sh.idx + 1][0] : elPick(e, e.cur);
+      }
     }
   }
+  // the half-time show (CHEER): the pitch's own music, sped up, its sections fitted to the show's parts ([[kind, bars], ...]) from the
+  // next moment on, and the crowd roaring over it. Gives the tempo and how long until the first bar (ms), or null with no music playing.
+  function show(parts) {
+    if (!run || !ctx || ctx.state !== 'running') return null;
+    const e = run.el, ST = STYLES[run.style] || STYLES.electro, bpm = Math.max(120, Math.min(176, Math.round(ST.bpm.tense * 1.12)));
+    run.show = { parts, bpm, idx: 0 };
+    e.bpm = bpm; e.bar = 0; e.prev = e.cur; e.cur = parts[0][0]; e.next = parts[1] ? parts[1][0] : 'main';
+    run.next = ctx.currentTime + 0.15;
+    const now = ctx.currentTime; duckG.gain.cancelScheduledValues(now); duckG.gain.setTargetAtTime(1, now, 0.05); duckUntil = 0;
+    return { bpm, delay: 150 };
+  }
+  function showEnd() { if (!run || !run.show) return; run.show = null; run.el.next = elPick(run.el, run.el.cur); }
   function start() {
     if (run || !enabled || !matchOn || SFX.isMuted()) return;
     init(); if (!ctx) return;
@@ -14885,7 +14903,7 @@ ol.ci-steps li::marker { content: none; }
   const HEAVY = { touchdown: [0.1, 3.4], gong: [0.1, 3.2], titleSting: [0.05, 2.5], crowdHuge: [0.18, 2.6], crowdBig: [0.25, 2.0], applause: [0.3, 1.8], bleugh: [0.3, 1.4], chomp: [0.4, 0.9], boom: [0.15, 1.6] };
   const LIGHT = { bigHit: 0.6, armourBreak: 0.65, aveIt: 0.55, crowdOoooh: 0.55, crowdYeah: 0.5, crowdAhh: 0.55, crowdBoo: 0.5, turnover: 0.45, whistle: 0.6, whistle2: 0.6, fumble: 0.6, wheee: 0.6, foulLaugh: 0.6 };
   function duck(key) {
-    if (!ctx || !run) return;
+    if (!ctx || !run || run.show) return;   // (the half-time show's crowd noise doesn't push its music down)
     const h = HEAVY[key], depth = h ? h[0] : LIGHT[key], hold = h ? h[1] : 0.45; if (depth == null) return;
     const now = ctx.currentTime, g = duckG.gain;
     if (now < duckUntil && duckDepth <= depth) { duckUntil = Math.max(duckUntil, now + hold); } else { duckDepth = depth; duckUntil = now + hold; }
@@ -14920,7 +14938,7 @@ ol.ci-steps li::marker { content: none; }
   // touch as a tap for sound, hence the release and the click too.
   const wake = () => { try { if (!enabled || SFX.isMuted() || document.hidden || pauseTimer) return; if (!ctx) init(); else if (ctx.state !== 'running') ctx.resume(); } catch (e) {} };
   ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, wake, true));
-  return { start, stop, sync, setMood, duck, pause, setEnabled, crowd, isEnabled: () => enabled, matchStart, matchEnd, state: () => run && { mood, style: run.style, kind: run.el.cur, next: run.el.next, bar: run.el.bar, bpm: Math.round(run.el.bpm) },
+  return { start, stop, sync, setMood, duck, pause, setEnabled, crowd, show, showEnd, isEnabled: () => enabled, matchStart, matchEnd, state: () => run && { mood, style: run.style, kind: run.el.cur, next: run.el.next, bar: run.el.bar, bpm: Math.round(run.el.bpm) },
            _force: k => { if (run) run.el.next = k; } };   // (tests: play a given section next)
         })();
 
@@ -20773,7 +20791,15 @@ ol.ci-steps li::marker { content: none; }
             // the walk-on in the dark with a spotlight on each squad and a fade to black; then, in front of the pitch's scenery (the
             // backdrop of the replay close-ups, darkened, with camera flashes in the crowd), quick cuts with a white flash between:
             // the three side by side, a close-up of one, a pan along the line, and the pyramid
-            const T_WALK = 3000, T_CUT = 3500, T_S2 = 5100, T_S3 = 6500, T_DANCE = 8300, T_CLIMB = 9100, T_END = 12300, ZOOM = 1.22, RES = 4;
+            // It's timed in bars of the pitch's music, which plays sped up to fit (MUSIC.show): the walk-on, the routine and the pyramid
+            // three bars each. Without music, at 150 bpm.
+            const ZOOM = 1.22, RES = 4, PARTS = [['breakdown', 3], ['drive', 3], ['chorus', 3]];
+            let BAR = 1600, T_WALK, T_CUT, T_S2, T_S3, T_DANCE, T_CLIMB, T_END;
+            function timing(bpm) {
+                BAR = 240000 / bpm;
+                T_CUT = 3 * BAR; T_WALK = T_CUT - 500; T_S2 = 4 * BAR; T_S3 = 5 * BAR; T_DANCE = 6 * BAR; T_CLIMB = T_DANCE + 800; T_END = 9 * BAR;
+            }
+            timing(150);
             let el = null, run = null;
             function build() {
                 el = document.createElement('div');
@@ -20815,7 +20841,13 @@ ol.ci-steps li::marker { content: none; }
                     const k = (t - T_S3) / (T_DANCE - T_S3), sm = k * k * (3 - 2 * k), z = 1.9, x = L.line[0][0] + 16 + (L.line[1][0] - L.line[0][0]) * sm;
                     return { z, e: cx - x * z, f: mid - (L.FOOT - 17) * z };
                 }
-                const z = t >= T_CUT ? ZOOM : 1;   // the three side by side, and the pyramid
+                if (t >= T_DANCE) {   // the pyramid: the camera slowly closing in on it as it goes up
+                    const k = Math.min(1, (t - T_DANCE) / (T_END - T_DANCE)), sm = k * k * (3 - 2 * k), hgt = L.FOOT - L.pyr[2][1] + 4;
+                    const z = ZOOM + (Math.min(1.45, (ROW - 3) / hgt) - ZOOM) * sm, fy = L.FOOT - hgt / 2 + 2;
+                    const f0 = L.FOOT * (1 - ZOOM), f1 = by + ROW / 2 - fy * z;   // from the ground-anchored view to one centred on the pyramid
+                    return { z, e: cx * (1 - z), f: f0 + (f1 - f0) * sm + (L.FOOT * (1 - z) - L.FOOT * (1 - ZOOM)) * (1 - sm) };
+                }
+                const z = t >= T_CUT ? ZOOM : 1;   // the three side by side
                 return { z, e: cx * (1 - z), f: L.FOOT * (1 - z) };
             }
             function draw(t) {
@@ -20849,9 +20881,10 @@ ol.ci-steps li::marker { content: none; }
                     const items = [];
                     L.mem.forEach((race, i) => {
                         let [x, y] = L.line[i], pose, flip = team === 1, air = false;
-                        if (t < T_CUT) {   // walking on from their own side, two steps
-                            const from = team ? LW + 8 + i * 12 : -40 - i * 12, k = ease(t / (T_WALK - 300));
-                            x = Math.round(from + (x - from) * k); pose = k >= 1 ? 0 : 6 + (Math.floor(t / 260) + i) % 2;
+                        if (t < T_CUT) {   // marching on from their own side in step, keeping their places in the line
+                            const far = team ? (LW + 8) - L.line[0][0] : -(L.line[1][0] + 40), arrive = T_WALK - 500, k = Math.min(1, t / arrive);
+                            const glide = k < 0.85 ? k / 0.85 * 0.92 : 0.92 + 0.08 * ease((k - 0.85) / 0.15);   // a steady pace, easing into place
+                            x = Math.round(x + far * (1 - glide)); pose = k >= 1 ? 0 : 6 + Math.floor(t / (BAR / 4)) % 2;
                         } else if (t < T_DANCE) {   // the routine: V, kick, V, jump, each one a beat behind the last
                             const seq = [0, 1, 0, 2]; pose = seq[(Math.floor((t - T_CUT) / 380) + i + team) % 4];
                         } else {   // the pyramid: the bases step into place and brace, then the middle one jumps up on top
@@ -20895,8 +20928,10 @@ ol.ci-steps li::marker { content: none; }
             function frame() {
                 if (!run) return;
                 const t = performance.now() - run.t0;
-                if (!run.cheered && t >= T_CLIMB) { run.cheered = true; try { sfx('applause'); } catch (e) {} }
-                if (!run.lit && t >= T_CUT) { run.lit = true; try { sfx('applause'); } catch (e) {} }   // the lights come on
+                // the crowd: a roar as the lights come on, cheers on each cut, and a huge one for the pyramid and at the end
+                [[T_CUT, 'crowdBig'], [T_S2, 'crowdYeah'], [T_S3, 'crowdYeah'], [T_CLIMB, 'crowdHuge'], [T_END - BAR, 'crowdHuge'], [T_END - BAR, 'applause']].forEach(([at, k], j) => {
+                    if (t >= at && !run.said[j]) { run.said[j] = true; try { sfx(k); } catch (e) {} }
+                });
                 if (t >= T_END) return finish();
                 draw(t);
                 run.raf = requestAnimationFrame(frame);
@@ -20905,6 +20940,7 @@ ol.ci-steps li::marker { content: none; }
                 if (!run) return;
                 const r = run; run = null;
                 cancelAnimationFrame(r.raf);
+                try { MUSIC.showEnd(); } catch (e) {}
                 el.style.opacity = '0';
                 setTimeout(() => { if (!run) el.style.display = 'none'; }, 350);
                 if (r.done) r.done();
@@ -20913,7 +20949,9 @@ ol.ci-steps li::marker { content: none; }
                 if (!canShow()) { if (done) done(); return; }
                 if (!el) build();
                 size();   // (before the layout: it picks side by side or one above the other)
-                run = { t0: performance.now(), done, L: [layout(0), layout(1)], cheered: false, flash: [[], []] };
+                let m = null; try { m = MUSIC.show(PARTS); } catch (e) {}
+                timing(m ? m.bpm : 150);
+                run = { t0: performance.now() + (m ? m.delay : 0), done, L: [layout(0), layout(1)], said: [], flash: [[], []] };
                 el.style.display = 'flex'; void el.offsetWidth; el.style.opacity = '1';
                 draw(0);
                 run.raf = requestAnimationFrame(frame);
