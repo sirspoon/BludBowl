@@ -2,6 +2,13 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.30 (9 Dec 2026)
+- Half-time show: both teams' cheerleaders walk on, dance and finish with a pyramid, in their team's colours. Every team has its own
+  cheerleaders. Tap to skip; switch it off in Settings.
+
+## v6.29 (9 Dec 2026)
+- Computer coach (brain x): big guys on agile, bashy and stunty teams stand guard next to the ball carrier and go for the players caging the opposing carrier.
+
 ## v6.28 (9 Dec 2026)
 - Fouls always add every Offensive Assist again, with no question (the owner's choice).
 

@@ -1,7 +1,9 @@
-# Cheerleaders (work in progress, not in the game yet)
+# Cheerleaders (in the game since v6.30: the half-time show)
 
-Cheerleader sprites for the half-time show, celebrations and trophy ceremony. They're kept here, off `main`,
-until every race is done, then added to `index.html` in one go.
+Cheerleader sprites for the half-time show, celebrations and trophy ceremony. All races are signed off and in `index.html`
+(`CHEER_SPR`, `CHEER_PYR`, `CHEER`). To change one: edit its FIG in `gen.js`, run `node gen.js` (writes cheer.json), look at it in
+`preview.html` (its DATA block is cheer.json + reference player sprites), then `node pack.js` writes `cheer-data.js`: paste it over
+the `CHEER_SPR` / `CHEER_PYR` lines in index.html. The mixed squads (oldworld, underworld) are `MIX` in `CHEER`.
 
 - `gen.js` builds the 32x32 grids (same letter palette as `SPRITES` in index.html) from layered parts, each
   layer outlined on its own. `node gen.js` writes `cheer.json`: per race, 8 poses:

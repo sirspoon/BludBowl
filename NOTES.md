@@ -410,6 +410,16 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.30 (9 Dec): cheerleaders + half-time show (`CHEER`, `CHEER_SPR`, `CHEER_PYR` next to paintSprite; hooked into the HALF TIME announce;
+  setting `bb-cheer-show`). Sprites come from `tools/cheerleaders/gen.js` (`node gen.js` -> cheer.json; re-pack into CHEER_SPR with
+  `tools/cheerleaders/pack.js`). Owner's next stages: end-of-match celebrations, then a trophy ceremony (referees hand over the trophy,
+  team-colour confetti and fireworks, a team photo by the trophy cabinet, clickable players with silly "what they did next" bios).
+- v6.29 (9 Dec): big guys guard the carrier and hit the cage (owner: "big guys guard carrier"; `nn/look/dbg/bg2_patch.py`, run_bg2.sh, style/bgg*,
+  bgc). bgG 0.05: bp1's guard moves always shortlist a big guy's move next to the carrier's end square and add bgG (counter 'bg2 guard', ~1.1 a
+  match); bgC 1.5: a big guy's hit on a player next to their carrier worth bgC x pDown more (bgCageW, with bgPosW in bzExtra and blockOK). Brain x +
+  rule v brain x, 18 big-guy races x 20: bgG -0.08 +- 0.07, bgC +0.02 +- 0.06, both +0.06 +- 0.07, both again +0.07 -> 720: +0.064 +- 0.047 -
+  released in XS for bash / agile / stunty (Human-like teams unchanged, so the drefsante result can't move). Built on other sessions' v6.27-v6.28
+  (errata). Not run: an all-races check of v6.29 v Classic.
 - **v6.27: the Nov 2026 errata and FAQ (9 Dec).** All the audit's fixes (CHANGELOG-FULL v6.27). The owner confirmed Grail Knight ST 4,
   Deathroller 120k, and Steady Footing only in your own turn. Team Captain teams: Humans and Orcs (from team lists online; the errata
   doesn't say). Left: Distracted still clears at the start of the team turn, not on activation (AI skips Distracted players); a bomb

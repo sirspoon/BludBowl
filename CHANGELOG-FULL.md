@@ -2,6 +2,28 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.30 (9 Dec 2026)
+- **Cheerleaders and a half-time show** (the owner's plan: cheerleaders first, then the half-time show, end-of-match celebrations and a
+  trophy ceremony). Every team has its own cheerleaders, drawn like the players' sprites with the kit, skirt and pompoms in the team's
+  colours, 8 poses each (V, high kick, jump, pyramid base, pyramid top, top shake and two walk-on steps). The owner signed off each race
+  in eight batches: lipstick for everyone, Your Mum as the Ogres' cheerleader, a skeleton in a pink wig, a ghoul, a mummy queen who walks like
+  an Egyptian, Night Goblins waving squigs, a punk Renegade, and mixed squads for Old World Alliance (Human, Dwarf, Halfling) and Underworld
+  Denizens (Skaven, Goblin, Snotling) made from the others.
+- At half-time, after the HALF TIME notice, both squads walk on from their own side, dance a routine and each forms a pyramid, the top one
+  shaking her pompoms (about 11 seconds; a tap, Skip or Esc ends it). Side by side on a wide screen, one above the other on a phone held
+  upright. Only in a match watched at normal speed: not in test runs, sped-up play, replays or two-device play. Settings > Half-time show
+  switches it off.
+- The sprites add about 105 KB to index.html (packed: each pose keeps only what differs from the first, runs of one letter are shortened).
+  The generator and the preview page are in `tools/cheerleaders/`.
+
+## v6.29 (9 Dec 2026)
+- **Big guys guard the ball carrier and break the cage** (brain x, the owner: "big guys guard carrier"; `bgG` 0.05, `bgC` 1.5, for the bashy,
+  agile and stunty styles - Human-like teams play as before). In a v6.24 study a big guy acted within 3 squares of the ball in 11% of his turns
+  and aimed 5% of his hits at their carrier. Now when brain x makes its sure guard moves round our carrier (bp1), a big guy who can step next to
+  him is always considered and that square is worth more (about 1.1 such moves a match); on defence a big guy's block or Blitz on a player next
+  to their carrier is worth more. Brain x with both against brain x without, 720 mirror matches over 18 big-guy races: +0.06 +- 0.05 touchdowns
+  a match (not worse; guarding alone -0.08 +- 0.07, cage hits alone +0.02 +- 0.06, both within luck).
+
 ## v6.28 (9 Dec 2026)
 - Fouls: the v6.27 question about how many Offensive Assists to add is gone; every available assist is always added, for both
   coaches and the computer (the owner's call, although the FAQ makes them optional).
