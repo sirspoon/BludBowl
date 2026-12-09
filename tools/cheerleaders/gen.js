@@ -364,11 +364,16 @@ FIG.goblin = {
   headAt: [9, 7],
   // the wig sits on top as its own piece (so it gets its own outline), with a straight fringe and a bunch each side
   wig: [
-    '.....hhhh.....',
-    'hh..hhYhhh..hH',
-    'hhkhhhYhhhhkhH',
-    '..hhhhhhhhhH..'],
-  wigAt: [9, 4],
+    '.........hhhh.........',
+    '......hhhhYhhhh.......',
+    '...hhkhhhhYhhhhhkhh...',
+    '.hhhhkkhhhhhhhhkkhhhH.',
+    'hhhH..............hhhH',
+    'hhhH..............hhhH',
+    'hhH................hhH',
+    'hhH................hH.',
+    '.hH.................H.'],
+  wigAt: [5, 4], wigFront: true,
   torso: [
     '..kkkkkk..',
     '.kKkktkkd.',
@@ -378,7 +383,7 @@ FIG.goblin = {
     'kktkktkktd',
     'ttttttttTT'],
   torsoAt: [11, 16],
-  shoulder: [[12, 17], [19, 17]], hip: [[14, 23], [17, 23]], foot: 30, handY: 8,
+  shoulder: [[12, 17], [19, 17]], hip: [[14, 23], [17, 23]], foot: 30, handY: 3,
   sock: 'k', shoe: 'c',
 };
 
@@ -509,7 +514,7 @@ function build(race) {
     L.push(layer(g => stamp(g, f.torso, f.torsoAt[0], f.torsoAt[1] + dy), false));
     // head
     L.push(layer(g => { stamp(g, f.head, f.headAt[0], f.headAt[1] + dy); (f.bow || []).forEach(([x, y, c]) => set(g, x, y + dy, c)); }, false));
-    if (f.wig) L.push(layer(g => stamp(g, f.wig, f.wigAt[0], f.wigAt[1] + dy), false));
+    if (f.wig && !f.wigFront) L.push(layer(g => stamp(g, f.wig, f.wigAt[0], f.wigAt[1] + dy), false));
     // arms and pompoms, each its own layer so they sit in front with an outline
     [0, 1].forEach(i => {
       const s = shift(f.shoulder[i]), e = shift(p.elbows[i]), h = p.hands[i];
@@ -527,6 +532,7 @@ function build(race) {
         L.push(layer(g => pompom(g, hh[0], hh[1], f.pomR), false));
       }
     });
+    if (f.wig && f.wigFront) L.push(layer(g => stamp(g, f.wig, f.wigAt[0], f.wigAt[1] + dy), false));   // pigtails in front of the arms
     return compose(L);
   });
 }
