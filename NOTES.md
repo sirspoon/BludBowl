@@ -410,6 +410,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.30 (9 Dec): cheerleaders + half-time show (`CHEER`, `CHEER_SPR`, `CHEER_PYR` next to paintSprite; hooked into the HALF TIME announce;
+  setting `bb-cheer-show`). Sprites come from `tools/cheerleaders/gen.js` (`node gen.js` -> cheer.json; re-pack into CHEER_SPR with
+  `tools/cheerleaders/pack.js`). Owner's next stages: end-of-match celebrations, then a trophy ceremony (referees hand over the trophy,
+  team-colour confetti and fireworks, a team photo by the trophy cabinet, clickable players with silly "what they did next" bios).
 - v6.29 (9 Dec): big guys guard the carrier and hit the cage (owner: "big guys guard carrier"; `nn/look/dbg/bg2_patch.py`, run_bg2.sh, style/bgg*,
   bgc). bgG 0.05: bp1's guard moves always shortlist a big guy's move next to the carrier's end square and add bgG (counter 'bg2 guard', ~1.1 a
   match); bgC 1.5: a big guy's hit on a player next to their carrier worth bgC x pDown more (bgCageW, with bgPosW in bzExtra and blockOK). Brain x +
