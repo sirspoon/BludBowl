@@ -707,6 +707,144 @@ FIG.snotling = {
   sock: 'u', shoe: 'U',
 };
 
+// ---------- batch 6 ----------
+// Chaos Dwarf: the Dwarf's build with a tall iron hat, a curly black beard with gold beads, little tusks and red lipstick
+FIG.chaosdwarf = {
+  skin: ['s', 'S'], leg: ['s', 'S'], armW: 3, legW: 4, pomR: 3.3,
+  head: [
+    '....cccccc....',
+    '..cccccccccce.',
+    '.cccccccccccce',
+    '.ccsssssssssce',
+    '.csseEssEesssce',
+    '.csssssSsssssc',
+    'cc.sjsssssjs.cc',
+    'cc.wccRRRccw.cc',
+    'cc.ccccccccc.cc',
+    'gg..ccccccc..gg',
+    'cc...ccggc...cc',
+    'cc....ccc....cc',
+    'g......g......g'],
+  headAt: [9, 5],
+  wig: [
+    '...iiiiiiii...',
+    '...iIiiiiiI...',
+    '...iiiiiiiI...',
+    '...iIiiiiiI...',
+    '.IIIIIIIIIIII.'],
+  wigAt: [9, 1],
+  torso: [
+    '..kkkkkkkkkkkk..',
+    '.kKkkkkttkkkkkkd',
+    'kkkkkkkttkkkkkkkd',
+    'kkkkkkkkkkkkkkkkd',
+    '.sssssssssssSSSS.',
+    '.ttttttttttttttT.',
+    'kkkkkkkkkkkkkkkkd',
+    'kktkkktkkktkkktkd',
+    'ttttttttttttttttT'],
+  torsoAt: [7, 15],
+  shoulder: [[8, 16], [23, 16]], hip: [[11, 24], [20, 24]], foot: 30,
+  sock: 'k', shoe: 'I',
+};
+
+// Tomb Kings: a mummy queen, bandaged from head to toe under a striped blue-and-gold headdress, glowing green eyes, red lips
+FIG.tombkings = {
+  skin: ['f', 'F'], leg: ['f', 'F'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    '....gngngn....',
+    '...gngngngn...',
+    '..gnfFffFfgn..',
+    '..gnffffffgn..',
+    '.ngnqeffeqngn.',
+    '.ngnFffffFngn.',
+    '.ngnfRRRRfngn.',
+    '.ngn.fffF.ngn.',
+    '.ngn..fF..ngn.',
+    '.ngn......ngn.'],
+  headAt: [9, 1],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..ffFffFff..',
+    '..FffFffFF..',
+    '..gggGgggG..',
+    '.kkkkkkkkkd.',
+    'kktkktkktkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 21], [18, 21]], foot: 30,
+  sock: 'F', shoe: 'g',
+};
+
+// Gnome: small, white hair under a tall pointed hat in the team colours, a big round nose, rosy cheeks, red lipstick
+FIG.gnome = {
+  skin: ['s', 'S'], leg: ['s', 'S'], armW: 2, legW: 2, pomR: 2.9,
+  head: [
+    '.wwssssssssww.',
+    '.wsseEssEessw.',
+    '.wsjssCCssjsw.',
+    '.ww.srRRrs.ww.',
+    '.ww..ssss..ww.',
+    '.w....sS....w.'],
+  headAt: [9, 9],
+  wig: [
+    '........k.....',
+    '.......kk.....',
+    '......kKk.....',
+    '.....kkKkk....',
+    '....kkkkkkd...',
+    '...kkkkkkkkd..',
+    '.ttttttttttttT'],
+  wigAt: [9, 3],
+  torso: [
+    '..kkkkkk..',
+    '.kKkktkkd.',
+    '..kkkkkd..',
+    '..ssssSS..',
+    '.kkkkkkkd.',
+    'kktkktkktd',
+    'ttttttttTT'],
+  torsoAt: [11, 16],
+  shoulder: [[12, 17], [19, 17]], hip: [[14, 23], [17, 23]], foot: 30, handY: 6,
+  sock: 'k', shoe: 'b',
+};
+
+// Necromantic: a ghoul, gaunt grey-green skin, lank black hair, pointed ears, sunken red eyes, red lipstick over a mouthful of sharp teeth, ribs showing
+FIG.necromantic = {
+  skin: ['v', 'V'], leg: ['v', 'V'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    '...cccccccc...',
+    '..cccvvvvccc..',
+    '.ccvvvvvvvvcc.',
+    'v.cvvvvvvvvc.v',
+    'vVcxRvvvvRxcVv',
+    '.vcvvvvvvvvcv.',
+    '..cvvvVVvvvc..',
+    '..cvRRRRRRvc..',
+    '..cvwewewewc..',
+    '..c.vRRRRV.c..',
+    '..c..vvvV..c..',
+    '.....vVV......'],
+  headAt: [9, 1],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..vxvxvxVV..',
+    '...vxvxVV...',
+    '..tttttttT..',
+    '.kkkkkkkkkd.',
+    'kktkktkktkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 21], [18, 21]], foot: 30,
+  sock: 'v', shoe: 'V',
+};
+
 // ---------- poses ----------
 // hands: [left hand, right hand] (pompom centres, or 'hip'); legs: [left, right] as lists of points from the hip; dy for the upper body
 function poses(f) {
