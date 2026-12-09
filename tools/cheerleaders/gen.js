@@ -29,7 +29,9 @@ function limb(g, pts, w, ch, sh) {
   }
 }
 // a pompom: a fluffy disc of kit with trim streamers and a light top-left
+let SQUIG = false;
 function pompom(g, cx, cy, r) {
+  if (SQUIG) return squig(g, cx, cy, r + 0.4);
   for (let y = Math.floor(cy - r - 1); y <= cy + r + 1; y++) for (let x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
     const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
     const ang = Math.atan2(dy, dx), fluff = r + 0.55 * Math.cos(ang * 7);
@@ -41,6 +43,19 @@ function pompom(g, cx, cy, r) {
     if (!spoke && dx + dy > r * 0.9) ch = 'd';
     set(g, x, y, ch);
   }
+}
+// a Night Goblin's squig in place of a pompom: a round kit-coloured ball, two yellow eyes on top and a huge toothy grin
+function squig(g, cx, cy, r) {
+  cx = Math.round(cx); cy = Math.round(cy);
+  for (let y = Math.floor(cy - r - 1); y <= cy + r + 1; y++) for (let x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
+    const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy * 1.1);
+    if (d > r) continue;
+    set(g, x, y, dx + dy < -r * 0.6 ? 'K' : dx + dy > r * 0.8 ? 'd' : 'k');
+  }
+  set(g, cx - 1, cy - r - 0.6, 't'); set(g, cx + 1, cy - r - 0.6, 't');          // little horns
+  set(g, cx - 1, cy - 1, 'Y'); set(g, cx + 1, cy - 1, 'Y');                     // eyes
+  for (let x = cx - Math.floor(r) + 1; x <= cx + Math.floor(r) - 1; x++) set(g, x, cy + 1, (x - cx) % 2 ? 'w' : 'e');   // the grin
+  set(g, cx - Math.floor(r) + 1, cy, 'e'); set(g, cx + Math.floor(r) - 1, cy, 'e');
 }
 function layer(fn, diag) { const g = blank(); fn(g); return outline(g, diag); }
 function compose(layers) { const g = blank(); layers.forEach(l => over(g, l)); return g.map(r => r.join('')); }
@@ -923,7 +938,7 @@ FIG.nightgoblin = Object.assign({}, FIG.goblin, {
     '....eeeeeeeeeI..',
     '...eeeeeeeeeeI..',
     '..eeIttttttteeI.'],
-  wigAt: [8, 0], wigFront: false,
+  wigAt: [8, 0], wigFront: false, squig: true,
   sock: 'e', shoe: 'c',
 });
 
@@ -1041,6 +1056,7 @@ function poses(f) {
 
 function build(race) {
   const f = FIG[race];
+  SQUIG = !!f.squig;
   return poses(f).map((p, pi) => {
     const dy = p.dy, L = [];
     const shift = ([x, y]) => [x, y + dy];
