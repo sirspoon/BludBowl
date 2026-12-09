@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.32</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.33</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -21010,6 +21010,7 @@ ol.ci-steps li::marker { content: none; }
                 if (!ok) { if (done) done(); return; }
                 if (!el) build();
                 const [n0, v, n1] = el.querySelectorAll('.vs-n, .vs-v'), fl = el.querySelector('.vs-f');
+                const tr = new Map([n0, n1, v].map(n => [n, n.dataset.tr || (n.dataset.tr = n.style.transition)]));   // (their own transitions, put back after the jump to the start)
                 [[n0, 0, -1], [n1, 1, 1]].forEach(([n, team, side]) => {
                     const c = colours(team);
                     n.textContent = ROSTERS[team].name;
@@ -21018,11 +21019,11 @@ ol.ci-steps li::marker { content: none; }
                 });
                 v.style.transition = 'none'; v.style.opacity = '0'; v.style.transform = 'scale(3)'; fl.style.opacity = '0';
                 el.style.opacity = '1'; el.style.display = 'flex'; void el.offsetWidth;
-                [n0, n1, v].forEach(n => { n.style.transition = ''; });
+                [n0, n1, v].forEach(n => { n.style.transition = tr.get(n); });
                 const at = (ms, f) => run.timers.push(setTimeout(f, ms));
                 run = { done, timers: [] };
                 at(60, () => { try { sfx('swoosh'); } catch (e) {} n0.style.transform = 'translateX(0) skewX(0)'; });
-                at(800, () => { try { sfx('bosh'); } catch (e) {} v.style.opacity = '1'; v.style.transform = 'scale(1)'; fl.style.transition = 'none'; fl.style.opacity = '.55'; void fl.offsetWidth; fl.style.transition = ''; fl.style.opacity = '0'; });
+                at(800, () => { try { sfx('bosh'); } catch (e) {} v.style.opacity = '1'; v.style.transform = 'scale(1)'; fl.style.transition = 'none'; fl.style.opacity = '.55'; void fl.offsetWidth; fl.style.transition = 'opacity .25s'; fl.style.opacity = '0'; });
                 at(1450, () => { try { sfx('swoosh'); } catch (e) {} n1.style.transform = 'translateX(0) skewX(0)'; });
                 at(3000, finish);
             }
@@ -37551,7 +37552,7 @@ ol.ci-steps li::marker { content: none; }
                 if (CHEAT.on('rr', state.cheatSide)) { const h = state.cheatSide; ROSTERS[h].rerolls = 99; state.rr[h] = 99; }
                 if (CHEAT.on('socks', state.cheatSide)) state.players.forEach(p => { if (p.team === state.cheatSide && p.star === 'morg') { p.fancySocks = true; if (!p.skills.includes('Hypnotic Gaze')) p.skills.push('Hypnotic Gaze'); } });
                 updateTopBar();
-                VSINTRO.show(() => showLineupModal(state.training ? () => COACH.intro(beginMatch) : beginMatch));   // the two teams' names fly in first
+                showLineupModal(state.training ? () => COACH.intro(beginMatch) : beginMatch);
             };
             {   // Training: an exhibition against the computer with the coach on
                 const ct = document.getElementById('chk-train'), title = document.getElementById('ex-title');
@@ -37570,7 +37571,8 @@ ol.ci-steps li::marker { content: none; }
                 EXIND.start(teamKey(0), teamKey(1), document.getElementById('chk-career').checked, sevensOn() ? 'sevens' : 'std');
             });
 
-            const beginMatch = () => {
+            const beginMatch = () => VSINTRO.show(kickOffMatch);   // the two teams' names fly in first, once the line-ups are picked
+            const kickOffMatch = () => {
                 const screen = document.getElementById('start-screen');
                 screen.classList.add('opacity-0');
                 setTimeout(() => {

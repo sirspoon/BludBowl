@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.33 (9 Dec 2026)
+- The match intro's names really swoosh in now, and it plays after the line-ups are picked.
+
 ## v6.32 (9 Dec 2026)
 - A match intro: on a black screen the first team's name swooshes in from the left in its colours, VS slams down below it, and the second
   team swooshes in from the right (3 seconds; tap to skip).

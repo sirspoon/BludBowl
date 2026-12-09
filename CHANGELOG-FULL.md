@@ -2,6 +2,11 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.33 (9 Dec 2026)
+- **Match intro fixes** (the owner: "it doesn't seem to be swooshing in"): putting the names' transitions back after jumping them off-screen
+  cleared them, so they appeared at once; they're kept now, and the names fly in. The intro moved to after the team line-ups (the owner's
+  wish), just before the coin toss (`beginMatch` -> `VSINTRO.show(kickOffMatch)`).
+
 ## v6.32 (9 Dec 2026)
 - **Match intro** (the owner's design): when a match starts, before the line-ups, a black screen; the first team's name flies in from the
   left with a swoosh, VS flashes in below it with a bosh (and a white flash), and the second team's name flies in from the right; then on to

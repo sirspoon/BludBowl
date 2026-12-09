@@ -410,7 +410,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
-- v6.32 (9 Dec): match intro (`VSINTRO.show(done)`, called before `showLineupModal` in the start-match path; sounds `swoosh`, `bosh`).
+- v6.32-6.33 (9 Dec): match intro (`VSINTRO.show(done)`, in `beginMatch` after the line-ups, before the coin toss; sounds `swoosh`, `bosh`).
 - v6.31 (9 Dec): half-time show reworked (spotlit walk-on, camera cuts in front of the clashBackdrop scenery, timed to the pitch music via
   `MUSIC.show(parts)`/`showEnd`, which also stops ducking; shots in `SHOTS`, two bars each; `FACE_AT` per race). Demo page:
   tools/cheerleaders/halftime-demo.html (rebuilt from index.html's SFX/MUSIC/clashBackdrop/CHEER code). Ogre pigtails.
