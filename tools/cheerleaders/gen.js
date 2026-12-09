@@ -1,0 +1,267 @@
+// Cheerleader sprite generator: builds 32x32 grids in the game's letter format from layered parts.
+// Each layer is drawn fill-only, then given its own dark outline ('o'), then laid over the layers beneath,
+// so limbs in front of the body keep a line between them, like the hand-drawn sprites.
+const W = 32, H = 32;
+const blank = () => Array.from({ length: H }, () => Array(W).fill('.'));
+function outline(g, diag) {
+  const o = g.map(r => r.slice());
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (g[y][x] !== '.') continue;
+    let hit = false;
+    for (const [dx, dy] of diag ? [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]] : [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const v = (g[y + dy] || [])[x + dx]; if (v && v !== '.' && v !== 'o') hit = true;
+    }
+    if (hit) o[y][x] = 'o';
+  }
+  return o;
+}
+function over(base, top) { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (top[y][x] !== '.') base[y][x] = top[y][x]; return base; }
+function set(g, x, y, ch) { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = ch; }
+function stamp(g, rows, x0, y0) { rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.' && ch !== ' ') set(g, x0 + i, y0 + j, ch); })); }
+// a limb: a thick line from (x0,y0) to (x1,y1); ch for the fill, sh for the shaded edge
+function limb(g, pts, w, ch, sh) {
+  for (let k = 0; k + 1 < pts.length; k++) {
+    const [x0, y0] = pts[k], [x1, y1] = pts[k + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2 + 1;
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
+      for (let a = 0; a < w; a++) for (let b = 0; b < w; b++) set(g, x - (w - 1) / 2 + a, y - (w - 1) / 2 + b, (sh && a === w - 1) ? sh : ch);
+    }
+  }
+}
+// a pompom: a fluffy disc of kit with trim streamers and a light top-left
+function pompom(g, cx, cy, r) {
+  for (let y = Math.floor(cy - r - 1); y <= cy + r + 1; y++) for (let x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
+    const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
+    const ang = Math.atan2(dy, dx), fluff = r + 0.55 * Math.cos(ang * 7);
+    if (d > fluff) continue;
+    const spoke = Math.abs(Math.sin(ang * 2.5 + 0.4)) < 0.3 && d > 0.8;
+    let ch = spoke ? 't' : 'k';
+    if (!spoke && dx + dy < -r * 0.5) ch = 'K';
+    if (spoke && dx + dy > r * 0.6) ch = 'T';
+    if (!spoke && dx + dy > r * 0.9) ch = 'd';
+    set(g, x, y, ch);
+  }
+}
+function layer(fn, diag) { const g = blank(); fn(g); return outline(g, diag); }
+function compose(layers) { const g = blank(); layers.forEach(l => over(g, l)); return g.map(r => r.join('')); }
+
+// ---------- figures ----------
+// Each race: head (stamp rows, fill only), torso (stamp), skin letters, and anchor points.
+// dy shifts the whole upper body (a jump is -2, a squat +2).
+const FIG = {};
+
+FIG.human = {
+  skin: ['s', 'S'], leg: ['s', 'S'], armW: 2, legW: 2, pomR: 3.3,
+  head: [                    // x 10, y 1
+    '...bbbbbb...',
+    '..bbbbbbbbB.',
+    '.bbbbbbbbbbBbb',
+    '.bbbbbbbbbbBbbB',
+    '.bbsssssbbbB.bB',
+    '.bssessessbB.bB',
+    '.bsssssssssB..bB',
+    '.bsjsssssjsB..bB',
+    '..sssrrrsss....b',
+    '...sssssss......',
+    '.....SS.........'],
+  headAt: [10, 1],
+  bow: [[24, 3, 'k'], [25, 3, 'k'], [23, 2, 'k'], [24, 2, 'K'], [26, 2, 'd']],
+  torso: [                   // x 11, y 12
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..ssssssSS..',
+    '..sssssSSS..',
+    '..tttttttT..',
+    '.kkkkkkkkkd.',
+    'kktkktkktkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 21], [18, 21]], foot: 30,
+  sock: 'k', shoe: 'w',
+};
+
+FIG.highelf = {
+  skin: ['s', 'S'], leg: ['s', 'S'], armW: 2, legW: 2, pomR: 3.3,
+  head: [                    // long golden hair down past the shoulders, pointed ears, a gold circlet
+    '....hhhhhh....',
+    '...hhhhhhhhH..',
+    '..hgggGgggghH.',
+    's.hhsssssshhH.s',
+    'ss.hsessesshHss',
+    '.sShssssssshHS.',
+    '..hhsssrssshhH.',
+    '..hhhssssshhhH.',
+    '..hhh.sSs.hhhH.',
+    '..hhH.....hhHH.',
+    '..hhH......hHH.'],
+  headAt: [8, 1],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkkgkkkkd.',
+    '.kkkkgkkkkd.',
+    '..kkkgkkkd..',
+    '..ssssssSS..',
+    '...ssssSS...',
+    '..gggGgggG..',
+    '.kkkkkkkkkd.',
+    'kktkkkkkktkd',
+    'kkkkkkkkkkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 22], [18, 22]], foot: 30,
+  sock: 's', shoe: 'g', slim: true,
+};
+
+FIG.orc = {
+  skin: ['u', 'U'], leg: ['u', 'U'], armW: 3, legW: 3, pomR: 3.4,
+  head: [                    // black hair in two bunches tied with kit-coloured bands, tusks, a cheeky grin
+    'cc..cccccccc..cc',
+    'ccckccccccccckcc',
+    '.ckcuuuuuuuuckc.',
+    '.ccuuuuuuuuuUcc.',
+    '.ccurRuuuuRruUcc',
+    '..cuuuuUUuuuUc..',
+    '..uuuuuuuuuuUU..',
+    '..uuwurrrruwuU..',
+    '..uuwRXXXXRwuU..',
+    '...uuurrrruuU...',
+    '.....uUUUUU.....'],
+  headAt: [8, 2],
+  torso: [
+    '.kkkkkkkkkkkk.',
+    'kKkkkttkkkkkkd',
+    'kkkkkttkkkkkkd',
+    '.kkkkkkkkkkkd.',
+    '.uuuuuuuuuuUU.',
+    '.uuuuuuuuuUUU.',
+    '.ttttttttttttT',
+    '.kkkkkkkkkkkkd',
+    'kkktkkktkkktkd',
+    'tttttttttttttT'],
+  torsoAt: [9, 13],
+  shoulder: [[10, 14], [21, 14]], hip: [[12, 23], [19, 23]], foot: 30,
+  sock: 'k', shoe: 'c',
+};
+
+// Your Mum, as an Ogre cheerleader: her big curly hair with a ribbon, the huge red lips, a bare belly
+FIG.ogre = {
+  skin: ['L', 'C'], leg: ['L', 'C'], armW: 3, legW: 4, pomR: 3.6, big: true,
+  head: [
+    '.....bbbbbb.....',
+    '...bbBbWbbBbkk..',
+    '..bWbbBbbWbkKkd.',
+    '.bbBbWbbBbbBkkB.',
+    '.bbBBLLLLLLBBbB.',
+    'LbLLBBLLLLBBLCbC',
+    'LLLLeELCCLEeLLCC',
+    '..LLLLLLLLLLLC..',
+    '..LLLLrLLrLLLC..',
+    '..LLLrrrrrrLLC..',
+    '..LLLLRRRRLLLC..',
+    '...LLLrrrrLCC...',
+    '.....LLLCCC.....'],
+  headAt: [8, 0],
+  torso: [
+    '...kkkkkkkkkkkk...',
+    '.kKkkkkkttkkkkkkd.',
+    'kkKkkkkkttkkkkkkkd',
+    'kkkkkkkkkkkkkkkkkd',
+    '.kkkkkkkkkkkkkkkd.',
+    '.LLLLLLLLLLLLLCCC.',
+    'LLLLLLLLCLLLLLLCCC',
+    'LLLLLLLLLLLLLLLCCC',
+    '.tttttttttttttttT.',
+    'kkkkkkkkkkkkkkkkkd',
+    'kktkktkktkktkktkkd',
+    'tttttttttttttttttT'],
+  torsoAt: [7, 13],
+  shoulder: [[8, 15], [23, 15]], hip: [[11, 25], [20, 25]], foot: 30,
+  sock: 'k', shoe: 'w',
+};
+
+// ---------- poses ----------
+// hands: [left hand, right hand] (pompom centres, or 'hip'); legs: [left, right] as lists of points from the hip; dy for the upper body
+function poses(f) {
+  const [sl, sr] = f.shoulder, [hl, hr] = f.hip, F = f.foot, big = !!f.big;
+  const P = [];
+  // 1. "V": both pompoms high and wide, feet together
+  P.push({ dy: 0, hands: [[sl[0] - (big ? 4 : 5), big ? 5 : 4], [sr[0] + (big ? 4 : 5), big ? 5 : 4]],
+    elbows: [[sl[0] - 3, sl[1] - 3], [sr[0] + 3, sr[1] - 3]],
+    legs: [[[hl[0], hl[1]], [hl[0], F]], [[hr[0], hr[1]], [hr[0], F]]] });
+  // 2. high kick: left pompom up, right hand on the hip, right leg kicked out to the side
+  P.push({ dy: 0, hands: [[sl[0] - 4, big ? 4 : 3], 'hip'],
+    elbows: [[sl[0] - 3, sl[1] - 4], [sr[0] + 3, sr[1] + 3]],
+    legs: [[[hl[0], hl[1]], [hl[0] + 1, F]], big ? [[hr[0], hr[1]], [hr[0] + 3, hr[1] + 2], [hr[0] + 6, hr[1] + 3]] : [[hr[0], hr[1]], [hr[0] + 6, hr[1] - 3], [hr[0] + 10, hr[1] - 6]]] });
+  // 3. jump (squat for the Ogre): pompoms low and out, knees bent
+  if (big) P.push({ dy: 1, hands: [[sl[0] - 4, 23], [sr[0] + 4, 23]],
+    elbows: [[sl[0] - 3, sl[1] + 3], [sr[0] + 3, sr[1] + 3]],
+    legs: [[[hl[0], hl[1] + 1], [hl[0] - 2, F]], [[hr[0], hr[1] + 1], [hr[0] + 2, F]]] });
+  else P.push({ dy: -1, hands: [[sl[0] - 6, sl[1] + 1], [sr[0] + 6, sr[1] + 1]],
+    elbows: [[sl[0] - 3, sl[1] - 1], [sr[0] + 3, sr[1] - 1]],
+    legs: [[[hl[0], hl[1] - 1], [hl[0] - 3, hl[1] + 3], [hl[0] - 1, F - 2]], [[hr[0], hr[1] - 1], [hr[0] + 3, hr[1] + 3], [hr[0] + 1, F - 2]]] });
+  // 4. pyramid base (left one; the right one is this mirrored): legs braced wide, the inner hand up holding the top one's
+  //    shin, the outer pompom shaken low
+  P.push({ dy: 0, hands: [[sl[0] - 4, sl[1] + 7], { hold: [sr[0] + 1, sr[1] - 5] }],
+    elbows: [[sl[0] - 3, sl[1] + 3], [sr[0] + 3, sr[1] - 1]],
+    legs: [[[hl[0], hl[1]], [hl[0] - 2, F]], [[hr[0], hr[1]], [hr[0] + 2, F]]] });
+  // 5 and 6. pyramid top: feet apart, one on each base's shoulder (feet under her own shoulders), pompoms high, then shaken
+  const topLegs = [[[hl[0], hl[1]], [sl[0], F]], [[hr[0], hr[1]], [sr[0], F]]];
+  P.push({ dy: 0, hands: [[sl[0] - 4, big ? 5 : 4], [sr[0] + 4, big ? 5 : 4]], elbows: [[sl[0] - 3, sl[1] - 3], [sr[0] + 3, sr[1] - 3]], legs: topLegs });
+  P.push({ dy: 0, hands: [[sl[0] - 6, sl[1] - 3], [sr[0] + 3, big ? 3 : 2]], elbows: [[sl[0] - 3, sl[1] - 1], [sr[0] + 2, sr[1] - 4]], legs: topLegs });
+  // 7. walking on, hands (and pompoms) on hips, one knee up; the other step is this mirrored
+  P.push({ dy: 0, hands: ['hip', 'hip'], walk: true,
+    elbows: [[sl[0] - 4, sl[1] + 3], [sr[0] + 4, sr[1] + 3]],
+    legs: [[[hl[0], hl[1]], [hl[0], F]], [[hr[0], hr[1]], [hr[0] + 1, hr[1] + (big ? 2 : 4)], [hr[0], F - 2]]] });
+  // 8. the other step: left knee up, left hand on the hip, right arm swinging down with its pompom
+  P.push({ dy: 0, hands: ['hip', [sr[0] + 3, sl[1] + (big ? 11 : 10)]], walk: true,
+    elbows: [[sl[0] - 4, sl[1] + 3], [sr[0] + 2, sr[1] + 5]],
+    legs: [[[hl[0], hl[1]], [hl[0] - 1, hl[1] + (big ? 2 : 4)], [hl[0], F - 2]], [[hr[0], hr[1]], [hr[0], F]]] });
+  return P;
+}
+
+function build(race) {
+  const f = FIG[race];
+  return poses(f).map(p => {
+    const dy = p.dy, L = [];
+    const shift = ([x, y]) => [x, y + dy];
+    // legs (behind the skirt): skin, then a sock and shoe at the end
+    L.push(layer(g => p.legs.forEach(pts => {
+      limb(g, pts, f.legW, f.leg[0], f.leg[1]);
+      const [ex, ey] = pts[pts.length - 1], [px, py] = pts[pts.length - 2];
+      const len = Math.hypot(ex - px, ey - py), ux = (ex - px) / len, uy = (ey - py) / len;
+      limb(g, [[ex - ux * 2, ey - uy * 2], [ex - ux * 0.5, ey - uy * 0.5]], f.legW, f.sock);
+      limb(g, [[ex - ux * 0.5, ey - uy * 0.5], [ex + ux * 0.5, ey + uy * 0.5]], f.legW + (uy > 0.7 ? 0 : 0), f.shoe);
+      if (uy > 0.7) set(g, ex + (ex < 16 ? -1 : 1) * Math.ceil(f.legW / 2), ey, f.shoe);   // a toe
+    }), false));
+    // torso and skirt
+    L.push(layer(g => stamp(g, f.torso, f.torsoAt[0], f.torsoAt[1] + dy), false));
+    // head
+    L.push(layer(g => { stamp(g, f.head, f.headAt[0], f.headAt[1] + dy); (f.bow || []).forEach(([x, y, c]) => set(g, x, y + dy, c)); }, false));
+    // arms and pompoms, each its own layer so they sit in front with an outline
+    [0, 1].forEach(i => {
+      const s = shift(f.shoulder[i]), e = shift(p.elbows[i]), h = p.hands[i];
+      if (h && h.hold) {   // holding the top one's shin, pompom and all
+        L.push(layer(g => pompom(g, h.hold[0] + (i ? 2 : -2), h.hold[1] - 1, f.pomR * 0.8), false));
+        L.push(layer(g => limb(g, [s, e, h.hold], f.armW, f.skin[0], f.skin[1]), false));
+      } else if (h === 'hip') {
+        const hip = p.hipPom === undefined && p.walk ? [f.shoulder[i][0] - (i ? 1 : -1), f.torsoAt[1] + 5 + dy] : [f.shoulder[i][0] - (i ? 2 : -2), f.torsoAt[1] + 6 + dy];
+        L.push(layer(g => pompom(g, hip[0] + (i ? 4 : -4), hip[1] + 2, f.pomR * 0.8), false));   // the pompom rests against the hip
+        L.push(layer(g => limb(g, [s, e, hip], f.armW, f.skin[0], f.skin[1]), false));
+        if (p.hipPom) L.push(layer(g => pompom(g, hip[0] + (i ? 1 : -1), hip[1] + 1, f.pomR * 0.75), false));
+      } else {
+        const hh = p.dy && !f.big ? [h[0], h[1] + 0] : h;
+        L.push(layer(g => limb(g, [s, e, hh], f.armW, f.skin[0], f.skin[1]), false));
+        L.push(layer(g => pompom(g, hh[0], hh[1], f.pomR), false));
+      }
+    });
+    return compose(L);
+  });
+}
+
+const OUT = {};
+for (const r of Object.keys(FIG)) OUT[r] = build(r);
+if (typeof module !== 'undefined') module.exports = OUT;
+module.exports.PYR = Object.fromEntries(Object.entries(FIG).map(([k, f]) => [k, { w: f.shoulder[1][0] - f.shoulder[0][0], sy: f.shoulder[0][1], foot: f.foot }]));
+if (require.main === module) require('fs').writeFileSync(__dirname + '/cheer.json', JSON.stringify(Object.assign({}, OUT)));
