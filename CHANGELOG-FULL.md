@@ -2,6 +2,20 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.35 (9 Dec 2026)
+- **Cheerleaders beside the pitch** (the owner; Stadium & dugouts): each team's three cheerleaders stand on the grass strip beside their
+  dugout (the home side to the left of theirs, the away side to the right) and go through a routine all match (V, kicks, jumps, marching on
+  the spot). For three seconds after their team scores or hurts someone they jump up and down with their pompoms in the air.
+- **Crowd-surf**: the other side's cheerleaders now rush over from beside their dugout (across the pitch if need be), kick at the player,
+  and the last one jumps on them before they all run back, instead of a few fans running out of the stands. Rubbish still rains in. If
+  that squad is already busy with another player, the fans do it as before.
+- **TOUCHDOWN! notice**: the scoring team's three cheerleaders bounce above the title, pompoms up (the existing jump and V poses).
+- **Half-time show**: the scenery behind the cheerleaders has a deep strip of pitch in front, its edge kept just behind their feet in
+  every shot, so they stand on it instead of floating in front of the stands.
+- **Half-time show music** (the owner, jungle pitch): the crowd's roar was a fresh burst of noise every bar, getting louder as the show
+  went on. Each burst pushed the music down through the compressor, which garbled it from about halfway. Now it's one steady roar under
+  the whole show, swelling slowly and louder part by part. This was the same on every pitch.
+
 ## v6.34 (9 Dec 2026)
 - **Match intro: VS** (the owner): white instead of gold, a little smaller than the team names, and it bounces against the screen - from
   huge it slams down past its size, springs back and settles (0.5 s) while the screen shakes.

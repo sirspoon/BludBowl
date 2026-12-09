@@ -2,6 +2,11 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.35 (9 Dec 2026)
+- Cheerleaders at the match: each team's squad dances beside its dugout all game, jumps for joy when their team scores, rushes over to lay into
+  a crowd-surfed opponent (instead of the fans), and bounces above the TOUCHDOWN! notice. In the half-time show they stand on the pitch, and the
+  crowd's roar no longer garbles the music.
+
 ## v6.34 (9 Dec 2026)
 - The match intro's VS is white, a little smaller than the names, and bounces as it hits the screen.
 

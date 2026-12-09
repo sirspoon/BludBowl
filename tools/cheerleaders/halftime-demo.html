@@ -1836,13 +1836,13 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
       const ST = STYLES[run.style] || STYLES.electro, target = ST.bpm[e.mode], sh = run.show;
       if (sh) e.bpm = sh.bpm; else e.bpm += Math.max(-6, Math.min(6, target - e.bpm));
       const spb = 60 / e.bpm, kind = e.cur, tense = sh ? true : e.mode === 'tense', ph = e.bar, i = ph % 4, len = sh ? sh.parts[sh.idx][1] : kind === 'chorus' ? 8 : 4;
-      if (sh) roar(B, run.next, spb * 4.3, [0.06, 0.1, 0.15][Math.min(2, sh.idx)]);   // the half-time show: the crowd roaring, louder as it goes
+      if (sh) bed(run.next, [0.03, 0.042, 0.056, 0.07][Math.min(3, sh.idx)]);   // the half-time show: the crowd roaring, louder as it goes
       B.bus.gain.setTargetAtTime(LEVEL[kind] * (tense ? 1.05 : 1) * (ST.gain || 1), run.next, .25);
       try { ST.bar(kind, i, run.next, spb, B, tense, ph === len - 1 && e.next !== 'calm', ph, e.next, e.prev); } catch (x) { console.warn('music:', x && x.message); }
       run.next += spb * 4; e.bar++;
       if (e.bar === len) {
         e.bar = 0; e.prev = e.cur; e.cur = e.next;
-        if (sh) { sh.idx++; if (sh.idx >= sh.parts.length) { run.show = null; sh.idx = sh.parts.length - 1; } }
+        if (sh) { sh.idx++; if (sh.idx >= sh.parts.length) { run.show = null; sh.idx = sh.parts.length - 1; bed(0, 0); } }
         e.next = run.show && sh.parts[sh.idx + 1] ? sh.parts[sh.idx + 1][0] : elPick(e, e.cur);
       }
     }
@@ -1858,7 +1858,25 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
     const now = ctx.currentTime; duckG.gain.cancelScheduledValues(now); duckG.gain.setTargetAtTime(1, now, 0.05); duckUntil = 0;
     return { bpm, delay: 150 };
   }
-  function showEnd() { if (!run || !run.show) return; run.show = null; run.el.next = elPick(run.el, run.el.cur); }
+  function showEnd() { bed(0, 0); if (!run || !run.show) return; run.show = null; run.el.next = elPick(run.el, run.el.cur); }
+  // the half-time show's crowd: one steady roar under the whole show, swelling and settling slowly and louder part by part (a burst of
+  // noise restarted every bar pumped the music down through the compressor each time, which sounded broken). level 0: fade it out
+  function bed(t, level) {
+    if (!run || !ctx) return;
+    if (!level) { const b = run.bed; if (!b) return; run.bed = null; const now = ctx.currentTime; b.g.gain.cancelScheduledValues(now); b.g.gain.setTargetAtTime(0.0001, now, 0.6);
+      setTimeout(() => { try { b.stop(); } catch (e) {} }, 3500); return; }
+    if (!run.bed) {
+      const g = ctx.createGain(), sw = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(), srcs = [];
+      g.gain.value = 0.0001; sw.gain.value = 1; lfo.frequency.value = 0.21; lg.gain.value = 0.28; lfo.connect(lg); lg.connect(sw.gain);
+      [[620, 0.55, 1, 1], [1250, 0.8, 0.5, 0.83]].forEach(([f, q, v, rate]) => {   // (two noise bands at different speeds, so the 2 s noise loop doesn't repeat audibly)
+        const n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), vg = ctx.createGain(); n.buffer = noiseBuf(); n.loop = true; n.playbackRate.value = rate;
+        bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; vg.gain.value = v; n.connect(bp); bp.connect(vg); vg.connect(g); n.start(ctx.currentTime, Math.random() * 1.5); srcs.push(n);
+      });
+      g.connect(sw); sw.connect(run.B.pad); const vs = ctx.createGain(); vs.gain.value = 0.3; sw.connect(vs); vs.connect(verbIn); lfo.start();
+      run.bed = { g, stop: () => { srcs.forEach(n => n.stop()); lfo.stop(); g.disconnect(); } };
+    }
+    run.bed.g.gain.setTargetAtTime(level, Math.max(t, ctx.currentTime), 0.7);
+  }
   function start() {
     if (run || !enabled || !matchOn || SFX.isMuted()) return;
     init(); if (!ctx) return;
@@ -1868,7 +1886,7 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
     tick(); timer = setInterval(tick, 90);
   }
   function stop(fade = 1.2) {
-    if (!run) return; clearInterval(timer); timer = null; const r = run; run = null;
+    if (!run) return; clearInterval(timer); timer = null; const r = run; run = null; if (r.bed) setTimeout(() => { try { r.bed.stop(); } catch (e) {} }, fade * 1000 + 300);
     [r.B.bus, r.B.chant].forEach(n => { if (!n) return; try { n.gain.cancelScheduledValues(ctx.currentTime); n.gain.setValueAtTime(n.gain.value, ctx.currentTime); n.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + fade); } catch (e) {} });
     setTimeout(() => { try { r.B.bus.disconnect(); if (r.B.chant) r.B.chant.disconnect(); } catch (e) {} }, fade * 1000 + 300);
   }
@@ -3064,10 +3082,12 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                     const bx = tall ? 0 : team * LW / 2, by = tall ? team * ROW : 0, bw = tall ? LW : LW / 2, cx = bx + bw / 2, cam = camera(t, L, cx, by);
                     c.save(); c.beginPath(); c.rect(bx, by, bw, ROW); c.clip();
                     if (lit) {   // the scenery, moving a little with the camera, darkened, and the crowd's cameras flashing
-                        let bd = null; try { bd = clashBackdrop(bw * 3, ROW * 3, ROW * 3); } catch (e) {}
+                        // (a tall backdrop with a deep strip of pitch in front, its far edge kept just behind their feet, so they stand on it)
+                        let bd = null; try { bd = clashBackdrop(bw * 3, ROW * 6, ROW * 4.5); } catch (e) {}
                         const pz = 1 + (cam.z - 1) * 0.25, fx = (cx - cam.e) / cam.z, px = (fx - cx) * 0.25;
+                        const footY = cam.z * L.FOOT + cam.f, top = Math.min(by, footY - 3 * cam.z - (ROW * 4.5 - 22) * pz / 3);
                         c.imageSmoothingEnabled = true;
-                        if (bd) c.drawImage(bd, cx - bw * pz / 2 - px, by + ROW - ROW * pz, bw * pz, ROW * pz);
+                        if (bd) c.drawImage(bd, cx - bw * pz / 2 - px, top, bw * pz, 2 * ROW * pz);
                         else { c.fillStyle = '#16301a'; c.fillRect(bx, by, bw, ROW); }
                         c.fillStyle = 'rgba(0,0,0,.42)'; c.fillRect(bx, by, bw, ROW);
                         const fl = run.flash[team];
@@ -3161,7 +3181,29 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 run.raf = requestAnimationFrame(frame);
             }
             addEventListener('resize', () => { if (el && run) { const was = tall; size(); if (tall !== was) run.L = [layout(0), layout(1)]; } });
-            return { grids, squad, sprite, show, finish, enabled, setEnabled, canShow, playing: () => !!run };
+            // the TOUCHDOWN! notice: the scoring team's three jumping up and down above it, pompoms in the air (gone with the notice)
+            let tdRun = null;
+            function tdHide() { if (tdRun) { cancelAnimationFrame(tdRun.raf); tdRun.cv.remove(); tdRun = null; } }
+            function td(team) {
+                tdHide(); if (CLOCK.sim) return;
+                const m = document.getElementById('modal-announce'), title = document.getElementById('announce-title'); if (!m || !title) return;
+                const cv = document.createElement('canvas'), R = 4, W = 124, H = 54; cv.width = W * R; cv.height = H * R;
+                cv.style.cssText = 'position:relative;z-index:10;width:min(340px,80vw);height:auto;image-rendering:pixelated;margin-bottom:8px;pointer-events:none';
+                title.parentNode.insertBefore(cv, title);
+                const mem = squad(raceOf(team)), kit = kitOf(team), t0 = performance.now(), c = cv.getContext('2d');
+                const frame = () => {
+                    if (!tdRun) return; if (m.classList.contains('hidden')) { tdHide(); return; }
+                    const t = performance.now() - t0; c.setTransform(R, 0, 0, R, 0, 0); c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false;
+                    mem.forEach((race, i) => {
+                        const ph = (t / 260 + [0, 1.33, 0.67][i]) % 2, up = ph < 1, hop = up ? Math.sin(ph * Math.PI) * 17 : 0, x = 10 + i * 36;
+                        c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(x + 16, H - 3, 9 * (1 - hop / 40), 2.5, 0, 0, 7); c.fill();
+                        c.drawImage(sprite(race, up ? 2 : 0, kit, i === 1), x, H - 34 - Math.round(hop));
+                    });
+                    tdRun.raf = requestAnimationFrame(frame);
+                };
+                tdRun = { cv, raf: requestAnimationFrame(frame) };
+            }
+            return { grids, squad, sprite, raceOf, kitOf, show, finish, enabled, setEnabled, canShow, td, tdHide, playing: () => !!run };
         })();
 
         // ---------- The match intro: the two teams' names fly in on a black screen, VS between (about 3 seconds; a tap skips it) ----------

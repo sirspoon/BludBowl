@@ -410,6 +410,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.35 (9 Dec): cheerleaders in the match: sideline squads beside each dugout (STADIUM drawCheerleaders / clSpot), cheerleaders do the
+  crowd-surf beating (removal: a.cl; fans only when that squad is busy), TOUCHDOWN! notice jumpers (CHEER.td / tdHide), the show's
+  backdrop anchored to their feet, and MUSIC's show crowd is one steady noise bed (bed()) instead of a roar() burst every bar.
+  Next stage of Ivan's plan: end-of-match celebrations, then the trophy ceremony.
 - v6.32-6.33 (9 Dec): match intro (`VSINTRO.show(done)`, in `beginMatch` after the line-ups, before the coin toss; sounds `swoosh`, `bosh`).
 - v6.31 (9 Dec): half-time show reworked (spotlit walk-on, camera cuts in front of the clashBackdrop scenery, timed to the pitch music via
   `MUSIC.show(parts)`/`showEnd`, which also stops ducking; shots in `SHOTS`, two bars each; `FACE_AT` per race). Demo page:
