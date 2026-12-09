@@ -348,25 +348,33 @@ FIG.darkelf = {
   sock: 'e', shoe: 'e',
 };
 
-// Goblin: short and green, huge pointed ears, big hairsprayed blonde cheerleader hair, red eyes, a long nose and red kiss lips
+// Goblin: short and green, huge pointed ears, a big hairsprayed blonde cheerleader wig with bunches, red eyes, a long nose and red kiss lips
 FIG.goblin = {
   skin: ['u', 'U'], leg: ['u', 'U'], armW: 2, legW: 2, pomR: 3.2,
   head: [
-    '.......hhYhhh.....',
-    '.....hhhYhhhhhH...',
-    '....hhYhhhhhhhhH..',
-    '...hhhhhhhhhhhhhH.',
-    'uu.hhuuuuuuuuuuhH.uu',
-    '.uUuhhuuuuuuuuhhuUu.',
-    '...uUhuReuueRuhUu.',
-    '....hhuuuuuuuuhH..',
-    '....hhuuuuQuuuhH..',
-    '....hhuuruuruuhH..',
-    '....hhuurRRruuhH..',
-    '.....huuurruuuH...',
-    '.......uuuuuU.....',
-    '.........uUU......'],
+    '....................',
+    '....................',
+    '....................',
+    '.....uuuuuuuuuu.....',
+    'uu..uuuuuuuuuuuu..uu',
+    '.uUuuuuuuuuuuuuuuUu.',
+    '...uuuReuuuueRuuU...',
+    '....uuuuuuuuuuuU....',
+    '....uuuuuQQuuuuU....',
+    '....uuuuruuruuuU....',
+    '....uuuurRRruuuU....',
+    '.....uuuurruuuU.....',
+    '......uuuuuuuU......',
+    '........uUUu........'],
   headAt: [6, 2],
+  // the wig sits on top as its own piece (so it gets its own outline), with a straight fringe and a bunch each side
+  wig: [
+    'hh....hhYhhhh....hH.',
+    'hhh.hhhhYhhhhhH.hhH.',
+    '.hhkkhhYhhhhhhkkhH..',
+    '..h.khhhhhhhhhHk.H..',
+    '....hhhhhhhhhhhH....'],
+  wigAt: [6, 1],
   torso: [
     '..kkkkkkkk..',
     '.kKkktkkkkd.',
@@ -507,6 +515,7 @@ function build(race) {
     L.push(layer(g => stamp(g, f.torso, f.torsoAt[0], f.torsoAt[1] + dy), false));
     // head
     L.push(layer(g => { stamp(g, f.head, f.headAt[0], f.headAt[1] + dy); (f.bow || []).forEach(([x, y, c]) => set(g, x, y + dy, c)); }, false));
+    if (f.wig) L.push(layer(g => stamp(g, f.wig, f.wigAt[0], f.wigAt[1] + dy), false));
     // arms and pompoms, each its own layer so they sit in front with an outline
     [0, 1].forEach(i => {
       const s = shift(f.shoulder[i]), e = shift(p.elbows[i]), h = p.hands[i];
