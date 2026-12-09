@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.27</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.28</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -18669,18 +18669,6 @@ ol.ci-steps li::marker { content: none; }
         }
         function foulCore(atkId, defId, saw) {
             const atk = getPlayerById(atkId), def = getPlayerById(defId);
-            // FAQ: Offensive Assists on a Foul are a "may": the coach picks how many to add before the roll (the computer adds them all)
-            if (atk.foulCap === undefined && !AI.isAI(atk.team) && !(typeof CLOCK !== 'undefined' && CLOCK.sim)) {
-                const oppT = atk.team === TEAMS.HUMAN ? TEAMS.ORC : TEAMS.HUMAN;
-                const n = state.players.filter(p => p.team === atk.team && p.id !== atk.id && !p.isDown && !p.isStunned && !p.isDistracted && !p.isCasualty && !p.isEjected && !p.isReserve && !p.eyeGouged
-                    && Math.max(Math.abs(p.x - def.x), Math.abs(p.y - def.y)) <= 1 && (getTackleZones(p.x, p.y, oppT) === 0 || (p.skills.includes('Put the Boot In') && !defensiveOn(p)))).length;
-                if (n > 0) {
-                    state.mode = MODES.LOCKED;
-                    const opts = []; for (let k = n; k >= 0; k--) opts.push({ label: k === n ? `Add all ${n}` : k ? `Add ${k}` : 'Add none', fn: () => { atk.foulCap = k; foulCore(atkId, defId, saw); } });
-                    askOptions('FOUL ASSISTS', `${atk.name || atk.type} has ${n} team-mate${n === 1 ? '' : 's'} ready to put the boot in. How many Offensive Assists do you add to the armour roll? (Fewer can keep a Lone Fouler's re-roll.)`, opts, { team: atk.team, ai: 0 });
-                    return;
-                }
-            }
             if (!atk.fouledHop || window.FAST_ANIM) MATCH.note('fouls', atk.team);
             state.mode = MODES.LOCKED;
             if (!window.FAST_ANIM && !atk.fouledHop) { atk.fouledHop = true; foulHop(atk, def, () => foulCore(atkId, defId, saw)); return; }
@@ -18710,8 +18698,6 @@ ol.ci-steps li::marker { content: none; }
                 if (q.team === def.team && q.id !== def.id && !q.isDown && !q.isStunned && !q.isDistracted && !q.eyeGouged && !q.isCasualty && !q.isKO && !q.isEjected && !q.isReserve && q.x >= 0
                     && Math.max(Math.abs(q.x - atk.x), Math.abs(q.y - atk.y)) === 1 && getTackleZones(q.x, q.y, atk.team) <= 1) defAssists++;
             });
-            if (atk.foulCap != null && foulAssists > atk.foulCap) { log(`  ${ROSTERS[atk.team].name} add only ${atk.foulCap} of the ${foulAssists} Offensive Assists.`, 'text-slate-300'); foulAssists = atk.foulCap; }
-            atk.foulCap = undefined;
             const loneFouler = atk.skills.includes('Lone Fouler') && foulAssists === 0 && defAssists === 0;
             const offAssists = foulAssists;
             foulAssists -= defAssists;

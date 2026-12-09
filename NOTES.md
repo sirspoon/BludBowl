@@ -414,6 +414,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   Deathroller 120k, and Steady Footing only in your own turn. Team Captain teams: Humans and Orcs (from team lists online; the errata
   doesn't say). Left: Distracted still clears at the start of the team turn, not on activation (AI skips Distracted players); a bomb
   blast's Steady Footing roll can't be re-rolled; the computer never takes a Team Captain or uses Multiple Block.
+  v6.28: foul assists always all added, no question (owner's decision, keep it).
 - v6.26 (6 Dec): brain x team styles (`AIX.STYLE` race -> bash / agile / stunty / human, `AIX.XS` per-style settings between AIP and X).
   Owner: which rules suit bashy v agile (thrown) teams; how big guys are used, maybe rules of their own; big guys should value positional targets
   (Mighty Blow); Ogre / stunty teams should throw team-mates more ("fun normally beats winning"): a ball carrier who hasn't moved, so he can run

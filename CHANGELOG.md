@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.28 (9 Dec 2026)
+- Fouls always add every Offensive Assist again, with no question (the owner's choice).
+
 ## v6.27 (9 Dec 2026)
 - The November 2026 errata and FAQ: Team Captain for Humans and Orcs, a pass fumbles only below 1 after modifiers, new Bullseye,
   Steady Footing only in your own turn (and re-rollable), Knight Catchers get Hit and Run, Grail Knights ST 4, a cheaper Deathroller

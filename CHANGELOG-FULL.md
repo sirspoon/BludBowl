@@ -2,6 +2,10 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.28 (9 Dec 2026)
+- Fouls: the v6.27 question about how many Offensive Assists to add is gone; every available assist is always added, for both
+  coaches and the computer (the owner's call, although the FAQ makes them optional).
+
 ## v6.27 (9 Dec 2026)
 - **The GW Designer's Commentary, November 2026** (the owner's errata PDF; audit in the Claude Doc "BludBowl v6.26 vs Blood Bowl
   errata (Nov 2026)"). Errata:
