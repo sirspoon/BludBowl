@@ -10,7 +10,7 @@ select{font-size:16px;padding:8px;border-radius:8px;background:#1e293b;color:#ff
 input[type=color]{width:44px;height:36px;border:none;background:none;padding:0}
 button.go{font:700 17px system-ui,sans-serif;padding:12px 26px;border-radius:999px;border:none;background:#fde68a;color:#422006;cursor:pointer}
 </style></head><body>
-<h1>Half-time show demo</h1>
+<h1>Match intro and half-time show</h1>
 <p>Sound on: the pitch's music and the crowd play along. This is the show in v6.31 of the game. Pick two teams and their colours, then press Play. In a match it starts after the HALF TIME notice.</p>
 <div class="row">
  <label>Home team<select id="t0"><option value="amazon">Amazons</option><option value="blackorc">Black Orcs</option><option value="bretonnian">Bretonnians</option><option value="chaoschosen">Chaos Chosen (Beastwoman)</option><option value="chaosdwarf">Chaos Dwarfs</option><option value="darkelf">Dark Elves</option><option value="dwarf">Dwarfs</option><option value="elvenunion">Elven Union</option><option value="gnome">Gnomes</option><option value="goblin">Goblins</option><option value="halfling">Halflings</option><option value="highelf">High Elves</option><option value="human">Humans</option><option value="imperial">Imperial Nobility</option><option value="khorne">Khorne</option><option value="lizardmen">Lizardmen (Skink)</option><option value="necromantic">Necromantic (Ghoul)</option><option value="nightgoblin">Night Goblins</option><option value="norse">Norse</option><option value="nurgle">Nurgle</option><option value="ogre">Ogre (Your Mum)</option><option value="oldworld">Old World Alliance</option><option value="orc">Orcs</option><option value="renegades">Renegades</option><option value="skaven">Skaven</option><option value="snotling">Snotlings</option><option value="tombkings">Tomb Kings</option><option value="undead">Undead (Skeleton)</option><option value="underworld">Underworld Denizens</option><option value="vampire">Vampires</option><option value="woodelf">Wood Elves</option></select></label><input type="color" id="k0" aria-label="Home kit"><input type="color" id="r0" aria-label="Home trim">
@@ -19,11 +19,12 @@ button.go{font:700 17px system-ui,sans-serif;padding:12px 26px;border-radius:999
  <label>Away team<select id="t1"><option value="amazon">Amazons</option><option value="blackorc">Black Orcs</option><option value="bretonnian">Bretonnians</option><option value="chaoschosen">Chaos Chosen (Beastwoman)</option><option value="chaosdwarf">Chaos Dwarfs</option><option value="darkelf">Dark Elves</option><option value="dwarf">Dwarfs</option><option value="elvenunion">Elven Union</option><option value="gnome">Gnomes</option><option value="goblin">Goblins</option><option value="halfling">Halflings</option><option value="highelf">High Elves</option><option value="human">Humans</option><option value="imperial">Imperial Nobility</option><option value="khorne">Khorne</option><option value="lizardmen">Lizardmen (Skink)</option><option value="necromantic">Necromantic (Ghoul)</option><option value="nightgoblin">Night Goblins</option><option value="norse">Norse</option><option value="nurgle">Nurgle</option><option value="ogre">Ogre (Your Mum)</option><option value="oldworld">Old World Alliance</option><option value="orc">Orcs</option><option value="renegades">Renegades</option><option value="skaven">Skaven</option><option value="snotling">Snotlings</option><option value="tombkings">Tomb Kings</option><option value="undead">Undead (Skeleton)</option><option value="underworld">Underworld Denizens</option><option value="vampire">Vampires</option><option value="woodelf">Wood Elves</option></select></label><input type="color" id="k1" aria-label="Away kit"><input type="color" id="r1" aria-label="Away trim">
 </div>
 <div class="row"><label>Scenery (as in the replays)<select id="bg"><option value="altdorf">Altdorf (Humans)</option><option value="blackark">Black Ark (Dark Elves)</option><option value="blades">Grass</option><option value="bretonnia">Bretonnia</option><option value="brimstone">Brimstone (Khorne)</option><option value="chaos">Chaos</option><option value="dwarfhold">Dwarf hold</option><option value="elven">Elven</option><option value="fjord">Frozen fjord (Norse)</option><option value="flagstone">Flagstone (Goblins)</option><option value="graveyard">Graveyard</option><option value="jungle">Jungle</option><option value="khemri">Khemri (Tomb Kings)</option><option value="moot">The Moot (Halflings)</option><option value="plague">Plague (Nurgle)</option><option value="shanty">Shanty town (Orcs)</option><option value="warpstone">Warpstone (Skaven)</option><option value="wastes">Wastes (Ogres)</option><option value="woodland">Woodland</option><option value="worn">Worn grass</option><option value="ziggurat">Ziggurat (Chaos Dwarfs)</option></select></label></div>
-<button class="go" id="go" type="button">▶ Play the half-time show</button>
+<div class="row"><button class="go" id="intro" type="button">▶ Match intro</button><button class="go" id="go" type="button">▶ Half-time show</button></div>
 <script>
 const KITS = {"human": ["#2563eb", "#ffffff"], "highelf": ["#1e3a8a", "#ffffff"], "orc": ["#059669", "#ffffff"], "ogre": ["#e8c872", "#7a2318"], "dwarf": ["#2563eb", "#ffffff"], "woodelf": ["#166534", "#facc15"], "skaven": ["#9bd23a", "#2b1d14"], "lizardmen": ["#f08a2c", "#0b4f49"], "darkelf": ["#2e1065", "#c084fc"], "goblin": ["#4b1d6b", "#b6f04a"], "undead": ["#27272a", "#e5e7eb"], "norse": ["#b91c1c", "#ffffff"], "amazon": ["#0f766e", "#facc15"], "halfling": ["#15803d", "#fde68a"], "nurgle": ["#65a30d", "#713f12"], "vampire": ["#7f1d1d", "#111827"], "blackorc": ["#d97706", "#111827"], "bretonnian": ["#1d4ed8", "#facc15"], "khorne": ["#18181b", "#ca8a04"], "snotling": ["#7c3aed", "#facc15"], "chaosdwarf": ["#7f1d1d", "#d4a017"], "tombkings": ["#1e3a8a", "#facc15"], "gnome": ["#b91c1c", "#ffffff"], "necromantic": ["#4c1d95", "#a3e635"], "imperial": ["#7c1d3a", "#facc15"], "elvenunion": ["#0e7490", "#f8fafc"], "nightgoblin": ["#4c1d95", "#facc15"], "chaoschosen": ["#18181b", "#dc2626"], "oldworld": ["#1d4ed8", "#dc2626"], "underworld": ["#4d7c0f", "#7c3aed"], "renegades": ["#18181b", "#ec4899"]};
 const ROSTERS = [{ key: 'human' }, { key: 'orc' }];
 const DICEFX = { live: () => true };
+const hexRgb = h => { const n = parseInt(String(h).replace('#', '').padEnd(6, '0').slice(0, 6), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 function teamStyle(team) { return { fill: document.getElementById('k' + team).value, text: document.getElementById('r' + team).value }; }
         const SPRITE_FIXED = { o: '#1b1d2a', s: '#f1d3b5', S: '#d9b08f', h: '#f3e2a0', H: '#d8c178', m: '#cfd6e2', M: '#9aa6b8', g: '#e8c15a', G: '#b8892f',
             f: '#efe2c4', F: '#c9b183', r: '#d9452b', y: '#f7a33b', b: '#8a4b26', w: '#f8f4ea', e: '#2a2a3a', n: '#22408f', N: '#14285e', c: '#4a3b33', W: '#c9ced9', E: '#ffffff', A: '#a88d62', a: '#cdb98c',
@@ -387,6 +388,8 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
     'Mighty Blow': () => { tone(70, 35, 0.4, 'sawtooth', 0.5); noise(0.3, 0.6, 0, 1800, 150); },
     'Regeneration': () => { arp(['C5', 'E5', 'G5', 'C6', 'E6', 'G5', 'C6', 'E6'], 0.055, 'p25', 0.22, 0.14); },
     'Thick Skull': () => { tone(240, 90, 0.16, 'triangle', 0.5); tone(480, 200, 0.06, 'square', 0.2); },
+    'swoosh': () => { noise(0.34, 0.5, 0, 500, 6500, 1.2); noise(0.2, 0.22, 0.1, 7000, 1500); },   // the match intro: a team's name flying in
+    'bosh': () => { noise(0.4, 0.9, 0, 3200, 110); tone(150, 42, 0.45, 'sawtooth', 0.42); tone(72, 32, 0.7, 'sine', 0.75); tone(900, 450, 0.1, 'square', 0.1); },   // ... and VS slamming down
     'boom': () => { noise(1.1, 1.0, 0, 1800, 60); noise(0.25, 0.7, 0, 7000, 900); tone(95, 24, 0.9, 'sawtooth', 0.5); tone(55, 20, 1.2, 'sine', 0.7); },
     'fuse': () => { noise(0.7, 0.18, 0, 9000, 5000, 2); },
     'fire': () => { noise(0.8, 0.55, 0, 2600, 260); noise(0.5, 0.25, 0.1, 6000, 1500); tone(110, 55, 0.6, 'sawtooth', 0.22); },
@@ -3161,12 +3164,77 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
             return { grids, squad, sprite, show, finish, enabled, setEnabled, canShow, playing: () => !!run };
         })();
 
+        // ---------- The match intro: the two teams' names fly in on a black screen, VS between (about 3 seconds; a tap skips it) ----------
+        const VSINTRO = (function () {
+            let el = null, run = null;
+            const lum = h => { const c = hexRgb(h); return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; };
+            const lighten = (h, k) => '#' + hexRgb(h).map(v => Math.round(v + (255 - v) * k).toString(16).padStart(2, '0')).join('');
+            // the name in the team's brighter colour, edged with the other; a kit that's dark all over is lightened so it shows on black
+            function colours(team) {
+                const st = teamStyle(team), a = (st.fill || '#ffffff').slice(0, 7), b = (st.text || '#000000').slice(0, 7);
+                const sat = h => { const c = hexRgb(h); return Math.max(...c) - Math.min(...c); };
+                let main = a, edge = b;
+                if (lum(a) < 0.12 && sat(a) < 60) { main = b; edge = a; }   // a black or dark grey kit: the name in its other colour
+                for (let k = 0.15; lum(main) < 0.12 && k < 1; k += 0.15) main = lighten(main === b ? b : a, k);   // too dark to read on black: lightened
+                if (Math.abs(lum(main) - lum(edge)) < 0.25) edge = lum(main) > 0.5 ? '#111111' : '#ffffff';
+                return { main, edge };
+            }
+            function build() {
+                el = document.createElement('div');
+                el.id = 'vs-intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Match intro');
+                el.style.cssText = 'position:fixed;inset:0;z-index:335;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:#000;overflow:hidden;cursor:pointer;opacity:1;transition:opacity .25s;padding:0 4vw';
+                const name = 'font-weight:900;text-transform:uppercase;letter-spacing:.04em;line-height:1.05;text-align:center;font-size:clamp(30px,10vw,110px);max-width:100%;will-change:transform;transition:transform .32s cubic-bezier(.2,.9,.25,1.15),opacity .2s';
+                el.innerHTML = `<div class="vs-n fantasy-font" style="${name}"></div>`
+                    + `<div class="vs-v fantasy-font" style="font-weight:900;font-size:clamp(34px,11vw,120px);color:#fde68a;text-shadow:0 0 18px #f59e0b,0 4px 0 #7c2d12;opacity:0;transform:scale(3);transition:transform .18s cubic-bezier(.3,1.6,.5,1),opacity .12s">VS</div>`
+                    + `<div class="vs-n fantasy-font" style="${name}"></div>`
+                    + '<div class="vs-f" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s"></div>';
+                document.body.appendChild(el);
+                el.addEventListener('click', () => finish());
+                addEventListener('keydown', e => { if (run && (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter')) finish(); });
+            }
+            function finish() {
+                if (!run) return;
+                const r = run; run = null; r.timers.forEach(clearTimeout);
+                el.style.opacity = '0';
+                setTimeout(() => { if (!run) el.style.display = 'none'; }, 260);
+                if (r.done) r.done();
+            }
+            function show(done) {
+                let ok = true; try { ok = DICEFX.live(); } catch (e) {}
+                if (!ok) { if (done) done(); return; }
+                if (!el) build();
+                const [n0, v, n1] = el.querySelectorAll('.vs-n, .vs-v'), fl = el.querySelector('.vs-f');
+                [[n0, 0, -1], [n1, 1, 1]].forEach(([n, team, side]) => {
+                    const c = colours(team);
+                    n.textContent = ROSTERS[team].name;
+                    n.style.color = c.main; n.style.textShadow = `0 0 3px ${c.edge}, 2px 2px 0 ${c.edge}, -2px -2px 0 ${c.edge}, 2px -2px 0 ${c.edge}, -2px 2px 0 ${c.edge}, 0 6px 18px rgba(0,0,0,.8)`;
+                    n.style.transition = 'none'; n.style.transform = `translateX(${side * 130}vw) skewX(${-side * 20}deg)`;
+                });
+                v.style.transition = 'none'; v.style.opacity = '0'; v.style.transform = 'scale(3)'; fl.style.opacity = '0';
+                el.style.opacity = '1'; el.style.display = 'flex'; void el.offsetWidth;
+                [n0, n1, v].forEach(n => { n.style.transition = ''; });
+                const at = (ms, f) => run.timers.push(setTimeout(f, ms));
+                run = { done, timers: [] };
+                at(60, () => { try { sfx('swoosh'); } catch (e) {} n0.style.transform = 'translateX(0) skewX(0)'; });
+                at(800, () => { try { sfx('bosh'); } catch (e) {} v.style.opacity = '1'; v.style.transform = 'scale(1)'; fl.style.transition = 'none'; fl.style.opacity = '.55'; void fl.offsetWidth; fl.style.transition = ''; fl.style.opacity = '0'; });
+                at(1450, () => { try { sfx('swoosh'); } catch (e) {} n1.style.transform = 'translateX(0) skewX(0)'; });
+                at(3000, finish);
+            }
+            return { show, finish, playing: () => !!run };
+        })();
+
+document.getElementById('intro').addEventListener('click', e => {
+  e.stopPropagation();
+  ROSTERS[0] = { key: document.getElementById('t0').value, name: document.getElementById('t0').selectedOptions[0].text.replace(/ \(.*/, '') };
+  ROSTERS[1] = { key: document.getElementById('t1').value, name: document.getElementById('t1').selectedOptions[0].text.replace(/ \(.*/, '') };
+  VSINTRO.show(() => {});
+});
 const pick = (n, race) => { document.getElementById('t' + n).value = race; document.getElementById('k' + n).value = KITS[race][0]; document.getElementById('r' + n).value = KITS[race][1]; };
 pick(0, 'human'); pick(1, 'orc');
 [0, 1].forEach(n => document.getElementById('t' + n).addEventListener('change', e => pick(n, e.target.value)));
 document.getElementById('go').addEventListener('click', e => {
   e.stopPropagation();
-  ROSTERS[0] = { key: document.getElementById('t0').value }; ROSTERS[1] = { key: document.getElementById('t1').value };
+  ROSTERS[0] = { key: document.getElementById('t0').value, name: document.getElementById('t0').selectedOptions[0].text }; ROSTERS[1] = { key: document.getElementById('t1').value, name: document.getElementById('t1').selectedOptions[0].text };
   try { localStorage.removeItem('bb-cheer-show'); } catch (er) {}
   PITCH.style = document.getElementById('bg').value; clashBg = { key: '', cv: null };
   CHEER.finish();

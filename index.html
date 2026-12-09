@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.31</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.32</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -13415,6 +13415,8 @@ ol.ci-steps li::marker { content: none; }
     'Mighty Blow': () => { tone(70, 35, 0.4, 'sawtooth', 0.5); noise(0.3, 0.6, 0, 1800, 150); },
     'Regeneration': () => { arp(['C5', 'E5', 'G5', 'C6', 'E6', 'G5', 'C6', 'E6'], 0.055, 'p25', 0.22, 0.14); },
     'Thick Skull': () => { tone(240, 90, 0.16, 'triangle', 0.5); tone(480, 200, 0.06, 'square', 0.2); },
+    'swoosh': () => { noise(0.34, 0.5, 0, 500, 6500, 1.2); noise(0.2, 0.22, 0.1, 7000, 1500); },   // the match intro: a team's name flying in
+    'bosh': () => { noise(0.4, 0.9, 0, 3200, 110); tone(150, 42, 0.45, 'sawtooth', 0.42); tone(72, 32, 0.7, 'sine', 0.75); tone(900, 450, 0.1, 'square', 0.1); },   // ... and VS slamming down
     'boom': () => { noise(1.1, 1.0, 0, 1800, 60); noise(0.25, 0.7, 0, 7000, 900); tone(95, 24, 0.9, 'sawtooth', 0.5); tone(55, 20, 1.2, 'sine', 0.7); },
     'fuse': () => { noise(0.7, 0.18, 0, 9000, 5000, 2); },
     'fire': () => { noise(0.8, 0.55, 0, 2600, 260); noise(0.5, 0.25, 0.1, 6000, 1500); tone(110, 55, 0.6, 'sawtooth', 0.22); },
@@ -20966,6 +20968,65 @@ ol.ci-steps li::marker { content: none; }
             }
             addEventListener('resize', () => { if (el && run) { const was = tall; size(); if (tall !== was) run.L = [layout(0), layout(1)]; } });
             return { grids, squad, sprite, show, finish, enabled, setEnabled, canShow, playing: () => !!run };
+        })();
+
+        // ---------- The match intro: the two teams' names fly in on a black screen, VS between (about 3 seconds; a tap skips it) ----------
+        const VSINTRO = (function () {
+            let el = null, run = null;
+            const lum = h => { const c = hexRgb(h); return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; };
+            const lighten = (h, k) => '#' + hexRgb(h).map(v => Math.round(v + (255 - v) * k).toString(16).padStart(2, '0')).join('');
+            // the name in the team's brighter colour, edged with the other; a kit that's dark all over is lightened so it shows on black
+            function colours(team) {
+                const st = teamStyle(team), a = (st.fill || '#ffffff').slice(0, 7), b = (st.text || '#000000').slice(0, 7);
+                const sat = h => { const c = hexRgb(h); return Math.max(...c) - Math.min(...c); };
+                let main = a, edge = b;
+                if (lum(a) < 0.12 && sat(a) < 60) { main = b; edge = a; }   // a black or dark grey kit: the name in its other colour
+                for (let k = 0.15; lum(main) < 0.12 && k < 1; k += 0.15) main = lighten(main === b ? b : a, k);   // too dark to read on black: lightened
+                if (Math.abs(lum(main) - lum(edge)) < 0.25) edge = lum(main) > 0.5 ? '#111111' : '#ffffff';
+                return { main, edge };
+            }
+            function build() {
+                el = document.createElement('div');
+                el.id = 'vs-intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Match intro');
+                el.style.cssText = 'position:fixed;inset:0;z-index:335;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:#000;overflow:hidden;cursor:pointer;opacity:1;transition:opacity .25s;padding:0 4vw';
+                const name = 'font-weight:900;text-transform:uppercase;letter-spacing:.04em;line-height:1.05;text-align:center;font-size:clamp(30px,10vw,110px);max-width:100%;will-change:transform;transition:transform .32s cubic-bezier(.2,.9,.25,1.15),opacity .2s';
+                el.innerHTML = `<div class="vs-n fantasy-font" style="${name}"></div>`
+                    + `<div class="vs-v fantasy-font" style="font-weight:900;font-size:clamp(34px,11vw,120px);color:#fde68a;text-shadow:0 0 18px #f59e0b,0 4px 0 #7c2d12;opacity:0;transform:scale(3);transition:transform .18s cubic-bezier(.3,1.6,.5,1),opacity .12s">VS</div>`
+                    + `<div class="vs-n fantasy-font" style="${name}"></div>`
+                    + '<div class="vs-f" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s"></div>';
+                document.body.appendChild(el);
+                el.addEventListener('click', () => finish());
+                addEventListener('keydown', e => { if (run && (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter')) finish(); });
+            }
+            function finish() {
+                if (!run) return;
+                const r = run; run = null; r.timers.forEach(clearTimeout);
+                el.style.opacity = '0';
+                setTimeout(() => { if (!run) el.style.display = 'none'; }, 260);
+                if (r.done) r.done();
+            }
+            function show(done) {
+                let ok = true; try { ok = DICEFX.live(); } catch (e) {}
+                if (!ok) { if (done) done(); return; }
+                if (!el) build();
+                const [n0, v, n1] = el.querySelectorAll('.vs-n, .vs-v'), fl = el.querySelector('.vs-f');
+                [[n0, 0, -1], [n1, 1, 1]].forEach(([n, team, side]) => {
+                    const c = colours(team);
+                    n.textContent = ROSTERS[team].name;
+                    n.style.color = c.main; n.style.textShadow = `0 0 3px ${c.edge}, 2px 2px 0 ${c.edge}, -2px -2px 0 ${c.edge}, 2px -2px 0 ${c.edge}, -2px 2px 0 ${c.edge}, 0 6px 18px rgba(0,0,0,.8)`;
+                    n.style.transition = 'none'; n.style.transform = `translateX(${side * 130}vw) skewX(${-side * 20}deg)`;
+                });
+                v.style.transition = 'none'; v.style.opacity = '0'; v.style.transform = 'scale(3)'; fl.style.opacity = '0';
+                el.style.opacity = '1'; el.style.display = 'flex'; void el.offsetWidth;
+                [n0, n1, v].forEach(n => { n.style.transition = ''; });
+                const at = (ms, f) => run.timers.push(setTimeout(f, ms));
+                run = { done, timers: [] };
+                at(60, () => { try { sfx('swoosh'); } catch (e) {} n0.style.transform = 'translateX(0) skewX(0)'; });
+                at(800, () => { try { sfx('bosh'); } catch (e) {} v.style.opacity = '1'; v.style.transform = 'scale(1)'; fl.style.transition = 'none'; fl.style.opacity = '.55'; void fl.offsetWidth; fl.style.transition = ''; fl.style.opacity = '0'; });
+                at(1450, () => { try { sfx('swoosh'); } catch (e) {} n1.style.transform = 'translateX(0) skewX(0)'; });
+                at(3000, finish);
+            }
+            return { show, finish, playing: () => !!run };
         })();
 
         // draw a sprite token centred on the current origin (the player's square), standing or lying down
@@ -37490,7 +37551,7 @@ ol.ci-steps li::marker { content: none; }
                 if (CHEAT.on('rr', state.cheatSide)) { const h = state.cheatSide; ROSTERS[h].rerolls = 99; state.rr[h] = 99; }
                 if (CHEAT.on('socks', state.cheatSide)) state.players.forEach(p => { if (p.team === state.cheatSide && p.star === 'morg') { p.fancySocks = true; if (!p.skills.includes('Hypnotic Gaze')) p.skills.push('Hypnotic Gaze'); } });
                 updateTopBar();
-                showLineupModal(state.training ? () => COACH.intro(beginMatch) : beginMatch);
+                VSINTRO.show(() => showLineupModal(state.training ? () => COACH.intro(beginMatch) : beginMatch));   // the two teams' names fly in first
             };
             {   // Training: an exhibition against the computer with the coach on
                 const ct = document.getElementById('chk-train'), title = document.getElementById('ex-title');

@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.32 (9 Dec 2026)
+- **Match intro** (the owner's design): when a match starts, before the line-ups, a black screen; the first team's name flies in from the
+  left with a swoosh, VS flashes in below it with a bosh (and a white flash), and the second team's name flies in from the right; then on to
+  the line-ups after 3 seconds. A tap (or Esc, Space, Enter) skips it. Each name is in its team's main kit colour, edged with its other
+  colour; a kit too dark to read on black is lightened, and a black or dark grey kit uses its other colour instead (`VSINTRO`, next to
+  `CHEER`; new sounds `swoosh` and `bosh`). Not in test runs, sped-up play or two-device play. The demo page has a Match intro button.
+
 ## v6.31 (9 Dec 2026)
 - **The half-time show reworked** (the owner, reviewed in a demo page shot by shot). The pitch goes dark and each squad marches on in step, a
   spotlight on each cheerleader; a fade to black, then quick cuts with a white flash between, in front of the pitch's scenery (the replay

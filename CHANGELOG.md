@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.32 (9 Dec 2026)
+- A match intro: on a black screen the first team's name swooshes in from the left in its colours, VS slams down below it, and the second
+  team swooshes in from the right (3 seconds; tap to skip).
+
 ## v6.31 (9 Dec 2026)
 - The half-time show reworked: the cheerleaders march on in spotlights, then quick camera cuts in front of the pitch's scenery with camera
   flashes in the crowd, set to the pitch's music sped up and a roaring crowd, ending in a pyramid. Your Mum has pigtails.
