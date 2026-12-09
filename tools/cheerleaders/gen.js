@@ -579,6 +579,132 @@ FIG.vampire = {
   sock: 'e', shoe: 'e',
 };
 
+// ---------- batch 5 ----------
+// Black Orc: bigger and darker than an Orc, flat-top hair, heavy brows, tusks, iron earrings and red lipstick
+FIG.blackorc = {
+  skin: ['4', '5'], leg: ['4', '5'], armW: 3, legW: 3, pomR: 3.5,
+  head: [
+    '....cccccccc....',
+    '...cccccccccc...',
+    '..4444444444455.',
+    'i44666444466645i',
+    '.44Re444444eR45.',
+    '..444445544445..',
+    '..44w444444w45..',
+    '..44wRRRRRRw45..',
+    '...4444RR44445..',
+    '....44444445....',
+    '.....455555.....'],
+  headAt: [8, 1],
+  torso: [
+    '..kkkkkkkkkkkk..',
+    '.kKkkkkttkkkkkd.',
+    'kkkkkkkttkkkkkkd',
+    'kkkkkkkkkkkkkkkd',
+    '.44444444444455.',
+    '.44444444444555.',
+    '.ttttttttttttttT',
+    'kkkkkkkkkkkkkkkd',
+    'kktkkktkkktkkktd',
+    'ttttttttttttttTT'],
+  torsoAt: [8, 12],
+  shoulder: [[9, 13], [22, 13]], hip: [[12, 22], [19, 22]], foot: 30,
+  sock: 'k', shoe: 'c',
+};
+
+// Bretonnian: a fair lady in a tall cone hat (a hennin) in the team colours with a white veil trailing behind
+FIG.bretonnian = {
+  skin: ['s', 'S'], leg: ['s', 'S'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    '......kd......',
+    '.....kKkd.....',
+    '.....kkkd.w...',
+    '....kKkkdww...',
+    '....kkkkkdww..',
+    '...ttttttttTww',
+    '...hsssssssh.w',
+    '..hsseEsEessh.w',
+    '..hsjssssjsh..w',
+    '..hhsrRRrshh...',
+    '..hh.sssss.hh..',
+    '..hh..sSs..hh..'],
+  headAt: [9, 0],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..ssssssSS..',
+    '...ssssSS...',
+    '..gggGgggG..',
+    '.kkkkkkkkkd.',
+    'kktkkkkkktkd',
+    'kkkkkkkkkkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 22], [18, 22]], foot: 30,
+  sock: 'w', shoe: 'k',
+};
+
+// Khorne: wild red hair under a horned brass helmet, red warpaint, a belt of little skulls and iron boots
+FIG.khorne = {
+  skin: ['s', 'S'], leg: ['s', 'S'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    'f..............f',
+    'fF...gggggg...Ff',
+    '.fFggGggggGggFf.',
+    '..gggggggggggG..',
+    '.rGGGGGGGGGGGGr.',
+    'rrssEessssEessrr',
+    'rrsRsssssssRssrr',
+    'rr.ssssssssss.rr',
+    'rr.sssrRRrsss.rr',
+    'r...ssssssss...r',
+    '.....ssSSs......'],
+  headAt: [8, 0],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..ssssssSS..',
+    '..sssssSSS..',
+    '..wewewewe..',
+    '.kkkkkkkkkd.',
+    'kktkktkktkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 21], [18, 21]], foot: 30,
+  sock: 'i', shoe: 'I',
+};
+
+// Snotling: tiny and green, big eyes and ears, a red-and-white-spotted mushroom hat, a cheeky lipstick grin
+FIG.snotling = {
+  skin: ['u', 'U'], leg: ['u', 'U'], armW: 2, legW: 2, pomR: 2.5,
+  head: [
+    'uu..uuuu..uu',
+    'uUuuuuuuuuUu',
+    '.uuEeuueEuu.',
+    '..uuuQQuuU..',
+    '..uurRRruU..',
+    '...uuuuuU...'],
+  headAt: [10, 13],
+  wig: [
+    '...rrrrrr...',
+    '.rrwrrrrwrr.',
+    'rrrrrwwrrrrR'],
+  wigAt: [10, 11],
+  torso: [
+    '.kkkkkk.',
+    'kKkktkkd',
+    '.uuuuUU.',
+    'kkkkkkkd',
+    'tttttttT'],
+  torsoAt: [12, 19],
+  shoulder: [[12, 20], [19, 20]], hip: [[14, 24], [17, 24]], foot: 30, handY: 10,
+  sock: 'u', shoe: 'U',
+};
+
 // ---------- poses ----------
 // hands: [left hand, right hand] (pompom centres, or 'hip'); legs: [left, right] as lists of points from the hip; dy for the upper body
 function poses(f) {
