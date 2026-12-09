@@ -15,6 +15,6 @@ until every race is done, then added to `index.html` in one go.
 - Batch 4, signed off: amazon, halfling (small, stout), nurgle (rotten, `flies`), vampire.
 - Batch 5, signed off: blackorc, bretonnian (hennin hat and veil), khorne (red daemon with tail), snotling (tiny, scruffy hair).
 - Batch 6, signed off: chaosdwarf (dwarf build, iron hat as `wig`), tombkings (mummy queen), gnome (small, pointed hat), necromantic (a ghoul).
-- Batch 7, waiting for review: imperial (powdered wig), elvenunion (ponytail, sweatband), nightgoblin (goblin build, black hood as `wig`), chaoschosen (a beastwoman).
+- Batch 7, waiting for review: imperial (yellow wig), elvenunion (ponytail, sweatband), nightgoblin (goblin build, black hood as `wig`), chaoschosen (a beastwoman).
 - Left: oldworld, underworld, renegades.
 - preview.html: #batch-N switches which batch it shows (default: the newest).

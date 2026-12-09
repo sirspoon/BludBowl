@@ -846,22 +846,22 @@ FIG.necromantic = {
 
 // ---------- poses ----------
 // hands: [left hand, right hand] (pompom centres, or 'hip'); legs: [left, right] as lists of points from the hip; dy for the upper body
-// Imperial Nobility: a court lady with a tall powdered wig tied with a kit bow, a beauty spot and red lips
+// Imperial Nobility: a young court lady with a tall blonde wig tied with a kit bow, a beauty spot and red lips
 FIG.imperial = {
   skin: ['s', 'S'], leg: ['s', 'S'], armW: 2, legW: 2, pomR: 3.3,
   head: [
-    '....wwWwww....',
-    '..wwWwwwwWww..',
-    '.wwwwwWwwwkwk.',
-    '.wWwwwwwwWkKW.',
-    'wwwwWwwWwwkwkW',
-    'wWwwwwwwwWwwWW',
-    '.wwwsssssssWw.',
-    '.wwsseEsEesswW',
-    '.wwsjssssejswW',
-    '.wwwsrRRrsSww.',
-    '..ww.sssss.wW.',
-    '..wW..sSs..W..'],
+    '....YYgYYY....',
+    '..YYgYYYYgYY..',
+    '.YYYYYgYYYkYk.',
+    '.YgYYYYYYgkKg.',
+    'YYYYgYYgYYkYkg',
+    'YgYYYYYYYgYYgg',
+    '.YYYsssssssgY.',
+    '.YYssessessYg.',
+    '.YYsjssssjsYg.',
+    '.YYYssrRrsSYY.',
+    '..YY.sssss.Yg.',
+    '..Yg..sSs..g..'],
   headAt: [9, 0],
   torso: [
     '..kkkkkkkk..',
