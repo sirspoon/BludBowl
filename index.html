@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.28</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.29</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -30156,7 +30156,8 @@ ol.ci-steps li::marker { content: none; }
             STYLE: { dwarf: 'bash', chaosdwarf: 'bash', blackorc: 'bash', khorne: 'bash', orc: 'bash', chaoschosen: 'bash', nurgle: 'bash',
                 woodelf: 'agile', highelf: 'agile', darkelf: 'agile', elvenunion: 'agile', skaven: 'agile', amazon: 'agile',
                 snotling: 'stunty', halfling: 'stunty', gnome: 'stunty', goblin: 'stunty', nightgoblin: 'stunty', ogre: 'stunty' },
-            XS: { bash: { dsN: 1, bgPos: 1.5 }, agile: { bkD: 1, bgPos: 1.5 }, stunty: { ttRun: 1, ttScore: 0.15, bgPos: 1.5 } },
+            XS: { bash: { dsN: 1, bgPos: 1.5, bgG: 0.05, bgC: 1.5 }, agile: { bkD: 1, bgPos: 1.5, bgG: 0.05, bgC: 1.5 }, stunty: { ttRun: 1, ttScore: 0.15, bgPos: 1.5, bgG: 0.05, bgC: 1.5 } },
+            // (v6.29: bgG + bgC, big guys guard our carrier and hit their carrier's cage - 720 mirror matches over 18 big-guy races, +0.06 +- 0.05)
             style(t) { try { const R = typeof ROSTERS !== 'undefined' && ROSTERS[t]; return R ? this.STYLE[R.race || R.key] || 'human' : 'human'; } catch (e) { return 'human'; } },
             // (brain: x) the experimental AI, worked on to beat drefsante (Humans v Humans in BotBowl). A test run asks for it with
             // '{"brain":"x"}' (nn/evaluate.py --aip, tools/ai-match.js --newp); without that, test runs get the Classic AI as before. Since
@@ -32192,15 +32193,19 @@ ol.ci-steps li::marker { content: none; }
                 const adjW = AIX.p(me, 'bpAdj', 0), rk = m => { const d = cheb(m, E); return adjW ? Math.abs(d - 2) + (d === 1 ? 0.5 : 0) : d; };   // (v6.17: bpAdj) the ring 2 away tried first
                 cands.sort((a, b) => rk(a.m) - rk(b.m));
                 let best = null;
-                cands.slice(0, AIX.p(me, 'bpLook', 30) + 6).forEach(({ p, m }) => {
+                const bgG = AIX.p(me, 'bgG', 0), bgNext = o => bgG > 0 && isBigGuy(o.p) && cheb(o.m, E) === 1;   // (brain x: bg2) a big guy next to the carrier
+                const look = cands.slice(0, AIX.p(me, 'bpLook', 30) + 6);
+                if (bgG > 0) cands.forEach(o => { if (bgNext(o) && !look.includes(o)) look.push(o); });
+                look.forEach(({ p, m }) => {
                     const ox = p.x, oy = p.y, od = p.isDown;
                     p.x = m.x; p.y = m.y; p.isDown = false;
                     let L = L0; try { L = sp ? spRisk(me, c, E.x, E.y) : bpLoss(bpCount(me, c, E.x, E.y)); } finally { p.x = ox; p.y = oy; p.isDown = od; }
-                    const g = L0 - L - m.path.length * 0.002 - edgeRisk(m.x, m.y, me, p.id) * 0.02 - (cheb(m, E) === 1 ? AIX.p(me, 'bpAdj', 0) : 0);   // (v6.17: bpAdj, brain x) a screen further out
+                    const g = L0 - L - m.path.length * 0.002 - edgeRisk(m.x, m.y, me, p.id) * 0.02 - (cheb(m, E) === 1 ? AIX.p(me, 'bpAdj', 0) : 0)   // (v6.17: bpAdj, brain x) a screen further out
+                        + (bgG > 0 && isBigGuy(p) && cheb(m, E) === 1 ? bgG : 0);   // (brain x: bg2)
                     if (!best || g > best.g) best = { p, m, g };
                 });
                 if (!best || best.g < AIX.p(me, 'bpGain', 0.03)) return null;
-                bpDone.n++; AIX.count(me, 'bp1');
+                bpDone.n++; AIX.count(me, 'bp1'); if (bgG > 0 && isBigGuy(best.p) && cheb(best.m, E) === 1) AIX.count(me, 'bg2 guard');
                 const tx = best.m.x, ty = best.m.y;
                 return { pid: best.p.id, kind: 'move', pick: ms => ms.find(m => m.x === tx && m.y === ty && m.prob >= 100) || null };
             }
@@ -32586,6 +32591,11 @@ ol.ci-steps li::marker { content: none; }
             // Before (old bridge, any target): OFF (beAt 0). It did Blitz early (87% of turns, half of them as the 1st or 2nd action) but over 1,000 games v drefsante, against 207-245-548, touchdowns
             // 697-1337: beAt 1 192-272-536, 676-1294; beAt 2 189-256-555, 646-1310; beAt 2 + beProb 75 199-250-551, 683-1319. Blocks a game fell (39.7 -> 37.5-37.9)
             // and knock-downs stayed at 25.3: the early Blitz took the place of blocks thrown later in the turn.
+            function bgCageW(me, p, d) {   // (brain x: bg2) a big guy's hit on a player in their carrier's cage
+                if (!AIX.x(me) || !(AIX.p(me, 'bgC', 0) > 0) || !isBigGuy(p)) return 0;
+                const c = state.ball.carrierId ? getPlayerById(state.ball.carrierId) : null;
+                return c && c.team !== me && onPitch(c) && c.id !== d.id && cheb(c, d) === 1 ? AIX.p(me, 'bgC', 0) : 0;
+            }
             function bgPosW(me, p, d) {   // (brain x: bg1) a big guy's hit on a positional player
                 if (!AIX.x(me) || !(AIX.p(me, 'bgPos', 0) > 0) || !isBigGuy(p) || isBigGuy(d)) return 0;
                 if (!(foulWorth(d) > 1 || hasSk(d, 'Block'))) return 0;
@@ -32602,7 +32612,7 @@ ol.ci-steps li::marker { content: none; }
                 const ourB = z5 && bc && bc.team === me && onPitch(bc) ? bc : null, theirB = z5 && bc && bc.team !== me && onPitch(bc) && !bc.isDown ? bc : null;
                 const extra = (p, d) => {
                     let v = frees && frees.has(d.id) ? frW : 0;
-                    v += bgPosW(me, p, d);   // (brain x: bg1)
+                    v += bgPosW(me, p, d) + bgCageW(me, p, d);   // (brain x: bg1, bg2)
                     if (AIX.x(me) && AIX.p(me, 'bgBz', 0) > 0 && isBigGuy(p) && state.ball.carrierId !== d.id) v -= AIX.p(me, 'bgBz', 0);   // (brain x: bg1) leave the Blitz to the Blitzers
                     if (tgW > 0 && deepThreat(d)) v += tgW;
                     if (tpHits.has(d.id)) v += AIX.p(me, 'tpW', 1.5);   // (brain x: tp1)
@@ -34336,7 +34346,7 @@ ol.ci-steps li::marker { content: none; }
                     const v = e.ev + laneValue(e, gain + freesC) + (AIX.p(me, 'tgW', 0) > 0 && deepThreat(d) ? AIX.p(me, 'tgW', 0) * e.pDown : 0)   // (brain x: tg1)
                         + (tpHits.has(d.id) ? AIX.p(me, 'tpW', 1.5) * e.pDown : 0)   // (brain x: tp1)
                         + (dpHits.get(d.id) || 0) * AIX.p(me, 'dpW', 6) * e.pDown   // (brain x: dp1)
-                        + bgPosW(me, p, d) * e.pDown;   // (brain x: bg1)
+                        + (bgPosW(me, p, d) + bgCageW(me, p, d)) * e.pDown;   // (brain x: bg1, bg2)
                     const ch = AIX.x(me) && AIX.p(me, 'chOn', 0) > 0 ? chainBonus(p, d, e) : 0, vc = v + AIX.p(me, 'chOn', 0) * ch;   // (brain x: ch1)
                     return { ok: e.pTurn <= limit && vc >= (isCarrier ? 1 : bdef ? AIX.p(me, 'bdMin', AIX.p(me, 'blkMin', 1.5)) : AIX.p(me, 'blkMin', 1.5)), v: vc, gain, ch };
                 };

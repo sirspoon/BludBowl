@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.29 (9 Dec 2026)
+- **Big guys guard the ball carrier and break the cage** (brain x, the owner: "big guys guard carrier"; `bgG` 0.05, `bgC` 1.5, for the bashy,
+  agile and stunty styles - Human-like teams play as before). In a v6.24 study a big guy acted within 3 squares of the ball in 11% of his turns
+  and aimed 5% of his hits at their carrier. Now when brain x makes its sure guard moves round our carrier (bp1), a big guy who can step next to
+  him is always considered and that square is worth more (about 1.1 such moves a match); on defence a big guy's block or Blitz on a player next
+  to their carrier is worth more. Brain x with both against brain x without, 720 mirror matches over 18 big-guy races: +0.06 +- 0.05 touchdowns
+  a match (not worse; guarding alone -0.08 +- 0.07, cage hits alone +0.02 +- 0.06, both within luck).
+
 ## v6.28 (9 Dec 2026)
 - Fouls: the v6.27 question about how many Offensive Assists to add is gone; every available assist is always added, for both
   coaches and the computer (the owner's call, although the FAQ makes them optional).
