@@ -884,8 +884,8 @@ function poses(f) {
     legs: [[[hl[0], hl[1]], [hl[0] - 1, hl[1] + (big ? 2 : 4)], [hl[0], F - 2]], [[hr[0], hr[1]], [hr[0], F]]] });
   // Tomb Kings walk like an Egyptian: arms bent at right angles at the elbow and wrist, one up and one down, swapping each step
   if (f.egypt) {
-    const up = (sx, d) => ({ path: [[sx + 5 * d, sl[1]], [sx + 5 * d, sl[1] - 6], [sx + 8 * d, sl[1] - 6]] });
-    const down = (sx, d) => ({ path: [[sx + 1 * d, sl[1] + 5], [sx + 5 * d, sl[1] + 5], [sx + 5 * d, sl[1] + 7]] });
+    const up = (sx, d) => ({ pom: true, path: [[sx + 4 * d, sl[1] - 1], [sx + 4 * d, sl[1] - 5], [sx + 6 * d, sl[1] - 6]] });
+    const down = (sx, d) => ({ pom: true, path: [[sx + 1 * d, sl[1] + 4], [sx + 4 * d, sl[1] + 5], [sx + 5 * d, sl[1] + 7]] });
     P[6] = Object.assign({}, P[6], { hands: [up(sl[0], -1), down(sr[0], 1)], elbows: [[0, 0], [0, 0]] });
     P[7] = Object.assign({}, P[7], { hands: [down(sl[0], -1), up(sr[0], 1)], elbows: [[0, 0], [0, 0]] });
   }
@@ -918,6 +918,7 @@ function build(race) {
       const s = shift(f.shoulder[i]), e = shift(p.elbows[i]), h = p.hands[i];
       if (h && h.path) {   // an arm drawn along its own joints, no pompom
         L.push(layer(g => limb(g, [s].concat(h.path.map(([x, y]) => [x, y + dy])), f.armW, f.skin[0], f.skin[1]), false));
+        if (h.pom) { const [px, py] = h.path[h.path.length - 1]; L.push(layer(g => pompom(g, px, py + dy, f.pomR * 0.85), false)); }
       } else if (h && h.hold) {   // holding the top one's shin, pompom and all
         L.push(layer(g => pompom(g, h.hold[0] + (i ? 2 : -2), h.hold[1] - 1, f.pomR * 0.8), false));
         L.push(layer(g => limb(g, [s, e, h.hold], f.armW, f.skin[0], f.skin[1]), false));
