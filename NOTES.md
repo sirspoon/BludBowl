@@ -419,7 +419,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   match); bgC 1.5: a big guy's hit on a player next to their carrier worth bgC x pDown more (bgCageW, with bgPosW in bzExtra and blockOK). Brain x +
   rule v brain x, 18 big-guy races x 20: bgG -0.08 +- 0.07, bgC +0.02 +- 0.06, both +0.06 +- 0.07, both again +0.07 -> 720: +0.064 +- 0.047 -
   released in XS for bash / agile / stunty (Human-like teams unchanged, so the drefsante result can't move). Built on other sessions' v6.27-v6.28
-  (errata). Not run: an all-races check of v6.29 v Classic.
+  (errata). All-races check of v6.29 v Classic (`guard_v629.jsonl`): won 469 drew 399 lost 372, touchdowns 1257-1022, +0.19 +- 0.04 a match (v6.26
+  +0.25, v6.24 +0.21). By style v6.26 -> v6.29: agile +0.55 -> +0.68, bash +0.20 -> +0.09, stunty +0.00 -> -0.02, human +0.26 -> +0.10 (-0.16 +- 0.09).
+  Human-like teams' brain x settings didn't change in v6.29 (XS is style-only), so their drop is either luck or the v6.27 errata (Team Captain,
+  fumbles below 1, Bullseye, Steady Footing; 261 lines) / v6.28 foul assists, which play for both sides. To check: re-run the Human-like group on
+  v6.29 (480 matches); if it stays ~+0.10, compare brain x's play before and after the errata. High Elf +1.20, Elven Union +0.82, Dark Elf +0.70;
+  leaning worse Ogre -0.25, Chaos Dwarf -0.17, Human -0.30 +- 0.25.
 - **v6.27: the Nov 2026 errata and FAQ (9 Dec).** All the audit's fixes (CHANGELOG-FULL v6.27). The owner confirmed Grail Knight ST 4,
   Deathroller 120k, and Steady Footing only in your own turn. Team Captain teams: Humans and Orcs (from team lists online; the errata
   doesn't say). Left: Distracted still clears at the start of the team turn, not on activation (AI skips Distracted players); a bomb
