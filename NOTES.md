@@ -6,6 +6,14 @@ from "In progress" to "Recently done", note anything left open, drop entries tha
 changelogs record every game change, `ai-training/README.md` holds the AI research in detail, and CLAUDE.md the standing rules.
 
 ## In progress
+- **Errata audit (9 Dec 2026, no code changed yet; the owner picks which fixes to make).** GW's Designer's Commentary Nov 2026
+  (owner's Drive, Bloodbowl/errata.pdf) checked against v6.26; full list in the Claude Doc "BludBowl v6.26 vs Blood Bowl errata
+  (Nov 2026)". Not matching: fumble only below 1 after modifiers (`isFumbleRoll`), Prone players may declare Hypnotic Gaze,
+  Bullseye (re-roll a scatter, Superb scatters 2; TTM or KTM), Strong Arm needs TTM/KTM, team re-rolls on Steady Footing,
+  Prayers 25k, Team Captain (missing), Knight Catcher +Hit and Run 90k, Grail Knight 100k (ST unclear), Deathroller 120k,
+  Imperial Ogre no M, Big Un G secondary; plus 10 FAQ answers (Distracted loses Block/Dodge, Brawler once per activation,
+  Grab in Blitz / target only, Multiple Block simultaneous, optional foul assists, Fumblerooski stalling, B&C into the crowd,
+  Trickster clears Chomped, Pick-me-up when Distracted, Insignificant cap only at the draft).
 - **Play against drefsante in BludBowl (v5.74; v5.75: the setting shows only when the server answers - looked for only on local pages, never from the public site; `--host 192.168.50.215` lets the owner's phone play at http://192.168.50.215:8777/; the in-game notes don't name the bot, the owner's wish).** Settings > Computer coach > drefsante, with
   `python tools/drefsante-server.py` running on the same computer (it finds `../drefsante` and `../java` next to the repo by
   default; `--dref`, `--java`, `--port 8777`, `--verbose`). The page posts each question to http://127.0.0.1:8777 (localStorage
