@@ -2,6 +2,36 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.27 (9 Dec 2026)
+- **The GW Designer's Commentary, November 2026** (the owner's errata PDF; audit in the Claude Doc "BludBowl v6.26 vs Blood Bowl
+  errata (Nov 2026)"). Errata:
+  - Fumbled Pass / modifying dice: a result can go below 1, and only a natural 1 or a result *below* 1 is a fumble (a modified 1 is now
+    inaccurate). Passes, Throw/Kick Team-mate, bombs and Dump-off (`isFumbleRoll`); the computer's team-mate throw odds too.
+  - A Prone player may declare Hypnotic Gaze, Throw Team-mate or Kick Team-mate (they stand up first); a Prone Bombardier can't (no move
+    before the throw).
+  - Bullseye: a Superb throw Scatters twice instead of three times, and one Scatter may be re-rolled (the game re-rolls the worst one when
+    the landing is off the pitch, on a player or 2+ squares out). Bullseye and Strong Arm can only be learned with Throw or Kick Team-mate.
+  - Steady Footing works only in the player's own team turn (the owner's reading), and a team re-roll may be used on it.
+  - Team Captain (Humans and Orcs): pick a non-Big Guy in the Team Builder (Staff & costs); they get Pro for free, must be fielded each
+    drive if able, and while they are on the pitch a 6 after each team re-roll keeps it. In a league a new captain is named once the old one
+    leaves the roster.
+  - Prayers to Nuffle 25k. Knight Catcher: Hit and Run, 90k. Grail Knight: ST 4, 100k (Bretonnian starting team 990k). Deathroller 120k.
+    Imperial Nobility Ogre: no Mutation. Orc Big Un: General is now a secondary.
+- FAQ answers:
+  - A Distracted player can't use Block, Dodge or Wrestle against a block result.
+  - Pick-me-up doesn't work while the Beer Boar is Distracted.
+  - Brawler: once per activation (not again on a Frenzy second block).
+  - Grab stops Sidestep in a Blitz too, and only on the block's target (not the rest of a chain push).
+  - Multiple Block: both blocks count their assists at once, so the two targets can assist each other.
+  - Foul: the coach chooses how many Offensive Assists to add before the roll (the computer adds all).
+  - Fumblerooski: putting the ball down is still Stalling.
+  - Ball & Chain into the crowd: a Stunned result goes to the Reserves (not KO), and it's a Turnover.
+  - Trickster ends Chomped.
+  - The Insignificant cap only applies when drafting: league hires aren't limited.
+- Not changed: Distracted still wears off at the start of the team's own turn rather than when the player is activated (the computer
+  coach skips Distracted players, so changing it needs AI work).
+- Check: `tools/ui-tests/errata-2026.js`.
+
 ## v6.26 (6 Dec 2026)
 - **Brain x plays to its team's style** (`AIX.STYLE`, `AIX.XS`, `AIX.style`; the owner: "assess which rules/parameters to tweak for the more
   bashy teams Vs the more agile possibly thrown teams"). Each race maps to a style - bashy (Dwarf, Chaos Dwarf, Black Orc, Khorne, Orc, Chaos

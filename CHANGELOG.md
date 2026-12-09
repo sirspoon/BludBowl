@@ -2,6 +2,11 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.27 (9 Dec 2026)
+- The November 2026 errata and FAQ: Team Captain for Humans and Orcs, a pass fumbles only below 1 after modifiers, new Bullseye,
+  Steady Footing only in your own turn (and re-rollable), Knight Catchers get Hit and Run, Grail Knights ST 4, a cheaper Deathroller
+  and more. Full list in the patch log.
+
 ## v6.26 (6 Dec 2026)
 - Computer coach (brain x): plays to its team's style - agile, bashy and stunty teams each get their own settings; their big guys go for positional players; stunty and Ogre teams throw a ball-carrying team-mate who can then run in.
 

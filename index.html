@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.26</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.27</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -2328,17 +2328,17 @@ ol.ci-steps li::marker { content: none; }
                 Jaguar:  { type: 'Jaguar Warrior', label: 'J', ma: 6, st: 4, ag: 3, pa: 4, av: 9, skills: ['Defensive', 'Dodge'] }
             }
         };
-        // Bretonnians (BB2025, Tier 2, Old World Classic): 6 Squires, 2 Grail Knights, 2 Knight Catchers, a Knight Thrower = 740k + 3 re-rolls 180k + apothecary 50k = 970k
+        // Bretonnians (BB2025, Tier 2, Old World Classic): 6 Squires, 2 Grail Knights, 2 Knight Catchers, a Knight Thrower = 760k + 3 re-rolls 180k + apothecary 50k = 990k (Nov 2026 errata costs)
         RACES.bretonnian = { key: 'bretonnian', short: 'BRT', lineup: ['Squire','Grail','Squire','Catcher','Squire','Squire','Squire','Grail','Squire','Thrower','Catcher'],
             bench: [], rerolls: 3, specialRules: [],
             name: "Bretonnians", color: "#3b82f6",
             style: { fill: '#1e40af', text: '#fef3c7', endBg: '#172f7c', endText: '#fde68a', shade: 'rgba(0,0,0,0.55)' },   // royal blue with cream
-            fans: 1, assistantCoaches: 0, cheerleaders: 0, apothecary: 1, tv: "970k", treasury: "30,000 gp",
+            fans: 1, assistantCoaches: 0, cheerleaders: 0, apothecary: 1, tv: "990k", treasury: "10,000 gp",
             types: {
                 Squire:  { type: 'Bretonnian Squire', label: 'L', ma: 6, st: 3, ag: 3, pa: 4, av: 8, skills: ['Wrestle'] },
-                Catcher: { type: 'Knight Catcher', label: 'C', ma: 7, st: 3, ag: 3, pa: 4, av: 9, skills: ['Catch', 'Dauntless', 'Nerves of Steel'] },
+                Catcher: { type: 'Knight Catcher', label: 'C', ma: 7, st: 3, ag: 3, pa: 4, av: 9, skills: ['Catch', 'Dauntless', 'Hit and Run', 'Nerves of Steel'] },
                 Thrower: { type: 'Knight Thrower', label: 'T', ma: 6, st: 3, ag: 3, pa: 3, av: 9, skills: ['Dauntless', 'Nerves of Steel', 'Pass'] },
-                Grail:   { type: 'Grail Knight', label: 'GK', ma: 7, st: 3, ag: 3, pa: 4, av: 10, skills: ['Block', 'Dauntless', 'Steady Footing'] }
+                Grail:   { type: 'Grail Knight', label: 'GK', ma: 7, st: 4, ag: 3, pa: 4, av: 10, skills: ['Block', 'Dauntless', 'Steady Footing'] }
             }
         };
         RACES.halfling = { key: 'halfling', short: 'HLF', lineup: ['Hopeful','Treeman','Hopeful','Hefty','Hefty','Treeman','Catcher','Catcher','Hopeful','Hopeful','Hopeful'],
@@ -2622,10 +2622,13 @@ ol.ci-steps li::marker { content: none; }
         Object.assign(RACES.blackorc, { rerollCost: 60, bribeCost: 50, bribeMax: 6, positions: { Bruiser: { max: 16, cost: 45 }, BlackOrc: { max: 6, cost: 90 }, Troll: { max: 1, cost: 115 } } });
         // Brawlin' Brutes: 3 SPP for a Casualty and 2 for a Touchdown
         RACES.orc.specialRules = (RACES.orc.specialRules || []).concat(["Brawlin' Brutes"]);
+        // Team Captain (Humans and Orcs): one non-Big Guy on the roster is the captain - Pro for free; while they are on the pitch,
+        // each Team Re-roll spent rolls a D6 and on a 6 it isn't used up (Nov 2026 errata: a new captain can be named when one leaves)
+        ['human', 'orc'].forEach(k => { RACES[k].specialRules = (RACES[k].specialRules || []).concat(['Team Captain']); });
         RACES.ogre.specialRules = (RACES.ogre.specialRules || []).concat(["Brawlin' Brutes", 'Low Cost Linemen']);
         Object.assign(RACES.goblin, { rerollCost: 60, bribeCost: 50, bribeMax: 6, positions: { Lineman: { max: 16, cost: 40 }, Looney: { max: 1, cost: 40 }, Bomma: { max: 1, cost: 45 }, Ooligan: { max: 1, cost: 60 }, DoomDiver: { max: 1, cost: 65 }, Fanatic: { max: 1, cost: 70 }, Pogoer: { max: 1, cost: 75 }, Troll: { max: 2, cost: 115 } } });
         Object.assign(RACES.woodelf, { rerollCost: 50, positions: { Lineman: { max: 16, cost: 65 }, Thrower: { max: 2, cost: 85 }, Catcher: { max: 2, cost: 90 }, Wardancer: { max: 2, cost: 130 }, Treeman: { max: 1, cost: 120 } } });
-        Object.assign(RACES.dwarf, { rerollCost: 60, bribeCost: 50, bribeMax: 6, positions: { Lineman: { max: 16, cost: 70 }, Runner: { max: 2, cost: 80 }, Blitzer: { max: 2, cost: 100 }, Slayer: { max: 2, cost: 95 }, Deathroller: { max: 1, cost: 170 } } });
+        Object.assign(RACES.dwarf, { rerollCost: 60, bribeCost: 50, bribeMax: 6, positions: { Lineman: { max: 16, cost: 70 }, Runner: { max: 2, cost: 80 }, Blitzer: { max: 2, cost: 100 }, Slayer: { max: 2, cost: 95 }, Deathroller: { max: 1, cost: 120 } } });
         Object.assign(RACES.amazon, { rerollCost: 60, positions: { Eagle: { max: 16, cost: 50 }, Python: { max: 2, cost: 80 }, Piranha: { max: 2, cost: 90 }, Jaguar: { max: 2, cost: 110 } } });
         Object.assign(RACES.chaosdwarf, { rerollCost: 70, positions: { Hobgoblin: { max: 16, cost: 40 }, Stabba: { max: 2, cost: 60 }, Blocker: { max: 4, cost: 70 }, Flamesmith: { max: 2, cost: 80 }, Centaur: { max: 2, cost: 130 }, Minotaur: { max: 1, cost: 150 } } });
         Object.assign(RACES.darkelf, { rerollCost: 50, positions: { Lineman: { max: 16, cost: 65 }, Runner: { max: 2, cost: 80 }, Assassin: { max: 2, cost: 90 }, Blitzer: { max: 2, cost: 105 }, Witch: { max: 2, cost: 110 } } });
@@ -2648,12 +2651,13 @@ ol.ci-steps li::marker { content: none; }
         Object.assign(RACES.vampire, { rerollCost: 60, positions: { Thrall: { max: 16, cost: 40 }, Runner: { max: 2, cost: 100 }, Thrower: { max: 2, cost: 110 }, Blitzer: { max: 2, cost: 110 }, Vargheist: { max: 1, cost: 150 } } });
         Object.assign(RACES.underworld, { rerollCost: 70, positions: { Goblin: { max: 16, cost: 40 }, Snotling: { max: 6, cost: 15 }, Clanrat: { max: 3, cost: 50 }, Thrower: { max: 1, cost: 80 }, Gutter: { max: 1, cost: 85 },
             Blitzer: { max: 1, cost: 90 }, Troll: { max: 1, cost: 115 }, RatOgre: { max: 1, cost: 150 } } });
-        Object.assign(RACES.bretonnian, { rerollCost: 60, positions: { Squire: { max: 16, cost: 50 }, Catcher: { max: 2, cost: 85 }, Thrower: { max: 2, cost: 80 }, Grail: { max: 2, cost: 95 } } });
+        Object.assign(RACES.bretonnian, { rerollCost: 60, positions: { Squire: { max: 16, cost: 50 }, Catcher: { max: 2, cost: 90 }, Thrower: { max: 2, cost: 80 }, Grail: { max: 2, cost: 100 } } });
         // how many of a position a team may have, given how many of each it has (cnt): some teams cap their Big Guys (the Old World Alliance and the Chaos Chosen one, the Renegades three)
         const BIGRX = /Ogre|Treeman|Troll|Minotaur/;
         const insig = (R, q) => R.types[q].skills.includes('Insignificant');
-        const posMax = (R, pos, cnt) => { const m = R.positions[pos].max;
-            if (insig(R, pos)) return Math.min(m, Object.keys(R.positions).reduce((a, q) => a + (insig(R, q) ? (q === pos ? 0 : -cnt(q)) : cnt(q)), 0));
+        // league: hiring between matches - the Insignificant cap (no more of them than other players) only applies when drafting (FAQ)
+        const posMax = (R, pos, cnt, league) => { const m = R.positions[pos].max;
+            if (insig(R, pos) && !league) return Math.min(m, Object.keys(R.positions).reduce((a, q) => a + (insig(R, q) ? (q === pos ? 0 : -cnt(q)) : cnt(q)), 0));
             if (!R.bigGuyMax || !BIGRX.test(R.types[pos].type)) return m;
             return Math.min(m, R.bigGuyMax - Object.keys(R.positions).filter(q => q !== pos && BIGRX.test(R.types[q].type)).reduce((a, q) => a + cnt(q), 0)); };
         // every list of teams is alphabetical: the races are kept in name order (pickers and menus list them in this order)
@@ -2766,7 +2770,7 @@ ol.ci-steps li::marker { content: none; }
             // skill access per position: [primary, secondary] (A Agility, D Devious, G General, M Mutation, P Passing, S Strength)
             const ACCESS = {
                 human: { Lineman: ['G', 'ADS'], Halfling: ['A', 'DGS'], Catcher: ['AG', 'DPS'], Thrower: ['GP', 'ADS'], Blitzer: ['GS', 'AD'], Ogre: ['S', 'AG'] },
-                orc: { Lineman: ['GS', 'AD'], Goblin: ['AD', 'GPS'], Thrower: ['GP', 'ADS'], Blitzer: ['GS', 'AD'], BigUn: ['GS', 'AD'], Troll: ['S', 'AGP'] },
+                orc: { Lineman: ['GS', 'AD'], Goblin: ['AD', 'GPS'], Thrower: ['GP', 'ADS'], Blitzer: ['GS', 'AD'], BigUn: ['S', 'ADG'], Troll: ['S', 'AGP'] },
                 highelf: { Lineman: ['AG', 'S'], Phoenix: ['AGP', 'S'], DragonPrince: ['AG', 'S'], WhiteLion: ['AG', 'PS'] },
                 skaven: { Clanrat: ['GD', 'AMS'], Thrower: ['GP', 'ADMS'], GutterRunner: ['AGD', 'MS'], Blitzer: ['GS', 'ADM'], RatOgre: ['S', 'AGM'] },
                 ogre: { Gnoblar: ['AD', 'G'], Blocker: ['S', 'ADGP'], Punter: ['PS', 'ADG'] },
@@ -2778,7 +2782,7 @@ ol.ci-steps li::marker { content: none; }
                 undead: { Skeleton: ['G', 'ADS'], Zombie: ['DG', 'AS'], Ghoul: ['AG', 'DPS'], Wight: ['GS', 'AD'], Mummy: ['S', 'AG'] },
                 amazon: { Eagle: ['G', 'AS'], Python: ['GP', 'AS'], Piranha: ['AG', 'S'], Jaguar: ['GS', 'A'] },
                 halfling: { Hopeful: ['A', 'DGS'], Hefty: ['AP', 'DGS'], Catcher: ['A', 'DGS'], Treeman: ['S', 'ADGP'] },
-                imperial: { Retainer: ['G', 'AS'], Thrower: ['GP', 'AS'], Bodyguard: ['GS', 'A'], Noble: ['AG', 'PS'], Ogre: ['S', 'AGM'] },
+                imperial: { Retainer: ['G', 'AS'], Thrower: ['GP', 'AS'], Bodyguard: ['GS', 'A'], Noble: ['AG', 'PS'], Ogre: ['S', 'AG'] },
                 norse: { Raider: ['G', 'APS'], Boar: ['', 'A'], Berserker: ['GS', 'AP'], Valkyrie: ['AGP', 'S'], Ulfwerener: ['GS', 'A'], Yhetee: ['S', 'AG'] },
                 underworld: { Goblin: ['ADM', 'GPS'], Snotling: ['ADM', 'G'], Clanrat: ['DGM', 'AS'], Thrower: ['GMP', 'ADS'], Gutter: ['ADGM', 'S'], Blitzer: ['GMS', 'AP'], Troll: ['MS', 'AGP'], RatOgre: ['MS', 'AG'] },
                 necromantic: { Zombie: ['DG', 'AS'], Ghoul: ['AG', 'DPS'], Wraith: ['GS', 'AD'], Golem: ['GS', 'AD'], Werewolf: ['AG', 'DPS'] },
@@ -2817,7 +2821,7 @@ ol.ci-steps li::marker { content: none; }
                 'Defensive', 'Hit and Run', 'Eye Gouge', 'Fumblerooski', 'Lethal Flight', 'Lone Fouler', 'Pile Driver', 'Put the Boot In', 'Quick Foul', 'Saboteur', 'Violent Innovator',
                 'Foul Appearance', 'Iron Hard Skin', 'Monstrous Mouth', 'Tentacles', 'Very Long Legs', 'Cannoneer', 'Dump-off', 'Give and Go', 'Hail Mary Pass', 'Leader', 'Punt', 'Arm Bar', 'Bullseye']);
             // skills only some players can learn (needs a trait)
-            const NEEDS = { 'Lethal Flight': 'Right Stuff', 'Saboteur': 'Secret Weapon', 'Bullseye': 'Throw Team Mate', 'Violent Innovator': ['Stab', 'Chainsaw', 'Projectile Vomit', 'Bombardier', 'Ball & Chain'] };
+            const NEEDS = { 'Lethal Flight': 'Right Stuff', 'Saboteur': 'Secret Weapon', 'Bullseye': ['Throw Team Mate', 'Kick Team-mate'], 'Strong Arm': ['Throw Team Mate', 'Kick Team-mate'], 'Violent Innovator': ['Stab', 'Chainsaw', 'Projectile Vomit', 'Bombardier', 'Ball & Chain'] };
             // skills that can't sit together
             const CLASHES = { 'Frenzy': ['Multiple Block', 'Grab', 'Hit and Run'], 'Multiple Block': ['Frenzy'], 'Grab': ['Frenzy'], 'Hit and Run': ['Frenzy'] };
             const allowed = (sk, have) => !(CLASHES[sk] || []).some(x => hasSkill(have, x)) && (!NEEDS[sk] || [].concat(NEEDS[sk]).some(x => hasSkill(have, x)));
@@ -4334,6 +4338,18 @@ ol.ci-steps li::marker { content: none; }
             function diceOf(t) { return t && Array.isArray(t.dice) && t.dice.length === 2 && t.dice.every(h => /^#[0-9a-f]{6}$/i.test(h)) ? t.dice.slice() : [t.primary, t.secondary]; }
             function setDice(t, i, hex) { const d = diceOf(t); d[i] = hex.toLowerCase(); if (d[0] === String(t.primary).toLowerCase() && d[1] === String(t.secondary).toLowerCase()) delete t.dice; else t.dice = d; }
             const isDiceKey = k => k === 'dice0' || k === 'dice1';
+            // Team Captain: the race has the rule; the captain must be on the roster and not a Big Guy
+            function hasCaptain(t) { return !!t && ((RACES[t.race] || {}).specialRules || []).includes('Team Captain'); }
+            function captainOk(t, p) { return !!p && !p.journeyman && !/Big Guy/.test(((KEYWORDS[t.race] || {})[p.pos]) || ''); }
+            function captainOf(t) { const p = hasCaptain(t) && t.captain != null && t.players.find(q => q.id === t.captain); return p && captainOk(t, p) ? p : null; }
+            function captainRow(t, car) {
+                if (!hasCaptain(t)) return '';
+                const c = captainOf(t), fixed = car && c;   // in a league the captain stays until they leave the roster; then a new one is named
+                const opts = t.players.filter(p => captainOk(t, p));
+                const note = fixed ? 'stays captain until they leave the roster' : car ? 'name a new captain before the next match' : 'one player (not a Big Guy) gains Pro for free; a 6 after each team re-roll keeps it';
+                return `<div class="tb-row"><div class="tb-row-main"><span class="tb-lbl">Team Captain</span><span class="tb-note">${note}</span></div>
+                    ${fixed ? `<span class="tb-num">${esc(c.name || RACES[t.race].types[c.pos].type)}</span>` : `<select id="tb-captain" aria-label="Team Captain"><option value="">None</option>${opts.map(p => `<option value="${esc(p.id)}" ${c && c.id === p.id ? 'selected' : ''}>${esc(p.name || RACES[t.race].types[p.pos].type)} (${esc(RACES[t.race].types[p.pos].type)})</option>`).join('')}</select>`}</div>`;
+            }
             function toRace(id) {
                 const t = teams.find(x => x.id === id);
                 if (!t) return null;
@@ -4348,6 +4364,8 @@ ol.ci-steps li::marker { content: none; }
                         if (st && o[st] != null) { o[st] = st === 'ag' || st === 'pa' ? Math.max(1, o[st] - 1) : Math.min({ ma: 9, st: 8, av: 11 }[st], o[st] + 1); o.mpStat = st; }
                     });
                 }
+                const capP = captainOf(t);
+                if (capP) SQ.forEach(x => { if (x.ovr && x.ovr.careerId != null && x.ovr.careerId === capP.id) { x.ovr.skills = x.ovr.skills || R.types[x.pos].skills.slice(); if (!x.ovr.skills.includes('Pro')) x.ovr.skills.push('Pro'); x.ovr.captain = true; } });
                 const P = SQ.map(p => ({ ...p, t: { ...R.types[p.pos], ...p.ovr } })), sev = isSev(t), XI = minP(t);
                 // the first eleven (Sevens: seven) take the field: strongest three on the line, quickest at the back (same as the computer's setup)
                 const starters = P.slice(0, XI), bench = P.slice(XI);
@@ -4588,7 +4606,7 @@ ol.ci-steps li::marker { content: none; }
                 const counts = {}; t.players.forEach(p => { counts[p.pos] = (counts[p.pos] || 0) + 1; });
                 $('tb-hire').innerHTML = Object.entries(R.positions).map(([key, pos]) => {
                     const lin = sevLineman(t.race, key), capped = sev && !lin && nonLinemen(t) >= 4;
-                    const ty = R.types[key], have = counts[key] || 0, full = have >= posMax(R, key, q => counts[q] || 0) || n >= MAXP || capped || (car && pos.cost > t.treasury);
+                    const ty = R.types[key], have = counts[key] || 0, full = have >= posMax(R, key, q => counts[q] || 0, car) || n >= MAXP || capped || (car && pos.cost > t.treasury);
                     return `<div class="tb-pos"><div class="tb-pos-main"><div class="tb-pos-name">${esc(ty.type)} <span class="tb-dim">${have}/${pos.max}${sev ? (lin ? ' · Lineman' : ' · one of the 4 others') : ''}</span></div>
                         <div class="tb-stats">MA ${ty.ma} · ST ${ty.st} · AG ${ty.ag}+ · PA ${ty.pa != null ? ty.pa + '+' : '-'} · AV ${ty.av}+</div>
                         <div class="tb-skills">${skillTags(ty.skills, 'No skills')}</div></div>
@@ -4612,7 +4630,7 @@ ol.ci-steps li::marker { content: none; }
                 }).join('') + starRows(t) : `<div class="tb-empty">No players yet. Hire them from the list.</div>`;
                 // staff
                 const rrP = priceOf('rerolls', t), stP = priceOf('coaches', t), fanP = priceOf('fans', t), apoP = priceOf('apo', t);
-                $('tb-staff').innerHTML =
+                $('tb-staff').innerHTML = captainRow(t, car) +
                     stepper('rerolls', t.rerolls, car ? `${k(2 * rrP)} each to buy now (double cost after the first match)` : `${k(rrP)} each${sev ? ' (Sevens)' : ''}`) +
                     (noApo(t.race) ? `<div class="tb-row"><div class="tb-row-main"><span class="tb-lbl">Apothecary</span><span class="tb-note">${esc(R.name)} can't hire one</span></div></div>` :
                     `<div class="tb-row"><div class="tb-row-main"><span class="tb-lbl">Apothecary</span><span class="tb-note">${k(apoP)}</span></div>
@@ -4872,6 +4890,7 @@ ol.ci-steps li::marker { content: none; }
                 });
                 root.addEventListener('change', e => {
                     const el = e.target;
+                    if (el.id === 'tb-captain') { change(() => { const p = cur.players.find(q => String(q.id) === el.value); if (p) cur.captain = p.id; else delete cur.captain; }); return; }
                     if (el.id === 'tb-race') {
                         const had = cur.players.length;
                         change(() => {
@@ -5610,7 +5629,7 @@ ol.ci-steps li::marker { content: none; }
 
             // ---- before each match: petty cash and inducements (BB2025 League Play) ----
             const IND = [
-                { key: 'prayers', name: 'Prayers to Nuffle', cost: 10, max: 3, note: 'Each is a D16 roll on the Prayers to Nuffle table, for this game' },
+                { key: 'prayers', name: 'Prayers to Nuffle', cost: 25, max: 3, note: 'Each is a D16 roll on the Prayers to Nuffle table, for this game' },
                 { key: 'ptac', name: 'Part-time Assistant Coaches', cost: 20, max: 5, note: '+1 assistant coach each (kick-off events)' },
                 { key: 'temps', name: 'Temp Agency Cheerleaders', cost: 5, max: 5, note: '+1 cheerleader each (kick-off events)' },
                 { key: 'mascot', name: 'Team Mascot', cost: 25, max: 1, note: 'An extra team re-roll each half, which works on a 4+' },
@@ -7705,6 +7724,8 @@ ol.ci-steps li::marker { content: none; }
                         log(`  ${ROSTERS[team].name} bring ${p.type} #${pNo(p)} on from the dugout.`, 'text-sky-300');
                     }
                 });
+                const cap = avail.find(p => p.captain);   // Team Captain: fielded at each drive if able
+                if (cap && !chosen.includes(cap) && chosen.length) { const out = chosen.pop(); out.inSquad = false; out.sub = false; cap.inSquad = true; cap.sub = true; chosen.push(cap); }
                 assignSpawns(team, chosen);
                 all.forEach(p => {
                     p.sitOut = !!p.heatBench || !!p.hangover; p.heatBench = false; p.hangover = false;
@@ -9455,7 +9476,7 @@ ol.ci-steps li::marker { content: none; }
                 if (type === 'DODGE' && !pr.skillAllowed && p.skills.includes('Dodge')) odds += ` <span class="bad">An opponent with Tackle is marking ${p.name || 'them'}, so the Dodge skill can't be used.</span>`;
                 // what a fail means
                 let fail = '';
-                if (type === 'PASS') fail = `<b>${t}+</b> (or any 6): an accurate pass. Less: <b>inaccurate</b>, and the ball scatters 3 times from the target square. A 1 (or 1 or less after modifiers): a <b>fumble</b>, the ball bounces from the thrower and it's a turnover.`;
+                if (type === 'PASS') fail = `<b>${t}+</b> (or any 6): an accurate pass. Less: <b>inaccurate</b>, and the ball scatters 3 times from the target square. A 1 (or less than 1 after modifiers): a <b>fumble</b>, the ball bounces from the thrower and it's a turnover.`;
                 else if (ed.explainFail) { try { const x = ed.explainFail(2); if (x && x.text) fail = `If it fails: ${esc(x.text).replace(/TURNOVER/g, '<b class="bad">turnover</b>')}`; } catch (e) {} }
                 // the usual advice for the person's own risky rolls
                 let adv = '';
@@ -9851,7 +9872,7 @@ ol.ci-steps li::marker { content: none; }
                     ${fig('pass')}
                     <p><b>Accurate</b> (you made the score, or rolled a 6): it reaches the target, who must catch it. <b>Inaccurate</b> (you
                     missed it): it scatters three times from the target square and anyone standing where it lands can try to catch it.
-                    <b>Fumble</b> (a 1, or 1 or less after the penalties): it drops at the thrower's feet and bounces.</p>
+                    <b>Fumble</b> (a 1, or less than 1 after the penalties): it drops at the thrower's feet and bounces.</p>
                     <p>An opponent standing on the ball's path can try to <b>intercept</b> it, but that's a hard roll. If the ball doesn't end up held
                     by one of your players, it's a turnover.</p>
                     <p class="ci-dim">Tip: pass to a team-mate nobody is marking, and move the thrower closer first, since a shorter pass is easier.
@@ -9864,7 +9885,7 @@ ol.ci-steps li::marker { content: none; }
                     harder for Short range and for each opponent marking the thrower.</p>
                     <ul class="ci-list"><li><b>Superb throw</b> (made the score): the thrown player flies to the target and scatters three times from there.</li>
                     <li><b>Subpar throw</b> (missed): they still scatter three times, and landing is 1 harder.</li>
-                    <li><b>Fumble</b> (a 1, or 1 or less after the penalties): they're dropped in a square next to the thrower.</li></ul>
+                    <li><b>Fumble</b> (a 1, or less than 1 after the penalties): they're dropped in a square next to the thrower.</li></ul>
                     <h3>The landing</h3>
                     <p>The thrown player must <b>land</b> on their feet: an Agility test, harder for each opponent marking the square. If they fail they
                     fall over (an armour roll), but it's only a turnover if they had the ball. Landing on another player knocks that player down
@@ -10145,10 +10166,12 @@ ol.ci-steps li::marker { content: none; }
 
             let minLOS = Math.min(3, totalAvail);
             let countOk = totalAvail === required;
-            let valid = countOk && allInHalf && (losCount >= minLOS) && (topWideCount <= GEO.maxWide) && (botWideCount <= GEO.maxWide);
+            // Team Captain: must be fielded at each drive if able
+            const cap = squadPool(team).find(p => p.captain), captainOk = !cap || !cap.isReserve;
+            let valid = countOk && allInHalf && (losCount >= minLOS) && (topWideCount <= GEO.maxWide) && (botWideCount <= GEO.maxWide) && captainOk;
 
             return {
-                valid,
+                valid, captainOk, captain: cap,
                 onPitch: totalAvail, required, countOk,
                 losCount,
                 minLOS,
@@ -10199,6 +10222,7 @@ ol.ci-steps li::marker { content: none; }
                 if (val.losCount < val.minLOS) errs.push(`Need ${val.minLOS} on Line of Scrimmage`);
                 if (val.topWideCount > 2) errs.push("Max 2 in Top Wide Zone");
                 if (val.botWideCount > 2) errs.push("Max 2 in Bottom Wide Zone");
+                if (!val.captainOk) errs.push(`Field your Team Captain (${val.captain.name || val.captain.type})`);
                 confirmBtn.title = errs.join('; ');
             }
         }
@@ -10991,16 +11015,19 @@ ol.ci-steps li::marker { content: none; }
             return state.players.filter(q => q.team !== p.team && q.skills.includes('Disturbing Presence') && !q.isCasualty && !q.isKO && !q.isEjected && !q.isReserve && !q.isFading && q.x >= 0 && q.x < CFG.cols &&
                 Math.max(Math.abs(q.x - p.x), Math.abs(q.y - p.y)) <= 3).length;
         }
-        // Fumble if the roll is a natural 1, or 1 or less after all modifiers (including Very Sunny)
+        // Fumble if the roll is a natural 1, or less than 1 after all modifiers (including Very Sunny) - Nov 2026 errata:
+        // a modified result can now go below 1, and only a result below 1 fumbles (a modified 1 is just inaccurate)
         function isFumbleRoll(roll, totalModifier) {
-            return roll === 1 || (roll - totalModifier - weatherTargetMod('PASS')) <= 1;
+            return roll === 1 || (roll - totalModifier - weatherTargetMod('PASS')) < 1;
         }
 
         // Spending a team re-roll uses up a free (Brilliant Coaching) one first
         function spendTeamReroll(team) {
             MATCH.note('rerolls', team);
             state.rr[team]--;
-            if (state.freeRR[team] > 0) state.freeRR[team]--;
+            const wasFree = state.freeRR[team] > 0;
+            if (wasFree) state.freeRR[team]--;
+            captainKeepsReroll(team, wasFree);
             if (state.mascotRR && state.mascotRR[team]) {   // the Team Mascot's re-roll goes first: it works on a 4+
                 state.mascotRR[team] = false;
                 const r = d6();
@@ -11008,6 +11035,16 @@ ol.ci-steps li::marker { content: none; }
                 else if (state.rr[team] > 0) { state.rr[team]--; log(`  Team Mascot (${r}): no luck, so another team re-roll is used instead.`, 'text-violet-300'); }
                 else { state.rrVoid = true; log(`  Team Mascot (${r}): the mascot's re-roll is lost!`, 'text-red-400 font-bold'); }
             }
+        }
+
+        // Team Captain: while the captain is on the pitch, each team re-roll spent rolls a D6 - on a 6 it isn't used up
+        function captainKeepsReroll(team, wasFree) {
+            if (!((ROSTERS[team] || {}).specialRules || []).includes('Team Captain')) return;
+            const c = state.players.find(p => p.team === team && p.captain && !p.isKO && !p.isCasualty && !p.isEjected && !p.isReserve && p.x >= 0 && p.x < CFG.cols && p.y >= 0 && p.y < CFG.rows);
+            if (!c) return;
+            const r = d6();
+            if (r === 6) { state.rr[team]++; if (wasFree) state.freeRR[team]++; log(`  TEAM CAPTAIN (${r})! ${c.name || c.type} rallies the team: the re-roll isn't used up.`, 'text-amber-300 font-bold'); skillPop('Team Captain'); }
+            else log(`  Team Captain roll: ${r} (a 6 would have kept the re-roll).`, 'text-slate-400');
         }
 
         // ---------- generic choice / info modal ----------
@@ -12225,7 +12262,7 @@ ol.ci-steps li::marker { content: none; }
         // Pick-me-up (the Norse Beer Boar): at the end of the opposition's team turn, each Prone (not Stunned) team-mate within 3 squares stands up on a 5+
         function pickMeUp(team) {
             const on = q => q.x >= 0 && q.x < CFG.cols && q.y >= 0 && q.y < CFG.rows && !q.isCasualty && !q.isKO && !q.isReserve && !q.isEjected;
-            const boars = state.players.filter(q => q.team === team && on(q) && q.skills.includes('Pick-me-up') && !q.isDown && !q.isStunned);
+            const boars = state.players.filter(q => q.team === team && on(q) && q.skills.includes('Pick-me-up') && !q.isDown && !q.isStunned && !q.isDistracted);   // (FAQ: not while Distracted)
             if (!boars.length) return;
             const near = new Set();
             boars.forEach(b => state.players.forEach(q => { if (q !== b && q.team === team && on(q) && q.isDown && !q.isStunned && Math.max(Math.abs(q.x - b.x), Math.abs(q.y - b.y)) <= 3) near.add(q); }));
@@ -12572,7 +12609,7 @@ ol.ci-steps li::marker { content: none; }
             'Leader': 'A team with a Leader on the pitch at the start of a half gets an extra Leader Re-roll for that half.',
             'Punt': 'Special action: move (picking the ball up if need be), then kick the ball D6 squares in a D6 template direction. No Turnover unless the opposition gets it or it goes into the crowd. With Kick, either dice may be re-rolled.',
             'Arm Bar': 'When an opponent falls dodging, jumping or leaping out of its tackle zone, +1 to their armour or injury roll; a Casualty earns this player SPP.',
-            'Bullseye': 'A Superb Throw Team-mate lands exactly on the target square.',
+            'Bullseye': 'When throwing a team-mate, may re-roll up to one Scatter; a Superb throw Scatters twice instead of three times. Only for players with Throw Team-mate or Kick Team-mate.',
             'Guard': 'Can give an assist on a block even when marked by other opponents.',
             'Diving Tackle': 'When an opponent dodges, jumps or leaps out of this player\'s tackle zone, after the roll this player may dive: -2 to the roll, and this player is placed Prone in the square they left.',
             'Diving Catch': '+1 to catch a pass when in the target square. Can also try to catch a pass, throw-in or kick-off that lands in an empty square next to them, without moving from their own square.',
@@ -12580,7 +12617,7 @@ ol.ci-steps li::marker { content: none; }
             'Fend': 'When pushed back by a block, the attacker cannot follow up (not against Ball & Chain, or Juggernaut on a Blitz).',
             'Dauntless': 'Blocking someone stronger: roll a D6 + own ST. If it beats their ST, this player counts as being as strong as them for the block.',
             'Multiple Block': 'Can block two marked opponents in one Block action, at -2 ST for each block and with no follow-up.',
-            'Grab': 'On a Block action, if the target is pushed back this player picks any empty square next to the target for them. Also stops Sidestep.',
+            'Grab': 'On a Block action, if the target is pushed back this player picks any empty square next to the target for them. The target can\'t use Sidestep against this player\'s Block or Blitz.',
             'Accurate': '+1 to Quick and Short passes.',
             'Nerves of Steel': 'Ignores being marked when passing or catching.',
             'Extra Arms': '+1 to catch, pick up or intercept the ball.',
@@ -12609,7 +12646,7 @@ ol.ci-steps li::marker { content: none; }
             'Regeneration': 'After a Casualty roll, roll a D6. On a 4+ the Casualty is ignored and the player is placed in the Reserves box.',
             'Right Stuff': 'This small player can be thrown by a team-mate with Throw Team-mate.',
             'Safe Pass': 'If this player rolls a natural 1 on a Pass, they do not fumble: they keep the ball, their activation ends and there is no Turnover.',
-            'Steady Footing': 'Whenever this player would be Knocked Down or Fall Over, roll a D6. On a 6 they stay on their feet and there is no Turnover.',
+            'Steady Footing': 'Whenever this player would be Knocked Down or Fall Over during their own team turn, roll a D6 (a team re-roll may be used). On a 6 they stay on their feet and there is no Turnover.',
             'Stunty': 'Ignores opposing Tackle Zones on the square they dodge into, but is injured more easily (Stunned 2-6, KO 7-8, Casualty 9+).',
             'Sure Hands': 'May re-roll a failed attempt to pick up the ball.',
             'Sure Feet': 'Once per turn, during their activation, may re-roll a failed Rush.',
@@ -12628,7 +12665,7 @@ ol.ci-steps li::marker { content: none; }
             'Hatred (Troll)': 'Blocking a Troll, this player re-rolls one Player Down (Attacker Down) result.',
             'Hypnotic Gaze': 'Special Action (after an optional Move): pick an adjacent standing opponent and roll a D6. On a 3+ they are Distracted. The activation then ends.',
             'Drunkard': '-1 to Rush tests.',
-            'Insignificant': 'A team may not have more players with this trait than players without it.',
+            'Insignificant': 'When a team is drafted it may not have more players with this trait than players without it (later hires in a league are not limited).',
             'Decay': '+1 to any Casualty roll made against this player.',
             'Plague Ridden': 'Once per game, when this player kills an opponent with a block, a new Lineman joins your Reserves.',
             'Animosity (Goblin)': 'Passing or handing off to a Goblin team-mate, roll a D6: on a 1 this player refuses and their activation ends.',
@@ -12661,7 +12698,7 @@ ol.ci-steps li::marker { content: none; }
             'Sprint': 'When this player takes a Move Action they may Rush one extra time (3 Rushes instead of 2).',
             'Leap': 'While moving, this player can leap over any one adjacent square, whatever is in it, into an empty square beyond. It costs 2 squares of movement and an Agility test (no dodge needed). The test gets -1 for each opponent marking the square they leap from or into (whichever is more), but Leap takes 1 off that (it is never easier than -1 when anyone is marking). Failing means falling over in the target square, or in their own square on a natural 1.',
             'Stand Firm': 'When this player would be Pushed Back by a block (or a chain push), they can choose to stay where they are instead.',
-            'Strong Arm': 'Adds +1 to the Passing Ability test when this player throws a team-mate.',
+            'Strong Arm': 'Adds +1 to the Passing Ability test when this player throws a team-mate. Only for players with Throw Team-mate or Kick Team-mate.',
             'Take Root': 'Roll a D6 when this player is activated (if Standing). On a 1 they become Rooted: they cannot move, follow up or be pushed back until the end of the Drive or until they are Knocked Down or Placed Prone. They can still block or throw a team-mate from where they stand.',
             'Pogo': 'While moving, this player can bounce over any one adjacent square, whatever is in it, into an empty square beyond. It costs 2 squares of movement and needs a plain Agility test with no negative modifiers (and no dodge). Failing means falling over in the target square, or in their own square on a natural 1.'
         };
@@ -15287,7 +15324,8 @@ ol.ci-steps li::marker { content: none; }
         function resolveStall(p, endingTurn = false) {
             if (!p || !p.stallWatch) return false;
             p.stallWatch = false;
-            if (state.ball.carrierId !== p.id || p.isDown || p.isStunned || p.isReserve || p.isCasualty || p.isKO) return false;
+            const fr = p.fumbleStall; p.fumbleStall = false;   // (FAQ: putting the ball down with Fumblerooski is still Stalling)
+            if ((state.ball.carrierId !== p.id && !fr) || p.isDown || p.isStunned || p.isReserve || p.isCasualty || p.isKO) return false;
             const t = state.turn[p.team], r = d6();
             state.stalled = state.stalled || {}; state.stalled[p.team] = true;   // no Stalling bonus in the winnings
             log(`  STALLING! ${p.type} could have walked the ball in. Roll ${r} against turn ${t}${r >= t ? ': the crowd have had enough!' : ': the crowd only jeer.'}`, r >= t ? 'text-red-400 font-bold' : 'text-amber-300');
@@ -15295,7 +15333,7 @@ ol.ci-steps li::marker { content: none; }
             skillPop('Stalling!', `${p.type} pelted by the crowd`);
             log(`  ${p.type} is knocked flat by a hail of missiles from the stands!`, 'text-red-400 font-bold');
             p.isDown = true;
-            dropBall(p);
+            if (state.ball.carrierId === p.id) dropBall(p);
             harm({ kind: 'stall' }, () => checkArmor(p));
             if (!endingTurn) triggerTurnover("Stalling!", p.isFading ? 2000 : 0);
             return true;
@@ -15471,7 +15509,7 @@ ol.ci-steps li::marker { content: none; }
                 if (ts.length === 1 || AI.isAI(p.team)) { const pick = AI.isAI(p.team) && ts.find(q => q.id === state.aiGaze); state.aiGaze = null; doGaze(p, pick || ts.sort((a, b) => (b.id === state.ball.carrierId) - (a.id === state.ball.carrierId))[0]); return; }
                 pitchPick({ title: 'HYPNOTIC GAZE', team: p.team, hint: `Tap the opponent ${p.name || p.type} stares down: on a 3+ they are Distracted.`, cells: ts.map(q => ({ x: q.x, y: q.y, data: q, hint: q.id === state.ball.carrierId })),
                     describe: c => `${c.data.name || c.data.type} (${c.data.type})${c.data.id === state.ball.carrierId ? ', has the ball' : ''}. Tap Confirm, or tap them again.`, onPick: q => doGaze(p, q), onCancel: () => doGaze(p, ts[0]) }); };
-            if (state.mode === MODES.IDLE) { p.actionTaken = 'gaze'; activationTest(p, ok => { if (ok) go(); }); return; }
+            if (state.mode === MODES.IDLE) { p.actionTaken = 'gaze'; activationTest(p, ok => { if (!ok) return; if (p.isDown) { handleStandUp(p); if (p.isDown) { p.hasActed = true; state.mode = MODES.IDLE; refreshSelection(p); return; } } go(); }); return; }
             if (p.pendingAct) { commitAction(p, ok => { if (ok && !p.hasActed) go(); else render(); }); return; }
             go();
         }; }
@@ -16040,13 +16078,24 @@ ol.ci-steps li::marker { content: none; }
             return false;
         }
 
-        // Steady Footing: whenever the player would be Knocked Down or Fall Over, a 6 keeps them on their feet
-        function steadyFootingSaves(p) {
-            if (!p.skills.includes('Steady Footing')) return false;
-            const r = d6();
+        // Steady Footing (Nov 2026 errata): whenever the player would be Knocked Down or Fall Over during their own team's turn,
+        // a 6 keeps them on their feet (no Turnover). A team re-roll may be used on it (FAQ), so the roll is asynchronous:
+        // steadyFooting(p, saved, fell). steadyFootingSaves(p) is the plain roll, for the few places that can't wait (a bomb blast).
+        function steadyFootingCan(p) { return !!p && p.skills.includes('Steady Footing') && p.team === state.activeTeam; }
+        function steadyFootingLog(p, r) {
             if (r === 6) { log(`  Steady Footing roll: 6! ${p.type} keeps their feet - no fall, no Turnover.`, 'text-sky-300 font-bold'); skillPop('Steady Footing'); return true; }
             log(`  Steady Footing roll: ${r} - ${p.type} still falls.`, 'text-slate-400');
             return false;
+        }
+        function steadyFootingSaves(p) {
+            if (!steadyFootingCan(p)) return false;
+            return steadyFootingLog(p, d6());
+        }
+        function steadyFooting(p, saved, fell) {
+            if (!steadyFootingCan(p)) { fell(); return; }
+            const r0 = d6();
+            if (r0 !== 6) log(`  Steady Footing roll: ${r0}...`, 'text-slate-400');
+            teamRerollable(p, 'Steady Footing', r => r === 6, r => { if (steadyFootingLog(p, r)) saved(); else fell(); }, r0);
         }
 
         function adjacentStandingOpponents(p) {
@@ -16201,7 +16250,7 @@ ol.ci-steps li::marker { content: none; }
             log(`  ${p.type} goes down tangled in the chain: injury roll straight away (Stunned counts as KO)!`, 'text-orange-400 font-bold');
             const crowd = p.x < 0 || p.x >= CFG.cols || p.y < 0 || p.y >= CFG.rows;
             rollInjury(p, crowd);
-            if ((p.isStunned || (crowd && p.isReserve)) && !p.isKO && !p.isCasualty) {
+            if (p.isStunned && !crowd && !p.isKO && !p.isCasualty) {   // (FAQ: pushed into the crowd, a Stunned result just goes to the Reserves)
                 p.isStunned = false; p.isReserve = false; p.isKO = true;
                 log(`  ${p.type} is Knocked Out (Stunned counts as KO for a Ball & Chain player).`, 'text-orange-500 font-bold');
                 removePlayerWithFade(p, "KNOCKED OUT", "Ball & Chain: Stunned counts as KO");
@@ -16586,14 +16635,13 @@ ol.ci-steps li::marker { content: none; }
             if(!skipRush && player.remainingMA <= 0 && player.rushes > 0) {
                 setupRoll('RUSH', player, 2, 'Sure Feet', 
                     () => { log(`  Rush Success!`); processNextStep(player, skipDodge, true, skipPickup); },
-                    () => {
-                        if (steadyFootingSaves(player)) { processNextStep(player, skipDodge, true, skipPickup); return; }
+                    () => steadyFooting(player, () => processNextStep(player, skipDodge, true, skipPickup), () => {
                         player.x = nextStep.x; player.y = nextStep.y; player.isDown = true;
                         if(state.ball.carrierId === player.id) dropBall(player); else bounceLooseBallUnder(player);
                         harm({ kind: 'rush' }, () => checkArmor(player)); 
                         let delay = player.isFading ? 2000 : 0;
                         triggerTurnover("Tripped while Rushing!", delay);
-                    }, { desc: 'Going for it! (Rush)', prevMode: state.mode, skillAllowed: true,
+                    }), { desc: 'Going for it! (Rush)', prevMode: state.mode, skillAllowed: true,
                       explainFail: () => ({ title: 'Tripped While Rushing', text: `${player.type} falls in the square they were rushing into, takes an armour roll and it is a TURNOVER.${state.ball.carrierId === player.id ? ' The ball is dropped and bounces.' : ''}` }) }
                 );
                 return; 
@@ -16613,8 +16661,7 @@ ol.ci-steps li::marker { content: none; }
                 let markedByTackle = hasAdjacentOpponentWithSkill(currentPos.x, currentPos.y, oppTeam, 'Tackle');
                 let btMod = getBreakTackleModifier(player);
 
-                const dodgeFail = () => { 
-                        if (steadyFootingSaves(player)) { player.shadowFrom = { x: currentPos.x, y: currentPos.y }; processNextStep(player, true, skipRush, skipPickup); return; }
+                const dodgeFail = () => steadyFooting(player, () => { player.shadowFrom = { x: currentPos.x, y: currentPos.y }; processNextStep(player, true, skipRush, skipPickup); }, () => { 
                         player.x = nextStep.x; player.y = nextStep.y; player.isDown = true; 
                         if(state.ball.carrierId === player.id) dropBall(player); else bounceLooseBallUnder(player);
                         harm({ kind: 'fall' }, () => checkArmor(player, null, armBarOpts(player, currentPos.x, currentPos.y))); 
@@ -16622,7 +16669,7 @@ ol.ci-steps li::marker { content: none; }
                             let delay = player.isFading ? 2000 : 0;
                             triggerTurnover("Failed Dodge!", delay);
                         });
-                };
+                });
                 setupRoll('DODGE', player, baseTarget, 'Dodge',
                     (roll) => { 
                         // Diving Tackle: after the roll, a marking opponent may dive in for -2 and turn this into a fall
@@ -16748,7 +16795,7 @@ ol.ci-steps li::marker { content: none; }
             if (rushesDone < need) {
                 setupRoll('RUSH', player, 2, 'Sure Feet',
                     () => { log(`  Rush Success!`); pogoJump(player, st, rushesDone + 1); },
-                    () => { if (steadyFootingSaves(player)) { pogoJump(player, st, rushesDone + 1); return; } fallIn(st.x, st.y, 'Tripped while Rushing!', true); },
+                    () => steadyFooting(player, () => pogoJump(player, st, rushesDone + 1), () => fallIn(st.x, st.y, 'Tripped while Rushing!', true)),
                     { desc: 'Going for it! (Rush) to make the jump.', prevMode: state.mode, skillAllowed: true,
                       explainFail: () => ({ title: 'Tripped While Rushing', text: `${player.type} falls over, takes an armour roll and it is a TURNOVER.` }) });
                 return;
@@ -16772,12 +16819,11 @@ ol.ci-steps li::marker { content: none; }
             };
             state.pathData.mode = state.mode;
             const vll = word !== 'Pogo' && player.skills.includes('Very Long Legs');
-            const badLanding = (roll) => {
-                if (steadyFootingSaves(player)) { land(); return; }
+            const badLanding = (roll) => steadyFooting(player, land, () => {
                 sfx('boing');
                 if (roll === 1) { log(`  ${leap ? 'A slip on take-off' : 'The pogo stick skids'} (natural 1): ${player.type} falls in their own square!`, 'text-red-400 font-bold'); fallIn(player.x, player.y, `${word} went wrong!`); }
                 else { log(`  ${player.type} lands badly at [${st.x}, ${st.y}]!`, 'text-red-400 font-bold'); fallIn(st.x, st.y, `${word} went wrong!`); }
-            };
+            });
             setupRoll(word.toUpperCase(), player, target, 'None',
                 (roll) => {
                     // Diving Tackle: a player marking the take-off square may dive in after the roll: -2, and they go Prone where the jumper took off
@@ -16956,6 +17002,7 @@ ol.ci-steps li::marker { content: none; }
         function fumbleDrop(player) {
             if (state.fumbleArmed !== player.id || state.ball.carrierId !== player.id) return;
             state.fumbleArmed = null; state.ball.carrierId = null; state.ball.x = player.x; state.ball.y = player.y;
+            if (player.stallWatch) player.fumbleStall = true;
             log(`  Fumblerooski! ${player.type} leaves the ball at [${player.x}, ${player.y}].`, 'text-yellow-300 font-bold'); skillPop('Fumblerooski');
         }
         function executeStep(player, nx, ny) {
@@ -17897,20 +17944,33 @@ ol.ci-steps li::marker { content: none; }
 
         // Throw Team-mate (Superb or Subpar): the thrown player Scatters (3) from the target square - or Swoops - and then lands;
         // a Subpar throw makes the landing harder (-1)
+        // Bullseye (Nov 2026 errata): a Superb throw Scatters (2) instead of (3), and the thrower may re-roll up to one Scatter
+        // (the game re-rolls the one that most pulls the landing away from the target, when the landing is off the pitch, on a player or 2+ squares out)
         function ttmScatterOrSwoop(thrower, thrown, targetX, targetY, superb) {
-            const dirs = [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]], scatterPath = [];
-            let lx = targetX, ly = targetY;
-            for (let i = 0; i < 3; i++) {
-                const d = dirs[Math.floor(Math.random() * dirs.length)];
-                lx += d[0]; ly += d[1]; scatterPath.push({ x: lx, y: ly });
-                if (lx < 0 || lx >= CFG.cols || ly < 0 || ly >= CFG.rows) break;
+            const dirs = [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
+            const bulls = thrower.skills.includes('Bullseye');
+            const off = q => q.x < 0 || q.x >= CFG.cols || q.y < 0 || q.y >= CFG.rows;
+            const pathOf = st => { const out = []; let lx = targetX, ly = targetY; for (const d of st) { lx += d[0]; ly += d[1]; out.push({ x: lx, y: ly }); if (off({ x: lx, y: ly })) break; } return out; };
+            const steps = [];
+            for (let i = 0; i < (superb && bulls ? 2 : 3); i++) steps.push(dirs[Math.floor(Math.random() * dirs.length)]);
+            let scatterPath = pathOf(steps);
+            if (superb && bulls) { log(`  BULLSEYE! A Superb throw: ${thrown.type} scatters only twice.`, 'text-sky-300 font-bold'); skillPop('Bullseye'); }
+            if (bulls) {
+                const far = q => Math.max(Math.abs(q.x - targetX), Math.abs(q.y - targetY));
+                const badEnd = q => off(q) || !!(getPlayer(q.x, q.y) && getPlayer(q.x, q.y) !== thrown) || far(q) >= 2;
+                const end0 = scatterPath[scatterPath.length - 1];
+                if (badEnd(end0)) {
+                    let best = -1, bestD = Infinity;
+                    steps.forEach((d, i) => { const rest = steps.filter((_, j) => j !== i), q = pathOf(rest); const e = q.length ? q[q.length - 1] : { x: targetX, y: targetY }; const dd = (off(e) ? 99 : 0) + far(e); if (dd < bestD) { bestD = dd; best = i; } });
+                    if (best >= 0) {
+                        const was = scatterPath.map(q => `[${q.x}, ${q.y}]`).join(', ');
+                        steps[best] = dirs[Math.floor(Math.random() * dirs.length)];
+                        scatterPath = pathOf(steps);
+                        log(`  Bullseye: ${thrower.type} re-rolls scatter ${best + 1} (it was ${was}).`, 'text-sky-300'); if (!superb) skillPop('Bullseye');
+                    }
+                }
             }
             state.ttmData = { thrower, thrown, targetX, targetY, isAccurate: superb };
-            if (superb && thrower.skills.includes('Bullseye')) {   // Bullseye: a Superb throw lands right on the target
-                log(`  BULLSEYE! ${thrown.type} lands right on target.`, 'text-sky-300 font-bold'); skillPop('Bullseye');
-                animatePlayerFlight(thrown, thrown.x, thrown.y, targetX, targetY, flightMs(thrown.x, thrown.y, targetX, targetY), () => resolveTTMLanding(thrown, targetX, targetY, true));
-                return;
-            }
             const fin = scatterPath[scatterPath.length - 1];
             const scatter = () => {
                 log(`  Scatter: ${scatterPath.map((s, i) => `${i + 1}: [${s.x}, ${s.y}]`).join(', ')}, so ${thrown.type} comes down at [${fin.x}, ${fin.y}].`, 'text-slate-300');
@@ -17923,7 +17983,7 @@ ol.ci-steps li::marker { content: none; }
                 skillPop('Swoop');
                 showScatterMarks({ x: targetX, y: targetY }, [{ x: L.x, y: L.y, label: 'S' }], () => animatePlayerFlight(thrown, thrown.x, thrown.y, L.x, L.y, flightMs(thrown.x, thrown.y, L.x, L.y), () => holdFlight(thrown, L.x, L.y, SCATTER_LOOK_MS, () => resolveTTMLanding(thrown, L.x, L.y, superb, true)), { arc: 0.8, spin: 0.5 }));
             };
-            askOptions('SWOOP', `${thrown.type} will scatter 3 times from the target square. Scatter as normal, or Swoop: face the throw-in template one way, a D6 picks the direction and a D3 how far they glide (and a failed landing can then be re-rolled).`,
+            askOptions('SWOOP', `${thrown.type} will scatter ${superb && bulls ? 'twice' : '3 times'} from the target square. Scatter as normal, or Swoop: face the throw-in template one way, a D6 picks the direction and a D3 how far they glide (and a failed landing can then be re-rolled).`,
                 [{ label: 'Scatter as normal', fn: scatter }].concat(facingLabels(thrown.team).map((label, f) => ({ label: label.replace('Face', 'Swoop facing'), fn: () => swoop(f) }))),
                 { team: thrown.team, ai: () => swoopPick(thrown, targetX, targetY) });
         }
@@ -18126,11 +18186,12 @@ ol.ci-steps li::marker { content: none; }
                 () => { log(`  Rush Success!`); atk.rushes--; proceed(); },
                 () => {
                     atk.rushes--;
-                    if (steadyFootingSaves(atk)) { proceed(); return; }
+                    steadyFooting(atk, proceed, () => {
                     atk.isDown = true;
                     if (state.ball.carrierId === atk.id) dropBall(atk);
                     harm({ kind: 'rush' }, () => checkArmor(atk));
                     triggerTurnover("Tripped while going for it to make a Blitz block!", atk.isFading ? 2000 : 0);
+                    });
                 },
                 { desc: 'Going for it! (Rush) to pay for the Blitz block.', prevMode: MODES.LOCKED, skillAllowed: true,
                   explainFail: () => ({ title: 'Tripped While Rushing', text: `${atk.type} falls over before making the block, takes an armour roll and it is a TURNOVER.${state.ball.carrierId === atk.id ? ' The ball is dropped and bounces.' : ''}` }) }
@@ -18287,7 +18348,7 @@ ol.ci-steps li::marker { content: none; }
                 sq.push({ x, y, v: score(x, y) });
             }
             if (!sq.length) return false;
-            const move = c => { def.x = c.x; def.y = c.y; log(`  TRICKSTER! ${def.name || def.type} vanishes in a puff of smoke and pops up at [${c.x}, ${c.y}].`, 'text-fuchsia-300 font-bold'); skillPop('Trickster'); render(); };
+            const move = c => { def.x = c.x; def.y = c.y; def.chompedBy = null; /* (FAQ: leaving the pitch and coming back ends Chomped) */ log(`  TRICKSTER! ${def.name || def.type} vanishes in a puff of smoke and pops up at [${c.x}, ${c.y}].`, 'text-fuchsia-300 font-bold'); skillPop('Trickster'); render(); };
             if (AI.isAI(def.team)) { const cur = score(sx, sy), best = sq.sort((a, b) => a.v - b.v)[0]; if (best.v < cur) move(best); return false; }
             const cur = score(sx, sy), lo = Math.min(...sq.map(c => c.v));
             pitchPick({ title: 'TRICKSTER', team: def.team, cancelLabel: 'Stay put',
@@ -18326,13 +18387,24 @@ ol.ci-steps li::marker { content: none; }
             }
             atk.hasBlocked = true;
 
-            let atkAssists = 0, defAssists = 0;
-            for(let dx=-1; dx<=1; dx++) {
-                for(let dy=-1; dy<=1; dy++) {
-                    if(dx===0 && dy===0) continue;
-                    let p1 = getPlayer(def.x+dx, def.y+dy); if(p1 && p1.team===atk.team && p1.id!==atk.id && canAssist(p1, def.team)) atkAssists++;
-                    let p2 = getPlayer(atk.x+dx, atk.y+dy); if(p2 && p2.team===def.team && p2.id!==def.id && canAssist(p2, atk.team)) defAssists++;
+            const countAssists = (A, D) => {
+                let oa = 0, da = 0;
+                for(let dx=-1; dx<=1; dx++) {
+                    for(let dy=-1; dy<=1; dy++) {
+                        if(dx===0 && dy===0) continue;
+                        let p1 = getPlayer(D.x+dx, D.y+dy); if(p1 && p1.team===A.team && p1.id!==A.id && canAssist(p1, D.team)) oa++;
+                        let p2 = getPlayer(A.x+dx, A.y+dy); if(p2 && p2.team===D.team && p2.id!==D.id && canAssist(p2, A.team)) da++;
+                    }
                 }
+                return [oa, da];
+            };
+            let [atkAssists, defAssists] = countAssists(atk, def);
+            // Multiple Block (FAQ): both blocks happen at once, so the assists for the second target are counted now, before the first
+            // block's dice (the two targets can assist each other)
+            if (state.mbQueue && state.mbQueue.atkId === atk.id) {
+                const mq = state.mbQueue;
+                if (mq.second === def.id && mq.pre) [atkAssists, defAssists] = mq.pre;
+                else if (mq.second !== def.id && !mq.pre) { const d2 = getPlayerById(mq.second); if (d2) mq.pre = countAssists(atk, d2); }
             }
             
             if (state.cheeringFans[atk.team] && state.activeTeam === atk.team && !state.charge) {
@@ -18430,10 +18502,10 @@ ol.ci-steps li::marker { content: none; }
             return rolled;
             };
             // Brawler (Block action only): one Both Down may be re-rolled
-            const brawlerOk = () => atk.skills.includes('Brawler') && atk.actionTaken === 'block' && !state.combat.bnc && !state.combat.brawlerUsed && state.combat.dice.includes(FACES.BOTH_DOWN);
+            const brawlerOk = () => atk.skills.includes('Brawler') && atk.actionTaken === 'block' && !state.combat.bnc && !state.combat.brawlerUsed && !(atk.usedSkills || []).includes('Brawler') && state.combat.dice.includes(FACES.BOTH_DOWN);   // (once per activation: FAQ)
             const brawl = () => {
                 const i = state.combat.dice.indexOf(FACES.BOTH_DOWN), nd = state.combat.dice.slice();
-                state.combat.brawlerUsed = true; nd[i] = Math.floor(Math.random() * 6) + 1;
+                state.combat.brawlerUsed = true; (atk.usedSkills = atk.usedSkills || []).push('Brawler'); nd[i] = Math.floor(Math.random() * 6) + 1;
                 document.getElementById('btn-combat-trr').classList.add('hidden');   // that die can't be re-rolled again
                 log(`  Brawler! ${atk.type} re-rolls a Both Down: ${({1:'Attacker Down',2:'Both Down',3:'Push',4:'Push',5:'Defender Stumbles',6:'POW!'})[nd[i]]}.`, 'text-orange-300 font-bold'); skillPop('Brawler');
                 state.combat.animIdx = [i]; drawDice(nd);
@@ -18597,6 +18669,18 @@ ol.ci-steps li::marker { content: none; }
         }
         function foulCore(atkId, defId, saw) {
             const atk = getPlayerById(atkId), def = getPlayerById(defId);
+            // FAQ: Offensive Assists on a Foul are a "may": the coach picks how many to add before the roll (the computer adds them all)
+            if (atk.foulCap === undefined && !AI.isAI(atk.team) && !(typeof CLOCK !== 'undefined' && CLOCK.sim)) {
+                const oppT = atk.team === TEAMS.HUMAN ? TEAMS.ORC : TEAMS.HUMAN;
+                const n = state.players.filter(p => p.team === atk.team && p.id !== atk.id && !p.isDown && !p.isStunned && !p.isDistracted && !p.isCasualty && !p.isEjected && !p.isReserve && !p.eyeGouged
+                    && Math.max(Math.abs(p.x - def.x), Math.abs(p.y - def.y)) <= 1 && (getTackleZones(p.x, p.y, oppT) === 0 || (p.skills.includes('Put the Boot In') && !defensiveOn(p)))).length;
+                if (n > 0) {
+                    state.mode = MODES.LOCKED;
+                    const opts = []; for (let k = n; k >= 0; k--) opts.push({ label: k === n ? `Add all ${n}` : k ? `Add ${k}` : 'Add none', fn: () => { atk.foulCap = k; foulCore(atkId, defId, saw); } });
+                    askOptions('FOUL ASSISTS', `${atk.name || atk.type} has ${n} team-mate${n === 1 ? '' : 's'} ready to put the boot in. How many Offensive Assists do you add to the armour roll? (Fewer can keep a Lone Fouler's re-roll.)`, opts, { team: atk.team, ai: 0 });
+                    return;
+                }
+            }
             if (!atk.fouledHop || window.FAST_ANIM) MATCH.note('fouls', atk.team);
             state.mode = MODES.LOCKED;
             if (!window.FAST_ANIM && !atk.fouledHop) { atk.fouledHop = true; foulHop(atk, def, () => foulCore(atkId, defId, saw)); return; }
@@ -18626,6 +18710,8 @@ ol.ci-steps li::marker { content: none; }
                 if (q.team === def.team && q.id !== def.id && !q.isDown && !q.isStunned && !q.isDistracted && !q.eyeGouged && !q.isCasualty && !q.isKO && !q.isEjected && !q.isReserve && q.x >= 0
                     && Math.max(Math.abs(q.x - atk.x), Math.abs(q.y - atk.y)) === 1 && getTackleZones(q.x, q.y, atk.team) <= 1) defAssists++;
             });
+            if (atk.foulCap != null && foulAssists > atk.foulCap) { log(`  ${ROSTERS[atk.team].name} add only ${atk.foulCap} of the ${foulAssists} Offensive Assists.`, 'text-slate-300'); foulAssists = atk.foulCap; }
+            atk.foulCap = undefined;
             const loneFouler = atk.skills.includes('Lone Fouler') && foulAssists === 0 && defAssists === 0;
             const offAssists = foulAssists;
             foulAssists -= defAssists;
@@ -18824,7 +18910,9 @@ ol.ci-steps li::marker { content: none; }
                     result = { squares: free.concat(extra), isChain: false }; log(`  Grab! ${grabber.type} chooses where ${pushedPlayer.type} goes.`, 'text-orange-300 font-bold'); skillPop('Grab');
                 }
             }
-            if (!(grabBlock && pushedPlayer.team !== grabber.team) && pushedPlayer.skills.includes('Sidestep') && !pushedPlayer.isDistracted) {
+            // Grab stops Sidestep on the block's target only (not the rest of a chain push), in a Blitz as well (FAQ)
+            const grabStops = !!(grabber && grabber.skills.includes('Grab') && ['block', 'blitz'].includes(grabber.actionTaken) && pushedPlayer === state.combat.def && pushedPlayer.team !== grabber.team && !state.combat.bnc);
+            if (!grabStops && pushedPlayer.skills.includes('Sidestep') && !pushedPlayer.isDistracted) {
                 const free = [];
                 for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
                     const x = pushedPlayer.x + dx, y = pushedPlayer.y + dy;
@@ -18879,7 +18967,7 @@ ol.ci-steps li::marker { content: none; }
         }
         // what the picture shows for a die: who ends up on the floor and whether the defender is shoved back
         function clashOutcome(face) {
-            const { atk, def } = clash, has = (p, k) => p.skills.includes(k);
+            const { atk, def } = clash, has = (p, k) => p.skills.includes(k) && !(p.isDistracted && ['Block', 'Dodge', 'Wrestle'].includes(k));
             if (face === FACES.BOTH_DOWN && atk.actionTaken === 'blitz' && has(atk, 'Juggernaut') && !(has(atk, 'Block') && !has(def, 'Block'))) face = FACES.PUSH1;
             if (face === FACES.SKULL) return { atkDown: true, defDown: false, push: false };
             if (face === FACES.BOTH_DOWN) {
@@ -20037,7 +20125,8 @@ ol.ci-steps li::marker { content: none; }
             document.getElementById('modal-dice').classList.add('hidden');
             if (!state.combat || !state.combat.clashed) sfx('blockHit');
             const { atk, def } = state.combat;
-            const hasBlock = p => p.skills.includes('Block'), hasDodge = p => p.skills.includes('Dodge');
+            // (FAQ: a Distracted player can't use Active skills such as Block, Dodge or Wrestle against the block result)
+            const hasBlock = p => p.skills.includes('Block') && !p.isDistracted, hasDodge = p => p.skills.includes('Dodge') && !p.isDistracted;
 
             if (face === FACES.BOTH_DOWN && atk.actionTaken === 'blitz' && atk.skills.includes('Juggernaut') && !(hasBlock(atk) && !hasBlock(def))) {
                 log(`  Juggernaut! ${atk.type} turns Both Down into a Push Back.`, 'text-orange-300 font-bold');
@@ -20045,7 +20134,7 @@ ol.ci-steps li::marker { content: none; }
                 face = FACES.PUSH1;
             }
             if (face === FACES.BOTH_DOWN && !state.combat.wrestleAsked) {
-                const owners = [atk, def].filter(q => q.skills.includes('Wrestle'));
+                const owners = [atk, def].filter(q => q.skills.includes('Wrestle') && !q.isDistracted);
                 if (owners.length) {
                     state.combat.wrestleAsked = true;
                     const ask = i => {
@@ -20128,10 +20217,17 @@ ol.ci-steps li::marker { content: none; }
                 updateValidActions(atk);
                 return;
             }
+            if (!state.combat.sfRolled) {   // Steady Footing (only for the team whose turn it is), each roll may be team re-rolled
+                state.combat.sfRolled = true;
+                const who = [defDown && steadyFootingCan(def) ? 'def' : null, atkDown && steadyFootingCan(atk) ? 'atk' : null].filter(Boolean);
+                if (who.length) {
+                    state.mode = MODES.LOCKED;
+                    const next = () => { const w = who.shift(); if (!w) { finalizeBlock(); return; } steadyFooting(w === 'def' ? def : atk, () => { state.combat[w + 'Down'] = false; next(); }, next); };
+                    next(); return;
+                }
+            }
             if (!state.combat.sfDone) {
                 state.combat.sfDone = true;
-                if (defDown && steadyFootingSaves(def)) defDown = false;
-                if (atkDown && steadyFootingSaves(atk)) atkDown = false;
                 state.combat.defDown = defDown; state.combat.atkDown = atkDown;
                 // Saboteur: the knocked-down player may set off their sabotaged weapon (asked before the armour roll)
                 if (defDown && def.skills.includes('Saboteur') && def.team !== atk.team && !state.combat.bnc && !def.isCasualty && !def.isKO && !def.isReserve) {
@@ -25644,7 +25740,7 @@ ol.ci-steps li::marker { content: none; }
                     if (!state.charge && p.skills.includes('Punt') && !state.puntUsed && !p.skills.includes('No Ball')) document.getElementById('btn-action-punt').classList.remove('hidden');
                     if (!state.blitzUsed) document.getElementById('btn-action-blitz').classList.remove('hidden');
                     if (canFoul(p)) document.getElementById('btn-action-foul').classList.remove('hidden');
-                    if (!p.isDown && p.skills.includes('Hypnotic Gaze') && gazeTargets(p).length) document.getElementById('btn-action-gaze').classList.remove('hidden');
+                    if (!p.isStunned && p.skills.includes('Hypnotic Gaze') && gazeTargets(p).length) document.getElementById('btn-action-gaze').classList.remove('hidden');   // (Nov 2026 errata: a Prone player may declare it - they stand up first)
                     { const sa = starAction(p); if (sa) { const b = document.getElementById('btn-action-star'); b.textContent = sa.label; b.classList.remove('hidden'); } }
                     
                     const canPickUp = (!state.ball.carrierId && state.ball.x >= 0 && state.ball.y >= 0);
@@ -25677,14 +25773,14 @@ ol.ci-steps li::marker { content: none; }
                     if (!p.isDown && !state.charge && p.skills.includes('Chainsaw') && adjacentStandingOpponents(p).length > 0) {
                         document.getElementById('btn-action-chainsaw').classList.remove('hidden');
                     }
-                    if (!state.bombUsed && !state.charge && p.skills.includes('Bombardier')) {
+                    if (!state.bombUsed && !state.charge && !p.isDown && p.skills.includes('Bombardier')) {   // (no move before the throw, so not while Prone: Nov 2026 errata)
                         document.getElementById('btn-action-bomb').classList.remove('hidden');
                     }
 
-                    if (!p.isDown && !state.ttmUsed && p.skills && p.skills.includes('Throw Team Mate')) {
+                    if (!p.isStunned && !state.ttmUsed && p.skills && p.skills.includes('Throw Team Mate')) {   // (a Prone player may declare it and stand up: Nov 2026 errata)
                         document.getElementById('btn-action-ttm').classList.remove('hidden');
                     }
-                    if (!p.isDown && !state.ktmUsed && p.skills && p.skills.includes('Kick Team-mate')) {
+                    if (!p.isStunned && !state.ktmUsed && p.skills && p.skills.includes('Kick Team-mate')) {
                         document.getElementById('btn-action-ktm').classList.remove('hidden');
                     }
                     // Razzle-dazzle (Desperate Measures): declare two Actions for this player
@@ -28411,7 +28507,8 @@ ol.ci-steps li::marker { content: none; }
                 log(`  ${p.type} careers off the pitch into the crowd!`, 'text-fuchsia-400 font-bold');
                 p.x = nx; p.y = ny;
                 bncInjury(p);
-                setTimeout(() => { if (drive === state.driveId) bncDone(p); }, 900);
+                // FAQ: it counts as being Pushed into the Crowd, so it's a Turnover
+                setTimeout(() => { if (drive === state.driveId) { bncDone(p); triggerTurnover('The Ball & Chain player went into the crowd!'); } }, 900);
                 return;
             }
             const occ = getPlayer(nx, ny);
@@ -30179,7 +30276,7 @@ ol.ci-steps li::marker { content: none; }
             document.addEventListener('click', e => { if (ownsTarget(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);
 
             // ---- block maths ----
-            const hasSk = (p, s) => p.skills.includes(s);
+            const hasSk = (p, s) => p.skills.includes(s) && !(p.isDistracted && (s === 'Block' || s === 'Dodge' || s === 'Wrestle'));   // (Distracted: no Active skills)
             function blockDice(atk, def, fx = atk.x, fy = atk.y) {
                 let a = 0, d = 0;
                 for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
@@ -33101,7 +33198,7 @@ ol.ci-steps li::marker { content: none; }
                 if (dist > 6.4 || thrower.pa == null) return null;
                 const mods = (dist <= 3.2 ? 0 : 1) + tzFor(thrower.x, thrower.y, thrower.team) + weatherTargetMod('THROW TEAMMATE');
                 const t = clampT(thrower.pa + mods), hungry = hasSk(thrower, 'Always Hungry') ? 5 / 6 : 1;
-                const fumble = Math.min(1, (1 + Math.max(0, mods)) / 6), superb = (7 - t) / 6;
+                const fumble = Math.min(1, Math.max(1, mods) / 6), superb = (7 - t) / 6;   // (a fumble: a 1, or below 1 after modifiers)
                 return { superb: superb * hungry, subpar: Math.max(0, 1 - superb - fumble) * hungry };
             }
             // expected value of throwing g at (tx, ty): value(x, y, landP) for each square they could end up in;
