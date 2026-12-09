@@ -2,6 +2,10 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.38 (9 Dec 2026)
+- **Crowd-surf** (the owner: a bit too quick): the fans' (or cheerleaders') attack takes 1.5 times as long: running in, laying in, the last
+  jump on the player and running back. The medics' part after it is unchanged.
+
 ## v6.37 (9 Dec 2026)
 - **Crowd-surf** (the owner): mostly the fans again, as before v6.35. The other side's cheerleaders do it 1 time in 6, or 1 in 2 when
   the player is pushed off within 5 squares of where they stand beside their dugout (and never while they're still busy with another).

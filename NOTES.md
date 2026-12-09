@@ -413,7 +413,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
 - v6.35 (9 Dec): cheerleaders in the match: sideline squads beside each dugout (STADIUM drawCheerleaders / clSpot), cheerleaders do the
   crowd-surf beating (removal: a.cl; fans only when that squad is busy), TOUCHDOWN! notice jumpers (CHEER.td / tdHide), the show's
   backdrop anchored to their feet, and MUSIC's show crowd is one steady noise bed (bed()) instead of a roar() burst every bar.
-  v6.36: MUSIC lite() during the show (cached drive curves, no 2x oversample, horns 2 voices); Ivan confirmed it fixed. v6.37: crowd-surf mostly fans; cheerleaders 1 in 6, 1 in 2 when within 5 squares of them.
+  v6.36: MUSIC lite() during the show (cached drive curves, no 2x oversample, horns 2 voices); Ivan confirmed it fixed. v6.37: crowd-surf mostly fans; cheerleaders 1 in 6, 1 in 2 when within 5 squares of them. v6.38: crowd attack 1.5x longer (F_IN/F_BEAT/F_OUT/F_LATE).
   Next stage of Ivan's plan: end-of-match celebrations, then the trophy ceremony.
 - v6.32-6.33 (9 Dec): match intro (`VSINTRO.show(done)`, in `beginMatch` after the line-ups, before the coin toss; sounds `swoosh`, `bosh`).
 - v6.31 (9 Dec): half-time show reworked (spotlit walk-on, camera cuts in front of the clashBackdrop scenery, timed to the pitch music via

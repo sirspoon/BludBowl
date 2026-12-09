@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.38 (9 Dec 2026)
+- The beating a crowd-surfed player gets lasts half as long again, so it's easier to watch.
+
 ## v6.37 (9 Dec 2026)
 - A crowd-surfed player is mostly set on by the fans again; now and then it's the other side's cheerleaders, more often when they land near them.
 

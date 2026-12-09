@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.37</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.38</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -24671,7 +24671,7 @@ ol.ci-steps li::marker { content: none; }
             // to their dugout by two of their team's medics (their race's lineman in white, with a red cross); one pushed into the crowd is first set on by a few of the other side's
             // fans (running out of the stands, laying into them in a cloud of dust) while rubbish rains in from the stands.
             // Timed on the game clock (performance.now, like the fade), so it keeps pace when play is sped up ----
-            const MEDIC = 2500, MEDIC_C = 1400, F_IN = 420, F_BEAT = 1000, F_OUT = 1400, F_LATE = 600, F_MED = F_BEAT + F_LATE, anims = [];   // (MEDIC_C: the medics' part after a crowd scene, so the whole thing is about 3 s)   // (F_LATE: one last fan runs in as the rest leave, jumps on the player and runs off; the medics set off at F_MED)   // (the medics take MEDIC ms; in a crowd scene the fans run in until F_IN, lay in until F_BEAT, are back in the stands by F_OUT, and the medics set off at F_BEAT)
+            const MEDIC = 2500, MEDIC_C = 1400, F_IN = 630, F_BEAT = 1500, F_OUT = 2100, F_LATE = 900, F_MED = F_BEAT + F_LATE, anims = [];   // (MEDIC_C: the medics' part after a crowd scene, so the whole thing is about 3 s)   // (F_LATE: one last fan runs in as the rest leave, jumps on the player and runs off; the medics set off at F_MED)   // (the medics take MEDIC ms; in a crowd scene the fans run in until F_IN, lay in until F_BEAT, are back in the stands by F_OUT, and the medics set off at F_BEAT)
             const lerp = (a, b, k) => a + (b - a) * k, ease = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
             function removal(p, title) {
                 if (!active() || !/KNOCKED OUT|CASUALTY|BEATEN UP/.test(title || '')) return;
@@ -24692,7 +24692,7 @@ ol.ci-steps li::marker { content: none; }
                     if (squadOk) {   // the cheerleaders: from beside their dugout they rush over (across the pitch if need be), kick at the player, and the last one jumps on them
                         const from = [0, 1, 2].map(i => clSpot(foe, i)), at = [[px - 0.62 * ts, py + 0.36 * ts], [px + 0.62 * ts, py + 0.36 * ts], [px + 0.1 * ts, py - 0.3 * ts]];
                         const run = Math.max(450, Math.min(1500, Math.max(...from.map((f, i) => Math.hypot(f[0] - at[i][0], f[1] - at[i][1]))) / ts / 11 * 1000));
-                        a.fIn = run; a.fBeat = run + 650; a.fMed = a.fBeat + F_LATE;
+                        a.fIn = run; a.fBeat = run + 975; a.fMed = a.fBeat + F_LATE;
                         a.cl = { team: foe, kit: CHEER.kitOf(foe), sq: CHEER.squad(CHEER.raceOf(foe)), from, at, run, end: a.fMed + run };
                         for (let i = 0; i < 6; i++) a.dust.push({ t: a.fBeat + F_LATE * 0.42 + r() * 80, x: px + (r() - 0.5) * 0.9 * ts, y: py + (r() - 0.3) * 0.5 * ts, s: 0.25 + r() * 0.3 });   // (the jump's thump)
                     } else {   // the fans: a few run out of the stands
