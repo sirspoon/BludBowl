@@ -454,6 +454,130 @@ FIG.norse = {
   sock: 'a', shoe: 'A',
 };
 
+// ---------- batch 4 ----------
+// Amazon: tanned, long dark hair under a gold headband with a white feather, red lipstick, sandals
+FIG.amazon = {
+  skin: ['p', 'P'], leg: ['p', 'P'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    '......w.......',
+    '.....cwcc.....',
+    '...cccccccC...',
+    '..cgggGgggGc..',
+    '..cppppppppc..',
+    '..cpeppppepcC.',
+    '..cpJppppJpcC.',
+    '..ccppRRppcC..',
+    '..ccc.pPp.ccC.',
+    '..ccc.....ccC.',
+    '...cc......c..'],
+  headAt: [9, 1],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..ppppppPP..',
+    '..pppppPPP..',
+    '..gggGgggG..',
+    '.kkkkkkkkkd.',
+    'kktkktkktkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 21], [18, 21]], foot: 30,
+  sock: 'p', shoe: 'b',
+};
+
+// Halfling: very small, curly brown hair, rosy cheeks, red lipstick and big hairy bare feet
+FIG.halfling = {
+  skin: ['s', 'S'], leg: ['s', 'S'], armW: 2, legW: 2, pomR: 2.9,
+  head: [
+    '...bbbbbbbb...',
+    '..bBbbBbbBbb..',
+    '.bbbBbbBbbBbb.',
+    '.bbsssssssbbb.',
+    '.bsseEssEessb.',
+    '..sjssssssjs..',
+    '...ssrRRrss...',
+    '....sssssS....',
+    '......sS......'],
+  headAt: [9, 7],
+  torso: [
+    '..kkkkkk..',
+    '.kKkktkkd.',
+    '..kkkkkd..',
+    '..ssssSS..',
+    '.kkkkkkkd.',
+    'kktkktkktd',
+    'ttttttttTT'],
+  torsoAt: [11, 16],
+  shoulder: [[12, 17], [19, 17]], hip: [[14, 23], [17, 23]], foot: 30, handY: 6,
+  sock: 's', shoe: 'b',
+};
+
+// Nurgle: grey-green rotting skin, one horn, yellow eyes, a boil, big lipstick with the tongue out, and a pot belly
+FIG.nurgle = {
+  skin: ['v', 'V'], leg: ['v', 'V'], armW: 3, legW: 3, pomR: 3.4,
+  head: [
+    '.......f........',
+    '......fF........',
+    '....vvfvvvvv....',
+    '...vvvvvvvvvV...',
+    '..vvvvvvvvvvvV..',
+    '..vYevvvvvvYeV..',
+    '..vvvvvvvvqvvV..',
+    '..vvvRRRRRRvvV..',
+    '...vvvvjjvvvV...',
+    '....vvvjjvvV....',
+    '.....vVVVVV.....'],
+  headAt: [8, 2],
+  torso: [
+    '.kkkkkkkkkkkk.',
+    'kKkkkttkkkkkkd',
+    'kkkkkttkkkkkkd',
+    '.vvvvvvvvvvvVV',
+    'vvvqvvvvvvvvVV',
+    'vvvvvvvvvqvvVV',
+    '.vvvvvvvvvvVV.',
+    '.ttttttttttttT',
+    'kkktkkktkkktkd',
+    'tttttttttttttT'],
+  torsoAt: [9, 13],
+  shoulder: [[10, 14], [21, 14]], hip: [[12, 23], [19, 23]], foot: 30,
+  sock: 'k', shoe: 'c',
+};
+
+// Vampire: deathly pale, slicked black hair with a widow's peak, red eyes, red lips over little fangs
+FIG.vampire = {
+  skin: ['W', 'M'], leg: ['W', 'M'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    '....eeeeee....',
+    '...eeeeeeeee..',
+    '..eeeeWWeeeee.',
+    '..eeWWWWWWeee.',
+    '..eWRWWWWRWee.',
+    '..eWWWWWWWWee.',
+    '..eeWWRRWWee..',
+    '..eeWwWWwWee..',
+    '..eee.WMW.eee.',
+    '..ee.......ee.'],
+  headAt: [9, 1],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..WWWWWWMM..',
+    '...WWWWMM...',
+    '..RRRrRRRr..',
+    '.kkkkkkkkkd.',
+    'kktkkkkkktkd',
+    'kkkkkkkkkkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 22], [18, 22]], foot: 30,
+  sock: 'e', shoe: 'e',
+};
+
 // ---------- poses ----------
 // hands: [left hand, right hand] (pompom centres, or 'hip'); legs: [left, right] as lists of points from the hip; dy for the upper body
 function poses(f) {

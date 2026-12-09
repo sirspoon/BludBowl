@@ -11,5 +11,6 @@ until every race is done, then added to `index.html` in one go.
 - `preview.html` is the review page (data inline), as shown to the owner.
 - Done and signed off: human, highelf, orc, ogre (Your Mum: grumpy brows, small lipstick pout, feeble kick).
 - Batch 2, signed off: dwarf (extra short and stocky, bearded, lipstick), woodelf, skaven (tail), lizardmen = Skink (tail). Tails: `tail` in FIG.
-- Batch 3, waiting for review: darkelf, goblin, undead (skeleton in a pink wig), norse.
-- preview.html: #batch-1, #batch-2, #batch-3 switch which batch it shows (default: the newest).
+- Batch 3, signed off: darkelf, goblin (small, blonde wig drawn as its own layer `wig`, big pigtails in front of the arms `wigFront`, `handY` raises the V pompoms), undead (skeleton in a pink wig), norse.
+- Batch 4, waiting for review: amazon, halfling (small), nurgle, vampire.
+- preview.html: #batch-N switches which batch it shows (default: the newest).
