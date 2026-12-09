@@ -171,7 +171,15 @@ const RACES = [
   { key: 'renegades', batch: 8, name: 'Renegades', note: 'A punk rebel: a spiky mohawk in the trim colour, shaved sides, a scowl, red lips, hoop earrings, a ripped top with a safety pin, a studded belt, dark tights and big boots.',
     kits: [['Black and pink', '#18181b', '#ec4899'], ['Red and black', '#b91c1c', '#18181b'], ['Tartan red and green', '#991b1b', '#22c55e']] },
 ];
-const ALL = RACES.splice(0), BATCH = +((location.hash.match(/^#batch-(\d)$/) || [])[1] || 8);
+let picked = null; try { picked = localStorage.getItem('bb-cheer-batch'); } catch (e) {}
+const ALL = RACES.splice(0), BATCH = +((location.hash.match(/^#batch-(\d)$/) || [])[1] || picked || 8);
+// the batch links: remember the choice and reload, so they work even where the page can't change its address
+document.querySelectorAll('.nav a[href^="#batch-"]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault(); const b = a.getAttribute('href').slice(7);
+  try { localStorage.setItem('bb-cheer-batch', b); } catch (er) {}
+  try { history.replaceState(null, '', '#batch-' + b); } catch (er) {}
+  location.reload();
+}));
 RACES.push(...ALL.filter(r => (r.batch || 1) === BATCH));
 addEventListener('hashchange', () => location.reload());
 document.getElementById('title').textContent = 'Cheerleaders, batch ' + BATCH;
