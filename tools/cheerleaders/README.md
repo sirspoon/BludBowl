@@ -10,5 +10,6 @@ until every race is done, then added to `index.html` in one go.
 - Pyramid layout (`PYR` in gen.js, w = shoulder gap): bases 2w apart, the top at x w, y shoulderY - 32.
 - `preview.html` is the review page (data inline), as shown to the owner.
 - Done and signed off: human, highelf, orc, ogre (Your Mum: grumpy brows, small lipstick pout, feeble kick).
-- Batch 2, waiting for review: dwarf (bearded), woodelf, skaven (tail), lizardmen = Skink (tail). Tails: `tail` in FIG.
-- preview.html: #batch-1 / #batch-2 switch which batch it shows.
+- Batch 2, signed off: dwarf (extra short and stocky, bearded, lipstick), woodelf, skaven (tail), lizardmen = Skink (tail). Tails: `tail` in FIG.
+- Batch 3, waiting for review: darkelf, goblin, undead (skeleton in a pink wig), norse.
+- preview.html: #batch-1, #batch-2, #batch-3 switch which batch it shows (default: the newest).

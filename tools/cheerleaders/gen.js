@@ -314,6 +314,138 @@ FIG.lizardmen = {
   tail: [[17, 21], [23, 27], [29, 28]], tailC: ['2', '3'], tailW: 2,
 };
 
+// ---------- batch 3 ----------
+// Dark Elf: pale blue-grey skin, long black hair with a purple sheen, a silver circlet, red eyes, purple lipstick, black boots
+FIG.darkelf = {
+  skin: ['W', 'M'], leg: ['W', 'M'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    '....eeeeee....',
+    '...eezeeeeee..',
+    '..eiiIiiiiIie.',
+    'W.eeWWWWWWeee.W',
+    'WW.eWRWWWRWeeWW',
+    '.WMeWWWWWWWeeM.',
+    '..eeWWWWWWee..',
+    '..eeeWzzzWeee.',
+    '..eee.WMW.eee.',
+    '..eee.....eee.',
+    '...ee......ee.'],
+  headAt: [8, 1],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..WWWWWWMM..',
+    '...WWWWMM...',
+    '..iiiIiiiI..',
+    '.kkkkkkkkkd.',
+    'kktkkkkkktkd',
+    'kkkkkkkkkkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 22], [18, 22]], foot: 30,
+  sock: 'e', shoe: 'e',
+};
+
+// Goblin: green, huge pointed ears, a black tuft of hair, red eyes, a long nose and red lipstick
+FIG.goblin = {
+  skin: ['u', 'U'], leg: ['u', 'U'], armW: 2, legW: 2, pomR: 3.2,
+  head: [
+    '.......cc.......',
+    '......cccc......',
+    'uu...uuuuuu...uu',
+    'uUu.uuuuuuuu.uUu',
+    '.uUuuReuueRuuUu.',
+    '..uuuuuuuuuuuU..',
+    '....uuuuQuuuU...',
+    '....uurrrruuU...',
+    '.....uuuuuuU....',
+    '.......uUU......'],
+  headAt: [8, 3],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..uuuuuuUU..',
+    '..uuuuuUUU..',
+    '..tttttttT..',
+    '.kkkkkkkkkd.',
+    'kktkktkktkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 13],
+  shoulder: [[11, 14], [20, 14]], hip: [[13, 22], [18, 22]], foot: 30,
+  sock: 'k', shoe: 'c',
+};
+
+// Undead: a skeleton in a pink wig with pigtails and a kit bow, wearing lipstick, ribs showing between top and skirt
+FIG.undead = {
+  skin: ['w', 'W'], leg: ['w', 'W'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    '..jj.kk.jj..',
+    '.jjjjkKjjjj.',
+    'jjwwwwwwwwjj',
+    'jwwwwwwwwwWj',
+    'jweewwwweeWj',
+    'jweewwwweeWj',
+    'jjwwwwewwWjj',
+    'jj.wrRrRrW.jj',
+    'jj.wwewewW.jj',
+    'j...wwwW...j',
+    '.....wW.....'],
+  headAt: [10, 1],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..wewWWewW..',
+    '...wewWew...',
+    '..tttttttT..',
+    '.kkkkkkkkkd.',
+    'kktkktkktkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 21], [18, 21]], foot: 30,
+  sock: 'k', shoe: 'c',
+};
+
+// Norse: blonde braids under a horned helmet, freckles and red lipstick, fur boots
+FIG.norse = {
+  skin: ['s', 'S'], leg: ['s', 'S'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    'F............F',
+    'fF..mmmmmm..Ff',
+    '.ffmmmmmmmmMf.',
+    '..mmmmmmmmmmM.',
+    '.hMMMMMMMMMMMh',
+    '.hssssssssssh',
+    '.hsseEssEessh',
+    '.hsjssssssjsh',
+    '.hhsssrRrsshh',
+    '.hh.sssssss.hh',
+    '.hh...sSs...hh',
+    '.gg.........gg',
+    '.hh.........hh',
+    '..h.........h.'],
+  headAt: [9, 0],
+  torso: [
+    '..kkkkkkkkkk..',
+    '.kKkkkttkkkkd.',
+    '.kkkkkttkkkkd.',
+    '..kkkkkkkkkd..',
+    '..ssssssssSS..',
+    '..sssssssSSS..',
+    '..ttttttttttT.',
+    '.kkkkkkkkkkkd.',
+    'kktkktkktkktkd',
+    'ttttttttttttTT'],
+  torsoAt: [9, 13],
+  shoulder: [[10, 14], [21, 14]], hip: [[13, 22], [18, 22]], foot: 30,
+  sock: 'a', shoe: 'A',
+};
+
 // ---------- poses ----------
 // hands: [left hand, right hand] (pompom centres, or 'hip'); legs: [left, right] as lists of points from the hip; dy for the upper body
 function poses(f) {
