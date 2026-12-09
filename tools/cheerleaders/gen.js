@@ -165,9 +165,9 @@ FIG.ogre = {
   skin: ['L', 'C'], leg: ['L', 'C'], armW: 3, legW: 4, pomR: 3.6, big: true,
   head: [
     '.....bbbbbb.....',
-    '...bbBbWbbBbkk..',
-    '..bWbbBbbWbkKkd.',
-    '.bbBbWbbBbbBkkB.',
+    '...bbBbWbbBbbb..',
+    '..bWbbBbbWbbBbb.',
+    '.bbBbWbbBbbBbbB.',
     '.bbBBLLLLLLBBbB.',
     'LbLLBBLLLLBBLCbC',
     'LLLLeELCCLEeLLCC',
@@ -178,6 +178,17 @@ FIG.ogre = {
     '...LLLrrrrLCC...',
     '.....LLLCCC.....'],
   headAt: [8, 0],
+  // curly pigtails either side, tied with bands in the kit colour
+  wig: [
+    '...kKk..........kKk...',
+    '..bbbBb........bBbbb..',
+    '.bbWbBb........bBbWbb.',
+    '.bBbbb..........bbbBb.',
+    'bbbBb............bBbbb',
+    'bWbb..............bbWb',
+    'bbB................Bbb',
+    '.b..................b.'],
+  wigAt: [5, 2], wigFront: true,
   torso: [
     '...kkkkkkkkkkkk...',
     '.kKkkkkkttkkkkkkd.',
@@ -1107,3 +1118,4 @@ for (const r of Object.keys(FIG)) OUT[r] = build(r);
 if (typeof module !== 'undefined') module.exports = OUT;
 module.exports.PYR = Object.fromEntries(Object.entries(FIG).map(([k, f]) => [k, { w: f.shoulder[1][0] - f.shoulder[0][0], sy: f.shoulder[0][1], foot: f.foot }]));
 if (require.main === module) require('fs').writeFileSync(__dirname + '/cheer.json', JSON.stringify(Object.assign({}, OUT)));
+module.exports.FIG = FIG;

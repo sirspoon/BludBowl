@@ -2,6 +2,18 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.31 (9 Dec 2026)
+- **The half-time show reworked** (the owner, reviewed in a demo page shot by shot). The pitch goes dark and each squad marches on in step, a
+  spotlight on each cheerleader; a fade to black, then quick cuts with a white flash between, in front of the pitch's scenery (the replay
+  close-ups' backdrop, darkened, with camera flashes in the crowd): all three side by side, a close-up of the middle one, a pan along the
+  line, the top half of one, all three again, a tilt from one's feet up to her face, and the pyramid - the bases step in, the top one jumps
+  up on to their shoulders and the camera slowly closes in. Every part is two bars of the pitch's own music, which plays sped up for the
+  show (`MUSIC.show`, its sections fitted to the parts) with the crowd roaring over it, louder as it goes, and big cheers for the pyramid
+  and the finish (about 25 seconds; still a tap, Skip or Esc to end it, and Settings > Half-time show to switch it off). On a phone held
+  upright the two squads are one above the other.
+- Your Mum, the Ogres' cheerleader, has curly pigtails tied with bands in the kit colour.
+- `tools/cheerleaders/halftime-demo.html` plays the show outside the game (pick the teams, colours and scenery), built from index.html.
+
 ## v6.30 (9 Dec 2026)
 - **Cheerleaders and a half-time show** (the owner's plan: cheerleaders first, then the half-time show, end-of-match celebrations and a
   trophy ceremony). Every team has its own cheerleaders, drawn like the players' sprites with the kit, skirt and pompoms in the team's

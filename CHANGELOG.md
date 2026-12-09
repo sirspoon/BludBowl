@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.31 (9 Dec 2026)
+- The half-time show reworked: the cheerleaders march on in spotlights, then quick camera cuts in front of the pitch's scenery with camera
+  flashes in the crowd, set to the pitch's music sped up and a roaring crowd, ending in a pyramid. Your Mum has pigtails.
+
 ## v6.30 (9 Dec 2026)
 - Half-time show: both teams' cheerleaders walk on, dance and finish with a pyramid, in their team's colours. Every team has its own
   cheerleaders. Tap to skip; switch it off in Settings.

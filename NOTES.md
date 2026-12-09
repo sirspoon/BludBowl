@@ -410,6 +410,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.31 (9 Dec): half-time show reworked (spotlit walk-on, camera cuts in front of the clashBackdrop scenery, timed to the pitch music via
+  `MUSIC.show(parts)`/`showEnd`, which also stops ducking; shots in `SHOTS`, two bars each; `FACE_AT` per race). Demo page:
+  tools/cheerleaders/halftime-demo.html (rebuilt from index.html's SFX/MUSIC/clashBackdrop/CHEER code). Ogre pigtails.
 - v6.30 (9 Dec): cheerleaders + half-time show (`CHEER`, `CHEER_SPR`, `CHEER_PYR` next to paintSprite; hooked into the HALF TIME announce;
   setting `bb-cheer-show`). Sprites come from `tools/cheerleaders/gen.js` (`node gen.js` -> cheer.json; re-pack into CHEER_SPR with
   `tools/cheerleaders/pack.js`). Owner's next stages: end-of-match celebrations, then a trophy ceremony (referees hand over the trophy,
