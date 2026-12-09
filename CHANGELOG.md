@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.36 (9 Dec 2026)
+- The half-time show's sped-up music goes easier on phones, so it shouldn't break up halfway through.
+
 ## v6.35 (9 Dec 2026)
 - Cheerleaders at the match: each team's squad dances beside its dugout all game, jumps for joy when their team scores, rushes over to lay into
   a crowd-surfed opponent (instead of the fans), and bounces above the TOUCHDOWN! notice. In the half-time show they stand on the pitch, and the

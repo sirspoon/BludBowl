@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.36 (9 Dec 2026)
+- **Half-time show music** (the owner: still breaking up halfway, as if trying to do too much): the tempo stays, but the music is made
+  lighter to play. Each distortion curve is now made once and reused, instead of a new one for every distorted note (the same kind of fix
+  as Brimstone's guitars earlier). During the show, distorted notes skip oversampling, and the jungle's horn stabs, which start halfway
+  through, use 2 voices instead of 4.
+
 ## v6.35 (9 Dec 2026)
 - **Cheerleaders beside the pitch** (the owner; Stadium & dugouts): each team's three cheerleaders stand on the grass strip beside their
   dugout (the home side to the left of theirs, the away side to the right) and go through a routine all match (V, kicks, jumps, marching on
