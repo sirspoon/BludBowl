@@ -24,7 +24,7 @@ function limb(g, pts, w, ch, sh) {
     const [x0, y0] = pts[k], [x1, y1] = pts[k + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2 + 1;
     for (let i = 0; i <= n; i++) {
       const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
-      for (let a = 0; a < w; a++) for (let b = 0; b < w; b++) set(g, x - (w - 1) / 2 + a, y - (w - 1) / 2 + b, (sh && a === w - 1) ? sh : ch);
+      for (let a = 0; a < w; a++) for (let b = 0; b < w; b++) set(g, x - (w - 1) / 2 + a, y - (w - 1) / 2 + b, (sh && w > 1 && a === w - 1) ? sh : ch);
     }
   }
 }
@@ -812,37 +812,37 @@ FIG.gnome = {
   sock: 'k', shoe: 'b',
 };
 
-// Necromantic: a ghoul, gaunt grey-green skin, lank black hair, pointed ears, sunken red eyes, red lipstick over a mouthful of sharp teeth, ribs showing
+// Necromantic: a ghoul, emaciated and pale, a few straggly strands of hair on a bald head, pointed ears, sunken red eyes and
+// hollow cheeks, red lipstick over a mouthful of sharp teeth, ribs and skinny limbs
 FIG.necromantic = {
-  skin: ['v', 'V'], leg: ['v', 'V'], armW: 2, legW: 2, pomR: 3.3,
+  skin: ['W', 'v'], leg: ['W', 'v'], armW: 1, legW: 1, pomR: 3.2,
   head: [
-    '...cccccccc...',
-    '..cccvvvvccc..',
-    '.ccvvvvvvvvcc.',
-    'v.cvvvvvvvvc.v',
-    'vVcxRvvvvRxcVv',
-    '.vcvvvvvvvvcv.',
-    '..cvvvVVvvvc..',
-    '..cvRRRRRRvc..',
-    '..cvwewewewc..',
-    '..c.vRRRRV.c..',
-    '..c..vvvV..c..',
-    '.....vVV......'],
+    '....WWWWWW....',
+    '...WWWWWWWW...',
+    '..WcWWWWcWWc..',
+    'W.cWWWWWWcWcVW',
+    'WvcvRWWWWRvcvW',
+    '.Wc.vWWWWv.cW.',
+    '..cWvWvvWvWc..',
+    '..c.WRRRRW.c..',
+    '...cWwewewWc..',
+    '...c.vRRv..c..',
+    '.....WvvW.....'],
   headAt: [9, 1],
   torso: [
-    '..kkkkkkkk..',
-    '.kKkktkkkkd.',
-    '.kkkkttkkkd.',
+    '...kkkkkk...',
+    '..kKkktkkd..',
     '..kkkkkkkd..',
-    '..vxvxvxVV..',
-    '...vxvxVV...',
-    '..tttttttT..',
-    '.kkkkkkkkkd.',
-    'kktkktkktkkd',
-    'tttttttttttT'],
+    '...WvWvWv...',
+    '...vWvWvW...',
+    '...WWWWvv...',
+    '..ttttttT...',
+    '.kkkkkkkkd..',
+    'kktkktkktkd.',
+    'tttttttttTT.'],
   torsoAt: [10, 12],
-  shoulder: [[11, 13], [20, 13]], hip: [[13, 21], [18, 21]], foot: 30,
-  sock: 'v', shoe: 'V',
+  shoulder: [[12, 13], [19, 13]], hip: [[14, 21], [17, 21]], foot: 30,
+  sock: 'W', shoe: 'v',
 };
 
 // ---------- poses ----------
