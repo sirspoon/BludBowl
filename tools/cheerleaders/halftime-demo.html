@@ -18,6 +18,7 @@ button.go{font:700 17px system-ui,sans-serif;padding:12px 26px;border-radius:999
 <div class="row">
  <label>Away team<select id="t1"><option value="amazon">Amazons</option><option value="blackorc">Black Orcs</option><option value="bretonnian">Bretonnians</option><option value="chaoschosen">Chaos Chosen (Beastwoman)</option><option value="chaosdwarf">Chaos Dwarfs</option><option value="darkelf">Dark Elves</option><option value="dwarf">Dwarfs</option><option value="elvenunion">Elven Union</option><option value="gnome">Gnomes</option><option value="goblin">Goblins</option><option value="halfling">Halflings</option><option value="highelf">High Elves</option><option value="human">Humans</option><option value="imperial">Imperial Nobility</option><option value="khorne">Khorne</option><option value="lizardmen">Lizardmen (Skink)</option><option value="necromantic">Necromantic (Ghoul)</option><option value="nightgoblin">Night Goblins</option><option value="norse">Norse</option><option value="nurgle">Nurgle</option><option value="ogre">Ogre (Your Mum)</option><option value="oldworld">Old World Alliance</option><option value="orc">Orcs</option><option value="renegades">Renegades</option><option value="skaven">Skaven</option><option value="snotling">Snotlings</option><option value="tombkings">Tomb Kings</option><option value="undead">Undead (Skeleton)</option><option value="underworld">Underworld Denizens</option><option value="vampire">Vampires</option><option value="woodelf">Wood Elves</option></select></label><input type="color" id="k1" aria-label="Away kit"><input type="color" id="r1" aria-label="Away trim">
 </div>
+<div class="row"><label>Scenery (as in the replays)<select id="bg"><option value="altdorf">Altdorf (Humans)</option><option value="blackark">Black Ark (Dark Elves)</option><option value="blades">Grass</option><option value="bretonnia">Bretonnia</option><option value="brimstone">Brimstone (Khorne)</option><option value="chaos">Chaos</option><option value="dwarfhold">Dwarf hold</option><option value="elven">Elven</option><option value="fjord">Frozen fjord (Norse)</option><option value="flagstone">Flagstone (Goblins)</option><option value="graveyard">Graveyard</option><option value="jungle">Jungle</option><option value="khemri">Khemri (Tomb Kings)</option><option value="moot">The Moot (Halflings)</option><option value="plague">Plague (Nurgle)</option><option value="shanty">Shanty town (Orcs)</option><option value="warpstone">Warpstone (Skaven)</option><option value="wastes">Wastes (Ogres)</option><option value="woodland">Woodland</option><option value="worn">Worn grass</option><option value="ziggurat">Ziggurat (Chaos Dwarfs)</option></select></label></div>
 <button class="go" id="go" type="button">▶ Play the half-time show</button>
 <script>
 const KITS = {"human": ["#2563eb", "#ffffff"], "highelf": ["#1e3a8a", "#ffffff"], "orc": ["#059669", "#ffffff"], "ogre": ["#e8c872", "#7a2318"], "dwarf": ["#2563eb", "#ffffff"], "woodelf": ["#166534", "#facc15"], "skaven": ["#9bd23a", "#2b1d14"], "lizardmen": ["#f08a2c", "#0b4f49"], "darkelf": ["#2e1065", "#c084fc"], "goblin": ["#4b1d6b", "#b6f04a"], "undead": ["#27272a", "#e5e7eb"], "norse": ["#b91c1c", "#ffffff"], "amazon": ["#0f766e", "#facc15"], "halfling": ["#15803d", "#fde68a"], "nurgle": ["#65a30d", "#713f12"], "vampire": ["#7f1d1d", "#111827"], "blackorc": ["#d97706", "#111827"], "bretonnian": ["#1d4ed8", "#facc15"], "khorne": ["#18181b", "#ca8a04"], "snotling": ["#7c3aed", "#facc15"], "chaosdwarf": ["#7f1d1d", "#d4a017"], "tombkings": ["#1e3a8a", "#facc15"], "gnome": ["#b91c1c", "#ffffff"], "necromantic": ["#4c1d95", "#a3e635"], "imperial": ["#7c1d3a", "#facc15"], "elvenunion": ["#0e7490", "#f8fafc"], "nightgoblin": ["#4c1d95", "#facc15"], "chaoschosen": ["#18181b", "#dc2626"], "oldworld": ["#1d4ed8", "#dc2626"], "underworld": ["#4d7c0f", "#7c3aed"], "renegades": ["#18181b", "#ec4899"]};
@@ -44,6 +45,1006 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
             }));
             return cv;
         }
+/*BD*/
+        let clashBg = { key: '', cv: null };
+        const PITCH = { style: 'altdorf', tex: null, seed: 1 };
+        function clashBackdrop(W, H, ground, layered = false) {
+            const home = (ROSTERS[0] && (ROSTERS[0].race || ROSTERS[0].key)) || '';
+            const tex = PITCH.tex, style = PITCH.style || 'blades', key = [style, PITCH.seed, W, H, !!tex, home, layered].join('|'), liveSky = layered && style === 'fjord';   // (liveSky: the sky is left clear, to be drawn live behind it)
+            const cache = layered ? (clashBg.live = clashBg.live || {}) : clashBg; if (cache.key === key && cache.cv) return cache.cv;
+            const cv = document.createElement('canvas'), dpr = window.devicePixelRatio || 1;
+            cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+            const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+            // the pitch's average colour
+            let base = [47, 107, 42];
+            if (tex) { try { const s1 = document.createElement('canvas'); s1.width = s1.height = 8; const sc = s1.getContext('2d'); sc.drawImage(tex, 0, 0, 8, 8); const d = sc.getImageData(0, 0, 8, 8).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; base = [r / n, gg / n, b / n].map(Math.round); } catch (e) {} }
+            const mix = (a, k) => `rgb(${Math.round(a[0] * k + 11 * (1 - k))},${Math.round(a[1] * k + 15 * (1 - k))},${Math.round(a[2] * k + 25 * (1 - k))})`;   // towards the night sky
+            const sky = g.createLinearGradient(0, 0, 0, ground), grassy = style === 'blades' || style === 'worn' || style === 'altdorf' || style === 'moot', elven = style === 'elven';
+            if (style === 'jungle') { sky.addColorStop(0, 'rgb(40,74,58)'); sky.addColorStop(0.7, 'rgb(104,140,98)'); sky.addColorStop(1, 'rgb(150,172,120)'); }   // misty jungle air
+            else if (elven) { sky.addColorStop(0, 'rgb(150,186,222)'); sky.addColorStop(0.65, 'rgb(214,226,236)'); sky.addColorStop(1, 'rgb(246,236,210)'); }   // a soft, luminous elven sky
+            else if (style === 'warpstone') { sky.addColorStop(0, 'rgb(8,14,10)'); sky.addColorStop(0.6, 'rgb(22,40,24)'); sky.addColorStop(1, 'rgb(60,96,48)'); }   // a dark night, lit green from below
+            else if (style === 'woodland') { sky.addColorStop(0, 'rgb(30,60,34)'); sky.addColorStop(0.5, 'rgb(96,140,80)'); sky.addColorStop(1, 'rgb(196,214,150)'); }   // green light under the canopy
+            else if (style === 'dwarfhold') { sky.addColorStop(0, 'rgb(14,12,12)'); sky.addColorStop(0.55, 'rgb(46,36,28)'); sky.addColorStop(1, 'rgb(118,82,44)'); }   // the hall's vault, lit by firelight from below
+            else if (style === 'wastes') { sky.addColorStop(0, 'rgb(112,146,178)'); sky.addColorStop(0.55, 'rgb(196,184,160)'); sky.addColorStop(1, 'rgb(234,196,146)'); }   // a hot, dusty sky, hazy at the horizon
+            else if (style === 'plague') { sky.addColorStop(0, 'rgb(30,36,24)'); sky.addColorStop(0.55, 'rgb(82,94,50)'); sky.addColorStop(1, 'rgb(150,158,86)'); }   // a sickly, fog-yellowed gloom
+            else if (style === 'bretonnia') { sky.addColorStop(0, 'rgb(70,128,200)'); sky.addColorStop(0.7, 'rgb(150,196,234)'); sky.addColorStop(1, 'rgb(206,226,240)'); }   // a bright summer's day for the tourney
+            else if (style === 'ziggurat') { sky.addColorStop(0, 'rgb(24,10,8)'); sky.addColorStop(0.55, 'rgb(86,30,16)'); sky.addColorStop(1, 'rgb(176,74,30)'); }   // a smoke-choked sky, lit red by the furnaces
+            else if (style === 'fjord') { sky.addColorStop(0, 'rgb(22,30,52)'); sky.addColorStop(0.6, 'rgb(84,104,132)'); sky.addColorStop(1, 'rgb(176,190,206)'); }   // a cold northern dusk
+            else if (style === 'khemri') { sky.addColorStop(0, 'rgb(96,150,200)'); sky.addColorStop(0.6, 'rgb(200,200,180)'); sky.addColorStop(1, 'rgb(240,206,140)'); }   // a blazing desert sky, hazy gold at the horizon
+            else if (style === 'shanty') { sky.addColorStop(0, 'rgb(38,30,28)'); sky.addColorStop(0.6, 'rgb(112,74,46)'); sky.addColorStop(1, 'rgb(176,118,64)'); }   // a smoky, rust-coloured dusk
+            else if (style === 'blackark') { sky.addColorStop(0, 'rgb(5,5,12)'); sky.addColorStop(0.6, 'rgb(22,18,40)'); sky.addColorStop(1, 'rgb(52,40,72)'); }   // a moonlit night at sea
+            else if (style === 'chaos') { sky.addColorStop(0, 'rgb(14,6,22)'); sky.addColorStop(0.55, 'rgb(58,22,74)'); sky.addColorStop(1, 'rgb(110,60,90)'); }   // a churning violet sky, sickly at the horizon
+            else if (style === 'brimstone') { sky.addColorStop(0, 'rgb(22,8,10)'); sky.addColorStop(0.55, 'rgb(88,20,14)'); sky.addColorStop(1, 'rgb(196,70,24)'); }   // a red-black sky, lit from below by the lava
+            else if (grassy) { sky.addColorStop(0, 'rgb(74,138,206)'); sky.addColorStop(0.75, 'rgb(140,190,232)'); sky.addColorStop(1, 'rgb(176,210,236)'); }   // a daytime-blue sky over the grass
+            else { sky.addColorStop(0, mix(base, 0.18)); sky.addColorStop(1, mix(base, 0.5)); }
+            if (!liveSky) { g.fillStyle = sky; g.fillRect(0, 0, W, H); }
+            // scenery, as a dark silhouette in the pitch's colour
+            const blue = [30, 52, 86], tint = (a, b, k) => [0, 1, 2].map(i => a[i] * k + b[i] * (1 - k));   // grass pitches: the stands go blue-grey to sit in the blue sky
+            const sil = grassy ? 'rgb(64,82,104)' : mix(base, style === 'graveyard' ? 0.06 : 0.3), sil2 = grassy ? 'rgb(96,116,140)' : mix(base, 0.42), hz = ground - 22;   // hz: where the floor starts
+            g.fillStyle = sil;
+            if (style === 'graveyard') {
+                for (let i = 0; i < 9; i++) {   // headstones and crosses
+                    const x = 12 + i * (W - 24) / 8 + ((i * 37) % 11) - 5, w = 9 + (i % 3) * 3, h = 14 + (i * 13) % 12;
+                    if (i % 3 === 1) { g.fillRect(x - 1.5, hz - h - 6, 3, h + 6); g.fillRect(x - 6, hz - h, 12, 3); }
+                    else { g.beginPath(); g.moveTo(x - w / 2, hz); g.lineTo(x - w / 2, hz - h + w / 2); g.arc(x, hz - h + w / 2, w / 2, Math.PI, 0); g.lineTo(x + w / 2, hz); g.fill(); }
+                }
+                g.strokeStyle = sil; g.lineWidth = 3;   // a bare tree
+                const tx = W * 0.86; g.beginPath(); g.moveTo(tx, hz); g.lineTo(tx, hz - 52); g.moveTo(tx, hz - 32); g.lineTo(tx - 18, hz - 50); g.moveTo(tx, hz - 42); g.lineTo(tx + 16, hz - 58); g.moveTo(tx - 9, hz - 41); g.lineTo(tx - 16, hz - 62); g.stroke();
+                g.fillStyle = 'rgba(226,232,240,0.55)'; g.beginPath(); g.arc(W * 0.12, 18, 9, 0, 7); g.fill();   // the moon
+            } else if (style === 'jungle') {
+                const R = k => { let x = Math.sin(k * 12.9898) * 43758.5453; return x - Math.floor(x); };
+                const canopy = (y, r, col, n, seed) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, hz); for (let i = 0; i <= n; i++) { const x = i * W / n, rr = r * (0.7 + 0.6 * R(seed + i)); g.arc(x, y - rr * 0.3, rr, Math.PI, 0); } g.lineTo(W, hz); g.closePath(); g.fill(); };
+                canopy(hz - 44, 16, 'rgba(70,104,72,0.85)', 12, 1);   // far trees, pale in the mist
+                const palm = (x, h, col) => {   // a tall palm: trunk and a crown of fronds
+                    g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.moveTo(x, hz); g.quadraticCurveTo(x + 6, hz - h / 2, x + 2, hz - h); g.stroke();
+                    g.fillStyle = col; for (let a = -2.6; a <= -0.5; a += 0.42) { g.beginPath(); g.ellipse(x + 2 + Math.cos(a) * 11, hz - h + Math.sin(a) * 6 + 4, 13, 3.2, a + (a < -1.57 ? 0.5 : -0.5), 0, 7); g.fill(); }
+                };
+                palm(W * 0.2, 70, 'rgb(46,72,48)'); palm(W * 0.83, 78, 'rgb(46,72,48)');
+                g.fillStyle = 'rgb(88,96,80)';   // the stepped temple, stone softened by the haze
+                for (let k = 0; k < 5; k++) { const w = 110 - k * 18; g.fillRect(W * 0.5 - w / 2, hz - 12 - k * 10, w, 11); }
+                g.fillStyle = 'rgb(70,78,64)'; g.fillRect(W * 0.5 - 7, hz - 62, 14, 12);   // its shrine at the top
+                g.strokeStyle = 'rgba(40,82,44,0.9)'; g.lineWidth = 1.6;   // vines creeping over it
+                [[-40, 0], [-12, 1], [22, 2], [44, 3]].forEach(([dx, k]) => { g.beginPath(); g.moveTo(W * 0.5 + dx, hz - 12 - (4 - k % 4) * 10); g.quadraticCurveTo(W * 0.5 + dx + 6, hz - 10, W * 0.5 + dx - 3, hz - 2); g.stroke(); });
+                canopy(hz + 2, 13, 'rgb(36,62,38)', 10, 7);   // near bushes along the edge of the pitch
+                g.strokeStyle = 'rgb(30,52,32)'; g.fillStyle = 'rgb(34,60,36)';
+                for (let i = 0; i < 11; i++) {   // hanging vines with leaves
+                    const x = (i + 0.3 + R(i + 20) * 0.5) * W / 11, len = 14 + R(i + 40) * 40;
+                    g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + 4, len / 2, x, len); g.stroke();
+                    for (let l = 8; l < len; l += 9) { g.beginPath(); g.ellipse(x + (l % 18 ? 4 : -4), l, 4.5, 2.2, l % 18 ? 0.6 : -0.6, 0, 7); g.fill(); }
+                }
+                const frond = (x, y, dir, len) => {   // big leaves curling in from the corners
+                    g.fillStyle = 'rgb(26,50,30)';
+                    for (let k = 0; k < 4; k++) { const a = dir > 0 ? -0.2 - k * 0.35 : Math.PI + 0.2 + k * 0.35; g.beginPath(); g.ellipse(x + Math.cos(a) * len * 0.5, y + Math.sin(a) * len * 0.5, len * 0.55, len * 0.14, a, 0, 7); g.fill(); }
+                };
+                frond(-4, hz + 4, 1, 46); frond(W + 4, hz + 4, -1, 46);
+            } else if (style === 'dwarfhold') {   // a great hall: carved pillars and arches, red banners with gold hammers, braziers, and two dwarf kings carved in stone either side of the hold's great rune gate
+                const K = Math.min(1, (hz - 12) / 190), V = v => v * K, top = 0;
+                const st = 'rgb(84,74,64)', stDk = 'rgb(56,48,42)', stLt = 'rgb(122,108,92)', gold = 'rgb(214,170,70)';
+                // the back wall: great blocks of stone
+                g.fillStyle = stDk; g.fillRect(0, hz - V(150), W, V(150));
+                g.strokeStyle = 'rgba(20,16,12,0.5)'; g.lineWidth = 1;
+                for (let row = 0, y = hz; y > hz - V(150); y -= V(16), row++) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); for (let x0 = (row % 2) * 18; x0 < W; x0 += 36) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x0, y - V(16)); g.stroke(); } }
+                // the great gate: a round-topped door ringed with glowing runes
+                const gx = W * 0.5, gw = V(46), gh = V(104);
+                g.fillStyle = 'rgb(40,32,26)'; g.beginPath(); g.moveTo(gx - gw, hz); g.lineTo(gx - gw, hz - gh + gw); g.arc(gx, hz - gh + gw, gw, Math.PI, 0); g.lineTo(gx + gw, hz); g.fill();
+                g.strokeStyle = gold; g.lineWidth = 2; g.beginPath(); g.arc(gx, hz - gh + gw, gw - 4, Math.PI, 0); g.stroke(); g.beginPath(); g.moveTo(gx, hz); g.lineTo(gx, hz - gh + 4); g.stroke();
+                g.fillStyle = 'rgba(255,200,90,0.85)'; for (let k = 0; k < 9; k++) { const a = Math.PI + k * Math.PI / 8; g.fillRect(gx + Math.cos(a) * (gw - 9) - 1.5, hz - gh + gw + Math.sin(a) * (gw - 9) - 1.5, 3, 3); }
+                const rg = g.createRadialGradient(gx, hz - gh * 0.6, 4, gx, hz - gh * 0.6, gw * 1.6); rg.addColorStop(0, 'rgba(255,190,90,0.18)'); rg.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = rg; g.fillRect(gx - gw * 1.6, hz - gh * 1.4, gw * 3.2, gh * 1.4);
+                // the stands: stone terraces either side of the gate, packed with dwarfs in helmets, beards of every colour, some raising tankards
+                const hsh = n => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v); };
+                const stand = (x0, x1, seed) => {
+                    const th = V(17), tiers = 3;
+                    for (let k = tiers - 1; k >= 0; k--) {   // back tier first, each a step lower and nearer
+                        const ty = hz - k * th, inset = k * V(5);
+                        g.fillStyle = k % 2 ? 'rgb(70,61,53)' : 'rgb(78,68,58)'; g.fillRect(x0 + inset, ty - th, x1 - x0 - inset * 2, th);
+                        // the dwarfs sitting on this tier
+                        const step = V(12);
+                        for (let dx = x0 + inset + step * 0.6, n = 0; dx < x1 - inset - step * 0.4; dx += step, n++) {
+                            const q = hsh(seed + k * 97 + n * 7.3), u = V(1), by = ty - th + V(3) + (q > 0.8 ? -V(2) : 0);
+                            const cloak = ['rgb(40,62,120)', 'rgb(120,34,30)', 'rgb(52,84,52)', 'rgb(96,70,40)', 'rgb(70,70,78)'][Math.floor(q * 5)];
+                            const beard = ['rgb(176,84,36)', 'rgb(92,58,34)', 'rgb(214,210,200)', 'rgb(34,28,24)', 'rgb(196,150,70)'][Math.floor(hsh(seed + n * 3.1 + k) * 5)];
+                            const helm = hsh(seed + n * 5.7 + k * 2) < 0.3 ? gold : 'rgb(150,150,156)';
+                            g.fillStyle = cloak; g.fillRect(dx - 5 * u, by - 6 * u, 10 * u, 9 * u);   // broad shoulders
+                            g.fillStyle = 'rgb(214,164,128)'; g.fillRect(dx - 3 * u, by - 12 * u, 6 * u, 5 * u);   // the face
+                            g.fillStyle = beard; g.beginPath(); g.moveTo(dx - 4 * u, by - 9 * u); g.lineTo(dx + 4 * u, by - 9 * u); g.lineTo(dx + 2 * u, by + 1 * u); g.lineTo(dx, by + 3 * u); g.lineTo(dx - 2 * u, by + 1 * u); g.fill();   // the beard
+                            g.fillStyle = helm; g.beginPath(); g.arc(dx, by - 12 * u, 4 * u, Math.PI, 0); g.fill(); g.fillRect(dx - 4.5 * u, by - 12.5 * u, 9 * u, 1.5 * u);   // the helmet
+                            if (hsh(seed + n * 9.1 + k * 4) < 0.25) { g.fillStyle = 'rgb(230,226,214)'; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(dx + sd * 3 * u, by - 14 * u); g.lineTo(dx + sd * 6 * u, by - 19 * u); g.lineTo(dx + sd * 4.5 * u, by - 13 * u); g.fill(); }); }   // horns
+                            if (q > 0.72) { const sd = q > 0.86 ? 1 : -1; g.fillStyle = cloak; g.fillRect(dx + sd * 5 * u - 1.5 * u, by - 14 * u, 3 * u, 9 * u); g.fillStyle = 'rgb(200,140,50)'; g.fillRect(dx + sd * 5 * u - 2.5 * u, by - 20 * u, 5 * u, 6 * u); g.fillStyle = 'rgb(246,240,226)'; g.fillRect(dx + sd * 5 * u - 3 * u, by - 21.5 * u, 6 * u, 2 * u); }   // an arm up with a foaming tankard
+                        }
+                        g.fillStyle = 'rgb(96,84,72)'; g.fillRect(x0 + inset, ty - V(6), x1 - x0 - inset * 2, V(6)); g.fillStyle = gold; g.fillRect(x0 + inset, ty - V(6), x1 - x0 - inset * 2, 1.5);   // the stone front of the tier, gold-trimmed
+                    }
+                };
+                stand(W * 0.205, W * 0.37, 3); stand(W * 0.63, W * 0.745, 11);
+                // the ale stall at the end of the right stand: a counter, kegs, a barkeep, a striped awning and a sign with a great foaming tankard
+                const sx = W * 0.775, sw2 = Math.min(W * 0.06, V(64)) / 2, u = V(1);
+                g.fillStyle = 'rgb(84,54,30)'; g.fillRect(sx - sw2 - 2 * u, hz - 52 * u, 3 * u, 52 * u); g.fillRect(sx + sw2 - 1 * u, hz - 52 * u, 3 * u, 52 * u);   // the posts
+                [-0.55, 0.55].forEach(f => { const kx = sx + f * sw2; g.fillStyle = 'rgb(120,78,40)'; g.beginPath(); g.ellipse(kx, hz - 34 * u, 8 * u, 7 * u, 0, 0, 7); g.fill(); g.fillStyle = 'rgb(60,56,52)'; g.fillRect(kx - 8 * u, hz - 37 * u, 16 * u, 1.5 * u); g.fillRect(kx - 8 * u, hz - 32 * u, 16 * u, 1.5 * u); g.fillStyle = 'rgb(180,170,150)'; g.fillRect(kx - 1 * u, hz - 34 * u, 2 * u, 3 * u); });   // kegs on the back shelf
+                g.fillStyle = 'rgb(214,164,128)'; g.fillRect(sx - 3 * u, hz - 36 * u, 6 * u, 6 * u); g.fillStyle = 'rgb(176,84,36)'; g.beginPath(); g.moveTo(sx - 5 * u, hz - 32 * u); g.lineTo(sx + 5 * u, hz - 32 * u); g.lineTo(sx, hz - 18 * u); g.fill(); g.fillStyle = 'rgb(60,40,24)'; g.beginPath(); g.arc(sx, hz - 36 * u, 4 * u, Math.PI, 0); g.fill();   // the barkeep, ginger-bearded and bald-capped
+                g.fillStyle = 'rgb(110,72,38)'; g.fillRect(sx - sw2 - 4 * u, hz - 20 * u, sw2 * 2 + 8 * u, 20 * u); g.fillStyle = 'rgb(140,96,52)'; g.fillRect(sx - sw2 - 4 * u, hz - 22 * u, sw2 * 2 + 8 * u, 3 * u);   // the counter
+                g.strokeStyle = 'rgba(40,24,12,0.6)'; g.lineWidth = 1; for (let y = hz - 14 * u; y < hz; y += 6 * u) { g.beginPath(); g.moveTo(sx - sw2 - 4 * u, y); g.lineTo(sx + sw2 + 4 * u, y); g.stroke(); }
+                [-0.6, 0.15].forEach(f => { const mx = sx + f * sw2; g.fillStyle = 'rgb(200,140,50)'; g.fillRect(mx, hz - 28 * u, 4 * u, 6 * u); g.fillStyle = 'rgb(246,240,226)'; g.fillRect(mx - 0.5 * u, hz - 29.5 * u, 5 * u, 2 * u); });   // tankards on the counter
+                for (let k = 0, n = 6, aw = (sw2 * 2 + 10 * u) / n; k < n; k++) { g.fillStyle = k % 2 ? 'rgb(230,214,170)' : 'rgb(140,30,26)'; g.beginPath(); g.moveTo(sx - sw2 - 5 * u + k * aw, hz - 54 * u); g.lineTo(sx - sw2 - 5 * u + (k + 1) * aw, hz - 54 * u); g.lineTo(sx - sw2 - 5 * u + (k + 1) * aw, hz - 46 * u); g.quadraticCurveTo(sx - sw2 - 5 * u + (k + 0.5) * aw, hz - 42 * u, sx - sw2 - 5 * u + k * aw, hz - 46 * u); g.fill(); }   // the striped awning
+                // the sign, hung from a bracket above: a board with a big foaming tankard
+                const sgx = sx, sgy = hz - 82 * u, sgw = 24 * u, sgh = 22 * u;
+                g.fillStyle = 'rgb(84,54,30)'; g.fillRect(sx - 1.5 * u, hz - 92 * u, 3 * u, 40 * u); g.fillRect(sx - 14 * u, hz - 92 * u, 28 * u, 2.5 * u);
+                g.strokeStyle = 'rgb(60,56,52)'; g.beginPath(); g.moveTo(sgx - 10 * u, hz - 90 * u); g.lineTo(sgx - 10 * u, sgy - sgh / 2); g.moveTo(sgx + 10 * u, hz - 90 * u); g.lineTo(sgx + 10 * u, sgy - sgh / 2); g.stroke();
+                g.fillStyle = 'rgb(66,40,22)'; g.fillRect(sgx - sgw / 2 - 2 * u, sgy - sgh / 2 - 2 * u, sgw + 4 * u, sgh + 4 * u); g.fillStyle = 'rgb(122,82,44)'; g.fillRect(sgx - sgw / 2, sgy - sgh / 2, sgw, sgh);
+                g.fillStyle = gold; g.fillRect(sgx - 6 * u, sgy - 5 * u, 10 * u, 13 * u); g.strokeStyle = gold; g.lineWidth = 2 * u; g.beginPath(); g.arc(sgx + 5 * u, sgy + 1.5 * u, 3.5 * u, -Math.PI / 2, Math.PI / 2); g.stroke(); g.lineWidth = 1;   // the tankard and its handle
+                g.fillStyle = 'rgb(250,246,234)'; [[-5, -6, 4], [-1, -7.5, 4.5], [3, -6, 3.5]].forEach(([fx, fy, fr]) => { g.beginPath(); g.arc(sgx + fx * u, sgy + fy * u, fr * u, 0, 7); g.fill(); });   // its foam, spilling over
+                g.fillStyle = 'rgba(80,50,20,0.6)'; [-3, 0, 3].forEach(fx => g.fillRect(sgx + (fx - 0.5) * u, sgy - 2 * u, 1, 9 * u));
+                const sl = g.createRadialGradient(sx, hz - 30 * u, 2, sx, hz - 30 * u, 50 * u); sl.addColorStop(0, 'rgba(255,190,100,0.16)'); sl.addColorStop(1, 'rgba(255,190,100,0)'); g.fillStyle = sl; g.fillRect(sx - 50 * u, hz - 80 * u, 100 * u, 80 * u);   // a warm lantern glow over the stall
+                // the dwarf kings: helmed, long-bearded, resting on great hammers
+                const king = kx => {
+                    const u = V(1);
+                    g.fillStyle = st; g.fillRect(kx - 26 * u, hz - 14 * u, 52 * u, 14 * u);   // the plinth
+                    g.beginPath(); g.moveTo(kx - 24 * u, hz - 14 * u); g.lineTo(kx - 28 * u, hz - 96 * u); g.lineTo(kx + 28 * u, hz - 96 * u); g.lineTo(kx + 24 * u, hz - 14 * u); g.fill();   // the robed body
+                    g.fillStyle = stLt; g.beginPath(); g.moveTo(kx - 16 * u, hz - 112 * u); g.lineTo(kx + 16 * u, hz - 112 * u); g.lineTo(kx + 10 * u, hz - 30 * u); g.lineTo(kx, hz - 18 * u); g.lineTo(kx - 10 * u, hz - 30 * u); g.fill();   // the long beard
+                    g.strokeStyle = stDk; g.lineWidth = 1; [-6, 0, 6].forEach(bx => { g.beginPath(); g.moveTo(kx + bx * u, hz - 108 * u); g.lineTo(kx + bx * 0.6 * u, hz - 34 * u); g.stroke(); });
+                    g.fillStyle = st; g.fillRect(kx - 14 * u, hz - 126 * u, 28 * u, 16 * u);   // the face
+                    g.fillStyle = stDk; g.fillRect(kx - 9 * u, hz - 120 * u, 6 * u, 2.5 * u); g.fillRect(kx + 3 * u, hz - 120 * u, 6 * u, 2.5 * u);   // stern brows
+                    g.fillStyle = stLt; g.beginPath(); g.moveTo(kx - 17 * u, hz - 124 * u); g.lineTo(kx - 14 * u, hz - 142 * u); g.lineTo(kx, hz - 150 * u); g.lineTo(kx + 14 * u, hz - 142 * u); g.lineTo(kx + 17 * u, hz - 124 * u); g.fill();   // the helm
+                    [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(kx + sd * 15 * u, hz - 136 * u); g.lineTo(kx + sd * 34 * u, hz - 152 * u); g.lineTo(kx + sd * 24 * u, hz - 130 * u); g.fill(); });   // its wings
+                    g.fillStyle = gold; g.fillRect(kx - 2 * u, hz - 148 * u, 4 * u, 22 * u);   // a gold crest
+                    g.fillStyle = stDk; g.fillRect(kx - 2.5 * u, hz - 96 * u, 5 * u, 82 * u);   // the hammer's haft, standing in front
+                    g.fillStyle = st; g.fillRect(kx - 15 * u, hz - 34 * u, 30 * u, 18 * u); g.fillStyle = stLt; g.fillRect(kx - 15 * u, hz - 34 * u, 30 * u, 4 * u);   // its head on the floor
+                    [-1, 1].forEach(sd => { g.fillStyle = st; g.beginPath(); g.ellipse(kx + sd * 6 * u, hz - 92 * u, 7 * u, 5 * u, 0, 0, 7); g.fill(); });   // hands on the haft
+                };
+                king(W * 0.4); king(W * 0.6);
+                // the pillars, massive and carved, rising out of sight, with arches between them
+                [0.06, 0.18, 0.82, 0.94].forEach(fx => {
+                    const px = W * fx, pw = V(20);
+                    g.fillStyle = st; g.fillRect(px - pw / 2, 0, pw, hz); g.fillStyle = stLt; g.fillRect(px - pw / 2, 0, 3, hz); g.fillStyle = stDk; g.fillRect(px + pw / 2 - 3, 0, 3, hz);
+                    g.fillStyle = stLt; g.fillRect(px - pw / 2 - 4, hz - V(10), pw + 8, V(10));   // the base
+                    for (let y = hz - V(40); y > 10; y -= V(40)) { g.fillStyle = gold; g.fillRect(px - pw / 2, y, pw, 2); }   // gold bands
+                    // a brazier at its foot
+                    g.fillStyle = 'rgb(60,46,30)'; g.fillRect(px - 2, hz - V(30), 4, V(20)); g.beginPath(); g.moveTo(px - V(10), hz - V(30)); g.lineTo(px + V(10), hz - V(30)); g.lineTo(px + V(6), hz - V(24)); g.lineTo(px - V(6), hz - V(24)); g.fill();
+                    const fg = g.createRadialGradient(px, hz - V(34), 1, px, hz - V(34), V(30)); fg.addColorStop(0, 'rgba(255,170,60,0.5)'); fg.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = fg; g.fillRect(px - V(30), hz - V(64), V(60), V(60));
+                    g.fillStyle = 'rgba(255,196,90,0.95)'; g.beginPath(); g.moveTo(px - V(6), hz - V(30)); g.quadraticCurveTo(px - V(3), hz - V(40), px, hz - V(46)); g.quadraticCurveTo(px + V(3), hz - V(40), px + V(6), hz - V(30)); g.fill();
+                });
+                g.fillStyle = 'rgba(14,12,10,0.65)'; [[0.06, 0.18], [0.82, 0.94]].forEach(([a, b]) => { const ax = W * (a + b) / 2, aw = W * (b - a) / 2 - V(10); g.beginPath(); g.moveTo(ax - aw, hz - V(10)); g.lineTo(ax - aw, hz - V(70)); g.arc(ax, hz - V(70), aw, Math.PI, 0); g.lineTo(ax + aw, hz - V(10)); g.fill(); });   // dark arches between them
+                // banners hanging from the vault: red, with a gold hammer
+                [0.12, 0.42, 0.58, 0.88].forEach(fx => {
+                    const bx = W * fx, bw = V(16), bh = V(56), by = V(6);
+                    g.fillStyle = 'rgb(130,26,24)'; g.beginPath(); g.moveTo(bx - bw / 2, by); g.lineTo(bx + bw / 2, by); g.lineTo(bx + bw / 2, by + bh); g.lineTo(bx, by + bh - V(8)); g.lineTo(bx - bw / 2, by + bh); g.fill();
+                    g.fillStyle = gold; g.fillRect(bx - bw / 2, by, bw, V(3)); g.fillRect(bx - 1, by + V(14), 2, V(24)); g.fillRect(bx - V(6), by + V(12), V(12), V(7));   // the hammer
+                });
+            } else if (style === 'wastes') {   // a wooden palisade stadium in the wastes: far mountains, two tiers of ogres behind sharpened logs, tall eastern banners and horsetail standards, and piles of food for the crowd
+                const R = k => { let v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+                const K = Math.min(1, (hz - 12) / 190), V = v => v * K;
+                // a hazy sun and the far mountains, snow on the peaks
+                const sg = g.createRadialGradient(W * 0.2, V(30), 2, W * 0.2, V(30), V(60)); sg.addColorStop(0, 'rgba(255,250,230,0.95)'); sg.addColorStop(0.2, 'rgba(255,236,190,0.5)'); sg.addColorStop(1, 'rgba(255,236,190,0)'); g.fillStyle = sg; g.fillRect(W * 0.2 - V(60), 0, V(120), V(90));
+                const range = (base, amp, col, seed, snow) => { const pts = []; for (let x0 = -20, k = 0; x0 <= W + 20; x0 += 18 + R(k + seed) * 30, k++) pts.push([x0, base - amp * (0.35 + R(k + seed + 3) * 0.65)]);
+                    g.fillStyle = col; g.beginPath(); g.moveTo(-20, hz); pts.forEach(([a, b]) => g.lineTo(a, b)); g.lineTo(W + 20, hz); g.fill();
+                    if (snow) { g.fillStyle = 'rgba(240,240,246,0.7)'; pts.forEach(([a, b], k) => { if (b < base - amp * 0.75) { g.beginPath(); g.moveTo(a, b); g.lineTo(a - 7, b + 7); g.lineTo(a + 7, b + 7); g.fill(); } }); } };
+                range(hz - V(96), V(70), 'rgb(150,152,170)', 5, true); range(hz - V(70), V(40), 'rgb(166,140,116)', 19, false);
+                const log = ['rgb(118,82,48)', 'rgb(104,72,42)', 'rgb(132,94,56)', 'rgb(96,66,40)'];
+                const palisade = (y0, h, lw, seed) => { for (let x0 = -lw, k = 0; x0 < W + lw; x0 += lw, k++) { const hh = h + R(k + seed) * V(6); g.fillStyle = log[k % 4]; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0, y0 - hh); g.lineTo(x0 + lw / 2, y0 - hh - lw * 0.9); g.lineTo(x0 + lw, y0 - hh); g.lineTo(x0 + lw, y0); g.fill(); g.fillStyle = 'rgba(40,24,12,0.35)'; g.fillRect(x0 + lw - 1.5, y0 - hh, 1.5, hh); g.fillStyle = 'rgba(255,230,190,0.18)'; g.fillRect(x0 + 1, y0 - hh, 1.5, hh); }
+                    g.fillStyle = 'rgb(70,46,26)'; g.fillRect(0, y0 - h * 0.35, W, V(3)); g.fillRect(0, y0 - h * 0.78, W, V(3)); };   // the cross-ties
+                const ogres = (y, n, seed, sz) => {   // a row of big ogre heads: grey-pink and bald, with topknots, fur hats and a few raised fists and haunches
+                    for (let i = 0; i < n; i++) { const cx = (i + 0.5 + (R(i + seed) - 0.5) * 0.4) * W / n, cy = y - R(i + seed + 1) * V(5), q = R(i + seed + 2);
+                        const skin = q < 0.33 ? 'rgb(176,150,132)' : q < 0.66 ? 'rgb(160,140,128)' : 'rgb(190,160,136)';
+                        g.fillStyle = ['rgb(130,40,30)', 'rgb(70,80,96)', 'rgb(110,84,44)', 'rgb(60,56,50)'][Math.floor(R(i + seed + 7) * 4)]; g.fillRect(cx - sz * 1.5, cy + sz * 0.6, sz * 3, sz * 1.6);   // the shoulders
+                        g.fillStyle = skin; g.beginPath(); g.ellipse(cx, cy, sz * 1.05, sz, 0, 0, 7); g.fill();
+                        g.fillStyle = 'rgba(60,30,20,0.6)'; g.fillRect(cx - sz * 0.6, cy + sz * 0.35, sz * 1.2, sz * 0.18);   // the wide mouth
+                        if (R(i + seed + 8) < 0.4) { g.strokeStyle = R(i + seed + 9) < 0.5 ? 'rgb(40,30,24)' : 'rgb(96,70,44)'; g.lineWidth = Math.max(1, sz * 0.26); g.lineCap = 'round';   // a long droopy moustache, hanging past the chin
+                            [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(cx + sd * sz * 0.08, cy + sz * 0.22); g.quadraticCurveTo(cx + sd * sz * 0.75, cy + sz * 0.2, cx + sd * sz * 0.72, cy + sz * 0.8); g.lineTo(cx + sd * sz * 0.68, cy + sz * 1.6); g.stroke(); }); g.lineCap = 'butt'; }
+                        g.fillStyle = 'rgba(30,20,16,0.8)'; g.fillRect(cx - sz * 0.5, cy - sz * 0.15, sz * 0.25, sz * 0.18); g.fillRect(cx + sz * 0.25, cy - sz * 0.15, sz * 0.25, sz * 0.18);
+                        const hat = R(i + seed + 3);
+                        if (hat < 0.3) { g.fillStyle = 'rgb(52,40,30)'; g.beginPath(); g.arc(cx, cy - sz * 0.9, sz * 0.35, 0, 7); g.fill(); g.fillRect(cx - 1, cy - sz * 1.6, 2, sz * 0.6); }   // a topknot
+                        else if (hat < 0.55) { g.fillStyle = 'rgb(96,70,44)'; g.beginPath(); g.ellipse(cx, cy - sz * 0.55, sz * 1.15, sz * 0.55, 0, Math.PI, 0); g.fill(); g.fillStyle = 'rgb(140,110,70)'; g.fillRect(cx - sz * 1.15, cy - sz * 0.6, sz * 2.3, sz * 0.25); }   // a fur hat
+                        if (R(i + seed + 5) < 0.18) { const sd = R(i + seed + 6) < 0.5 ? -1 : 1; g.fillStyle = skin; g.fillRect(cx + sd * sz * 1.4 - sz * 0.3, cy - sz * 2, sz * 0.6, sz * 2.4); g.fillStyle = 'rgb(150,84,40)'; g.beginPath(); g.ellipse(cx + sd * sz * 1.4, cy - sz * 2.4, sz * 0.7, sz * 0.5, 0, 0, 7); g.fill(); g.fillStyle = 'rgb(236,226,200)'; g.fillRect(cx + sd * sz * 1.4 - 1, cy - sz * 3.2, 2, sz * 0.6); }   // waving a roast haunch
+                    }
+                };
+                // gnoblars: little grey-green runts with huge pointed ears, big noses and toothy grins
+                const gnob = (cx, cy, sz, seed, arms) => { const q = R(seed), skin = q < 0.5 ? 'rgb(122,140,92)' : 'rgb(140,150,100)';
+                    g.fillStyle = ['rgb(110,80,50)', 'rgb(90,70,56)', 'rgb(120,50,36)'][Math.floor(R(seed + 1) * 3)]; g.fillRect(cx - sz * 0.7, cy + sz * 0.7, sz * 1.4, sz * 1.3);   // a ragged tunic
+                    if (arms) { g.fillStyle = skin; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(cx + sd * sz * 0.6, cy + sz); g.lineTo(cx + sd * sz * 1.5, cy - sz * 0.6); g.lineTo(cx + sd * sz * 1.2, cy - sz * 0.8); g.lineTo(cx + sd * sz * 0.4, cy + sz * 0.8); g.fill(); }); }   // arms in the air
+                    g.fillStyle = skin; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(cx + sd * sz * 0.5, cy - sz * 0.3); g.lineTo(cx + sd * sz * 2, cy - sz * (0.9 + R(seed + 2) * 0.5)); g.lineTo(cx + sd * sz * 0.6, cy + sz * 0.3); g.fill(); });   // the ears
+                    g.beginPath(); g.arc(cx, cy, sz * 0.8, 0, 7); g.fill();
+                    g.fillStyle = 'rgb(108,124,80)'; g.beginPath(); g.moveTo(cx, cy - sz * 0.1); g.lineTo(cx + sz * 0.55, cy + sz * 0.35); g.lineTo(cx, cy + sz * 0.35); g.fill();   // the nose
+                    g.fillStyle = 'rgb(250,220,80)'; g.fillRect(cx - sz * 0.45, cy - sz * 0.3, sz * 0.25, sz * 0.22); g.fillRect(cx + sz * 0.2, cy - sz * 0.3, sz * 0.25, sz * 0.22);   // yellow eyes
+                    g.fillStyle = 'rgba(40,24,16,0.85)'; g.fillRect(cx - sz * 0.4, cy + sz * 0.45, sz * 0.8, sz * 0.15); g.fillStyle = 'rgb(240,232,210)'; g.fillRect(cx - sz * 0.25, cy + sz * 0.45, sz * 0.12, sz * 0.12); g.fillRect(cx + sz * 0.1, cy + sz * 0.45, sz * 0.12, sz * 0.12);   // the grin
+                };
+                const gnobs = (y, n, seed, sz) => {   // squeezed in between the ogres, and the odd one riding on an ogre's shoulders
+                    for (let i = 0; i < n; i++) { if (R(i + seed + 40) < 0.55) gnob((i + 1 + (R(i + seed + 41) - 0.5) * 0.2) * W / n, y + sz * 0.9, sz, i + seed, R(i + seed + 42) < 0.35);
+                        if (R(i + seed + 43) < 0.12) gnob((i + 0.5 + (R(i + seed) - 0.5) * 0.4) * W / n, y - sz * 3.2 - R(i + seed + 1) * V(5), sz * 0.9, i + seed + 7, true); }
+                };
+                // the upper tier (set back), its crowd above it, then the front palisade with the lower crowd behind its points
+                g.fillStyle = 'rgb(92,64,38)'; g.fillRect(0, hz - V(80), W, V(36));
+                ogres(hz - V(86), Math.round(W / V(16)), 70, V(4)); gnobs(hz - V(86), Math.round(W / V(16)), 70, V(2.8));
+                palisade(hz - V(44), V(30), V(9), 30);
+                ogres(hz - V(50), Math.round(W / V(18)), 40, V(4.6)); gnobs(hz - V(50), Math.round(W / V(18)), 40, V(3.2));
+                palisade(hz, V(30), V(11), 0);
+                // tall banners hanging from crossbars, in the eastern style: long cloths of red, gold and black, edged and tasselled, with the Great Maw
+                [[0.14, 'rgb(170,32,26)', 'rgb(226,180,60)'], [0.38, 'rgb(28,26,30)', 'rgb(200,50,36)'], [0.62, 'rgb(220,170,50)', 'rgb(150,28,24)'], [0.86, 'rgb(170,32,26)', 'rgb(28,26,30)']].forEach(([fx, cl, tr], k) => {
+                    const bx = W * fx, bw = V(22), top = Math.max(6, hz - V(176)), bh = V(116);
+                    g.fillStyle = 'rgb(66,44,26)'; g.fillRect(bx - 1.5, top - V(10), 3, hz - top + V(10)); g.fillRect(bx - bw / 2 - V(4), top, bw + V(8), V(3));   // the pole and crossbar
+                    g.fillStyle = 'rgb(226,180,60)'; [-1, 1].forEach(sd => { g.beginPath(); g.arc(bx + sd * (bw / 2 + V(4)), top + V(1.5), V(2.2), 0, 7); g.fill(); });   // gilded finials
+                    g.fillStyle = tr; g.fillRect(bx - bw / 2 - V(1.5), top + V(3), bw + V(3), bh + V(1.5));   // the edging
+                    g.fillStyle = cl; g.fillRect(bx - bw / 2, top + V(3), bw, bh);
+                    g.fillStyle = tr; g.fillRect(bx - bw / 2, top + V(8), bw, V(2)); g.fillRect(bx - bw / 2, top + bh - V(8), bw, V(2));
+                    const my = top + V(40), mr = V(7.5);   // the Maw on the cloth
+                    g.fillStyle = tr; g.beginPath(); g.arc(bx, my, mr, 0, 7); g.fill(); g.fillStyle = cl; g.beginPath(); g.arc(bx, my, mr * 0.62, 0, 7); g.fill();
+                    g.fillStyle = tr; for (let q = 0; q < 8; q++) { const a = q * Math.PI / 4; g.beginPath(); g.moveTo(bx + Math.cos(a - 0.3) * mr * 0.62, my + Math.sin(a - 0.3) * mr * 0.62); g.lineTo(bx + Math.cos(a) * mr * 0.25, my + Math.sin(a) * mr * 0.25); g.lineTo(bx + Math.cos(a + 0.3) * mr * 0.62, my + Math.sin(a + 0.3) * mr * 0.62); g.fill(); }
+                    g.fillStyle = tr; [0, 1, 2].forEach(q => g.fillRect(bx - V(1.5), top + V(60) + q * V(12), V(3), V(7)));   // a column of glyphs
+                    for (let q = 0; q < 5; q++) { const tx = bx - bw / 2 + (q + 0.5) * bw / 5; g.fillStyle = tr; g.fillRect(tx - 0.8, top + V(3) + bh, 1.6, V(6)); g.beginPath(); g.ellipse(tx, top + V(11) + bh, V(1.6), V(3), 0, 0, 7); g.fill(); }   // tassels
+                });
+                // horsetail standards at the ends: a pole topped with a spike, a ring of dark hair hanging from it
+                [0.04, 0.5, 0.96].forEach((fx, k) => { const sx = W * fx, top = Math.max(4, hz - (k === 1 ? V(150) : V(130)));
+                    g.fillStyle = 'rgb(60,40,24)'; g.fillRect(sx - 1.5, top, 3, hz - top); g.fillStyle = 'rgb(220,190,110)'; g.beginPath(); g.moveTo(sx - V(3), top + V(6)); g.lineTo(sx, top - V(6)); g.lineTo(sx + V(3), top + V(6)); g.fill();
+                    g.fillStyle = 'rgb(220,190,110)'; g.fillRect(sx - V(5), top + V(6), V(10), V(2));
+                    g.strokeStyle = 'rgb(40,30,24)'; g.lineWidth = 1.2; for (let q = -5; q <= 5; q++) { g.beginPath(); g.moveTo(sx + q * V(1), top + V(8)); g.quadraticCurveTo(sx + q * V(1.6), top + V(20), sx + q * V(1.9) + (R(q + k * 9) - 0.5) * 2, top + V(30) + R(q + k) * V(6)); g.stroke(); } });
+                // yurts: round felt tents with a lattice wall, a low cone of a roof, a painted band and a bright wooden door, smoke rising from the crown
+                const yurt = (yx, sc, seed) => { const u = V(sc), w = 30 * u, wh = 18 * u, rh = 14 * u, base = hz;
+                    g.fillStyle = 'rgba(70,46,24,0.3)'; g.beginPath(); g.ellipse(yx, base, w * 1.05, 3 * u, 0, 0, 7); g.fill();   // its shadow
+                    g.fillStyle = 'rgb(232,222,198)'; g.fillRect(yx - w, base - wh, w * 2, wh);   // the felt wall
+                    g.fillStyle = 'rgba(120,96,64,0.18)'; g.fillRect(yx + w * 0.35, base - wh, w * 0.65, wh);   // shade on its far side
+                    g.strokeStyle = 'rgba(150,120,80,0.35)'; g.lineWidth = 0.8; for (let k = -w; k < w; k += 5 * u) { g.beginPath(); g.moveTo(yx + k, base - wh); g.lineTo(yx + k + 5 * u, base); g.moveTo(yx + k + 5 * u, base - wh); g.lineTo(yx + k, base); g.stroke(); }   // the lattice showing through
+                    g.fillStyle = 'rgb(240,232,212)'; g.beginPath(); g.moveTo(yx - w - 2 * u, base - wh); g.quadraticCurveTo(yx - w * 0.5, base - wh - rh * 0.8, yx - 4 * u, base - wh - rh); g.lineTo(yx + 4 * u, base - wh - rh); g.quadraticCurveTo(yx + w * 0.5, base - wh - rh * 0.8, yx + w + 2 * u, base - wh); g.fill();   // the roof
+                    g.fillStyle = 'rgba(120,96,64,0.16)'; g.beginPath(); g.moveTo(yx + 4 * u, base - wh - rh); g.quadraticCurveTo(yx + w * 0.5, base - wh - rh * 0.8, yx + w + 2 * u, base - wh); g.lineTo(yx + w * 0.3, base - wh); g.fill();
+                    g.fillStyle = 'rgb(84,58,34)'; g.fillRect(yx - 5 * u, base - wh - rh - 2 * u, 10 * u, 2.5 * u);   // the crown
+                    const band = seed % 2 ? 'rgb(160,34,28)' : 'rgb(36,70,140)'; g.fillStyle = band; g.fillRect(yx - w, base - wh, w * 2, 3.5 * u);   // the painted band under the roof
+                    g.fillStyle = 'rgb(226,180,60)'; for (let k = -w + 2 * u; k < w - 2 * u; k += 6 * u) { g.beginPath(); g.moveTo(k + yx, base - wh + 1.75 * u); g.lineTo(k + yx + 1.5 * u, base - wh + 0.5 * u); g.lineTo(k + yx + 3 * u, base - wh + 1.75 * u); g.lineTo(k + yx + 1.5 * u, base - wh + 3 * u); g.fill(); }   // gold lozenges on it
+                    g.strokeStyle = 'rgba(110,80,48,0.7)'; g.lineWidth = 1; [0.45, 0.8].forEach(f => { g.beginPath(); g.moveTo(yx - w, base - wh * f); g.lineTo(yx + w, base - wh * f); g.stroke(); });   // the girth ropes
+                    const dx = yx - w * 0.25; g.fillStyle = 'rgb(200,90,30)'; g.fillRect(dx - 5 * u, base - 13 * u, 10 * u, 13 * u);   // the door, painted orange
+                    g.strokeStyle = 'rgb(226,180,60)'; g.lineWidth = 1; g.strokeRect(dx - 4 * u, base - 12 * u, 8 * u, 11 * u); g.beginPath(); g.moveTo(dx, base - 12 * u); g.lineTo(dx, base - 1 * u); g.stroke();
+                    g.fillStyle = 'rgb(84,58,34)'; g.fillRect(dx - 6 * u, base - 14 * u, 12 * u, 1.5 * u);
+                    for (let k = 0; k < 4; k++) { g.fillStyle = `rgba(150,140,130,${(0.22 - k * 0.045).toFixed(3)})`; g.beginPath(); g.arc(yx + k * 2 * u + Math.sin(k + seed) * u, base - wh - rh - 6 * u - k * 6 * u, (2.5 + k * 1.6) * u, 0, 7); g.fill(); }   // smoke from the stove inside
+                };
+                yurt(W * 0.195, 1.15, 2); yurt(W * 0.095, 1.55, 1); yurt(W * 0.805, 1.15, 3); yurt(W * 0.905, 1.55, 4);
+                // piles of food for the crowd: roast haunches heaped up, a cauldron, barrels, and a whole beast turning on a spit over the fire
+                const haunch = (hx, hy, sz, a) => { g.save(); g.translate(hx, hy); g.rotate(a); g.fillStyle = 'rgb(236,226,200)'; g.fillRect(sz * 0.6, -sz * 0.18, sz * 0.8, sz * 0.36); g.beginPath(); g.arc(sz * 1.4, -sz * 0.2, sz * 0.2, 0, 7); g.arc(sz * 1.4, sz * 0.2, sz * 0.2, 0, 7); g.fill(); g.fillStyle = 'rgb(150,78,34)'; g.beginPath(); g.ellipse(0, 0, sz * 0.8, sz * 0.55, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,200,130,0.35)'; g.beginPath(); g.ellipse(-sz * 0.2, -sz * 0.2, sz * 0.4, sz * 0.2, 0, 0, 7); g.fill(); g.restore(); };
+                const pile = (px, seed) => { const sz = V(6);
+                    g.fillStyle = 'rgb(84,58,34)'; g.fillRect(px - V(30), hz - V(4), V(60), V(4));   // a plank table
+                    for (let row = 0; row < 4; row++) for (let q = 0; q < 5 - row; q++) haunch(px - V(22) + row * V(5.5) + q * V(11) , hz - V(9) - row * V(8), sz, (R(seed + row * 7 + q) - 0.5) * 1.2);
+                    g.fillStyle = 'rgb(112,74,40)'; g.fillRect(px + V(32), hz - V(18), V(12), V(18)); g.fillStyle = 'rgb(60,56,52)'; g.fillRect(px + V(32), hz - V(15), V(12), V(1.5)); g.fillRect(px + V(32), hz - V(5), V(12), V(1.5));   // a barrel of beer
+                };
+                pile(W * 0.31, 3); pile(W * 0.7, 11);
+                const sx = W * 0.5, fy = hz;   // the spit-roast in the middle
+                const fg = g.createRadialGradient(sx, fy, 2, sx, fy, V(50)); fg.addColorStop(0, 'rgba(255,170,60,0.5)'); fg.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = fg; g.fillRect(sx - V(50), fy - V(50), V(100), V(54));
+                g.fillStyle = 'rgb(56,40,26)'; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(sx + sd * V(26), fy); g.lineTo(sx + sd * V(22), fy - V(30)); g.lineTo(sx + sd * V(25), fy - V(30)); g.lineTo(sx + sd * V(29), fy); g.fill(); });   // the trestles
+                g.fillRect(sx - V(30), fy - V(31), V(60), V(2.5));   // the spit
+                g.fillStyle = 'rgb(140,70,30)'; g.beginPath(); g.ellipse(sx, fy - V(30), V(17), V(9), 0, 0, 7); g.fill(); g.fillStyle = 'rgb(120,58,26)'; [-12, -5, 6, 12].forEach(lx => g.fillRect(sx + V(lx) - V(1.5), fy - V(28), V(3), V(10)));   // the beast and its legs
+                g.beginPath(); g.ellipse(sx + V(18), fy - V(32), V(6), V(5), 0.3, 0, 7); g.fill(); g.fillStyle = 'rgba(255,210,150,0.35)'; g.beginPath(); g.ellipse(sx - V(4), fy - V(34), V(10), V(3), 0, 0, 7); g.fill();
+                g.fillStyle = 'rgba(255,190,80,0.9)'; [[-8, 10], [-2, 15], [4, 12], [9, 8]].forEach(([dx, h]) => { g.beginPath(); g.moveTo(sx + V(dx) - V(4), fy); g.quadraticCurveTo(sx + V(dx) - V(2), fy - V(h) * 0.6, sx + V(dx), fy - V(h)); g.quadraticCurveTo(sx + V(dx) + V(2), fy - V(h) * 0.5, sx + V(dx) + V(4), fy); g.fill(); });
+                for (let k = 0; k < 5; k++) { g.fillStyle = `rgba(90,80,74,${(0.18 - k * 0.03).toFixed(3)})`; g.beginPath(); g.arc(sx + k * V(4), fy - V(46) - k * V(10), V(5 + k * 2.5), 0, 7); g.fill(); }   // smoke
+                // gnoblars on the ground: one turning the spit, some raiding the food piles and dragging off haunches, one on top of each heap
+                gnob(sx - V(34), hz - V(9), V(3.6), 91, false); g.fillStyle = 'rgb(56,40,26)'; g.fillRect(sx - V(33), hz - V(31), V(2), V(22));
+                [[0.31, 0], [0.7, 1]].forEach(([fx, k]) => { const px = W * fx;
+                    gnob(px + V(2), hz - V(44), V(3.4), 100 + k, true);   // on top of the heap
+                    gnob(px - V(40), hz - V(8), V(3.6), 110 + k, false); haunch(px - V(46), hz - V(4), V(4.5), 2.6);   // dragging one away
+                    gnob(px + V(38), hz - V(25), V(3.2), 120 + k, true); });   // sat on the barrel
+            } else if (style === 'plague') {   // Nurgle's garden in the fog: giant toadstools and dead trees, a sagging rotten stand of plaguebearers and bloated cultists with nurglings on the rail, tattered banners, a bubbling cauldron, a plague bell and swarms of flies
+                const R = k => { let v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+                const K = Math.min(1, (hz - 12) / 190), V = v => v * K;
+                const fogBand = (y, h, a) => { const fg = g.createLinearGradient(0, y - h, 0, y + h); fg.addColorStop(0, 'rgba(176,186,120,0)'); fg.addColorStop(0.5, `rgba(176,186,120,${a})`); fg.addColorStop(1, 'rgba(176,186,120,0)'); g.fillStyle = fg; g.fillRect(0, y - h, W, h * 2); };
+                // far off: dead trees and giant toadstools, faded by the fog
+                const tree = (tx, h, col, seed) => { g.strokeStyle = col; g.lineCap = 'round'; const br = (x0, y0, a, l, w, n) => { if (n === 0 || l < 3) return; const x1 = x0 + Math.cos(a) * l, y1 = y0 + Math.sin(a) * l; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); br(x1, y1, a - 0.5 - R(seed + n) * 0.4, l * 0.7, w * 0.65, n - 1); br(x1, y1, a + 0.4 + R(seed + n + 5) * 0.4, l * 0.62, w * 0.6, n - 1); }; br(tx, hz, -Math.PI / 2 + (R(seed) - 0.5) * 0.3, h * 0.45, V(6), 5); g.lineCap = 'butt'; };
+                const toad = (tx, h, cr, cap, seed) => { g.fillStyle = 'rgb(190,186,150)'; g.beginPath(); g.moveTo(tx - cr * 0.16, hz); g.quadraticCurveTo(tx - cr * 0.05 + (R(seed) - 0.5) * cr * 0.4, hz - h * 0.5, tx - cr * 0.1, hz - h); g.lineTo(tx + cr * 0.1, hz - h); g.quadraticCurveTo(tx + cr * 0.05 + (R(seed) - 0.5) * cr * 0.4, hz - h * 0.5, tx + cr * 0.16, hz); g.fill();
+                    g.fillStyle = cap; g.beginPath(); g.ellipse(tx, hz - h, cr, cr * 0.55, 0, Math.PI, 0); g.quadraticCurveTo(tx, hz - h + cr * 0.25, tx - cr, hz - h); g.fill();
+                    g.fillStyle = 'rgba(230,236,190,0.75)'; for (let q = 0; q < 6; q++) { const a = Math.PI + 0.3 + R(seed + q) * (Math.PI - 0.6), dd = cr * (0.35 + R(seed + q + 9) * 0.5); g.beginPath(); g.arc(tx + Math.cos(a) * dd, hz - h + Math.sin(a) * dd * 0.55, cr * 0.07, 0, 7); g.fill(); } };
+                [[0.08, 150], [0.33, 120], [0.6, 160], [0.9, 130]].forEach(([fx, h], k) => tree(W * fx, V(h), 'rgba(52,58,38,0.55)', k * 11));
+                [[0.2, 110, 34], [0.47, 140, 44], [0.74, 120, 38]].forEach(([fx, h, cr], k) => toad(W * fx, V(h), V(cr), 'rgba(88,128,50,0.6)', k * 7));
+                fogBand(hz - V(80), V(40), 0.45);
+                // the stand: a sagging, rotten timber terrace, mossy and patched
+                const wood = ['rgb(74,68,46)', 'rgb(64,60,40)', 'rgb(84,76,50)'];
+                for (let i = 0; i < 12; i++) { const x0 = i * W / 12 - 2, w2 = W / 12 + 4, top = hz - V(70) - R(i + 3) * V(10) + Math.sin(i * 0.9) * V(4);
+                    g.fillStyle = wood[i % 3]; g.beginPath(); g.moveTo(x0, hz); g.lineTo(x0, top + R(i) * V(4)); g.lineTo(x0 + w2, top - R(i + 1) * V(5)); g.lineTo(x0 + w2, hz); g.fill();
+                    g.strokeStyle = 'rgba(30,26,16,0.6)'; g.lineWidth = 1; for (let y = hz - V(10); y > top; y -= V(10)) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + w2, y + (R(i + y) - 0.5) * 3); g.stroke(); }
+                    if (R(i + 20) < 0.5) { g.fillStyle = 'rgba(96,130,44,0.55)'; g.beginPath(); g.ellipse(x0 + w2 * R(i + 21), top + V(6), V(10), V(4), 0, 0, 7); g.fill(); } }   // moss
+                // the crowd: bloated green cultists and one-horned, one-eyed plaguebearers, three rows of them
+                const fan = (cx, cy, sz, seed) => { const q = R(seed), skin = q < 0.35 ? 'rgb(120,140,70)' : q < 0.7 ? 'rgb(140,150,90)' : 'rgb(104,120,64)';
+                    g.fillStyle = R(seed + 1) < 0.5 ? 'rgb(70,64,44)' : 'rgb(90,96,58)'; g.beginPath(); g.ellipse(cx, cy + sz * 1.3, sz * 1.5, sz * 1.1, 0, Math.PI, 0); g.fill();   // a bloated body
+                    g.fillStyle = skin; g.beginPath(); g.arc(cx, cy, sz, 0, 7); g.fill();
+                    if (R(seed + 2) < 0.45) {   // a plaguebearer: a single horn and a single great eye
+                        g.fillStyle = 'rgb(214,206,170)'; g.beginPath(); g.moveTo(cx - sz * 0.25, cy - sz * 0.8); g.quadraticCurveTo(cx + sz * 0.1, cy - sz * 1.8, cx + sz * 0.35, cy - sz * 2.1); g.lineTo(cx + sz * 0.25, cy - sz * 0.8); g.fill();
+                        g.fillStyle = 'rgb(240,236,190)'; g.beginPath(); g.arc(cx, cy - sz * 0.1, sz * 0.38, 0, 7); g.fill(); g.fillStyle = 'rgb(180,40,30)'; g.beginPath(); g.arc(cx, cy - sz * 0.1, sz * 0.16, 0, 7); g.fill();
+                    } else { g.fillStyle = 'rgba(20,24,10,0.8)'; g.fillRect(cx - sz * 0.45, cy - sz * 0.2, sz * 0.25, sz * 0.2); g.fillRect(cx + sz * 0.2, cy - sz * 0.2, sz * 0.25, sz * 0.2); g.fillStyle = 'rgba(160,170,90,0.9)'; g.beginPath(); g.arc(cx + sz * 0.45, cy + sz * 0.3, sz * 0.22, 0, 7); g.fill(); }   // a cultist, with a boil
+                    g.fillStyle = 'rgba(40,30,16,0.8)'; g.beginPath(); g.ellipse(cx, cy + sz * 0.5, sz * 0.45, sz * 0.14, 0, 0, Math.PI); g.fill(); };   // a slack grin
+                [[hz - V(66), 4.4, 50], [hz - V(52), 4.8, 80], [hz - V(38), 5.2, 110], [hz - V(24), 5.6, 140]].forEach(([y, sz, seed]) => { const n = Math.round(W / V(sz * 2.7)); for (let i = 0; i < n; i++) fan((i + 0.5 + (R(i + seed) - 0.5) * 0.5) * W / n, y - R(i + seed + 3) * V(4), V(sz), i + seed); });
+                // the front rail, rotten and leaning, with nurglings clambering along it
+                g.fillStyle = 'rgb(58,52,34)'; g.fillRect(0, hz - V(14), W, V(4)); for (let x0 = 4; x0 < W; x0 += V(26)) { g.save(); g.translate(x0, hz); g.rotate((R(x0) - 0.5) * 0.15); g.fillRect(-1.5, -V(16), 3, V(16)); g.restore(); }
+                for (let i = 0; i < Math.round(W / V(22)); i++) { if (R(i + 300) < 0.45) continue; const nx = (i + R(i + 301)) * V(22), ny = hz - V(16), ns = V(3.2);
+                    g.fillStyle = 'rgb(130,170,60)'; g.beginPath(); g.ellipse(nx, ny, ns * 1.2, ns, 0, 0, 7); g.fill();   // a little green blob
+                    g.fillStyle = 'rgb(214,206,170)'; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(nx + sd * ns * 0.3, ny - ns * 0.85); g.lineTo(nx + sd * ns * 0.42, ny - ns * 1.3); g.lineTo(nx + sd * ns * 0.55, ny - ns * 0.8); g.fill(); }); g.fillStyle = 'rgb(160,190,90)'; g.beginPath(); g.arc(nx - ns * 0.7, ny + ns * 0.1, ns * 0.22, 0, 7); g.fill();   // tiny horns and a boil
+                    g.fillStyle = 'rgb(20,24,10)'; g.fillRect(nx - ns * 0.5, ny - ns * 0.25, ns * 0.3, ns * 0.3); g.fillRect(nx + ns * 0.2, ny - ns * 0.25, ns * 0.3, ns * 0.3); g.fillStyle = 'rgb(40,20,14)'; g.beginPath(); g.ellipse(nx, ny + ns * 0.35, ns * 0.6, ns * 0.25, 0, 0, Math.PI); g.fill();
+                    g.fillStyle = 'rgb(200,80,90)'; g.beginPath(); g.ellipse(nx + ns * 0.1, ny + ns * 0.62, ns * 0.18, ns * 0.22, 0, 0, 7); g.fill(); }   // its tongue out
+                // tattered banners: rotten green-brown cloth with the three rings
+                [0.13, 0.37, 0.63, 0.87].forEach((fx, k) => { const bx = W * fx, top = Math.max(6, hz - V(150)), bw = V(20), bh = V(70);
+                    g.fillStyle = 'rgb(56,48,30)'; g.fillRect(bx - 1.5, top - V(6), 3, hz - top); g.fillRect(bx - bw / 2 - V(3), top, bw + V(6), V(2.5));
+                    g.fillStyle = k % 2 ? 'rgb(92,108,48)' : 'rgb(110,96,52)'; g.beginPath(); g.moveTo(bx - bw / 2, top + V(2)); g.lineTo(bx + bw / 2, top + V(2)); for (let q = 0; q <= 5; q++) g.lineTo(bx + bw / 2 - q * bw / 5, top + bh - (q % 2 ? V(10) : 0) - R(k * 7 + q) * V(8)); g.fill();
+                    g.fillStyle = 'rgba(40,30,14,0.5)'; g.beginPath(); g.arc(bx + bw * 0.2, top + bh * 0.62, V(2.5), 0, 7); g.fill();   // a moth-hole
+                    g.strokeStyle = 'rgb(46,58,20)'; g.lineWidth = V(1.6); const my = top + V(26); [-Math.PI / 2, Math.PI / 6, Math.PI * 5 / 6].forEach(a => { g.beginPath(); g.arc(bx + Math.cos(a) * V(4.5), my + Math.sin(a) * V(4.5), V(3.6), 0, 7); g.stroke(); }); g.beginPath(); g.arc(bx, my, V(2.6), 0, 7); g.stroke(); });
+                // the plague bell, hung from a crooked gallows on the left
+                const gx = W * 0.25; g.fillStyle = 'rgb(50,44,28)'; g.fillRect(gx - V(14), hz - V(90), V(4), V(90)); g.fillRect(gx - V(14), hz - V(92), V(34), V(4)); g.save(); g.translate(gx - V(12), hz - V(70)); g.rotate(-0.7); g.fillRect(0, 0, V(3), V(26)); g.restore();
+                g.strokeStyle = 'rgb(40,36,24)'; g.lineWidth = 1; g.beginPath(); g.moveTo(gx + V(12), hz - V(88)); g.lineTo(gx + V(12), hz - V(78)); g.stroke();
+                g.fillStyle = 'rgb(108,104,62)'; g.beginPath(); g.moveTo(gx + V(6), hz - V(78)); g.quadraticCurveTo(gx + V(5), hz - V(64), gx + V(1), hz - V(58)); g.lineTo(gx + V(23), hz - V(58)); g.quadraticCurveTo(gx + V(19), hz - V(64), gx + V(18), hz - V(78)); g.fill();
+                g.fillStyle = 'rgba(80,130,40,0.6)'; g.fillRect(gx + V(8), hz - V(72), V(3), V(10)); g.fillRect(gx + V(14), hz - V(68), V(2), V(8));   // verdigris streaks
+                // the cauldron in the middle, bubbling over, green fumes rising
+                const cx = W * 0.5, cyb = hz; const fume = g.createRadialGradient(cx, cyb - V(30), 2, cx, cyb - V(30), V(60)); fume.addColorStop(0, 'rgba(170,230,60,0.35)'); fume.addColorStop(1, 'rgba(170,230,60,0)'); g.fillStyle = fume; g.fillRect(cx - V(60), cyb - V(90), V(120), V(90));
+                g.fillStyle = 'rgba(255,170,60,0.7)'; [[-8, 8], [0, 12], [8, 9]].forEach(([dx, h]) => { g.beginPath(); g.moveTo(cx + V(dx) - V(4), cyb); g.quadraticCurveTo(cx + V(dx), cyb - V(h), cx + V(dx) + V(4), cyb); g.fill(); });   // the fire under it
+                g.fillStyle = 'rgb(36,38,30)'; g.beginPath(); g.ellipse(cx, cyb - V(18), V(22), V(15), 0, 0, 7); g.fill(); g.fillRect(cx - V(20), cyb - V(4), V(4), V(4)); g.fillRect(cx + V(16), cyb - V(4), V(4), V(4));
+                g.fillStyle = 'rgb(150,210,50)'; g.beginPath(); g.ellipse(cx, cyb - V(30), V(20), V(4), 0, 0, 7); g.fill();   // the brew
+                [[-12, 4], [6, 6], [14, 3]].forEach(([dx, dy]) => { g.beginPath(); g.moveTo(cx + V(dx), cyb - V(30)); g.quadraticCurveTo(cx + V(dx) + V(1), cyb - V(26), cx + V(dx), cyb - V(30) + V(dy) + V(8)); g.lineTo(cx + V(dx) + V(2.5), cyb - V(30)); g.fill(); });   // slopping over the rim
+                g.strokeStyle = 'rgba(230,250,170,0.8)'; g.lineWidth = 1; [[-6, 2.5], [5, 3.5], [11, 2]].forEach(([dx, br]) => { g.beginPath(); g.arc(cx + V(dx), cyb - V(32), V(br), Math.PI, 0); g.stroke(); });
+                for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(150,200,60,${(0.2 - k * 0.03).toFixed(3)})`; g.beginPath(); g.arc(cx + Math.sin(k * 1.3) * V(6), cyb - V(40) - k * V(11), V(5 + k * 2.5), 0, 7); g.fill(); }   // the fumes
+                // a few big toadstools in front, and swarms of flies everywhere
+                [[0.06, 46, 20], [0.16, 30, 13], [0.79, 40, 17], [0.94, 52, 22]].forEach(([fx, h, cr], k) => toad(W * fx, V(h), V(cr), 'rgb(92,150,40)', 40 + k * 5));
+                fogBand(hz - V(4), V(14), 0.35);
+                g.fillStyle = 'rgba(16,20,10,0.85)'; [[0.3, 0.3], [0.55, 0.5], [0.8, 0.35], [0.12, 0.55], [0.45, 0.2], [0.68, 0.6]].forEach(([fx, fy], k) => { const sx = W * fx, sy = hz * fy; for (let q = 0; q < 26; q++) { const a = R(k * 50 + q) * 7, dd = R(k * 50 + q + 3) * V(26); g.fillRect(sx + Math.cos(a) * dd * 1.4, sy + Math.sin(a) * dd * 0.7, 1.6, 1.2); } });
+            } else if (style === 'bretonnia') {   // a Bretonnian castle on tourney day: a crenellated curtain wall lined with spectators, round turrets with pointed blue roofs, a gatehouse with the royal box, heraldic banners, bunting and fluttering flags
+                const R = k => { let v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+                const K = Math.min(1, (hz - 12) / 190), V = v => v * K;
+                const stone = 'rgb(214,206,186)', stoneDk = 'rgb(176,166,146)', stoneLt = 'rgb(234,228,212)', blue = 'rgb(40,74,168)', red = 'rgb(180,34,38)', gold = 'rgb(234,190,60)', roof = 'rgb(46,78,160)', roofDk = 'rgb(32,56,124)';
+                // clouds, far hills and a far-off castle on a hill
+                g.fillStyle = 'rgba(255,255,255,0.75)'; [[0.15, 30, 1], [0.5, 18, 0.8], [0.82, 36, 1.2]].forEach(([fx, y, k]) => [[-14, 0, 12], [0, -6, 16], [16, 0, 12], [6, 4, 12]].forEach(([dx, dy, rr]) => { g.beginPath(); g.arc(W * fx + dx * k, V(y) + dy * k, rr * k, 0, 7); g.fill(); }));
+                const hill = x0 => hz - V(100) - Math.sin(x0 / W * 5 + 1) * V(14) - Math.sin(x0 / W * 13) * V(5);
+                g.fillStyle = 'rgb(122,170,104)'; g.beginPath(); g.moveTo(0, hz); for (let x0 = 0; x0 <= W; x0 += 10) g.lineTo(x0, hill(x0)); g.lineTo(W, hz); g.fill();
+                const fc = W * 0.37, fy = Math.max(hill(fc - V(16)), hill(fc + V(16))) + V(3); g.fillStyle = 'rgb(196,200,206)'; g.fillRect(fc - V(16), fy - V(10), V(32), V(12)); [[-16, 22], [0, 30], [16, 22]].forEach(([dx, h]) => { g.fillRect(fc + V(dx) - V(3), fy - V(h), V(6), V(h)); g.fillStyle = 'rgb(90,110,170)'; g.beginPath(); g.moveTo(fc + V(dx) - V(4), fy - V(h)); g.lineTo(fc + V(dx), fy - V(h) - V(9)); g.lineTo(fc + V(dx) + V(4), fy - V(h)); g.fill(); g.fillStyle = 'rgb(196,200,206)'; }); g.fillStyle = 'rgb(122,170,104)'; g.beginPath(); g.ellipse(fc, fy + V(2), V(24), V(4), 0, 0, 7); g.fill();   // the far castle, on its hill
+                // the curtain wall
+                const wt = hz - V(62);
+                g.fillStyle = stone; g.fillRect(0, wt, W, hz - wt);
+                g.strokeStyle = 'rgba(120,108,88,0.35)'; g.lineWidth = 1; for (let y = hz, row = 0; y > wt; y -= V(9), row++) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); for (let x0 = (row % 2) * V(9); x0 < W; x0 += V(18)) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x0, y - V(9)); g.stroke(); } }
+                g.fillStyle = 'rgba(90,80,64,0.18)'; g.fillRect(0, hz - V(10), W, V(10));   // grime at its foot
+                // spectators along the wall walk, looking over the battlements: peasants in hoods, knights in helms, ladies in tall pointed hennins
+                const fan = (cx, cy, sz, seed) => { const q = R(seed);
+                    g.fillStyle = ['rgb(40,74,168)', 'rgb(180,34,38)', 'rgb(120,90,50)', 'rgb(70,120,70)', 'rgb(200,170,80)', 'rgb(120,60,130)'][Math.floor(R(seed + 1) * 6)]; g.fillRect(cx - sz * 1.1, cy + sz * 0.7, sz * 2.2, sz * 1.4);
+                    g.fillStyle = 'rgb(232,192,160)'; g.beginPath(); g.arc(cx, cy, sz * 0.85, 0, 7); g.fill();
+                    if (q < 0.3) { g.fillStyle = ['rgb(110,80,50)', 'rgb(90,96,70)', 'rgb(130,100,60)'][Math.floor(R(seed + 2) * 3)]; g.beginPath(); g.arc(cx, cy - sz * 0.1, sz, Math.PI, 0); g.fill(); g.fillRect(cx - sz, cy - sz * 0.1, sz * 0.3, sz); g.fillRect(cx + sz * 0.7, cy - sz * 0.1, sz * 0.3, sz); }   // a peasant's hood
+                    else if (q < 0.55) { g.fillStyle = 'rgb(176,180,190)'; g.beginPath(); g.arc(cx, cy, sz * 0.95, Math.PI, 0); g.fill(); g.fillRect(cx - sz * 0.95, cy, sz * 1.9, sz * 0.7); g.fillStyle = 'rgb(40,40,48)'; g.fillRect(cx - sz * 0.7, cy - sz * 0.05, sz * 1.4, sz * 0.18); if (R(seed + 3) < 0.5) { g.fillStyle = R(seed + 4) < 0.5 ? red : blue; g.beginPath(); g.ellipse(cx, cy - sz * 1.2, sz * 0.3, sz * 0.6, 0, 0, 7); g.fill(); } }   // a knight's helm and plume
+                    else if (q < 0.75) { const hc = ['rgb(236,180,200)', 'rgb(170,200,236)', 'rgb(240,230,160)', 'rgb(200,170,230)'][Math.floor(R(seed + 5) * 4)]; g.fillStyle = hc; g.beginPath(); g.moveTo(cx - sz * 0.7, cy - sz * 0.5); g.lineTo(cx + sz * 0.9, cy - sz * 3.4); g.lineTo(cx + sz * 0.7, cy - sz * 0.5); g.fill(); g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.moveTo(cx + sz * 0.9, cy - sz * 3.4); g.quadraticCurveTo(cx + sz * 2.2, cy - sz * 2, cx + sz * 1.6, cy); g.lineTo(cx + sz * 1.2, cy - sz * 0.2); g.fill(); }   // a lady's hennin and veil
+                    else { g.fillStyle = 'rgb(110,74,40)'; g.beginPath(); g.arc(cx, cy - sz * 0.2, sz * 0.85, Math.PI, 0); g.fill(); }   // bare-headed
+                    g.fillStyle = 'rgba(40,24,16,0.8)'; g.fillRect(cx - sz * 0.4, cy, sz * 0.18, sz * 0.18); g.fillRect(cx + sz * 0.22, cy, sz * 0.18, sz * 0.18); };
+                const mw = V(10), gap = V(8);
+                for (let x0 = 0, k = 0; x0 < W; x0 += mw + gap, k++) fan(x0 + mw + gap / 2, wt - V(7), V(4), k + 7);   // in each gap between the merlons
+                g.fillStyle = stone; for (let x0 = 0; x0 < W; x0 += mw + gap) { g.fillRect(x0, wt - V(12), mw, V(12)); g.fillStyle = stoneLt; g.fillRect(x0, wt - V(12), mw, V(2)); g.fillStyle = stone; }   // the merlons
+                g.fillStyle = stoneDk; g.fillRect(0, wt - V(1), W, V(3));
+                g.fillStyle = 'rgba(40,30,24,0.65)'; for (let x0 = mw / 2; x0 < W; x0 += (mw + gap) * 2) g.fillRect(x0 - 1, wt + V(14), 2, V(10));   // arrow slits
+                // heraldic banners hanging down the wall, and bunting strung along it
+                const fleur = (fx, fy, sz, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(fx, fy - sz); g.quadraticCurveTo(fx + sz * 0.35, fy - sz * 0.4, fx, fy + sz * 0.2); g.quadraticCurveTo(fx - sz * 0.35, fy - sz * 0.4, fx, fy - sz); g.fill(); [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(fx + sd * sz * 0.1, fy + sz * 0.1); g.quadraticCurveTo(fx + sd * sz * 0.5, fy - sz * 0.7, fx + sd * sz * 0.8, fy - sz * 0.3); g.quadraticCurveTo(fx + sd * sz * 0.5, fy - sz * 0.2, fx + sd * sz * 0.2, fy + sz * 0.25); g.fill(); }); g.fillRect(fx - sz * 0.4, fy + sz * 0.15, sz * 0.8, sz * 0.15); g.fillRect(fx - sz * 0.08, fy + sz * 0.3, sz * 0.16, sz * 0.35); };
+                [[0.18, blue, gold], [0.38, red, gold], [0.62, red, gold], [0.82, blue, gold]].forEach(([fx, cl, tr], k) => { const bx = W * fx, bw = V(16), bh = V(26), by = wt + V(2);
+                    g.fillStyle = cl; g.beginPath(); g.moveTo(bx - bw / 2, by); g.lineTo(bx + bw / 2, by); g.lineTo(bx + bw / 2, by + bh); g.lineTo(bx, by + bh - V(7)); g.lineTo(bx - bw / 2, by + bh); g.fill();
+                    g.fillStyle = tr; g.fillRect(bx - bw / 2, by, bw, V(2)); fleur(bx, by + V(11), V(6), tr);
+                    if (k % 2) { g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(bx - bw / 2, by, bw / 2, bh - V(4)); } });
+                g.strokeStyle = 'rgba(80,60,40,0.7)'; g.lineWidth = 0.8; const bunt = (x0, x1, y) => { g.beginPath(); g.moveTo(x0, y); g.quadraticCurveTo((x0 + x1) / 2, y + V(10), x1, y); g.stroke(); for (let k = 0, n = Math.max(3, Math.round((x1 - x0) / V(9))); k < n; k++) { const f = (k + 0.5) / n, px = x0 + (x1 - x0) * f, py = y + V(10) * 4 * f * (1 - f) * 0.5; g.fillStyle = [blue, gold, red][k % 3]; g.beginPath(); g.moveTo(px - V(3), py); g.lineTo(px + V(3), py); g.lineTo(px, py + V(6)); g.fill(); } };
+                // round turrets with pointed roofs and fluttering flags
+                const flag = (fx, fy, len, cl, tr, seed, swallow) => { g.fillStyle = cl; g.beginPath(); g.moveTo(fx, fy); const pts = []; for (let k = 0; k <= 8; k++) { const f = k / 8; pts.push([fx + len * f, fy + Math.sin(f * 5 + seed) * V(2.5) * f]); } pts.forEach(([a, b]) => g.lineTo(a, b));
+                    const [ex, ey] = pts[8]; if (swallow) { g.lineTo(ex - len * 0.22, ey + V(5)); g.lineTo(ex, ey + V(10)); } else g.lineTo(ex - len * 0.1, ey + V(5) + Math.sin(seed) * V(1.5)); for (let k = 8; k >= 0; k--) { const f = k / 8; g.lineTo(fx + len * f, fy + V(swallow ? 10 : 10 * (1 - f * 0.5)) + Math.sin(f * 5 + seed + 0.6) * V(2.5) * f); } g.fill();
+                    g.fillStyle = tr; g.fillRect(fx, fy + V(3.5), len * 0.6, V(2.5)); g.fillStyle = 'rgb(80,64,40)'; g.fillRect(fx - 1, fy - V(4), 2, V(26)); g.fillStyle = gold; g.beginPath(); g.arc(fx, fy - V(4), V(1.6), 0, 7); g.fill(); };
+                const turret = (tx, tw, th, seed) => { const top = hz - th;
+                    g.fillStyle = stone; g.fillRect(tx - tw / 2, top, tw, th); g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(tx - tw / 2, top, tw * 0.25, th); g.fillStyle = 'rgba(100,88,70,0.25)'; g.fillRect(tx + tw * 0.2, top, tw * 0.3, th);   // rounded with light and shade
+                    g.strokeStyle = 'rgba(120,108,88,0.3)'; g.lineWidth = 1; for (let y = hz; y > top; y -= V(9)) { g.beginPath(); g.moveTo(tx - tw / 2, y); g.lineTo(tx + tw / 2, y); g.stroke(); }
+                    g.fillStyle = stoneLt; g.fillRect(tx - tw / 2 - V(3), top, tw + V(6), V(5)); for (let k = 0; k < 4; k++) g.fillRect(tx - tw / 2 - V(3) + k * (tw + V(6)) / 3.5, top - V(5), (tw + V(6)) / 7, V(5));   // its corbelled top and battlement
+                    g.fillStyle = 'rgba(40,30,24,0.7)'; [0.35, 0.62].forEach(f => { g.beginPath(); g.moveTo(tx - V(2), top + th * f + V(6)); g.lineTo(tx - V(2), top + th * f); g.arc(tx, top + th * f, V(2), Math.PI, 0); g.lineTo(tx + V(2), top + th * f + V(6)); g.fill(); });   // arched windows
+                    g.fillStyle = roof; g.beginPath(); g.moveTo(tx - tw / 2 - V(5), top - V(5)); g.lineTo(tx, top - V(5) - tw * 1.6); g.lineTo(tx + tw / 2 + V(5), top - V(5)); g.fill(); g.fillStyle = roofDk; g.beginPath(); g.moveTo(tx, top - V(5) - tw * 1.6); g.lineTo(tx + tw / 2 + V(5), top - V(5)); g.lineTo(tx + V(3), top - V(5)); g.fill();   // the pointed roof
+                    g.strokeStyle = 'rgba(20,34,90,0.35)'; for (let k = 1; k < 4; k++) { const y = top - V(5) - tw * 1.6 * (1 - k / 4), hw = (tw / 2 + V(5)) * k / 4; g.beginPath(); g.moveTo(tx - hw, y); g.lineTo(tx + hw, y); g.stroke(); }   // slates
+                    flag(tx, top - V(5) - tw * 1.6 - V(16), V(22), R(seed) < 0.5 ? blue : red, gold, seed, R(seed + 1) < 0.5); return top; };
+                // the grandstands in front of the wall: three tiers of benches painted in heraldic colours, packed with spectators, behind a low barrier hung with knights' shields
+                const tierH = V(11), standTop = hz - V(8) - tierH * 3;
+                for (let k = 2; k >= 0; k--) { const ty = hz - V(8) - tierH * k;
+                    for (let x0 = 0, n = 0; x0 < W; x0 += V(46), n++) { g.fillStyle = [blue, 'rgb(236,232,220)', red, 'rgb(236,232,220)'][(n + k) % 4]; g.fillRect(x0, ty - tierH, V(46) + 1, tierH); }
+                    g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, ty - V(2), W, V(2));
+                    for (let x0 = 0, n = 0, step = V(9); x0 < W; x0 += step, n++) fan(x0 + step / 2 + (R(n + k * 31) - 0.5) * V(3), ty - tierH + V(2) - R(n + k * 17) * V(2), V(3.6), n + k * 97 + 300); }
+                g.fillStyle = stone; g.fillRect(0, hz - V(9), W, V(9)); g.fillStyle = stoneLt; g.fillRect(0, hz - V(9), W, V(2));   // the barrier
+                const shieldAt = (sx, sy, sz, seed) => { const cols = [[blue, gold], [red, gold], [gold, blue], ['rgb(40,110,60)', 'rgb(236,232,220)'], ['rgb(236,232,220)', red]][Math.floor(R(seed) * 5)];
+                    g.fillStyle = cols[0]; g.beginPath(); g.moveTo(sx - sz, sy - sz); g.lineTo(sx + sz, sy - sz); g.lineTo(sx + sz, sy); g.quadraticCurveTo(sx + sz * 0.8, sy + sz, sx, sy + sz * 1.4); g.quadraticCurveTo(sx - sz * 0.8, sy + sz, sx - sz, sy); g.fill();
+                    g.fillStyle = cols[1]; const dv = Math.floor(R(seed + 1) * 3); if (dv === 0) g.fillRect(sx - sz * 0.25, sy - sz, sz * 0.5, sz * 2.2); else if (dv === 1) g.fillRect(sx - sz, sy - sz * 0.25, sz * 2, sz * 0.5); else fleur(sx, sy, sz * 0.75, cols[1]); };
+                for (let x0 = V(20), n = 0; x0 < W; x0 += V(34), n++) shieldAt(x0, hz - V(6), V(3.6), n + 500);
+                // the gatehouse in the middle: two towers either side of the gate, the portcullis, and the royal box above it under a striped canopy
+                const gx = W * 0.5, gw = V(40);
+                g.fillStyle = stone; g.fillRect(gx - gw, hz - V(84), gw * 2, V(84)); g.fillStyle = stoneLt; for (let k = 0; k < 6; k++) g.fillRect(gx - gw + k * gw * 2 / 5.5, hz - V(90), gw * 2 / 11, V(6));
+                g.fillStyle = 'rgb(40,32,26)'; g.beginPath(); g.moveTo(gx - V(16), hz); g.lineTo(gx - V(16), hz - V(22)); g.arc(gx, hz - V(22), V(16), Math.PI, 0); g.lineTo(gx + V(16), hz); g.fill();
+                g.strokeStyle = 'rgb(70,64,58)'; g.lineWidth = 1.5; for (let k = -12; k <= 12; k += 6) { g.beginPath(); g.moveTo(gx + V(k), hz - V(36)); g.lineTo(gx + V(k), hz - V(8)); g.stroke(); } for (let y = hz - V(32); y < hz - V(8); y += V(6)) { g.beginPath(); g.moveTo(gx - V(15), y); g.lineTo(gx + V(15), y); g.stroke(); }   // the portcullis, half raised
+                g.fillStyle = 'rgb(84,58,36)'; g.fillRect(gx - V(30), hz - V(64), V(60), V(18));   // the royal box
+                [-30, -15, 0, 15].forEach((dx, k) => { g.fillStyle = k % 2 ? gold : blue; g.beginPath(); g.moveTo(gx + V(dx), hz - V(76)); g.lineTo(gx + V(dx + 15), hz - V(76)); g.lineTo(gx + V(dx + 15), hz - V(68)); g.quadraticCurveTo(gx + V(dx + 7.5), hz - V(64), gx + V(dx), hz - V(68)); g.fill(); });   // its striped canopy
+                g.fillStyle = red; g.beginPath(); g.moveTo(gx - V(32), hz - V(76)); g.lineTo(gx, hz - V(86)); g.lineTo(gx + V(32), hz - V(76)); g.fill();
+                [[-18, 1], [-6, 2], [6, 3], [18, 4]].forEach(([dx, k]) => { g.fillStyle = 'rgb(232,192,160)'; g.beginPath(); g.arc(gx + V(dx), hz - V(60), V(3.2), 0, 7); g.fill(); if (k === 2) { g.fillStyle = gold; g.fillRect(gx + V(dx) - V(3), hz - V(66), V(6), V(3)); [-3, 0, 3].forEach(c => { g.beginPath(); g.moveTo(gx + V(dx + c) - V(1), hz - V(66)); g.lineTo(gx + V(dx + c), hz - V(69)); g.lineTo(gx + V(dx + c) + V(1), hz - V(66)); g.fill(); }); } else if (k === 3) { g.fillStyle = 'rgb(240,190,210)'; g.beginPath(); g.moveTo(gx + V(dx) - V(2), hz - V(62)); g.lineTo(gx + V(dx) + V(3), hz - V(76)); g.lineTo(gx + V(dx) + V(2), hz - V(62)); g.fill(); } g.fillStyle = [blue, 'rgb(150,40,120)', red, 'rgb(60,110,70)'][k - 1]; g.fillRect(gx + V(dx) - V(3.5), hz - V(57), V(7), V(6)); });   // the king (crowned), his lady and two lords
+                g.fillStyle = blue; g.fillRect(gx - V(30), hz - V(50), V(60), V(5)); g.fillStyle = gold; for (let k = 0; k < 6; k++) fleur(gx - V(25) + k * V(10), hz - V(47.5), V(2.6), gold);   // the box's draped front
+                [-1, 1].forEach(sd => turret(gx + sd * (gw + V(4)), V(22), V(108), 30 + sd));
+                bunt(W * 0.08, W * 0.28, wt + V(1)); bunt(W * 0.28, W * 0.42, wt + V(1)); bunt(W * 0.58, W * 0.72, wt + V(1)); bunt(W * 0.72, W * 0.92, wt + V(1));
+                [[0.03, 26, 120], [0.28, 22, 96], [0.72, 22, 96], [0.97, 26, 120]].forEach(([fx, tw, th], k) => turret(W * fx, V(tw), V(th), k * 13));
+            } else if (style === 'ziggurat') {   // Zharr-Naggrund: volcanoes and furnace chimneys, Hashut's great ziggurat with a fire on top, blue glazed walls with gold bulls and dragons, tiered stands of Chaos Dwarfs and hobgoblins, winged-bull statues by the gate, and braziers
+                const R = k => { let v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+                const K = Math.min(1, (hz - 12) / 190), V = v => v * K;
+                const blue = 'rgb(30,66,150)', blueDk = 'rgb(20,46,110)', gold = 'rgb(232,186,60)', basalt = 'rgb(44,34,32)', basaltLt = 'rgb(70,56,50)', bronze = 'rgb(176,112,50)';
+                const flame = (fx, fy, h, w, ga = 0.55) => { glow(fx, fy - h * 0.4, h * 1.6, ga); [[0, 1, 'rgba(255,120,30,0.9)'], [0, 0.7, 'rgba(255,190,70,0.95)'], [0, 0.4, 'rgba(255,240,170,0.95)']].forEach(([dx, k, c]) => { g.fillStyle = c; g.beginPath(); g.moveTo(fx - w * k, fy); g.quadraticCurveTo(fx - w * k * 0.9, fy - h * k * 0.55, fx + Math.sin(fx) * w * 0.2, fy - h * k); g.quadraticCurveTo(fx + w * k * 0.7, fy - h * k * 0.5, fx + w * k, fy); g.fill(); }); [[-0.6, 0.7], [0.55, 0.6]].forEach(([dx, k]) => { g.fillStyle = 'rgba(255,150,40,0.85)'; g.beginPath(); g.moveTo(fx + dx * w - w * 0.3, fy); g.quadraticCurveTo(fx + dx * w * 1.3, fy - h * k * 0.6, fx + dx * w * 1.1, fy - h * k * 0.9); g.quadraticCurveTo(fx + dx * w * 0.6, fy - h * k * 0.4, fx + dx * w + w * 0.3, fy); g.fill(); }); };
+                const fireBowl = (fx, fy, sz) => { g.fillStyle = 'rgb(140,88,40)'; g.beginPath(); g.moveTo(fx - sz, fy); g.lineTo(fx + sz, fy); g.quadraticCurveTo(fx + sz * 0.8, fy + sz * 0.8, fx, fy + sz * 0.8); g.quadraticCurveTo(fx - sz * 0.8, fy + sz * 0.8, fx - sz, fy); g.fill(); flame(fx, fy, sz * 2.4, sz * 0.8); };
+                const smoke = (sx, sy, n, sc, a) => { for (let k = 0; k < n; k++) { g.fillStyle = `rgba(40,30,28,${(a - k * a / n).toFixed(3)})`; g.beginPath(); g.arc(sx + Math.sin(k * 0.9 + sx) * V(8) + k * V(3), sy - k * V(12) * sc, V(8 + k * 3) * sc, 0, 7); g.fill(); } };
+                const glow = (gx, gy, rr, a) => { const gg = g.createRadialGradient(gx, gy, 1, gx, gy, rr); gg.addColorStop(0, `rgba(255,150,50,${a})`); gg.addColorStop(1, 'rgba(255,90,30,0)'); g.fillStyle = gg; g.fillRect(gx - rr, gy - rr, rr * 2, rr * 2); };
+                // volcanoes far off, glowing at their tops
+                [[0.1, 90, 0.16], [0.86, 110, 0.2], [0.68, 70, 0.12]].forEach(([fx, h, w]) => { const vx = W * fx, top = hz - V(60) - V(h); g.fillStyle = 'rgb(56,28,22)'; g.beginPath(); g.moveTo(vx - W * w, hz); g.lineTo(vx - V(10), top); g.lineTo(vx + V(10), top); g.lineTo(vx + W * w, hz); g.fill(); glow(vx, top, V(30), 0.6); g.strokeStyle = 'rgba(255,110,30,0.7)'; g.lineWidth = V(2); g.beginPath(); g.moveTo(vx - V(4), top); g.quadraticCurveTo(vx - V(14), top + V(30), vx - V(24), top + V(60)); g.stroke(); smoke(vx, top - V(6), 7, 1.2, 0.5); });
+                // the ziggurat: five stepped tiers of black basalt trimmed in bronze, a great stair up the middle, furnace mouths glowing, and the temple of Hashut on top with its fire
+                const zx = W * 0.5, zb = hz - V(72), zw = Math.min(W * 0.4, V(300)), zh = V(88), tiers = 5;
+                for (let k = 0; k < tiers; k++) { const w2 = zw * (1 - k * 0.17) / 2, y1 = zb - k * zh / tiers, y0 = y1 - zh / tiers;
+                    g.fillStyle = k % 2 ? basalt : 'rgb(52,40,36)'; g.beginPath(); g.moveTo(zx - w2, y1); g.lineTo(zx - w2 + V(4), y0); g.lineTo(zx + w2 - V(4), y0); g.lineTo(zx + w2, y1); g.fill();
+                    g.fillStyle = bronze; g.fillRect(zx - w2 + V(4), y0, w2 * 2 - V(8), V(2));
+                    [-1, 1].forEach(sd => fireBowl(zx + sd * (w2 - V(8)), y0, V(4.5)));
+                    for (let q = -3; q <= 3; q++) { if (q === 0) continue; const fx = zx + q * w2 / 4; if (Math.abs(fx - zx) > w2 - V(10)) continue; g.fillStyle = 'rgb(255,120,40)'; g.fillRect(fx - V(2), y1 - V(9), V(4), V(6)); glow(fx, y1 - V(6), V(8), 0.35); } }   // furnace mouths
+                const tw = zw * (1 - tiers * 0.17) / 2, tt = zb - zh;
+                g.fillStyle = basaltLt; g.beginPath(); g.moveTo(zx - V(16), zb); g.lineTo(zx - V(7), tt); g.lineTo(zx + V(7), tt); g.lineTo(zx + V(16), zb); g.fill();   // the stair
+                g.strokeStyle = 'rgba(20,14,12,0.6)'; g.lineWidth = 1; for (let y = zb; y > tt; y -= V(5)) { const f = (zb - y) / zh, hw = V(16) - f * V(9); g.beginPath(); g.moveTo(zx - hw, y); g.lineTo(zx + hw, y); g.stroke(); }
+                g.fillStyle = basalt; g.fillRect(zx - tw, tt - V(18), tw * 2, V(18)); g.fillStyle = bronze; g.fillRect(zx - tw, tt - V(18), tw * 2, V(2)); g.fillStyle = 'rgb(255,140,50)'; g.fillRect(zx - V(5), tt - V(14), V(10), V(14));   // the temple and its glowing door
+                glow(zx, tt - V(30), V(60), 0.6); flame(zx, tt - V(18), V(40), V(16));   // Hashut's fire
+                smoke(zx, tt - V(46), 8, 1.3, 0.55);
+                [-1, 1].forEach(sd => { const hx = zx + sd * tw * 0.8; g.fillStyle = bronze; g.beginPath(); g.moveTo(hx, tt - V(18)); g.quadraticCurveTo(hx + sd * V(10), tt - V(26), hx + sd * V(6), tt - V(36)); g.quadraticCurveTo(hx + sd * V(5), tt - V(27), hx - sd * V(2), tt - V(20)); g.fill(); });   // bronze bull horns on the temple roof
+                // furnace chimneys at the sides, belching smoke and fire
+                [[0.05, 26, 120], [0.17, 20, 96], [0.83, 20, 100], [0.95, 26, 124]].forEach(([fx, w, h], k) => { const cx = W * fx, top = hz - V(h); g.fillStyle = 'rgb(48,36,32)'; g.fillRect(cx - V(w) / 2, top, V(w), V(h)); g.fillStyle = bronze; [0.25, 0.6].forEach(f => g.fillRect(cx - V(w) / 2 - V(2), top + V(h) * f, V(w) + V(4), V(3))); g.fillRect(cx - V(w) / 2 - V(3), top, V(w) + V(6), V(4)); glow(cx, top - V(4), V(24), 0.6); g.fillStyle = 'rgba(255,170,60,0.9)'; g.beginPath(); g.moveTo(cx - V(w) / 3, top); g.quadraticCurveTo(cx, top - V(16 + k * 2), cx + V(w) / 3, top); g.fill(); smoke(cx, top - V(16), 7, 1, 0.5); });
+                // the wall: blue glazed brick, stepped battlements, bands of rosettes, and rows of gold bulls and dragons striding along it
+                const wt = hz - V(72);
+                g.fillStyle = blue; g.fillRect(0, wt, W, hz - wt);
+                g.strokeStyle = 'rgba(10,24,70,0.45)'; g.lineWidth = 1; for (let y = hz, row = 0; y > wt; y -= V(6), row++) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); for (let x0 = (row % 2) * V(6); x0 < W; x0 += V(12)) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x0, y - V(6)); g.stroke(); } }
+                for (let x0 = 0; x0 < W; x0 += V(20)) { g.fillStyle = blue; g.beginPath(); g.moveTo(x0, wt); g.lineTo(x0, wt - V(5)); g.lineTo(x0 + V(3), wt - V(5)); g.lineTo(x0 + V(3), wt - V(10)); g.lineTo(x0 + V(9), wt - V(10)); g.lineTo(x0 + V(9), wt - V(5)); g.lineTo(x0 + V(12), wt - V(5)); g.lineTo(x0 + V(12), wt); g.fill(); }   // stepped merlons
+                const rosettes = y => { g.fillStyle = gold; g.fillRect(0, y - V(4), W, V(1)); g.fillRect(0, y + V(3), W, V(1)); for (let x0 = V(6); x0 < W; x0 += V(12)) { g.fillStyle = 'rgb(240,236,220)'; g.beginPath(); g.arc(x0, y, V(2.2), 0, 7); g.fill(); g.fillStyle = gold; g.beginPath(); g.arc(x0, y, V(1), 0, 7); g.fill(); } };
+                rosettes(wt + V(5));
+                for (let x0 = V(30); x0 < W; x0 += V(80)) if (Math.abs(x0 - W * 0.5) > V(60)) fireBowl(x0, wt - V(10), V(4));   // fire bowls burning along the battlements
+                const beast = (bx, by, sz, bull, dir) => { g.save(); g.translate(bx, by); g.scale(dir * sz, sz); g.fillStyle = gold;
+                    if (bull) [-9, -6.5, 4, 6.5].forEach(lx => { g.fillRect(lx - 0.8, 2, 1.6, 6.5); g.fillRect(lx - 1.1, 8, 2.2, 1); });   // slim legs and hooves
+                    else { g.beginPath(); g.ellipse(0, 0, 9, 4.5, 0, 0, 7); g.fill(); [-6, -3, 3, 6].forEach(lx => g.fillRect(lx - 0.8, 2, 1.6, 6.5)); }   // the dragon's body and legs
+                    if (bull) { g.beginPath(); g.moveTo(-11, -3); g.quadraticCurveTo(-4, -5, 1, -8); g.quadraticCurveTo(5, -9, 8, -5); g.lineTo(12, -3); g.lineTo(14, 1); g.lineTo(12.5, 2.5); g.lineTo(9, 2); g.quadraticCurveTo(7, 5, 4, 5); g.lineTo(-8, 4.5); g.quadraticCurveTo(-12, 3, -11, -3); g.fill();   // a bull: a great hump, a deep chest, the head lowered
+                        g.strokeStyle = gold; g.lineWidth = 1.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(10, -4); g.quadraticCurveTo(14, -6, 14.5, -10); g.stroke(); g.lineWidth = 1; g.beginPath(); g.moveTo(-11, -2); g.quadraticCurveTo(-13.5, 1, -13, 5); g.stroke(); g.beginPath(); g.ellipse(-13, 5.5, 1, 1.6, 0, 0, 7); g.fill(); g.lineCap = 'butt'; }   // forward-curving horns and a tufted tail
+                    else { g.beginPath(); g.moveTo(7, -2); g.quadraticCurveTo(10, -9, 13, -10); g.lineTo(15, -9); g.lineTo(12, -7); g.quadraticCurveTo(10, -3, 9, 1); g.fill(); g.strokeStyle = gold; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-9, 0); g.quadraticCurveTo(-14, -4, -13, -9); g.stroke(); g.beginPath(); g.moveTo(13, -10); g.lineTo(12, -13); g.stroke(); }   // a dragon: long-necked, horned, tail up
+                    g.restore(); };
+                for (let x0 = V(20), k = 0; x0 < W; x0 += V(40), k++) beast(x0, wt + V(17), V(1.1), true, x0 < W / 2 ? 1 : -1);   // bulls striding towards the gate
+                rosettes(wt + V(29));
+                // the stands in front of the wall: two stepped brick tiers packed with Chaos Dwarfs in tall hats and black curled beards, and hobgoblins
+                const fan = (cx, cy, sz, seed) => { const q = R(seed);
+                    if (q < 0.62) {   // a Chaos Dwarf: a tall hat, stepped like a ziggurat, and a great black beard in curls
+                        g.fillStyle = ['rgb(110,30,26)', 'rgb(60,50,46)', 'rgb(90,60,30)'][Math.floor(R(seed + 1) * 3)]; g.fillRect(cx - sz * 1.3, cy + sz * 0.6, sz * 2.6, sz * 1.5);
+                        g.fillStyle = 'rgb(210,160,128)'; g.fillRect(cx - sz * 0.7, cy - sz * 0.5, sz * 1.4, sz);
+                        g.fillStyle = 'rgb(28,22,20)'; g.beginPath(); g.moveTo(cx - sz * 0.9, cy + sz * 0.05); g.lineTo(cx + sz * 0.9, cy + sz * 0.05); g.lineTo(cx + sz * 0.6, cy + sz * 1.7); g.lineTo(cx - sz * 0.6, cy + sz * 1.7); g.fill(); g.fillStyle = 'rgba(80,70,60,0.8)'; [0.5, 1.0, 1.4].forEach(f => g.fillRect(cx - sz * 0.6, cy + sz * f, sz * 1.2, sz * 0.08));   // the curls
+                        const hc = R(seed + 2) < 0.5 ? 'rgb(50,40,36)' : bronze, hcBig = ['rgb(30,24,22)', 'rgb(70,26,22)', 'rgb(44,40,46)'][Math.floor(R(seed + 2) * 3)];
+                        if (R(seed + 6) < 0.5) {   // the great hat: tall, flaring out to a broad flat top, banded in gold, with curling horns
+                            const hb = cy - sz * 0.45, ht = hb - sz * 3.8; g.fillStyle = hcBig; g.beginPath(); g.moveTo(cx - sz * 0.95, hb); g.lineTo(cx - sz * 1.55, ht); g.lineTo(cx + sz * 1.55, ht); g.lineTo(cx + sz * 0.95, hb); g.fill();
+                            g.fillStyle = gold; g.fillRect(cx - sz * 1.0, hb - sz * 0.35, sz * 2, sz * 0.22); g.fillRect(cx - sz * 1.5, ht, sz * 3, sz * 0.25); g.beginPath(); g.arc(cx, hb - sz * 1.7, sz * 0.32, 0, 7); g.fill();
+                            g.strokeStyle = 'rgb(220,206,170)'; g.lineWidth = Math.max(1, sz * 0.28); [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(cx + sd * sz * 0.9, hb - sz * 0.6); g.quadraticCurveTo(cx + sd * sz * 2.0, hb - sz * 0.7, cx + sd * sz * 1.8, hb - sz * 1.6); g.quadraticCurveTo(cx + sd * sz * 1.6, hb - sz * 2.0, cx + sd * sz * 1.4, hb - sz * 1.6); g.stroke(); });
+                        } else { g.fillStyle = hc; [[1.0, 0.45], [0.8, 0.5], [0.6, 0.55]].forEach(([w, h], k) => g.fillRect(cx - sz * w, cy - sz * 0.5 - sz * 0.5 * (k + 1) - k * sz * 0.05, sz * w * 2, sz * h)); }   // the stepped hat
+                        g.fillStyle = 'rgb(255,140,50)'; g.fillRect(cx - sz * 0.45, cy - sz * 0.25, sz * 0.25, sz * 0.15); g.fillRect(cx + sz * 0.2, cy - sz * 0.25, sz * 0.25, sz * 0.15);   // eyes lit by the furnaces
+                    } else {   // a hobgoblin: grey-green, long nose, pointed ears and a pointed cap
+                        g.fillStyle = 'rgb(80,64,48)'; g.fillRect(cx - sz, cy + sz * 0.6, sz * 2, sz * 1.3);
+                        g.fillStyle = 'rgb(120,130,90)'; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(cx + sd * sz * 0.5, cy - sz * 0.2); g.lineTo(cx + sd * sz * 1.6, cy - sz * 0.7); g.lineTo(cx + sd * sz * 0.6, cy + sz * 0.2); g.fill(); }); g.beginPath(); g.arc(cx, cy, sz * 0.75, 0, 7); g.fill();
+                        g.fillStyle = 'rgb(60,40,30)'; g.beginPath(); g.moveTo(cx - sz * 0.8, cy - sz * 0.3); g.lineTo(cx + sz * 0.3, cy - sz * 2.2); g.lineTo(cx + sz * 0.8, cy - sz * 0.3); g.fill();
+                        g.fillStyle = 'rgb(250,210,70)'; g.fillRect(cx - sz * 0.4, cy - sz * 0.1, sz * 0.2, sz * 0.15); g.fillRect(cx + sz * 0.2, cy - sz * 0.1, sz * 0.2, sz * 0.15); g.fillStyle = 'rgb(240,232,210)'; g.fillRect(cx - sz * 0.3, cy + sz * 0.4, sz * 0.6, sz * 0.1);
+                    } };
+                const tierH = V(14);
+                for (let k = 1; k >= 0; k--) { const ty = hz - V(8) - tierH * k;
+                    g.fillStyle = k ? 'rgb(96,56,40)' : 'rgb(110,64,44)'; g.fillRect(0, ty - tierH, W, tierH); g.strokeStyle = 'rgba(40,20,14,0.5)'; g.lineWidth = 1; for (let x0 = (k % 2) * V(5); x0 < W; x0 += V(10)) { g.beginPath(); g.moveTo(x0, ty - tierH); g.lineTo(x0, ty); g.stroke(); }
+                    for (let x0 = 0, n = 0, step = V(12); x0 < W; x0 += step, n++) fan(x0 + step / 2 + (R(n + k * 31) - 0.5) * V(3), ty - tierH + V(1) - R(n + k * 17) * V(2), V(4.6), n + k * 97 + 700); }
+                g.fillStyle = blueDk; g.fillRect(0, hz - V(9), W, V(9)); g.fillStyle = gold; g.fillRect(0, hz - V(9), W, V(1.5));   // the front barrier, glazed
+                for (let x0 = V(14); x0 < W; x0 += V(28)) { g.fillStyle = 'rgb(240,236,220)'; g.beginPath(); g.arc(x0, hz - V(4.5), V(2.4), 0, 7); g.fill(); g.fillStyle = gold; g.beginPath(); g.arc(x0, hz - V(4.5), V(1.1), 0, 7); g.fill(); }
+                // the gate in the middle: a tall arch of blue glazed brick with stepped battlements, its doors of bronze
+                const gx = W * 0.5, gw = V(34), gh = V(92);
+                g.fillStyle = blue; g.fillRect(gx - gw, hz - gh, gw * 2, gh); for (let x0 = gx - gw; x0 < gx + gw - V(2); x0 += V(17)) { g.beginPath(); g.moveTo(x0, hz - gh); g.lineTo(x0, hz - gh - V(5)); g.lineTo(x0 + V(4), hz - gh - V(5)); g.lineTo(x0 + V(4), hz - gh - V(10)); g.lineTo(x0 + V(13), hz - gh - V(10)); g.lineTo(x0 + V(13), hz - gh - V(5)); g.lineTo(x0 + V(17), hz - gh - V(5)); g.lineTo(x0 + V(17), hz - gh); g.fill(); }
+                g.fillStyle = gold; g.fillRect(gx - gw, hz - gh + V(4), gw * 2, V(1.5)); for (let x0 = gx - gw + V(6); x0 < gx + gw; x0 += V(11)) { g.fillStyle = 'rgb(240,236,220)'; g.beginPath(); g.arc(x0, hz - gh + V(9), V(2), 0, 7); g.fill(); }
+                beast(gx - V(16), hz - gh + V(24), V(0.9), true, 1); beast(gx + V(16), hz - gh + V(24), V(0.9), true, -1);
+                g.fillStyle = gold; g.beginPath(); g.moveTo(gx - V(17), hz); g.lineTo(gx - V(17), hz - V(30)); g.arc(gx, hz - V(30), V(17), Math.PI, 0); g.lineTo(gx + V(17), hz); g.fill();
+                g.fillStyle = 'rgb(120,74,34)'; g.beginPath(); g.moveTo(gx - V(14), hz); g.lineTo(gx - V(14), hz - V(30)); g.arc(gx, hz - V(30), V(14), Math.PI, 0); g.lineTo(gx + V(14), hz); g.fill();
+                g.strokeStyle = 'rgb(70,40,18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, hz); g.lineTo(gx, hz - V(44)); g.stroke(); g.fillStyle = gold; for (let y = hz - V(36); y < hz; y += V(9)) [-8, -3, 3, 8].forEach(dx => { g.beginPath(); g.arc(gx + V(dx), y, V(1), 0, 7); g.fill(); });   // bronze doors, studded
+                // the lamassu: great winged bulls with bearded, crowned human heads, guarding either side of the gate
+                const lamassu = (lx, dir) => { const u = V(1); g.save(); g.translate(lx, hz); g.scale(dir, 1); const st = 'rgb(150,134,110)', stDk = 'rgb(104,90,72)', stLt = 'rgb(186,170,140)';
+                    g.fillStyle = stDk; g.fillRect(-30 * u, -8 * u, 60 * u, 8 * u);   // the plinth
+                    g.fillStyle = st; g.beginPath(); g.moveTo(-24 * u, -26 * u); g.quadraticCurveTo(-26 * u, -40 * u, -14 * u, -41 * u); g.quadraticCurveTo(4 * u, -44 * u, 12 * u, -48 * u); g.lineTo(26 * u, -40 * u); g.quadraticCurveTo(28 * u, -24 * u, 20 * u, -20 * u); g.lineTo(-20 * u, -19 * u); g.quadraticCurveTo(-25 * u, -20 * u, -24 * u, -26 * u); g.fill(); [-18, -9, 10, 19].forEach(lx2 => g.fillRect(lx2 * u - 3.5 * u, -24 * u, 7 * u, 16 * u));   // the bull's body: a hump at the shoulders and a deep chest g.fillStyle = stDk; [-18, -9, 10, 19].forEach(lx2 => g.fillRect(lx2 * u - 3.5 * u, -10 * u, 7 * u, 3 * u));   // the bull's body, legs and hooves
+                    g.fillStyle = stLt; g.beginPath(); g.moveTo(-14 * u, -36 * u); g.quadraticCurveTo(-24 * u, -56 * u, -36 * u, -70 * u); g.lineTo(-30 * u, -60 * u); g.lineTo(-38 * u, -62 * u); g.lineTo(-28 * u, -50 * u); g.lineTo(-34 * u, -50 * u); g.quadraticCurveTo(-20 * u, -40 * u, -2 * u, -38 * u); g.fill();   // the great swept-back wing
+                    g.strokeStyle = stDk; g.lineWidth = 1; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(-6 * u - k * 5 * u, -38 * u); g.lineTo(-16 * u - k * 6 * u, -52 * u - k * 4 * u); g.stroke(); }
+                    g.fillStyle = st; g.fillRect(16 * u, -52 * u, 13 * u, 18 * u);   // the head
+                    g.fillStyle = 'rgb(60,50,42)'; g.fillRect(14 * u, -40 * u, 17 * u, 16 * u); g.fillStyle = 'rgba(120,110,90,0.8)'; for (let y = -38; y < -24; y += 3) g.fillRect(14 * u, y * u, 17 * u, 1);   // the long curled beard
+                    g.fillStyle = 'rgb(30,24,20)'; g.fillRect(25 * u, -48 * u, 2.5 * u, 2 * u);
+                    g.fillStyle = gold; g.fillRect(15 * u, -62 * u, 15 * u, 10 * u); g.fillStyle = 'rgb(200,150,50)'; [0, 4, 8].forEach(y => g.fillRect(15 * u, (-61 + y) * u, 15 * u, 1));   // the horned crown
+                    g.strokeStyle = gold; g.lineWidth = 1.5; g.beginPath(); g.moveTo(15 * u, -58 * u); g.quadraticCurveTo(10 * u, -62 * u, 12 * u, -68 * u); g.moveTo(30 * u, -58 * u); g.quadraticCurveTo(35 * u, -62 * u, 33 * u, -68 * u); g.stroke();
+                    g.restore(); };
+                lamassu(gx - gw - V(36), 1); lamassu(gx + gw + V(36), -1);
+                // braziers along the front
+                [0.04, 0.13, 0.22, 0.31, 0.69, 0.78, 0.87, 0.96].forEach(fx => { const bx = W * fx; g.fillStyle = bronze; g.fillRect(bx - 2, hz - V(24), 4, V(24)); g.beginPath(); g.moveTo(bx - V(10), hz - V(24)); g.lineTo(bx + V(10), hz - V(24)); g.lineTo(bx + V(6), hz - V(18)); g.lineTo(bx - V(6), hz - V(18)); g.fill(); flame(bx, hz - V(24), V(26), V(9), 0.3); });   // tall braziers blazing along the front
+            } else if (style === 'altdorf') {   // the stadium in Altdorf: the city behind it (timber-framed houses, the Temple of Sigmar's spire, the palace tower), a covered grandstand packed with chanting fans waving scarves, Imperial griffon and comet banners, and boards along the front
+                const R = k => { let v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+                const K = Math.min(1, (hz - 12) / 190), V = v => v * K;
+                const red = 'rgb(176,36,40)', blue = 'rgb(40,70,150)', gold = 'rgb(230,186,60)', white = 'rgb(236,234,226)';
+                g.fillStyle = 'rgba(255,255,255,0.7)'; [[0.2, 24, 1], [0.62, 14, 0.8], [0.88, 30, 1.1]].forEach(([fx, y, k]) => [[-14, 0, 11], [0, -5, 15], [15, 0, 11]].forEach(([dx, dy, rr]) => { g.beginPath(); g.arc(W * fx + dx * k, V(y) + dy * k, rr * k, 0, 7); g.fill(); }));
+                // the city: rows of tall timber-framed houses with steep roofs, chimneys smoking
+                const house = (hx, hw, hh, seed, far) => { const top = hz - V(60) - hh, wall = far ? 'rgb(196,186,166)' : ['rgb(232,222,196)', 'rgb(220,206,176)', 'rgb(236,228,208)'][Math.floor(R(seed) * 3)], beam = far ? 'rgb(120,96,76)' : 'rgb(84,58,38)', roof = far ? 'rgb(120,84,72)' : ['rgb(150,70,50)', 'rgb(90,80,84)', 'rgb(130,60,44)'][Math.floor(R(seed + 1) * 3)];
+                    g.fillStyle = wall; g.fillRect(hx - hw / 2, top, hw, hh + V(10));
+                    g.strokeStyle = beam; g.lineWidth = far ? 1 : 1.5; g.strokeRect(hx - hw / 2, top, hw, hh + V(10)); for (let y = top + hh / 3; y < top + hh; y += hh / 3) { g.beginPath(); g.moveTo(hx - hw / 2, y); g.lineTo(hx + hw / 2, y); g.stroke(); } g.beginPath(); g.moveTo(hx - hw / 2, top); g.lineTo(hx + hw / 2, top + hh / 3); g.moveTo(hx + hw / 2, top); g.lineTo(hx - hw / 2, top + hh / 3); g.stroke();   // the beams
+                    if (!far) { g.fillStyle = 'rgb(60,70,90)'; [[-0.25, 0.45], [0.25, 0.45], [-0.25, 0.78], [0.25, 0.78]].forEach(([fx, fy]) => g.fillRect(hx + fx * hw - V(2), top + fy * hh, V(4), V(5))); }
+                    g.fillStyle = roof; g.beginPath(); g.moveTo(hx - hw / 2 - V(3), top); g.lineTo(hx, top - hw * 0.75); g.lineTo(hx + hw / 2 + V(3), top); g.fill();
+                    if (R(seed + 2) < 0.5) { g.fillStyle = 'rgb(110,70,54)'; g.fillRect(hx + hw * 0.18, top - hw * 0.55, V(4), V(10)); if (!far) for (let k = 0; k < 4; k++) { g.fillStyle = `rgba(200,200,206,${(0.4 - k * 0.09).toFixed(2)})`; g.beginPath(); g.arc(hx + hw * 0.18 + V(2) + k * V(3), top - hw * 0.55 - V(4) - k * V(6), V(3 + k * 1.5), 0, 7); g.fill(); } } };
+                for (let x0 = -V(10), k = 0; x0 < W + V(20); x0 += V(22), k++) house(x0, V(20), V(22) + R(k + 70) * V(16), k + 70, true);   // the far rooftops
+                // the Temple of Sigmar: a great spire topped with the twin-tailed comet; the palace's round tower
+                const tx = W * 0.3; g.fillStyle = 'rgb(186,180,170)'; g.fillRect(tx - V(16), hz - V(132), V(32), V(80)); g.fillStyle = 'rgb(90,96,112)'; g.beginPath(); g.moveTo(tx - V(18), hz - V(132)); g.lineTo(tx, hz - V(186)); g.lineTo(tx + V(18), hz - V(132)); g.fill();
+                g.fillStyle = 'rgb(70,60,60)'; g.beginPath(); g.moveTo(tx - V(5), hz - V(98)); g.lineTo(tx - V(5), hz - V(112)); g.arc(tx, hz - V(112), V(5), Math.PI, 0); g.lineTo(tx + V(5), hz - V(98)); g.fill();
+                g.fillStyle = gold; g.beginPath(); g.arc(tx, hz - V(190), V(3), 0, 7); g.fill(); g.strokeStyle = gold; g.lineWidth = 1.5; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(tx, hz - V(190)); g.quadraticCurveTo(tx - V(6), hz - V(190) + sd * V(3), tx - V(12), hz - V(190) + sd * V(6)); g.stroke(); });   // the comet
+                const px = W * 0.74; g.fillStyle = 'rgb(176,170,160)'; g.fillRect(px - V(14), hz - V(120), V(28), V(70)); for (let k = 0; k < 4; k++) g.fillRect(px - V(16) + k * V(9), hz - V(126), V(5), V(6)); g.fillStyle = blue; g.beginPath(); g.moveTo(px - V(16), hz - V(126)); g.lineTo(px, hz - V(160)); g.lineTo(px + V(16), hz - V(126)); g.fill();
+                g.fillStyle = 'rgb(60,50,50)'; g.fillRect(px - V(3), hz - V(104), V(6), V(9));
+                g.fillStyle = 'rgb(70,56,40)'; g.fillRect(px - 1, hz - V(178), 2, V(20)); g.fillStyle = red; g.beginPath(); g.moveTo(px + 1, hz - V(178)); g.lineTo(px + V(16), hz - V(175)); g.lineTo(px + 1, hz - V(170)); g.fill();
+                for (let x0 = V(4), k = 0; x0 < W + V(20); x0 += V(30), k++) if (Math.abs(x0 - tx) > V(24) && Math.abs(x0 - px) > V(22)) house(x0, V(26), V(18) + R(k + 30) * V(14), k + 30, false);   // the nearer houses
+                // the grandstand: a covered stand of timber on stone, its roof on posts, packed with fans in scarves and hats
+                const st = hz - V(66);
+                g.fillStyle = 'rgb(120,92,64)'; g.fillRect(0, st, W, hz - st);
+                g.fillStyle = 'rgb(70,50,34)'; g.fillRect(0, st - V(14), W, V(6)); g.fillStyle = red; g.fillRect(0, st - V(8), W, V(3));   // the roof's eaves
+                for (let x0 = 0, k = 0; x0 < W; x0 += V(16), k++) { g.fillStyle = k % 2 ? red : white; g.beginPath(); g.moveTo(x0, st - V(5)); g.lineTo(x0 + V(16), st - V(5)); g.lineTo(x0 + V(8), st + V(1)); g.fill(); }   // a valance of pennants
+                const fan = (cx, cy, sz, seed) => { const q = R(seed);
+                    g.fillStyle = ['rgb(176,36,40)', 'rgb(40,70,150)', 'rgb(236,234,226)', 'rgb(90,70,50)', 'rgb(60,110,70)', 'rgb(200,160,60)'][Math.floor(R(seed + 1) * 6)]; g.fillRect(cx - sz * 1.2, cy + sz * 0.7, sz * 2.4, sz * 1.5);
+                    g.fillStyle = ['rgb(236,196,164)', 'rgb(214,170,130)', 'rgb(160,110,80)'][Math.floor(R(seed + 2) * 3)]; g.beginPath(); g.arc(cx, cy, sz * 0.85, 0, 7); g.fill();
+                    const hat = R(seed + 3);
+                    if (hat < 0.25) { g.fillStyle = ['rgb(60,50,40)', 'rgb(176,36,40)', 'rgb(40,70,150)'][Math.floor(R(seed + 4) * 3)]; g.beginPath(); g.ellipse(cx, cy - sz * 0.55, sz * 1.3, sz * 0.25, 0, 0, 7); g.fill(); g.fillRect(cx - sz * 0.7, cy - sz * 1.3, sz * 1.4, sz * 0.8); if (R(seed + 5) < 0.4) { g.fillStyle = white; g.beginPath(); g.ellipse(cx + sz * 0.8, cy - sz * 1.3, sz * 0.25, sz * 0.8, 0.5, 0, 7); g.fill(); } }   // a feathered cap
+                    else if (hat < 0.45) { g.fillStyle = R(seed + 4) < 0.5 ? red : blue; g.beginPath(); g.arc(cx, cy - sz * 0.25, sz * 0.88, Math.PI, 0); g.fill(); g.fillStyle = white; g.beginPath(); g.arc(cx, cy - sz * 1.15, sz * 0.25, 0, 7); g.fill(); }   // a woolly hat with a bobble
+                    else { g.fillStyle = ['rgb(110,74,40)', 'rgb(60,44,30)', 'rgb(200,160,80)', 'rgb(150,70,40)'][Math.floor(R(seed + 4) * 4)]; g.beginPath(); g.arc(cx, cy - sz * 0.25, sz * 0.86, Math.PI, 0); g.fill(); }   // hair
+                    g.fillStyle = 'rgba(40,24,16,0.85)'; g.fillRect(cx - sz * 0.4, cy - sz * 0.05, sz * 0.18, sz * 0.18); g.fillRect(cx + sz * 0.22, cy - sz * 0.05, sz * 0.18, sz * 0.18);
+                    if (R(seed + 6) < 0.3) { g.fillStyle = 'rgba(60,30,24,0.85)'; g.beginPath(); g.ellipse(cx, cy + sz * 0.45, sz * 0.25, sz * 0.2, 0, 0, 7); g.fill(); }   // singing
+                    if (R(seed + 7) < 0.22) { const sd = R(seed + 8) < 0.5 ? -1 : 1, sc = R(seed + 9) < 0.5; g.save(); g.translate(cx + sd * sz * 1.1, cy + sz * 0.6); g.rotate(sd * -0.5); for (let k = 0; k < 5; k++) { g.fillStyle = (k % 2) ? white : (sc ? red : blue); g.fillRect(-sz * 0.3, -sz * 0.75 * (k + 1), sz * 0.6, sz * 0.75); } g.restore(); }   // a scarf held up
+                };
+                const tierH = V(14);
+                for (let k = 3; k >= 0; k--) { const ty = hz - V(8) - tierH * k; g.fillStyle = k % 2 ? 'rgb(132,102,72)' : 'rgb(144,112,80)'; g.fillRect(0, ty - tierH, W, tierH); g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, ty - V(2), W, V(2));
+                    for (let x0 = 0, n = 0, step = V(10); x0 < W; x0 += step, n++) fan(x0 + step / 2 + (R(n + k * 31) - 0.5) * V(3), ty - tierH + V(2) - R(n + k * 17) * V(2), V(4), n + k * 97 + 900); }
+                g.fillStyle = 'rgb(70,50,34)'; for (let x0 = V(40); x0 < W; x0 += V(90)) g.fillRect(x0 - V(2), st - V(10), V(4), hz - st);   // the roof posts
+                // banners hung from the roof: the Imperial griffon (gold on red) and Sigmar's comet (gold on blue)
+                const griffon = (bx, by, sz) => { g.fillStyle = gold; g.beginPath(); g.ellipse(bx, by + sz * 0.3, sz * 0.5, sz * 0.7, 0, 0, 7); g.fill(); g.beginPath(); g.arc(bx + sz * 0.15, by - sz * 0.5, sz * 0.3, 0, 7); g.fill(); g.beginPath(); g.moveTo(bx + sz * 0.4, by - sz * 0.55); g.lineTo(bx + sz * 0.75, by - sz * 0.4); g.lineTo(bx + sz * 0.4, by - sz * 0.35); g.fill();   // body, head and beak
+                    [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(bx, by - sz * 0.1); g.quadraticCurveTo(bx + sd * sz * 0.9, by - sz * 1.1, bx + sd * sz * 1.1, by - sz * 0.9); g.lineTo(bx + sd * sz * 0.9, by - sz * 0.5); g.lineTo(bx + sd * sz * 1.0, by - sz * 0.3); g.quadraticCurveTo(bx + sd * sz * 0.5, by - sz * 0.1, bx, by + sz * 0.2); g.fill(); });   // spread wings
+                    g.fillRect(bx - sz * 0.35, by + sz * 0.9, sz * 0.15, sz * 0.35); g.fillRect(bx + sz * 0.2, by + sz * 0.9, sz * 0.15, sz * 0.35); };
+                const comet = (bx, by, sz) => { g.fillStyle = gold; g.beginPath(); g.arc(bx, by - sz * 0.6, sz * 0.35, 0, 7); g.fill(); g.strokeStyle = gold; g.lineWidth = sz * 0.15; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(bx, by - sz * 0.6); g.quadraticCurveTo(bx + sd * sz * 0.5, by + sz * 0.2, bx + sd * sz * 0.2, by + sz * 1.2); g.stroke(); }); };
+                [[0.12, red, 0], [0.37, blue, 1], [0.63, red, 0], [0.88, blue, 1]].forEach(([fx, cl, kind]) => { const bx = W * fx, bw = V(20), bh = V(40), by = st - V(8);
+                    g.fillStyle = cl; g.beginPath(); g.moveTo(bx - bw / 2, by); g.lineTo(bx + bw / 2, by); g.lineTo(bx + bw / 2, by + bh); g.lineTo(bx, by + bh - V(7)); g.lineTo(bx - bw / 2, by + bh); g.fill(); g.fillStyle = gold; g.fillRect(bx - bw / 2, by, bw, V(2));
+                    if (kind) comet(bx, by + V(18), V(9)); else griffon(bx, by + V(17), V(9)); });
+                // the boards along the front of the stand
+                for (let x0 = 0, k = 0; x0 < W; x0 += V(70), k++) { g.fillStyle = [red, white, blue, gold][k % 4]; g.fillRect(x0, hz - V(9), V(70) - 2, V(9)); g.fillStyle = [white, red, gold, blue][k % 4]; g.fillRect(x0 + V(8), hz - V(6), V(54) - 2, V(3)); }
+            } else if (style === 'fjord') {   // a frozen fjord in Norsca: an aurora over snowy peaks, the fjord with ice floes and longships moored, a snow-roofed longhouse grandstand carved with dragon heads, packed with horned and bearded Norse behind a row of round shields, raven banners, braziers, and falling snow
+                const R = k => { let v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+                const K = Math.min(1, (hz - 12) / 190), V = v => v * K;
+                const wood = 'rgb(96,66,42)', woodDk = 'rgb(66,44,28)', snow = 'rgb(236,242,248)';
+                // the aurora: soft ribbons of green and violet
+                if (!liveSky) [[V(30), 'rgba(90,230,160,', 0.3], [V(48), 'rgba(140,110,230,', 0.18]].forEach(([y0, col, a]) => { for (let k = 0; k < 3; k++) { g.strokeStyle = col + (a - k * 0.08).toFixed(2) + ')'; g.lineWidth = V(10 - k * 3); g.beginPath(); for (let x0 = -10; x0 <= W + 10; x0 += 10) { const yy = y0 + Math.sin(x0 / W * 7 + k) * V(10) + k * V(5); x0 < 0 ? g.moveTo(x0, yy) : g.lineTo(x0, yy); } g.stroke(); } });
+                if (!liveSky) for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(230,236,250,${(0.3 + R(i) * 0.5).toFixed(2)})`; g.fillRect(R(i + 40) * W, R(i + 80) * V(70), 1, 1); }   // stars
+                // the mountains: jagged, snow-capped, either side of the fjord
+                const peaks = (base, amp, col, seed) => { const pts = []; for (let x0 = -20, k = 0; x0 <= W + 20; x0 += 26 + R(k + seed) * 30, k++) pts.push([x0, base - amp * (0.3 + R(k + seed + 2) * 0.7)]);
+                    g.fillStyle = col; g.beginPath(); g.moveTo(-20, hz); pts.forEach(([a, b], k) => { g.lineTo(a, b); if (k < pts.length - 1) g.lineTo((a + pts[k + 1][0]) / 2, Math.max(b, pts[k + 1][1]) + amp * 0.25); }); g.lineTo(W + 20, hz); g.fill();
+                    g.fillStyle = snow; pts.forEach(([a, b]) => { if (b < base - amp * 0.55) { g.beginPath(); g.moveTo(a, b); g.lineTo(a - V(9), b + V(12)); g.lineTo(a - V(3), b + V(9)); g.lineTo(a + V(2), b + V(13)); g.lineTo(a + V(9), b + V(11)); g.fill(); } }); };
+                peaks(hz - V(90), V(80), 'rgb(84,98,124)', 3); peaks(hz - V(60), V(50), 'rgb(66,78,100)', 17);
+                // the fjord: dark water with ice floes
+                g.fillStyle = 'rgb(30,44,64)'; g.fillRect(0, hz - V(40), W, V(40));
+                for (let i = 0; i < 20; i++) { g.fillStyle = 'rgba(220,232,244,0.85)'; const fx = R(i + 200) * W, fy = hz - V(36) + R(i + 210) * V(30), fw = V(6 + R(i) * 14); g.beginPath(); g.ellipse(fx, fy, fw, fw * 0.25, 0, 0, 7); g.fill(); }
+                // longships moored either side: dragon-headed prows, a row of shields, a striped sail furled
+                const longship = (lx, dir) => { g.save(); g.translate(lx, hz - V(6)); g.scale(dir, 1); const u = V(1);
+                    g.fillStyle = woodDk; g.beginPath(); g.moveTo(-40 * u, -14 * u); g.quadraticCurveTo(-36 * u, 0, -20 * u, 0); g.lineTo(24 * u, 0); g.quadraticCurveTo(38 * u, 0, 40 * u, -14 * u); g.lineTo(-40 * u, -12 * u); g.fill();   // the hull
+                    g.strokeStyle = woodDk; g.lineWidth = 4 * u; g.lineCap = 'round'; g.beginPath(); g.moveTo(38 * u, -12 * u); g.quadraticCurveTo(44 * u, -26 * u, 40 * u, -34 * u); g.stroke(); g.beginPath(); g.moveTo(-38 * u, -12 * u); g.quadraticCurveTo(-44 * u, -24 * u, -38 * u, -30 * u); g.stroke(); g.lineCap = 'butt';
+                    g.fillStyle = woodDk; g.beginPath(); g.moveTo(40 * u, -34 * u); g.lineTo(47 * u, -32 * u); g.lineTo(42 * u, -29 * u); g.fill(); g.fillStyle = 'rgb(220,60,40)'; g.fillRect(41 * u, -34 * u, 1.5 * u, 1.5 * u);   // the dragon's head and eye
+                    for (let k = -30; k <= 26; k += 7) { g.fillStyle = ['rgb(176,40,36)', 'rgb(230,200,80)', 'rgb(40,70,140)', 'rgb(230,226,214)'][((k + 30) / 7) % 4]; g.beginPath(); g.arc(k * u, -12 * u, 3.2 * u, 0, 7); g.fill(); g.fillStyle = 'rgb(150,150,156)'; g.beginPath(); g.arc(k * u, -12 * u, 1 * u, 0, 7); g.fill(); }   // shields along the side
+                    g.fillStyle = woodDk; g.fillRect(-1.5 * u, -60 * u, 3 * u, 46 * u); g.fillRect(-18 * u, -56 * u, 36 * u, 2.5 * u);
+                    for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? 'rgb(176,40,36)' : 'rgb(236,230,216)'; g.fillRect(-18 * u + k * 6 * u, -54 * u, 6 * u, 8 * u); }   // the furled sail
+                    g.fillStyle = snow; g.fillRect(-18 * u, -57 * u, 36 * u, 1.5 * u); g.restore(); };
+                longship(W * 0.08, 1); longship(W * 0.93, -1);
+                // the longhouse grandstand: tiers of timber under a steep snow-covered roof, its gables carved with crossed dragon heads
+                const L = W * 0.17, Rt = W * 0.83, st = hz - V(62);
+                g.fillStyle = woodDk; g.beginPath(); g.moveTo(L - V(14), st); g.lineTo((L + Rt) / 2, st - V(34)); g.lineTo(Rt + V(14), st); g.fill();   // the roof
+                g.strokeStyle = 'rgba(40,26,16,0.6)'; g.lineWidth = 1; for (let k = 1; k < 6; k++) { const f = k / 6; g.beginPath(); g.moveTo(L - V(14) + ((L + Rt) / 2 - L + V(14)) * f, st - V(34) * f); g.lineTo(Rt + V(14) - (Rt + V(14) - (L + Rt) / 2) * f, st - V(34) * f); g.stroke(); }   // shingles
+                g.fillStyle = snow; g.beginPath(); g.moveTo(L - V(16), st - V(1)); g.lineTo((L + Rt) / 2, st - V(38)); g.lineTo(Rt + V(16), st - V(1)); g.lineTo(Rt + V(10), st + V(1)); g.lineTo((L + Rt) / 2, st - V(31)); g.lineTo(L - V(10), st + V(1)); g.fill();   // snow along the roof's edges, icicles below
+                for (let k = 0; k < 7; k++) { const f = 0.15 + k * 0.11, xL = L - V(14) + ((L + Rt) / 2 - L + V(14)) * f, xR = Rt + V(14) - (Rt + V(14) - (L + Rt) / 2) * f, y = st - V(34) * f; g.beginPath(); g.ellipse((xL + xR) / 2 + (R(k) - 0.5) * (xR - xL) * 0.5, y + V(2), V(10 + R(k + 3) * 14), V(1.6), 0, 0, 7); g.fill(); }   // drifts lying on the shingles
+                g.fillStyle = 'rgba(220,236,250,0.9)'; for (let x0 = L; x0 < Rt; x0 += V(7)) { const l = V(3 + R(x0 + 1) * 7); g.beginPath(); g.moveTo(x0 - V(1.5), st - V(1)); g.lineTo(x0 + V(1.5), st - V(1)); g.lineTo(x0, st - V(1) + l); g.fill(); }
+                [L - V(8), Rt + V(8)].forEach((gx, k) => { const dir = k ? -1 : 1; g.strokeStyle = woodDk; g.lineWidth = V(3); g.beginPath(); g.moveTo(gx, st); g.quadraticCurveTo(gx - dir * V(6), st - V(14), gx + dir * V(2), st - V(22)); g.stroke(); g.fillStyle = woodDk; g.beginPath(); g.moveTo(gx + dir * V(2), st - V(22)); g.lineTo(gx + dir * V(10), st - V(20)); g.lineTo(gx + dir * V(3), st - V(17)); g.fill(); });   // carved dragon heads at the eaves
+                g.fillStyle = wood; g.fillRect(L, st, Rt - L, hz - st);
+                const fan = (cx, cy, sz, seed) => { const q = R(seed);
+                    g.fillStyle = ['rgb(110,80,56)', 'rgb(140,40,36)', 'rgb(60,80,110)', 'rgb(90,96,70)', 'rgb(170,150,120)'][Math.floor(R(seed + 1) * 5)]; g.fillRect(cx - sz * 1.3, cy + sz * 0.7, sz * 2.6, sz * 1.5);
+                    if (R(seed + 9) < 0.5) { g.fillStyle = 'rgb(200,190,170)'; g.beginPath(); g.ellipse(cx, cy + sz * 0.8, sz * 1.4, sz * 0.4, 0, 0, 7); g.fill(); }   // a fur collar
+                    g.fillStyle = 'rgb(236,196,170)'; g.beginPath(); g.arc(cx, cy, sz * 0.82, 0, 7); g.fill();
+                    const hair = ['rgb(230,200,110)', 'rgb(190,90,40)', 'rgb(120,80,44)', 'rgb(220,220,214)'][Math.floor(R(seed + 2) * 4)];
+                    g.fillStyle = hair; g.beginPath(); g.moveTo(cx - sz * 0.75, cy + sz * 0.1); g.lineTo(cx + sz * 0.75, cy + sz * 0.1); g.lineTo(cx + sz * 0.45, cy + sz * 1.6); g.lineTo(cx, cy + sz * 1.3); g.lineTo(cx - sz * 0.45, cy + sz * 1.6); g.fill();   // the beard, forked
+                    if (q < 0.55) { g.fillStyle = 'rgb(150,154,162)'; g.beginPath(); g.arc(cx, cy - sz * 0.1, sz * 0.9, Math.PI, 0); g.fill(); g.fillRect(cx - sz * 0.1, cy - sz * 0.1, sz * 0.2, sz * 0.6);   // a helm with a nose guard
+                        if (q < 0.35) { g.fillStyle = 'rgb(232,226,206)'; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(cx + sd * sz * 0.7, cy - sz * 0.4); g.quadraticCurveTo(cx + sd * sz * 1.6, cy - sz * 0.8, cx + sd * sz * 1.4, cy - sz * 1.8); g.quadraticCurveTo(cx + sd * sz * 1.2, cy - sz * 0.9, cx + sd * sz * 0.5, cy - sz * 0.7); g.fill(); }); } }   // and horns
+                    else { g.fillStyle = hair; g.beginPath(); g.arc(cx, cy - sz * 0.2, sz * 0.86, Math.PI, 0); g.fill(); g.fillRect(cx - sz * 0.95, cy - sz * 0.2, sz * 0.3, sz * 1.2); g.fillRect(cx + sz * 0.65, cy - sz * 0.2, sz * 0.3, sz * 1.2); }   // long braided hair
+                    g.fillStyle = 'rgba(30,30,40,0.85)'; g.fillRect(cx - sz * 0.4, cy - sz * 0.05, sz * 0.18, sz * 0.15); g.fillRect(cx + sz * 0.22, cy - sz * 0.05, sz * 0.18, sz * 0.15);
+                    if (R(seed + 7) < 0.15) { const sd = R(seed + 8) < 0.5 ? -1 : 1; g.fillStyle = 'rgb(80,60,40)'; g.fillRect(cx + sd * sz * 1.4 - sz * 0.12, cy - sz * 2.2, sz * 0.24, sz * 2.8); g.fillStyle = 'rgb(180,186,196)'; g.beginPath(); g.moveTo(cx + sd * sz * 1.4, cy - sz * 2.2); g.quadraticCurveTo(cx + sd * sz * 2.4, cy - sz * 2.3, cx + sd * sz * 2.2, cy - sz * 1.2); g.lineTo(cx + sd * sz * 1.4, cy - sz * 1.4); g.fill(); }   // an axe held high
+                    else if (R(seed + 7) < 0.25) { const sd = R(seed + 8) < 0.5 ? -1 : 1; g.fillStyle = 'rgb(230,220,190)'; g.beginPath(); g.moveTo(cx + sd * sz * 1.2, cy - sz * 0.2); g.quadraticCurveTo(cx + sd * sz * 2.2, cy - sz * 0.6, cx + sd * sz * 1.8, cy - sz * 1.8); g.lineTo(cx + sd * sz * 1.5, cy - sz * 1.7); g.quadraticCurveTo(cx + sd * sz * 1.7, cy - sz * 0.8, cx + sd * sz * 1.1, cy + sz * 0.2); g.fill(); }   // a drinking horn
+                };
+                const tierH = V(13);
+                for (let k = 3; k >= 0; k--) { const ty = hz - V(10) - tierH * k; g.fillStyle = k % 2 ? 'rgb(104,72,46)' : 'rgb(116,82,52)'; g.fillRect(L, ty - tierH, Rt - L, tierH); g.fillStyle = 'rgba(0,0,0,0.15)'; g.fillRect(L, ty - V(2), Rt - L, V(2));
+                    for (let x0 = L, n = 0, step = V(11); x0 < Rt - V(4); x0 += step, n++) fan(x0 + step / 2 + (R(n + k * 31) - 0.5) * V(3), ty - tierH + V(2) - R(n + k * 17) * V(2), V(4.2), n + k * 97 + 1100); }
+                g.fillStyle = woodDk; for (let x0 = L; x0 <= Rt; x0 += (Rt - L) / 6) g.fillRect(x0 - V(2.5), st, V(5), hz - st);   // carved posts
+                // round shields hung along the front barrier
+                g.fillStyle = woodDk; g.fillRect(L - V(10), hz - V(12), Rt - L + V(20), V(12));
+                for (let x0 = L, k = 0; x0 <= Rt; x0 += V(16), k++) { const sx = x0, sy = hz - V(7), sr = V(6.5), pat = Math.floor(R(k + 400) * 4), c1 = ['rgb(176,40,36)', 'rgb(40,70,140)', 'rgb(230,200,80)', 'rgb(40,110,70)'][Math.floor(R(k + 401) * 4)], c2 = 'rgb(236,230,216)';
+                    g.fillStyle = c1; g.beginPath(); g.arc(sx, sy, sr, 0, 7); g.fill(); g.fillStyle = c2;
+                    if (pat === 0) { g.beginPath(); g.moveTo(sx, sy); g.arc(sx, sy, sr, 0, Math.PI / 2); g.fill(); g.beginPath(); g.moveTo(sx, sy); g.arc(sx, sy, sr, Math.PI, Math.PI * 1.5); g.fill(); }   // quartered
+                    else if (pat === 1) { for (let q = 0; q < 3; q++) { g.beginPath(); g.moveTo(sx, sy); g.arc(sx, sy, sr, q * 2.09, q * 2.09 + 0.8); g.fill(); } }   // a swirl of wedges
+                    else if (pat === 2) { g.fillRect(sx - sr, sy - sr * 0.2, sr * 2, sr * 0.4); }   // a band
+                    g.strokeStyle = 'rgb(70,60,50)'; g.lineWidth = V(1); g.beginPath(); g.arc(sx, sy, sr, 0, 7); g.stroke(); g.fillStyle = 'rgb(170,174,182)'; g.beginPath(); g.arc(sx, sy, sr * 0.28, 0, 7); g.fill(); }   // the rim and iron boss
+                // raven banners and braziers
+                [L - V(28), Rt + V(28)].forEach((bx, k) => {   // (both blowing the same way, in the same wind)
+                    const top = hz - V(120); g.fillStyle = woodDk; g.fillRect(bx - 1.5, top, 3, hz - top); const dir = 1; g.fillStyle = 'rgb(176,36,32)'; g.beginPath(); g.moveTo(bx, top); g.quadraticCurveTo(bx + dir * V(20), top + V(4), bx + dir * V(30), top + V(2)); g.lineTo(bx + dir * V(24), top + V(12)); g.lineTo(bx + dir * V(30), top + V(24)); g.quadraticCurveTo(bx + dir * V(16), top + V(22), bx, top + V(26)); g.fill();
+                    g.fillStyle = 'rgb(20,20,24)'; const rx = bx + dir * V(13), ry = top + V(13); g.beginPath(); g.ellipse(rx, ry, V(5), V(2.5), 0, 0, 7); g.fill(); g.beginPath(); g.arc(rx + dir * V(5), ry - V(2), V(2), 0, 7); g.fill(); g.beginPath(); g.moveTo(rx + dir * V(6.5), ry - V(2)); g.lineTo(rx + dir * V(9), ry - V(1)); g.lineTo(rx + dir * V(6.5), ry - V(1)); g.fill(); g.beginPath(); g.moveTo(rx - dir * V(2), ry); g.lineTo(rx - dir * V(8), ry - V(6)); g.lineTo(rx + dir * V(2), ry - V(2)); g.fill(); });   // the raven
+                [[L + V(4)], [Rt - V(4)], [(L + Rt) / 2]].forEach(([bx]) => { const gg = g.createRadialGradient(bx, hz - V(22), 1, bx, hz - V(22), V(26)); gg.addColorStop(0, 'rgba(255,170,70,0.45)'); gg.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gg; g.fillRect(bx - V(26), hz - V(48), V(52), V(48)); g.fillStyle = 'rgb(60,56,52)'; g.fillRect(bx - 1.5, hz - V(18), 3, V(18)); g.beginPath(); g.moveTo(bx - V(7), hz - V(18)); g.lineTo(bx + V(7), hz - V(18)); g.lineTo(bx + V(4), hz - V(13)); g.lineTo(bx - V(4), hz - V(13)); g.fill(); g.fillStyle = 'rgba(255,190,80,0.95)'; g.beginPath(); g.moveTo(bx - V(6), hz - V(18)); g.quadraticCurveTo(bx - V(2), hz - V(28), bx, hz - V(34)); g.quadraticCurveTo(bx + V(2), hz - V(27), bx + V(6), hz - V(18)); g.fill(); });
+                // snow drifts along the front, and snow falling over everything
+                g.fillStyle = snow; g.beginPath(); g.moveTo(0, hz); for (let x0 = 0; x0 <= W; x0 += V(14)) g.lineTo(x0, hz - V(3) - R(x0 + 3) * V(4)); g.lineTo(W, hz); g.fill();
+                for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,255,${(0.5 + R(i + 600) * 0.45).toFixed(2)})`; g.beginPath(); g.arc(R(i + 500) * W, R(i + 700) * hz, 0.6 + R(i + 800) * 1.4, 0, 7); g.fill(); }
+            } else if (style === 'moot') {   // a halfling stadium in the Moot: gently rolling hills with hedgerows, trees and a windmill; grassy banks dug with round doors and windows, chimneys smoking out of the turf; halflings on the terraces; bunting; tables of food; and a huge stew pot over a fire, a cook stirring it
+                const R = k => { let v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+                const K = Math.min(1, (hz - 12) / 190), V = v => v * K;
+                g.fillStyle = 'rgba(255,255,255,0.8)'; [[0.14, 26, 1], [0.48, 16, 0.8], [0.8, 30, 1.1]].forEach(([fx, y, k]) => [[-14, 0, 11], [0, -5, 15], [15, 0, 11]].forEach(([dx, dy, rr]) => { g.beginPath(); g.arc(W * fx + dx * k, V(y) + dy * k, rr * k, 0, 7); g.fill(); }));
+                // the rolling hills, one behind another, with hedgerows, round trees and a windmill
+                const hill = (base, amp, f, ph, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, hz); for (let x0 = 0; x0 <= W; x0 += 8) g.lineTo(x0, base - Math.sin(x0 / W * f + ph) * amp - Math.sin(x0 / W * f * 2.3 + ph * 2) * amp * 0.3); g.lineTo(W, hz); g.fill(); return x0 => base - Math.sin(x0 / W * f + ph) * amp - Math.sin(x0 / W * f * 2.3 + ph * 2) * amp * 0.3; };
+                const h1 = hill(hz - V(110), V(16), 4, 0.5, 'rgb(150,196,110)');
+                const tree = (tx, ty, sz, col) => { g.fillStyle = 'rgb(100,70,44)'; g.fillRect(tx - sz * 0.12, ty - sz * 0.6, sz * 0.24, sz * 0.6); g.fillStyle = col; [[0, -1.1, 0.7], [-0.45, -0.8, 0.5], [0.45, -0.8, 0.5]].forEach(([dx, dy, rr]) => { g.beginPath(); g.arc(tx + dx * sz, ty + dy * sz, rr * sz, 0, 7); g.fill(); }); };
+                for (let k = 0; k < 8; k++) { const tx = R(k + 10) * W; tree(tx, h1(tx) + V(2), V(8 + R(k) * 4), 'rgb(96,150,74)'); }
+                const wx = W * 0.82, wy = h1(wx) + V(2); g.fillStyle = 'rgb(226,214,190)'; g.beginPath(); g.moveTo(wx - V(8), wy); g.lineTo(wx - V(5), wy - V(30)); g.lineTo(wx + V(5), wy - V(30)); g.lineTo(wx + V(8), wy); g.fill(); g.fillStyle = 'rgb(150,80,50)'; g.beginPath(); g.moveTo(wx - V(7), wy - V(30)); g.lineTo(wx, wy - V(38)); g.lineTo(wx + V(7), wy - V(30)); g.fill();   // the windmill
+                g.strokeStyle = 'rgb(120,90,60)'; g.lineWidth = V(1.6); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4; g.beginPath(); g.moveTo(wx, wy - V(30)); g.lineTo(wx + Math.cos(a) * V(22), wy - V(30) + Math.sin(a) * V(22)); g.stroke(); g.fillStyle = 'rgba(240,232,214,0.9)'; g.save(); g.translate(wx, wy - V(30)); g.rotate(a); g.fillRect(V(6), 0, V(15), V(5)); g.restore(); }
+                const h2 = hill(hz - V(84), V(12), 3, 2.1, 'rgb(122,178,88)');
+                g.strokeStyle = 'rgb(74,120,56)'; g.lineWidth = V(3); for (let k = 0; k < 3; k++) { const y0 = k * V(10); g.beginPath(); for (let x0 = 0; x0 <= W; x0 += 10) { const yy = h2(x0) + V(8) + y0 + Math.sin(x0 / 40 + k) * V(1.5); x0 ? g.lineTo(x0, yy) : g.moveTo(x0, yy); } g.stroke(); }   // hedgerows across the fields
+                for (let k = 0; k < 6; k++) { const tx = R(k + 30) * W; tree(tx, h2(tx) + V(3), V(10 + R(k + 3) * 5), 'rgb(80,136,62)'); }
+                // the stadium: grassy banks with round doors and windows dug into them, chimneys poking out of the turf
+                const bank = hz - V(58);
+                g.fillStyle = 'rgb(96,156,70)'; g.beginPath(); g.moveTo(0, hz); g.lineTo(0, bank + V(6)); for (let x0 = 0; x0 <= W; x0 += 10) g.lineTo(x0, bank + Math.sin(x0 / W * 9) * V(4)); g.lineTo(W, hz); g.fill();
+                g.fillStyle = 'rgba(60,110,44,0.5)'; for (let k = 0; k < 60; k++) { const gx = R(k + 300) * W, gy = bank + V(4) + R(k + 301) * V(14); g.fillRect(gx, gy, V(2), V(1)); }
+                const chimneys = [];
+                const doorCols = ['rgb(60,130,70)', 'rgb(220,180,50)', 'rgb(176,50,40)', 'rgb(50,90,160)', 'rgb(130,80,140)'];
+                for (let x0 = V(34), k = 0; x0 < W - V(20); x0 += V(70), k++) {
+                    if (Math.abs(x0 - W * 0.12) < V(36)) continue;   // (the stew pot stands there)
+                    const dy = bank + V(20), dr = V(11);
+                    g.fillStyle = 'rgb(140,110,80)'; g.beginPath(); g.arc(x0, dy, dr + V(2.5), 0, 7); g.fill();   // the stone surround
+                    g.fillStyle = doorCols[k % 5]; g.beginPath(); g.arc(x0, dy, dr, 0, 7); g.fill();   // the round door
+                    g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 1; for (let q = -2; q <= 2; q++) { g.beginPath(); g.moveTo(x0 + q * dr * 0.38, dy - Math.sqrt(dr * dr - (q * dr * 0.38) ** 2)); g.lineTo(x0 + q * dr * 0.38, dy + Math.sqrt(dr * dr - (q * dr * 0.38) ** 2)); g.stroke(); }   // its planks
+                    g.fillStyle = 'rgb(232,196,90)'; g.beginPath(); g.arc(x0, dy, V(1.8), 0, 7); g.fill();   // the brass knob in the middle
+                    [-1, 1].forEach(sd => { const wx2 = x0 + sd * V(24); g.fillStyle = 'rgb(140,110,80)'; g.beginPath(); g.arc(wx2, dy - V(4), V(6), 0, 7); g.fill(); g.fillStyle = 'rgb(250,226,150)'; g.beginPath(); g.arc(wx2, dy - V(4), V(4.5), 0, 7); g.fill(); g.strokeStyle = 'rgb(110,80,50)'; g.lineWidth = 1; g.beginPath(); g.moveTo(wx2 - V(4.5), dy - V(4)); g.lineTo(wx2 + V(4.5), dy - V(4)); g.moveTo(wx2, dy - V(8.5)); g.lineTo(wx2, dy + V(0.5)); g.stroke();   // round windows, lit warm
+                        g.fillStyle = ['rgb(240,80,90)', 'rgb(250,214,50)', 'rgb(250,250,246)'][(k + (sd > 0 ? 1 : 0)) % 3]; for (let q = -2; q <= 2; q++) { g.beginPath(); g.arc(wx2 + q * V(2.4), dy + V(3.5), V(1.4), 0, 7); g.fill(); } });   // window boxes of flowers
+                    chimneys.push(x0 + V(14));
+                }
+                // the halflings on the terraces above: curly hair, rosy cheeks, waistcoats, some with ale and drumsticks
+                const fan = (cx, cy, sz, seed) => { const q = R(seed);
+                    g.fillStyle = ['rgb(176,60,40)', 'rgb(70,120,70)', 'rgb(220,180,70)', 'rgb(90,110,160)', 'rgb(150,100,60)'][Math.floor(R(seed + 1) * 5)]; g.fillRect(cx - sz * 1.1, cy + sz * 0.7, sz * 2.2, sz * 1.4);   // a waistcoat
+                    g.fillStyle = 'rgb(240,232,214)'; g.fillRect(cx - sz * 0.3, cy + sz * 0.7, sz * 0.6, sz * 1.4);   // the shirt
+                    g.fillStyle = 'rgb(240,200,170)'; g.beginPath(); g.arc(cx, cy, sz * 0.9, 0, 7); g.fill();
+                    g.fillStyle = 'rgba(240,120,110,0.5)'; g.beginPath(); g.arc(cx - sz * 0.45, cy + sz * 0.25, sz * 0.2, 0, 7); g.arc(cx + sz * 0.45, cy + sz * 0.25, sz * 0.2, 0, 7); g.fill();   // rosy cheeks
+                    g.fillStyle = ['rgb(110,70,40)', 'rgb(170,110,50)', 'rgb(70,46,30)', 'rgb(200,160,80)'][Math.floor(R(seed + 2) * 4)]; for (let k = 0; k < 6; k++) { const a = Math.PI + k * Math.PI / 5; g.beginPath(); g.arc(cx + Math.cos(a) * sz * 0.75, cy + Math.sin(a) * sz * 0.7 - sz * 0.1, sz * 0.32, 0, 7); g.fill(); }   // curly hair
+                    g.fillStyle = 'rgba(40,24,16,0.85)'; g.fillRect(cx - sz * 0.4, cy - sz * 0.05, sz * 0.16, sz * 0.16); g.fillRect(cx + sz * 0.24, cy - sz * 0.05, sz * 0.16, sz * 0.16);
+                    g.strokeStyle = 'rgba(80,40,30,0.85)'; g.lineWidth = Math.max(1, sz * 0.12); g.beginPath(); g.arc(cx, cy + sz * 0.2, sz * 0.35, 0.2, Math.PI - 0.2); g.stroke();   // a big smile
+                    if (q < 0.18) { const sd = R(seed + 3) < 0.5 ? -1 : 1; g.fillStyle = 'rgb(200,150,70)'; g.fillRect(cx + sd * sz * 1.4 - sz * 0.35, cy - sz * 0.5, sz * 0.7, sz * 0.9); g.fillStyle = 'rgb(250,246,230)'; g.fillRect(cx + sd * sz * 1.4 - sz * 0.4, cy - sz * 0.7, sz * 0.8, sz * 0.3); }   // a mug of ale
+                    else if (q < 0.32) { const sd = R(seed + 3) < 0.5 ? -1 : 1; g.fillStyle = 'rgb(236,226,200)'; g.fillRect(cx + sd * sz * 1.3 - sz * 0.08, cy - sz * 0.9, sz * 0.16, sz * 0.6); g.fillStyle = 'rgb(160,90,40)'; g.beginPath(); g.ellipse(cx + sd * sz * 1.3, cy - sz * 0.1, sz * 0.4, sz * 0.32, 0, 0, 7); g.fill(); }   // a drumstick
+                };
+                const tierH = V(11);
+                for (let k = 1; k >= 0; k--) { const ty = bank - V(4) - tierH * k;
+                    g.fillStyle = k ? 'rgb(110,168,80)' : 'rgb(104,162,74)'; g.fillRect(0, ty - tierH, W, tierH);
+                    for (let x0 = 0, n = 0, step = V(10); x0 < W; x0 += step, n++) fan(x0 + step / 2 + (R(n + k * 31) - 0.5) * V(3), ty - tierH + V(2) - R(n + k * 17) * V(2), V(3.8), n + k * 97 + 1300); }
+                chimneys.forEach(cx0 => { const top = bank - V(30); g.fillStyle = 'rgb(150,90,60)'; g.fillRect(cx0, top, V(6), bank - top); g.fillStyle = 'rgb(120,70,50)'; g.fillRect(cx0 - V(1), top - V(2), V(8), V(3)); g.strokeStyle = 'rgba(90,50,30,0.5)'; g.lineWidth = 1; for (let y = top + V(4); y < bank; y += V(4)) { g.beginPath(); g.moveTo(cx0, y); g.lineTo(cx0 + V(6), y); g.stroke(); }   // chimneys rising through the turf among the crowd
+                    for (let q = 0; q < 5; q++) { g.fillStyle = `rgba(226,226,230,${(0.5 - q * 0.09).toFixed(2)})`; g.beginPath(); g.arc(cx0 + V(3) + q * V(3.5), top - V(6) - q * V(7), V(3.5 + q * 1.6), 0, 7); g.fill(); } });
+                // bunting strung across, and a picket fence along the front with a table of food
+                g.strokeStyle = 'rgba(90,70,50,0.8)'; g.lineWidth = 0.8; for (let k = 0; k < 4; k++) { const x0 = k * W / 4, x1 = x0 + W / 4, y = bank - V(30); g.beginPath(); g.moveTo(x0, y); g.quadraticCurveTo((x0 + x1) / 2, y + V(10), x1, y); g.stroke(); for (let q = 0, n = Math.round(W / 4 / V(9)); q < n; q++) { const f = (q + 0.5) / n, px = x0 + (x1 - x0) * f, py = y + V(10) * 2 * f * (1 - f); g.fillStyle = ['rgb(240,80,90)', 'rgb(250,214,50)', 'rgb(80,160,90)', 'rgb(90,130,220)'][q % 4]; g.beginPath(); g.moveTo(px - V(3), py); g.lineTo(px + V(3), py); g.lineTo(px, py + V(6)); g.fill(); } }
+                g.fillStyle = 'rgb(240,236,226)'; for (let x0 = 0; x0 < W; x0 += V(7)) { g.fillRect(x0, hz - V(10), V(4), V(10)); g.beginPath(); g.moveTo(x0, hz - V(10)); g.lineTo(x0 + V(2), hz - V(12.5)); g.lineTo(x0 + V(4), hz - V(10)); g.fill(); } g.fillRect(0, hz - V(8), W, V(1.5)); g.fillRect(0, hz - V(4), W, V(1.5));   // the picket fence
+                const tx = W * 0.72; g.fillStyle = 'rgb(140,96,56)'; g.fillRect(tx - V(30), hz - V(16), V(60), V(3)); g.fillRect(tx - V(27), hz - V(13), V(3), V(13)); g.fillRect(tx + V(24), hz - V(13), V(3), V(13)); g.fillStyle = 'rgb(236,226,200)'; g.fillRect(tx - V(30), hz - V(17), V(60), V(2));   // a table with a cloth
+                g.fillStyle = 'rgb(214,150,70)'; g.beginPath(); g.ellipse(tx - V(18), hz - V(19), V(7), V(3), 0, 0, 7); g.fill(); g.fillStyle = 'rgb(240,200,80)'; g.beginPath(); g.moveTo(tx - V(5), hz - V(17)); g.lineTo(tx + V(5), hz - V(17)); g.lineTo(tx + V(5), hz - V(24)); g.lineTo(tx - V(5), hz - V(21)); g.fill();   // a pie and a wedge of cheese
+                g.fillStyle = 'rgb(190,130,70)'; g.beginPath(); g.ellipse(tx + V(17), hz - V(20), V(8), V(4), 0, 0, 7); g.fill(); g.strokeStyle = 'rgb(150,96,50)'; g.lineWidth = 1; [-4, 0, 4].forEach(dx => { g.beginPath(); g.moveTo(tx + V(17 + dx) - V(1.5), hz - V(23)); g.lineTo(tx + V(17 + dx) + V(1.5), hz - V(17.5)); g.stroke(); });   // a loaf
+                // the great stew pot off to the side: a black cauldron over a fire, stew bubbling over, steam rising, a halfling cook in a tall hat stirring from a step
+                const px = W * 0.12, pb = hz - V(6), pr = V(24);
+                const fg = g.createRadialGradient(px, pb, 2, px, pb, V(46)); fg.addColorStop(0, 'rgba(255,170,60,0.5)'); fg.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = fg; g.fillRect(px - V(46), pb - V(46), V(92), V(50));
+                g.fillStyle = 'rgba(255,170,60,0.95)'; [[-14, 12], [-5, 18], [5, 15], [14, 11]].forEach(([dx, h]) => { g.beginPath(); g.moveTo(px + V(dx) - V(5), pb + V(4)); g.quadraticCurveTo(px + V(dx) - V(2), pb - V(h) * 0.6, px + V(dx), pb - V(h)); g.quadraticCurveTo(px + V(dx) + V(2), pb - V(h) * 0.5, px + V(dx) + V(5), pb + V(4)); g.fill(); });   // the fire
+                g.fillStyle = 'rgb(40,38,36)'; g.beginPath(); g.moveTo(px - pr, pb - pr * 1.4); g.quadraticCurveTo(px - pr * 1.15, pb - pr * 0.2, px - pr * 0.6, pb); g.lineTo(px + pr * 0.6, pb); g.quadraticCurveTo(px + pr * 1.15, pb - pr * 0.2, px + pr, pb - pr * 1.4); g.fill();   // the cauldron
+                g.fillStyle = 'rgb(70,66,62)'; g.fillRect(px - pr * 1.08, pb - pr * 1.48, pr * 2.16, V(3.5)); [-1, 1].forEach(sd => { g.strokeStyle = 'rgb(40,38,36)'; g.lineWidth = V(2); g.beginPath(); g.arc(px + sd * pr * 1.05, pb - pr * 1.05, V(4), 0, 7); g.stroke(); });   // rim and handles
+                g.fillStyle = 'rgb(176,110,50)'; g.beginPath(); g.ellipse(px, pb - pr * 1.42, pr * 0.95, V(4), 0, 0, 7); g.fill();   // the stew
+                g.fillStyle = 'rgb(230,150,60)'; [[-10, 0], [4, 1], [12, -1]].forEach(([dx, dy]) => { g.beginPath(); g.arc(px + V(dx), pb - pr * 1.42 + V(dy), V(2), 0, 7); g.fill(); }); g.fillStyle = 'rgb(240,220,120)'; g.beginPath(); g.arc(px - V(3), pb - pr * 1.44, V(1.6), 0, 7); g.fill(); g.fillStyle = 'rgb(90,150,60)'; g.beginPath(); g.arc(px + V(8), pb - pr * 1.45, V(1.6), 0, 7); g.fill();   // carrots, a potato, a herb
+                g.fillStyle = 'rgb(176,110,50)'; [[-pr * 0.8, 7], [pr * 0.5, 10]].forEach(([dx, l]) => { g.beginPath(); g.moveTo(px + dx - V(2), pb - pr * 1.46); g.quadraticCurveTo(px + dx - V(3), pb - pr * 1.2, px + dx, pb - pr * 1.46 + V(l)); g.quadraticCurveTo(px + dx + V(2), pb - pr * 1.3, px + dx + V(2), pb - pr * 1.46); g.fill(); });   // bubbling over the rim
+                for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(240,240,244,${(0.5 - k * 0.07).toFixed(2)})`; g.beginPath(); g.arc(px + Math.sin(k * 1.4) * V(5), pb - pr * 1.6 - k * V(9), V(5 + k * 2), 0, 7); g.fill(); }   // steam
+                const ck = px + pr * 1.5; g.fillStyle = 'rgb(130,96,60)'; g.fillRect(ck - V(9), hz - V(8), V(18), V(8));   // the cook's step
+                g.fillStyle = 'rgb(240,236,226)'; g.fillRect(ck - V(6), hz - V(24), V(12), V(16)); g.fillStyle = 'rgb(240,200,170)'; g.beginPath(); g.arc(ck, hz - V(28), V(5), 0, 7); g.fill(); g.fillStyle = 'rgba(240,120,110,0.6)'; g.beginPath(); g.arc(ck - V(2.5), hz - V(27), V(1.2), 0, 7); g.arc(ck + V(2.5), hz - V(27), V(1.2), 0, 7); g.fill();
+                g.fillStyle = 'rgb(250,250,246)'; g.fillRect(ck - V(4), hz - V(42), V(8), V(10)); g.beginPath(); g.arc(ck - V(2.5), hz - V(42), V(3.5), 0, 7); g.arc(ck + V(2.5), hz - V(42), V(3.5), 0, 7); g.arc(ck, hz - V(44), V(3.5), 0, 7); g.fill();   // the tall chef's hat
+                g.fillStyle = 'rgba(40,24,16,0.85)'; g.fillRect(ck - V(2.2), hz - V(29), V(1.2), V(1.2)); g.fillRect(ck + V(1), hz - V(29), V(1.2), V(1.2));
+                g.strokeStyle = 'rgb(140,100,60)'; g.lineWidth = V(1.6); g.beginPath(); g.moveTo(ck - V(5), hz - V(20)); g.lineTo(px + pr * 0.4, pb - pr * 1.55); g.stroke();   // the long wooden ladle, stirring
+            } else if (style === 'khemri') {   // Khemri: a blazing sun, the pyramids across the dunes, vultures circling; sandstone temple pylons and painted columns; tiered stands of skeletons in striped headdresses and mummies; an obelisk and braziers
+                const R = k => { let v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+                const K = Math.min(1, (hz - 12) / 190), V = v => v * K;
+                const sand = 'rgb(214,176,116)', sandDk = 'rgb(176,140,88)', sandLt = 'rgb(236,206,150)', lapis = 'rgb(36,76,150)', gold = 'rgb(226,180,60)', red = 'rgb(170,50,40)';
+                const sg = g.createRadialGradient(W * 0.78, V(34), 2, W * 0.78, V(34), V(70)); sg.addColorStop(0, 'rgba(255,252,230,1)'); sg.addColorStop(0.15, 'rgba(255,240,190,0.7)'); sg.addColorStop(1, 'rgba(255,230,170,0)'); g.fillStyle = sg; g.fillRect(W * 0.78 - V(70), 0, V(140), V(110));   // the sun
+                // the dunes and the pyramids beyond, the shaded side of each darker
+                g.fillStyle = 'rgb(226,194,140)'; g.beginPath(); g.moveTo(0, hz); for (let x0 = 0; x0 <= W; x0 += 8) g.lineTo(x0, hz - V(84) - Math.sin(x0 / W * 5 + 1) * V(8)); g.lineTo(W, hz); g.fill();
+                [[0.3, 90], [0.44, 120], [0.56, 70]].forEach(([fx, h]) => { const px = W * fx, pb = hz - V(80); g.fillStyle = 'rgb(232,200,140)'; g.beginPath(); g.moveTo(px - V(h), pb); g.lineTo(px, pb - V(h * 0.9)); g.lineTo(px, pb); g.fill(); g.fillStyle = 'rgb(196,156,100)'; g.beginPath(); g.moveTo(px, pb - V(h * 0.9)); g.lineTo(px + V(h), pb); g.lineTo(px, pb); g.fill();
+                    g.fillStyle = 'rgb(250,226,150)'; g.beginPath(); g.moveTo(px - V(h * 0.1), pb - V(h * 0.81)); g.lineTo(px, pb - V(h * 0.9)); g.lineTo(px + V(h * 0.1), pb - V(h * 0.81)); g.fill(); });   // the gold capstones
+                g.fillStyle = 'rgb(232,200,146)'; g.beginPath(); g.moveTo(0, hz); for (let x0 = 0; x0 <= W; x0 += 8) g.lineTo(x0, hz - V(72) - Math.sin(x0 / W * 7 + 3) * V(6)); g.lineTo(W, hz); g.fill();
+                g.strokeStyle = 'rgba(40,30,24,0.8)'; g.lineWidth = 1.4; [[0.16, 30], [0.22, 40], [0.66, 26]].forEach(([fx, y]) => { const vx = W * fx, vy = V(y); g.beginPath(); g.moveTo(vx - V(7), vy); g.quadraticCurveTo(vx - V(3), vy - V(3), vx, vy); g.quadraticCurveTo(vx + V(3), vy - V(3), vx + V(7), vy); g.stroke(); });   // vultures circling
+                // the stands: tiered sandstone terraces with painted columns, packed with skeletons and mummies
+                const st = hz - V(64);
+                g.fillStyle = sand; g.fillRect(0, st, W, hz - st);
+                g.fillStyle = sandLt; g.fillRect(0, st - V(8), W, V(8)); g.fillStyle = lapis; g.fillRect(0, st - V(8), W, V(2)); g.fillStyle = red; g.fillRect(0, st - V(3), W, V(1.5));   // the cornice
+                for (let x0 = 0, k = 0; x0 < W; x0 += V(10), k++) { g.fillStyle = [lapis, gold, red, gold][k % 4]; g.fillRect(x0, st - V(6), V(4), V(3)); }
+                const fan = (cx, cy, sz, seed) => { const q = R(seed);
+                    if (q < 0.18) {   // a mummy, wrapped in bandages
+                        g.fillStyle = 'rgb(220,206,170)'; g.fillRect(cx - sz * 1.1, cy + sz * 0.6, sz * 2.2, sz * 1.5); g.beginPath(); g.arc(cx, cy, sz * 0.9, 0, 7); g.fill();
+                        g.strokeStyle = 'rgba(150,130,96,0.8)'; g.lineWidth = Math.max(1, sz * 0.15); for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(cx - sz * 0.9, cy + k * sz * 0.35); g.lineTo(cx + sz * 0.9, cy + k * sz * 0.35 + sz * 0.2); g.stroke(); }
+                        g.fillStyle = 'rgb(30,20,16)'; g.fillRect(cx - sz * 0.45, cy - sz * 0.1, sz * 0.25, sz * 0.12); g.fillStyle = 'rgb(120,230,160)'; g.fillRect(cx + sz * 0.2, cy - sz * 0.1, sz * 0.2, sz * 0.12);   // one glowing eye
+                    } else {   // a skeleton: a skull, ribs, and often the striped nemes headdress
+                        g.fillStyle = 'rgb(90,70,50)'; g.fillRect(cx - sz * 1.1, cy + sz * 0.6, sz * 2.2, sz * 1.5); g.strokeStyle = 'rgb(236,228,206)'; g.lineWidth = Math.max(1, sz * 0.2); for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(cx - sz * 0.8, cy + sz * (0.9 + k * 0.35)); g.quadraticCurveTo(cx, cy + sz * (0.75 + k * 0.35), cx + sz * 0.8, cy + sz * (0.9 + k * 0.35)); g.stroke(); }   // ribs
+                        if (R(seed + 1) < 0.6) { const c = R(seed + 2) < 0.5 ? lapis : red; g.fillStyle = gold; g.beginPath(); g.moveTo(cx - sz * 1.0, cy - sz * 0.6); g.lineTo(cx + sz * 1.0, cy - sz * 0.6); g.lineTo(cx + sz * 1.3, cy + sz * 1.3); g.lineTo(cx - sz * 1.3, cy + sz * 1.3); g.fill(); g.fillStyle = c; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(cx - sz * (1.05 + k * 0.07), cy - sz * 0.35 + k * sz * 0.42); g.lineTo(cx + sz * (1.05 + k * 0.07), cy - sz * 0.35 + k * sz * 0.42); g.lineTo(cx + sz * (1.1 + k * 0.07), cy - sz * 0.17 + k * sz * 0.42); g.lineTo(cx - sz * (1.1 + k * 0.07), cy - sz * 0.17 + k * sz * 0.42); g.fill(); } }   // the nemes headdress, striped
+                        g.fillStyle = 'rgb(240,232,212)'; g.beginPath(); g.arc(cx, cy - sz * 0.05, sz * 0.82, 0, 7); g.fill(); g.fillRect(cx - sz * 0.45, cy + sz * 0.45, sz * 0.9, sz * 0.4);   // the skull
+                        g.fillStyle = 'rgb(30,20,16)'; g.beginPath(); g.arc(cx - sz * 0.32, cy - sz * 0.05, sz * 0.22, 0, 7); g.arc(cx + sz * 0.32, cy - sz * 0.05, sz * 0.22, 0, 7); g.fill(); g.fillRect(cx - sz * 0.35, cy + sz * 0.6, sz * 0.7, sz * 0.08);
+                        if (R(seed + 3) < 0.35) { g.fillStyle = 'rgb(120,230,160)'; g.beginPath(); g.arc(cx - sz * 0.32, cy - sz * 0.05, sz * 0.08, 0, 7); g.arc(cx + sz * 0.32, cy - sz * 0.05, sz * 0.08, 0, 7); g.fill(); }   // eyes glowing green
+                        if (R(seed + 4) < 0.15) { const sd = R(seed + 5) < 0.5 ? -1 : 1; g.fillStyle = 'rgb(120,90,50)'; g.fillRect(cx + sd * sz * 1.4 - sz * 0.1, cy - sz * 3, sz * 0.2, sz * 4); g.fillStyle = 'rgb(200,180,120)'; g.beginPath(); g.moveTo(cx + sd * sz * 1.4, cy - sz * 3.8); g.lineTo(cx + sd * sz * 1.4 - sz * 0.35, cy - sz * 3); g.lineTo(cx + sd * sz * 1.4 + sz * 0.35, cy - sz * 3); g.fill(); }   // a spear raised
+                    } };
+                const tierH = V(13);
+                for (let k = 3; k >= 0; k--) { const ty = hz - V(10) - tierH * k; g.fillStyle = k % 2 ? sandDk : 'rgb(190,152,98)'; g.fillRect(0, ty - tierH, W, tierH); g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, ty - V(2), W, V(2));
+                    for (let x0 = 0, n = 0, step = V(10); x0 < W; x0 += step, n++) fan(x0 + step / 2 + (R(n + k * 31) - 0.5) * V(3), ty - tierH + V(2) - R(n + k * 17) * V(2), V(4), n + k * 97 + 1500); }
+                // painted columns with papyrus capitals, holding up the cornice
+                const column = cx0 => { g.fillStyle = sandLt; g.fillRect(cx0 - V(5), st - V(2), V(10), hz - st); g.fillStyle = 'rgba(120,90,50,0.25)'; g.fillRect(cx0 + V(2), st - V(2), V(3), hz - st);
+                    [[0.2, lapis], [0.24, gold], [0.28, red], [0.8, lapis], [0.84, gold]].forEach(([f, c]) => { g.fillStyle = c; g.fillRect(cx0 - V(5), st + (hz - st) * f, V(10), V(2)); });
+                    g.fillStyle = 'rgb(80,140,90)'; g.beginPath(); g.moveTo(cx0 - V(5), st - V(2)); g.quadraticCurveTo(cx0 - V(10), st - V(8), cx0 - V(9), st - V(10)); g.lineTo(cx0 + V(9), st - V(10)); g.quadraticCurveTo(cx0 + V(10), st - V(8), cx0 + V(5), st - V(2)); g.fill(); g.fillStyle = gold; g.fillRect(cx0 - V(9), st - V(11), V(18), V(2)); };   // the papyrus capital
+                for (let x0 = V(30); x0 < W; x0 += V(76)) if (Math.abs(x0 - W * 0.5) > V(50)) column(x0);
+                // the temple pylons in the middle: two great sloping towers either side of the gate, painted with a god and hieroglyphs
+                const gx = W * 0.5;
+                [-1, 1].forEach(sd => { const px = gx + sd * V(30), pw = V(34), top = hz - V(104);
+                    g.fillStyle = sand; g.beginPath(); g.moveTo(px - pw / 2 - V(6), hz); g.lineTo(px - pw / 2, top); g.lineTo(px + pw / 2, top); g.lineTo(px + pw / 2 + V(6), hz); g.fill();
+                    g.fillStyle = sandLt; g.fillRect(px - pw / 2 - V(2), top - V(6), pw + V(4), V(6)); g.fillStyle = lapis; g.fillRect(px - pw / 2 - V(2), top - V(6), pw + V(4), V(1.5));
+                    g.fillStyle = 'rgba(40,30,20,0.55)'; for (let k = 0; k < 18; k++) { const hx = px - pw / 2 + V(4) + (k % 3) * V(9), hy = top + V(56) + Math.floor(k / 3) * V(7); g.fillRect(hx, hy, V(3 + (k % 2) * 2), V(2)); }   // hieroglyphs
+                    g.fillStyle = 'rgb(40,30,24)'; g.fillRect(px - V(4), top + V(14), V(8), V(14)); g.fillStyle = gold; g.beginPath(); g.moveTo(px - V(6), top + V(14)); g.lineTo(px + V(6), top + V(14)); g.lineTo(px + V(4), top + V(10)); g.lineTo(px - V(4), top + V(10)); g.fill();   // a painted god with a crown
+                    g.fillStyle = 'rgb(140,40,36)'; g.fillRect(px - V(1), top - V(26), V(2), V(22)); g.beginPath(); g.moveTo(px + V(1), top - V(26)); g.lineTo(px + V(14), top - V(22)); g.lineTo(px + V(1), top - V(17)); g.fill(); });   // a flag on a mast
+                g.fillStyle = 'rgb(60,44,30)'; g.fillRect(gx - V(12), hz - V(44), V(24), V(44)); g.fillStyle = sandLt; g.fillRect(gx - V(16), hz - V(50), V(32), V(7)); g.fillStyle = gold; g.beginPath(); g.arc(gx, hz - V(46.5), V(3), 0, 7); g.fill(); [-1, 1].forEach(sd => { g.fillStyle = lapis; g.beginPath(); g.moveTo(gx + sd * V(3), hz - V(47)); g.lineTo(gx + sd * V(14), hz - V(48)); g.lineTo(gx + sd * V(13), hz - V(45)); g.lineTo(gx + sd * V(3), hz - V(46)); g.fill(); });   // the gate under a winged sun
+                // an obelisk to the right
+                const ox = W * 0.88; g.fillStyle = 'rgb(220,186,128)'; g.beginPath(); g.moveTo(ox - V(7), hz); g.lineTo(ox - V(5), hz - V(110)); g.lineTo(ox, hz - V(122)); g.lineTo(ox + V(5), hz - V(110)); g.lineTo(ox + V(7), hz); g.fill(); g.fillStyle = gold; g.beginPath(); g.moveTo(ox - V(5), hz - V(110)); g.lineTo(ox, hz - V(122)); g.lineTo(ox + V(5), hz - V(110)); g.fill(); g.fillStyle = 'rgba(60,40,24,0.5)'; for (let k = 0; k < 10; k++) g.fillRect(ox - V(2), hz - V(100) + k * V(9), V(4), V(2));   // the obelisk, gold-tipped
+                // braziers burning along the front
+                [0.24, 0.38, 0.62, 0.76].forEach(fx => { const bx = W * fx; g.fillStyle = 'rgb(150,110,50)'; g.fillRect(bx - 1.5, hz - V(20), 3, V(20)); g.beginPath(); g.moveTo(bx - V(8), hz - V(20)); g.lineTo(bx + V(8), hz - V(20)); g.lineTo(bx + V(5), hz - V(15)); g.lineTo(bx - V(5), hz - V(15)); g.fill(); const fg = g.createRadialGradient(bx, hz - V(26), 1, bx, hz - V(26), V(20)); fg.addColorStop(0, 'rgba(255,170,70,0.4)'); fg.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = fg; g.fillRect(bx - V(20), hz - V(46), V(40), V(40)); g.fillStyle = 'rgba(255,190,80,0.95)'; g.beginPath(); g.moveTo(bx - V(6), hz - V(20)); g.quadraticCurveTo(bx - V(2), hz - V(30), bx, hz - V(36)); g.quadraticCurveTo(bx + V(2), hz - V(29), bx + V(6), hz - V(20)); g.fill(); });
+            } else if (style === 'shanty') {   // a two-tier orc stadium of rusty corrugated iron and planks, packed with green orcs, stone idols of Gork and Mork, a scrap watchtower, skull totems and smoke
+                const R = k => { let v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+                const K = Math.min(1, (hz - 12) / 190), V = v => v * K;   // (everything scaled to the space above the pitch)
+                const rust = ['rgb(108,58,30)', 'rgb(92,52,30)', 'rgb(124,70,36)', 'rgb(80,64,52)'], rustDk = ['rgb(78,42,24)', 'rgb(66,38,24)', 'rgb(90,52,28)', 'rgb(58,48,40)'];
+                for (let i = 0; i < 7; i++) {   // smoke rising from behind the stands
+                    const sx = W * (0.1 + i * 0.13) + R(i) * 10; for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(70,62,58,${(0.16 - k * 0.022).toFixed(3)})`; g.beginPath(); g.arc(sx + k * 4 + Math.sin(k + i) * 3, hz - V(96) - k * V(12), V(6 + k * 3), 0, 7); g.fill(); }
+                }
+                const sheets = (y0, hgt, cols, n, seed) => {   // a tier: leaning sheets of corrugated iron, patched
+                    for (let i = 0; i < n; i++) {
+                        const x0 = i * W / (n - 1) - 6 + (R(i + seed) - 0.5) * 8, w = W / (n - 1) + 10, h = hgt + R(i + seed + 9) * V(10), lean = (R(i + seed + 11) - 0.5) * 6;
+                        g.fillStyle = cols[i % 4]; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + lean, y0 - h); g.lineTo(x0 + w + lean, y0 - h + (R(i + seed) - 0.5) * 5); g.lineTo(x0 + w, y0); g.fill();
+                        g.strokeStyle = 'rgba(40,22,12,0.45)'; g.lineWidth = 1; for (let k = 3; k < w; k += 4) { g.beginPath(); g.moveTo(x0 + k, y0); g.lineTo(x0 + k + lean, y0 - h + 2); g.stroke(); }
+                        if (R(i + seed + 20) < 0.45) { g.fillStyle = 'rgba(160,96,50,0.5)'; g.fillRect(x0 + w * 0.3, y0 - h * 0.7, w * 0.3, h * 0.25); }
+                    }
+                };
+                const crowd = (y, n, seed, sz) => {   // a row of green orc heads with little tusks
+                    for (let i = 0; i < n; i++) { const cx = (i + R(i + seed)) * W / n, cy = y - R(i + seed + 1) * V(8); g.fillStyle = R(i + seed + 2) < 0.15 ? 'rgb(48,52,40)' : `rgb(${50 + (R(i + seed + 3) * 30) | 0},${96 + (R(i + seed + 4) * 40) | 0},${40 + (R(i + seed + 5) * 20) | 0})`;
+                        g.beginPath(); g.arc(cx, cy, sz, 0, 7); g.fill(); g.fillStyle = 'rgba(236,228,200,0.85)'; g.fillRect(cx - sz * 0.6, cy + sz * 0.3, 1, sz * 0.5); g.fillRect(cx + sz * 0.3, cy + sz * 0.3, 1, sz * 0.5);
+                        if (R(i + seed + 6) < 0.12) { g.strokeStyle = 'rgb(52,40,28)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx + sz, cy); g.lineTo(cx + sz + 3, cy - sz * 3); g.stroke(); }   // a waved choppa
+                    }
+                };
+                // the upper tier, set back and darker, its crowd on top; then the walkway; then the lower tier and its crowd
+                sheets(hz - V(44), V(36), rustDk, 14, 50); crowd(hz - V(84), 40, 60, V(3.2));
+                g.fillStyle = 'rgb(64,44,28)'; g.fillRect(0, hz - V(48), W, V(5)); for (let x0 = 6; x0 < W; x0 += 26) g.fillRect(x0, hz - V(48), 2.5, V(48));   // the walkway and its posts
+                sheets(hz, V(34), rust, 16, 0); crowd(hz - V(40), 46, 40, V(3.4));
+                g.fillStyle = 'rgb(70,48,30)'; for (let i = 0; i < 10; i++) { const px = R(i + 30) * W; g.save(); g.translate(px, hz); g.rotate((R(i + 31) - 0.5) * 0.4); g.fillRect(-1.5, -V(40), 3, V(40)); g.restore(); }   // plank props
+                // the scrap watchtower in the middle, with the war banner
+                const tx = W * 0.5; g.strokeStyle = 'rgb(58,40,26)'; g.lineWidth = 3;
+                g.beginPath(); g.moveTo(tx - 16, hz - V(30)); g.lineTo(tx - 9, hz - V(140)); g.moveTo(tx + 16, hz - V(30)); g.lineTo(tx + 9, hz - V(140)); g.moveTo(tx - 14, hz - V(60)); g.lineTo(tx + 12, hz - V(100)); g.moveTo(tx + 14, hz - V(60)); g.lineTo(tx - 12, hz - V(100)); g.stroke();
+                g.fillStyle = rust[2]; g.fillRect(tx - 15, hz - V(154), 30, V(15)); g.fillStyle = 'rgb(46,32,20)'; g.fillRect(tx - 1.5, hz - V(188), 3, V(36));
+                g.fillStyle = 'rgb(150,24,20)'; g.beginPath(); g.moveTo(tx + 1.5, hz - V(188)); g.lineTo(tx + 30, hz - V(184)); g.lineTo(tx + 24, hz - V(176)); g.lineTo(tx + 32, hz - V(166)); g.lineTo(tx + 1.5, hz - V(168)); g.fill();
+                g.fillStyle = 'rgba(240,232,210,0.9)'; g.beginPath(); g.moveTo(tx + 8, hz - V(183)); g.lineTo(tx + 20, hz - V(183)); g.lineTo(tx + 18, hz - V(175)); g.lineTo(tx + 10, hz - V(175)); g.fill(); g.fillRect(tx + 10, hz - V(175), 2, V(3)); g.fillRect(tx + 16, hz - V(175), 2, V(3));
+                // Gork and Mork: stone idols on plinths at either side - Gork brutal and broad-jawed, Mork narrower and cunning - their eyes glowing
+                const idol = (cx, mork) => {
+                    const st = 'rgb(112,108,98)', stDk = 'rgb(78,74,68)', stLt = 'rgb(140,136,124)', u = V(1);
+                    const P = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(cx + px * u, hz + py * u) : g.moveTo(cx + px * u, hz + py * u)); g.closePath(); g.fill(); };
+                    P([[-32, 0], [32, 0], [32, -16], [-32, -16]], stDk); P([[-28, -16], [28, -16], [28, -21], [-28, -21]], st);   // the plinth
+                    // the body: broad shoulders and a great pot belly, stubby arms resting on it
+                    P([[-30, -21], [-38, -62], [-26, -80], [26, -80], [38, -62], [30, -21]], st);
+                    g.fillStyle = stLt; g.beginPath(); g.ellipse(cx, hz - 44 * u, 28 * u, 22 * u, 0, 0, 7); g.fill();   // the belly
+                    g.fillStyle = stDk; g.beginPath(); g.ellipse(cx - 2 * u, hz - 40 * u, 3 * u, 2 * u, 0, 0, 7); g.fill();   // its navel
+                    [-1, 1].forEach(sd => { g.fillStyle = stDk; g.beginPath(); g.ellipse(cx + sd * 30 * u, hz - 52 * u, 9 * u, 20 * u, sd * 0.35, 0, 7); g.fill(); g.fillStyle = st; g.beginPath(); g.ellipse(cx + sd * 20 * u, hz - 36 * u, 9 * u, 7 * u, 0, 0, 7); g.fill(); });   // arms and fists
+                    // the head: wide and blocky (Gork's wider still), Mork with pointed ears
+                    const w = mork ? 26 : 32;
+                    P([[-w, -80], [-w - 3, -112], [-w + 8, -126], [w - 8, -126], [w + 3, -112], [w, -80]], st);
+                    if (mork) [-1, 1].forEach(sd => P([[sd * (w - 2), -108], [sd * (w + 14), -122], [sd * (w + 2), -98]], st));
+                    P([[-w - 2, -110], [w + 2, -110], [w, -104], [-w, -104]], stLt);   // the heavy brow
+                    const eye = mork ? 'rgb(120,230,90)' : 'rgb(255,70,40)';
+                    if (mork) {   // Mork: the glyph's round eye and squint
+                        g.fillStyle = eye; g.beginPath(); g.arc(cx - 10 * u, hz - 98 * u, 5 * u, 0, 7); g.fill();
+                        P([[5, -96], [17, -102], [18, -95]], eye);
+                    } else [-1, 1].forEach(sd => P([[sd * 4, -100], [sd * 19, -103], [sd * 17, -95], [sd * 5, -96]], eye));   // Gork: both eyes glaring
+                    P([[0, -96], [-5, -88], [5, -88]], stDk);   // the nose
+                    // the mouth, like the glyph: a zig-zag of teeth across, tusks rising either side, the jaw coming to a point
+                    const up = [[18, -86], [12, -80], [6, -88], [0, -79], [-6, -88], [-12, -80], [-18, -86]], low = [[-18, -82], [-12, -76], [-6, -84], [0, -75], [6, -84], [12, -76], [18, -82]];
+                    P([...up, ...low], 'rgb(36,30,26)');   // the gap between the teeth
+                    P([[-w + 2, -92], ...low, [w - 2, -92], [w + 2, -78], [0, -60], [-w - 2, -78]], 'rgb(96,92,84)');   // the jaw, jutting to a point
+                    [-1, 1].forEach(sd => P([[sd * (w - 9), -80], [sd * (w - 3), -104], [sd * (w + 1), -80]], 'rgb(232,224,200)'));   // ivory tusks rising either side
+                    const glow = g.createRadialGradient(cx, hz - 98 * u, 1, cx, hz - 98 * u, 28 * u); glow.addColorStop(0, mork ? 'rgba(120,230,90,0.25)' : 'rgba(255,80,40,0.25)'); glow.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = glow; g.fillRect(cx - 32 * u, hz - 130 * u, 64 * u, 64 * u);
+                };
+                idol(W * 0.08, false); idol(W * 0.92, true);
+                // skull totems on spikes along the front
+                [0.22, 0.36, 0.64, 0.78].forEach(fx => { const px = W * fx; g.fillStyle = 'rgb(52,36,22)'; g.fillRect(px - 1.5, hz - V(46), 3, V(46)); g.fillStyle = 'rgb(226,216,186)'; g.beginPath(); g.arc(px, hz - V(49), V(4.5), 0, 7); g.fill(); g.fillRect(px - V(2.5), hz - V(46), V(5), V(3)); g.fillStyle = 'rgb(30,22,14)'; g.fillRect(px - V(2.6), hz - V(50), V(1.8), V(1.8)); g.fillRect(px + V(0.8), hz - V(50), V(1.8), V(1.8)); });
+                // a bonfire glowing in front
+                const bx = W * 0.3, fg = g.createRadialGradient(bx, hz, 2, bx, hz, 40); fg.addColorStop(0, 'rgba(255,170,60,0.55)'); fg.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = fg; g.fillRect(bx - 40, hz - 40, 80, 44);
+                g.fillStyle = 'rgba(255,190,80,0.9)'; [[-5, 14], [0, 20], [5, 13]].forEach(([dx, h]) => { g.beginPath(); g.moveTo(bx + dx - 4, hz); g.quadraticCurveTo(bx + dx - 3, hz - h * 0.6, bx + dx, hz - h); g.quadraticCurveTo(bx + dx + 3, hz - h * 0.5, bx + dx + 4, hz); g.fill(); });
+            } else if (style === 'blackark') {   // the night sea, a pale moon, and the Ark's black spires with violet-lit windows
+                const R = k => { let v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+                const mg = g.createRadialGradient(W * 0.78, 22, 2, W * 0.78, 22, 34); mg.addColorStop(0, 'rgba(230,226,240,0.9)'); mg.addColorStop(0.3, 'rgba(200,196,226,0.35)'); mg.addColorStop(1, 'rgba(200,196,226,0)');
+                g.fillStyle = mg; g.fillRect(W * 0.78 - 40, -18, 80, 80); g.fillStyle = 'rgba(236,232,246,0.95)'; g.beginPath(); g.arc(W * 0.78, 22, 8, 0, 7); g.fill();
+                for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(220,220,240,${(0.3 + R(i) * 0.5).toFixed(2)})`; g.fillRect(R(i + 50) * W, R(i + 90) * (hz - 50), 1, 1); }   // stars
+                // the sea at the horizon, with the moon's path on it
+                g.fillStyle = 'rgb(14,18,30)'; g.fillRect(0, hz - 16, W, 18);
+                g.strokeStyle = 'rgba(120,130,170,0.35)'; g.lineWidth = 1;
+                for (let i = 0; i < 18; i++) { const wx = R(i + 7) * W, wy = hz - 14 + R(i + 3) * 12; g.beginPath(); g.moveTo(wx, wy); g.quadraticCurveTo(wx + 5, wy - 2, wx + 10, wy); g.stroke(); }
+                g.fillStyle = 'rgba(220,216,240,0.25)'; for (let i = 0; i < 6; i++) g.fillRect(W * 0.78 - 8 + R(i + 30) * 10, hz - 14 + i * 2, 6 + R(i) * 6, 1);
+                // the Ark: a black fortress with tall spires
+                const ark = 'rgb(10,8,16)', arkHi = 'rgb(26,20,38)';
+                const spire = (sx, w, h) => {
+                    g.fillStyle = ark; g.beginPath(); g.moveTo(sx - w / 2, hz - 10); g.lineTo(sx - w / 2, hz - h * 0.62); g.lineTo(sx - w * 0.32, hz - h * 0.66); g.lineTo(sx, hz - h); g.lineTo(sx + w * 0.32, hz - h * 0.66); g.lineTo(sx + w / 2, hz - h * 0.62); g.lineTo(sx + w / 2, hz - 10); g.closePath(); g.fill();
+                    g.fillStyle = arkHi; g.fillRect(sx - w / 2, hz - h * 0.62, 1.5, h * 0.6);   // moonlit edge
+                    g.fillStyle = ark; g.beginPath(); g.moveTo(sx - w * 0.7, hz - h * 0.45); g.lineTo(sx, hz - h * 0.52); g.lineTo(sx + w * 0.7, hz - h * 0.45); g.lineTo(sx + w * 0.55, hz - h * 0.4); g.lineTo(sx - w * 0.55, hz - h * 0.4); g.fill();   // a jutting ring of blades
+                    for (let k = 0; k < 3; k++) { if (R(sx + k) < 0.75) { g.fillStyle = `rgba(${R(k + sx) < 0.3 ? '220,60,90' : '176,96,255'},0.9)`; g.fillRect(sx - 1.5, hz - h * (0.2 + k * 0.14), 3, 4); } }   // lit windows
+                };
+                g.fillStyle = ark; g.fillRect(0, hz - 40, W, 32);   // the curtain wall
+                for (let x0 = 0; x0 < W; x0 += 9) { g.beginPath(); g.moveTo(x0, hz - 40); g.lineTo(x0 + 3, hz - 47); g.lineTo(x0 + 6, hz - 40); g.fill(); }   // spiked battlements
+                g.fillStyle = 'rgba(176,96,255,0.75)'; for (let i = 0; i < 14; i++) if (R(i + 200) < 0.6) g.fillRect(R(i + 210) * W, hz - 34 + R(i + 220) * 18, 2, 3);   // slit windows in the wall
+                [[0.06, 14, 86], [0.14, 18, 108], [0.26, 14, 76], [0.38, 22, 140], [0.5, 28, 178], [0.62, 22, 132], [0.74, 14, 84], [0.86, 18, 112], [0.95, 12, 70]].forEach(([fx, w, h]) => spire(W * fx, w, Math.min(h, hz - 8)));
+                g.strokeStyle = 'rgba(30,24,44,0.9)'; g.lineWidth = 0.8;   // chains and rigging slung between the spires
+                [[0.14, 0.26, 56], [0.38, 0.5, 96], [0.5, 0.62, 92], [0.74, 0.86, 60]].forEach(([a, b, h]) => { g.beginPath(); g.moveTo(W * a, hz - h); g.quadraticCurveTo(W * (a + b) / 2, hz - h + 12, W * b, hz - h); g.stroke(); });
+                g.fillStyle = 'rgba(126,34,206,0.85)';   // pennants from the tallest spires
+                [[0.5, 178], [0.38, 140], [0.62, 132]].forEach(([fx, h]) => { const px = W * fx, top = Math.min(h, hz - 8); g.beginPath(); g.moveTo(px, hz - top); g.lineTo(px + 14, hz - top + 4); g.lineTo(px, hz - top + 8); g.fill(); });
+                // the deck rail in front, with its posts
+                g.fillStyle = 'rgb(18,14,22)'; g.fillRect(0, hz - 6, W, 4);
+                for (let x0 = 4; x0 < W; x0 += 22) g.fillRect(x0, hz - 6, 3, 8);
+            } else if (style === 'warpstone') {   // a ramshackle wooden stadium lit by warpstone lanterns, rat eyes in the crowd, and a crooked bell tower
+                const R = k => { let v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+                const wood = ['rgb(96,74,50)', 'rgb(80,60,40)', 'rgb(108,84,56)'];
+                // the stands: uneven tiers of planks, patched and propped up
+                for (let i = 0; i < 9; i++) {
+                    const x0 = i * W / 9 - 2, w = W / 9 + 4, top = hz - 30 - R(i + 3) * 18;
+                    g.fillStyle = wood[i % 3]; g.beginPath(); g.moveTo(x0, hz); g.lineTo(x0, top + R(i) * 4); g.lineTo(x0 + w, top - R(i + 1) * 5); g.lineTo(x0 + w, hz); g.closePath(); g.fill();
+                    g.strokeStyle = 'rgba(30,22,14,0.8)'; g.lineWidth = 1;   // plank seams
+                    for (let y = top + 5; y < hz; y += 5) { g.beginPath(); g.moveTo(x0, y + (R(i + y) - 0.5) * 2); g.lineTo(x0 + w, y + (R(i + y + 1) - 0.5) * 2); g.stroke(); }
+                    if (R(i + 20) < 0.6) { g.fillStyle = wood[(i + 1) % 3]; g.save(); g.translate(x0 + w * 0.5, top + 12); g.rotate((R(i + 30) - 0.5) * 0.5); g.fillRect(-7, -4, 14, 8); g.restore(); }   // a patch nailed on askew
+                }
+                g.strokeStyle = 'rgb(46,34,24)'; g.lineWidth = 2;   // crooked props and scaffolding
+                for (let i = 0; i < 12; i++) { const x = (i + 0.5) * W / 12; g.beginPath(); g.moveTo(x, hz); g.lineTo(x + (R(i + 40) - 0.5) * 14, hz - 26 - R(i + 50) * 12); g.stroke(); if (i % 2) { g.beginPath(); g.moveTo(x, hz - 4); g.lineTo(x + W / 12, hz - 22); g.stroke(); } }
+                for (let k = 0; k < 46; k++) { const x = R(k + 60) * W, y = hz - 8 - R(k + 70) * 26; g.fillStyle = 'rgba(170,255,120,0.9)'; g.beginPath(); g.arc(x - 1.2, y, 0.8, 0, 7); g.arc(x + 1.2, y, 0.8, 0, 7); g.fill(); }   // rat eyes glinting in the crowd
+                // the crooked bell tower in the middle, with its great bell
+                const bx = W * 0.5; g.fillStyle = 'rgb(72,54,36)'; g.beginPath(); g.moveTo(bx - 14, hz); g.lineTo(bx - 9, hz - 78); g.lineTo(bx + 11, hz - 74); g.lineTo(bx + 15, hz); g.closePath(); g.fill();
+                g.strokeStyle = 'rgb(36,26,18)'; g.lineWidth = 1.6; for (let y = hz - 70; y < hz; y += 12) { g.beginPath(); g.moveTo(bx - 12, y + 10); g.lineTo(bx + 12, y); g.stroke(); }
+                g.fillStyle = 'rgb(40,30,22)'; g.beginPath(); g.moveTo(bx - 14, hz - 76); g.lineTo(bx + 2, hz - 100); g.lineTo(bx + 17, hz - 72); g.closePath(); g.fill();   // its leaning roof
+                g.fillStyle = 'rgb(120,104,60)'; g.beginPath(); g.moveTo(bx - 7, hz - 52); g.quadraticCurveTo(bx - 6, hz - 66, bx + 1, hz - 66); g.quadraticCurveTo(bx + 8, hz - 66, bx + 9, hz - 52); g.closePath(); g.fill();   // the bell
+                const bg2 = g.createRadialGradient(bx + 1, hz - 56, 0, bx + 1, hz - 56, 26); bg2.addColorStop(0, 'rgba(120,255,90,0.45)'); bg2.addColorStop(1, 'rgba(120,255,90,0)'); g.fillStyle = bg2; g.fillRect(bx - 26, hz - 82, 54, 54);
+                // warpstone lanterns hanging from poles, glowing green
+                [[0.08, 52], [0.27, 44], [0.73, 46], [0.92, 54]].forEach(([fx, h]) => {
+                    const x = fx * W; g.strokeStyle = 'rgb(40,30,20)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, hz); g.lineTo(x + 3, hz - h); g.lineTo(x + 12, hz - h - 2); g.stroke();
+                    g.lineWidth = 0.8; g.beginPath(); g.moveTo(x + 11, hz - h - 2); g.lineTo(x + 11, hz - h + 6); g.stroke();
+                    const lg = g.createRadialGradient(x + 11, hz - h + 9, 0, x + 11, hz - h + 9, 22); lg.addColorStop(0, 'rgba(140,255,100,0.6)'); lg.addColorStop(1, 'rgba(120,255,80,0)'); g.fillStyle = lg; g.fillRect(x - 11, hz - h - 13, 44, 44);
+                    g.fillStyle = 'rgb(190,255,150)'; g.fillRect(x + 9, hz - h + 6, 4, 5);
+                });
+                const gl = g.createLinearGradient(0, hz - 10, 0, hz); gl.addColorStop(0, 'rgba(110,255,80,0)'); gl.addColorStop(1, 'rgba(110,255,80,0.35)'); g.fillStyle = gl; g.fillRect(0, hz - 10, W, 10);   // green light along the pitch edge
+            } else if (style === 'woodland') {   // deep in the forest: sunbeams through the canopy, and a great oak with a gnome's door
+                const R = k => { let v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+                for (let k = 0; k < 5; k++) {   // sunbeams slanting down through the leaves
+                    const x0 = W * (0.1 + k * 0.2 + R(k) * 0.08), beam = g.createLinearGradient(x0, 0, x0 + 40, hz); beam.addColorStop(0, 'rgba(255,248,200,0.32)'); beam.addColorStop(1, 'rgba(255,248,200,0)');
+                    g.fillStyle = beam; g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0 + 14, 0); g.lineTo(x0 + 54, hz); g.lineTo(x0 + 26, hz); g.closePath(); g.fill();
+                }
+                const tree = (x, w, h, trunk, leaf) => {   // a trunk and a round, layered crown
+                    g.fillStyle = trunk; g.fillRect(x - w / 2, hz - h, w, h); g.beginPath(); g.moveTo(x - w, hz); g.quadraticCurveTo(x - w / 2, hz - 6, x - w / 2, hz - 12); g.lineTo(x + w / 2, hz - 12); g.quadraticCurveTo(x + w / 2, hz - 6, x + w, hz); g.fill();
+                    g.fillStyle = leaf; [[0, -h, 1], [-0.9, -h + 8, 0.75], [0.9, -h + 8, 0.75], [-0.4, -h - 10, 0.7], [0.5, -h - 8, 0.7]].forEach(([dx, dy, k]) => { g.beginPath(); g.arc(x + dx * w * 2.2, hz + dy, w * 1.6 * k, 0, 7); g.fill(); });
+                };
+                [[0.04, 8, 64], [0.24, 7, 58], [0.38, 6, 70], [0.64, 6, 66], [0.78, 7, 60], [0.96, 8, 68]].forEach(([fx, w, h]) => tree(fx * W, w, h, 'rgb(52,62,40)', 'rgb(56,92,52)'));   // the far trees, softened by the haze
+                // the great oak in the middle, with a gnome's round door and windows in its roots
+                const ox = W * 0.5; g.fillStyle = 'rgb(70,52,36)'; g.beginPath(); g.moveTo(ox - 34, hz); g.quadraticCurveTo(ox - 16, hz - 18, ox - 14, hz - 70); g.lineTo(ox + 14, hz - 70); g.quadraticCurveTo(ox + 16, hz - 18, ox + 34, hz); g.closePath(); g.fill();
+                g.fillStyle = 'rgb(46,92,44)'; [[0, -88, 34], [-30, -76, 26], [30, -76, 26], [-14, -102, 22], [16, -100, 22]].forEach(([dx, dy, rr]) => { g.beginPath(); g.arc(ox + dx, hz + dy, rr, 0, 7); g.fill(); });
+                g.fillStyle = 'rgba(120,170,80,0.5)'; [[-8, -96, 10], [20, -84, 8], [-26, -80, 7]].forEach(([dx, dy, rr]) => { g.beginPath(); g.arc(ox + dx, hz + dy, rr, 0, 7); g.fill(); });   // sunlit leaves
+                const dx0 = ox + 19;   // the gnome's door, off to one side in a root, with a lantern glowing beside it
+                g.fillStyle = 'rgb(150,40,30)'; g.beginPath(); g.arc(dx0, hz - 11, 7, Math.PI, 0); g.lineTo(dx0 + 7, hz); g.lineTo(dx0 - 7, hz); g.fill();
+                g.fillStyle = 'rgb(232,196,90)'; g.beginPath(); g.arc(dx0 + 4, hz - 8, 0.9, 0, 7); g.fill();
+                const lg = g.createRadialGradient(dx0 + 13, hz - 16, 0, dx0 + 13, hz - 16, 11); lg.addColorStop(0, 'rgba(255,220,120,0.7)'); lg.addColorStop(1, 'rgba(255,220,120,0)'); g.fillStyle = lg; g.fillRect(dx0 + 2, hz - 27, 22, 22);
+                g.fillStyle = 'rgb(60,44,30)'; g.fillRect(dx0 + 12.6, hz - 16, 0.9, 16); g.fillStyle = 'rgb(255,214,110)'; g.fillRect(dx0 + 11.4, hz - 19, 3.2, 3.6);
+                const toad = (x, sc) => { g.fillStyle = 'rgb(232,222,200)'; g.fillRect(x - 3 * sc, hz - 9 * sc, 6 * sc, 9 * sc); g.fillStyle = 'rgb(196,44,34)'; g.beginPath(); g.ellipse(x, hz - 9 * sc, 9 * sc, 6 * sc, 0, Math.PI, 0); g.fill();
+                    g.fillStyle = 'rgb(250,246,236)'; [[-4, -12], [2, -13.5], [5, -10.5]].forEach(([dx, dy]) => { g.beginPath(); g.arc(x + dx * sc, hz + dy * sc, 1.1 * sc, 0, 7); g.fill(); }); g.fillStyle = 'rgb(110,70,40)'; g.fillRect(x - 1 * sc, hz - 4 * sc, 2 * sc, 4 * sc); };
+                toad(W * 0.3, 1.2); toad(W * 0.68, 1); toad(W * 0.74, 0.7);   // toadstool houses
+                g.fillStyle = 'rgb(34,64,34)'; g.beginPath(); g.moveTo(0, hz); for (let i = 0; i <= 16; i++) { const x = i * W / 16; g.arc(x, hz + 2, 6 + R(i + 40) * 6, Math.PI, 0); } g.lineTo(W, hz); g.closePath(); g.fill();   // undergrowth along the edge
+                g.fillStyle = 'rgb(28,54,30)';   // leaves hanging down from the canopy above
+                for (let i = 0; i < 18; i++) { const x = (i + R(i + 60)) * W / 18, y = 2 + R(i + 80) * 14; g.beginPath(); g.ellipse(x, y, 10, 5, R(i + 100) - 0.5, 0, 7); g.fill(); }
+            } else if (style === 'brimstone') {   // the realm of Khorne: smoking volcanoes, basalt spires, and a brass throne on a pyramid of skulls
+                const R = k => { let v = Math.sin(k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+                for (let k = 0; k < 6; k++) {   // smoke drifting across the sky
+                    const cx = R(k + 3) * W, cy = 10 + R(k + 9) * 34, rr = 30 + R(k + 15) * 40, sm = g.createRadialGradient(cx, cy, 0, cx, cy, rr);
+                    sm.addColorStop(0, 'rgba(30,14,14,0.55)'); sm.addColorStop(1, 'rgba(30,14,14,0)'); g.fillStyle = sm; g.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
+                }
+                const volcano = (x, w, h, col) => {   // a cone with a glowing crater, lava running down it and smoke rising
+                    g.fillStyle = col; g.beginPath(); g.moveTo(x - w / 2, hz); g.lineTo(x - w * 0.09, hz - h); g.lineTo(x + w * 0.09, hz - h); g.lineTo(x + w / 2, hz); g.closePath(); g.fill();
+                    const cr = g.createRadialGradient(x, hz - h, 0, x, hz - h, w * 0.3); cr.addColorStop(0, 'rgba(255,170,60,0.85)'); cr.addColorStop(1, 'rgba(255,80,20,0)'); g.fillStyle = cr; g.fillRect(x - w * 0.3, hz - h - w * 0.3, w * 0.6, w * 0.6);
+                    g.strokeStyle = 'rgba(255,120,30,0.9)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - 2, hz - h + 2); g.quadraticCurveTo(x - w * 0.12, hz - h * 0.5, x - w * 0.2, hz); g.moveTo(x + 3, hz - h + 2); g.quadraticCurveTo(x + w * 0.05, hz - h * 0.45, x + w * 0.14, hz); g.stroke();
+                    g.fillStyle = 'rgba(40,20,20,0.6)'; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(x + k * 4 - 4, hz - h - 8 - k * 9, 6 + k * 3, 0, 7); g.fill(); }
+                };
+                volcano(W * 0.16, 120, 56, 'rgb(46,16,16)'); volcano(W * 0.84, 140, 66, 'rgb(46,16,16)');
+                g.fillStyle = 'rgb(28,12,12)';   // jagged basalt spires
+                [[0.04, 30], [0.3, 40], [0.36, 26], [0.62, 34], [0.7, 46], [0.96, 28]].forEach(([fx, h], k) => { const x = fx * W, w = 7 + (k % 3) * 3; g.beginPath(); g.moveTo(x - w, hz); g.lineTo(x - w * 0.3, hz - h); g.lineTo(x + w * 0.2, hz - h * 0.85); g.lineTo(x + w, hz); g.closePath(); g.fill(); });
+                // the pyramid of skulls with the brass throne on top, in the middle
+                const px = W * 0.5, base = hz, pw = 120, ph = 40;
+                g.fillStyle = 'rgb(36,14,14)'; g.beginPath(); g.moveTo(px - pw / 2, base); g.lineTo(px - 14, base - ph); g.lineTo(px + 14, base - ph); g.lineTo(px + pw / 2, base); g.closePath(); g.fill();
+                for (let row = 0; row < 6; row++) { const y = base - 4 - row * 6.5, half = pw / 2 - row * (pw / 2 - 14) / 6; for (let sxk = px - half + 4; sxk < px + half - 3; sxk += 6.5) {
+                    g.fillStyle = 'rgb(206,184,150)'; g.beginPath(); g.arc(sxk, y, 2.6, 0, 7); g.fill(); g.fillStyle = 'rgb(40,16,14)'; g.fillRect(sxk - 1.6, y - 0.6, 1.1, 1.1); g.fillRect(sxk + 0.5, y - 0.6, 1.1, 1.1); } }
+                g.fillStyle = 'rgb(176,120,48)'; g.fillRect(px - 9, base - ph - 26, 18, 26); g.fillRect(px - 13, base - ph - 8, 26, 8);   // the throne, in brass
+                g.fillStyle = 'rgb(120,24,20)'; g.fillRect(px - 6, base - ph - 21, 12, 13);
+                g.strokeStyle = 'rgb(176,120,48)'; g.lineWidth = 2; g.beginPath(); g.moveTo(px - 9, base - ph - 26); g.lineTo(px - 14, base - ph - 36); g.moveTo(px + 9, base - ph - 26); g.lineTo(px + 14, base - ph - 36); g.stroke();   // horns on its back
+                g.strokeStyle = 'rgba(190,30,20,0.9)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(px - 5, base - ph - 31); g.lineTo(px + 5, base - ph - 31); g.moveTo(px - 5, base - ph - 31); g.lineTo(px, base - ph - 36); g.lineTo(px + 5, base - ph - 31); g.moveTo(px, base - ph - 36); g.lineTo(px, base - ph - 27); g.stroke();   // the blood god's rune above it
+                const lava = g.createLinearGradient(0, hz - 6, 0, hz); lava.addColorStop(0, 'rgba(255,90,20,0)'); lava.addColorStop(1, 'rgba(255,120,30,0.75)'); g.fillStyle = lava; g.fillRect(0, hz - 6, W, 6);   // a river of lava along the horizon
+                for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(255,${(110 + R(k + 50) * 100) | 0},40,${(0.4 + R(k + 70) * 0.5).toFixed(2)})`; g.beginPath(); g.arc(R(k + 30) * W, R(k + 90) * hz, 0.6 + R(k + 110) * 1.1, 0, 7); g.fill(); }   // embers in the air
+            } else if (style === 'chaos') {   // the Chaos Wastes: a warp vortex churning in a violet sky, warp lightning, twisted spires and a crag topped by the eight-pointed star
+                const R = k => { let v = Math.sin(k * 78.233) * 43758.5453; return v - Math.floor(v); };
+                const vx = W * 0.62, vy = hz * 0.32;
+                for (let a = 0; a < 3; a++) for (let s = 0; s < 70; s++) {   // the vortex: spiral arms of warp light
+                    const f = s / 70, th = a * 2.094 + f * 9, rad = 4 + f * Math.min(W * 0.35, 120);
+                    g.fillStyle = `rgba(${a === 1 ? '160,255,120' : '200,110,255'},${(0.22 * (1 - f)).toFixed(3)})`; g.beginPath(); g.arc(vx + Math.cos(th) * rad, vy + Math.sin(th) * rad * 0.45, 3 + f * 9, 0, 7); g.fill();
+                }
+                const eye = g.createRadialGradient(vx, vy, 0, vx, vy, 18); eye.addColorStop(0, 'rgba(255,240,255,0.9)'); eye.addColorStop(0.4, 'rgba(210,120,255,0.6)'); eye.addColorStop(1, 'rgba(120,40,180,0)'); g.fillStyle = eye; g.fillRect(vx - 18, vy - 18, 36, 36);
+                g.strokeStyle = 'rgba(190,255,140,0.85)'; g.lineWidth = 1.4; g.beginPath();   // a fork of warp lightning
+                let lx = vx - 10, ly = vy + 6; g.moveTo(lx, ly); for (let k = 0; k < 6; k++) { lx += -8 - R(k + 1) * 10; ly += 6 + R(k + 7) * 7; g.lineTo(lx, ly); } g.stroke();
+                g.fillStyle = 'rgb(26,10,30)';   // twisted spires, bent like horns
+                [[0.05, 46, 1], [0.14, 30, -1], [0.27, 54, 1], [0.38, 34, -1], [0.8, 50, -1], [0.9, 38, 1], [0.97, 56, -1]].forEach(([fx, h, s], k) => {
+                    const x0 = fx * W, w = 8 + (k % 3) * 3; g.beginPath(); g.moveTo(x0 - w, hz); g.quadraticCurveTo(x0 - w * 0.4 + s * 6, hz - h * 0.6, x0 + s * 10, hz - h); g.quadraticCurveTo(x0 + w * 0.3 + s * 4, hz - h * 0.5, x0 + w, hz); g.closePath(); g.fill();
+                });
+                const cx = W * 0.5, top = hz - 46;   // the crag, and the star of Chaos on it, glowing
+                g.fillStyle = 'rgb(34,14,36)'; g.beginPath(); g.moveTo(cx - 70, hz); g.lineTo(cx - 30, hz - 26); g.lineTo(cx - 12, top + 6); g.lineTo(cx + 14, top + 4); g.lineTo(cx + 36, hz - 22); g.lineTo(cx + 74, hz); g.closePath(); g.fill();
+                const sx = cx, sy = top - 14, glow = g.createRadialGradient(sx, sy, 0, sx, sy, 30); glow.addColorStop(0, 'rgba(255,170,80,0.55)'); glow.addColorStop(1, 'rgba(255,90,40,0)'); g.fillStyle = glow; g.fillRect(sx - 30, sy - 30, 60, 60);
+                g.strokeStyle = 'rgb(222,160,70)'; g.fillStyle = 'rgb(222,160,70)'; g.lineWidth = 2;
+                for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, ex = sx + Math.cos(a) * 14, ey = sy + Math.sin(a) * 14; g.beginPath(); g.moveTo(sx + Math.cos(a) * 4, sy + Math.sin(a) * 4); g.lineTo(ex, ey); g.stroke();
+                    g.beginPath(); g.moveTo(ex + Math.cos(a) * 4, ey + Math.sin(a) * 4); g.lineTo(ex + Math.cos(a + 2.2) * 3.4, ey + Math.sin(a + 2.2) * 3.4); g.lineTo(ex + Math.cos(a - 2.2) * 3.4, ey + Math.sin(a - 2.2) * 3.4); g.closePath(); g.fill(); }
+                g.beginPath(); g.arc(sx, sy, 4, 0, 7); g.stroke();
+                const mist = g.createLinearGradient(0, hz - 10, 0, hz); mist.addColorStop(0, 'rgba(150,250,110,0)'); mist.addColorStop(1, 'rgba(150,250,110,0.3)'); g.fillStyle = mist; g.fillRect(0, hz - 10, W, 10);   // a sickly glow along the horizon
+                for (let k = 0; k < 36; k++) { g.fillStyle = k % 3 ? `rgba(200,120,255,${(0.3 + R(k + 40) * 0.5).toFixed(2)})` : `rgba(170,255,120,${(0.3 + R(k + 60) * 0.5).toFixed(2)})`; g.beginPath(); g.arc(R(k + 20) * W, R(k + 80) * hz, 0.6 + R(k + 100) * 1.2, 0, 7); g.fill(); }   // motes of warp light
+            } else if (style === 'flagstone') {
+                g.fillStyle = sil;   // a stone wall
+                g.fillRect(0, hz - 38, W, 38);
+                g.strokeStyle = mix(base, 0.18); g.lineWidth = 1.5;
+                for (let r = 0; r < 4; r++) { const y = hz - 38 + r * 9.5; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+                    for (let x = (r % 2) * 14; x < W; x += 28) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 9.5); g.stroke(); } }
+                g.fillStyle = sil2; for (let x = 6; x < W; x += 26) g.fillRect(x, hz - 46, 14, 8);   // battlements
+            } else if (elven) {   // the High Elven pitch: a white marble stadium with slender towers, in a valley of peaks and waterfalls (think Rivendell)
+                const sun = g.createRadialGradient(W * 0.7, 14, 2, W * 0.7, 14, 90); sun.addColorStop(0, 'rgba(255,244,214,0.75)'); sun.addColorStop(1, 'rgba(255,244,214,0)');
+                g.fillStyle = sun; g.fillRect(0, 0, W, hz);
+                const ridge = (pts, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, hz); pts.forEach(([x, y]) => g.lineTo(x * W, y)); g.lineTo(W, hz); g.closePath(); g.fill(); };
+                ridge([[0, 26], [0.12, 8], [0.24, 24], [0.38, 4], [0.52, 22], [0.66, 6], [0.8, 20], [0.92, 2], [1, 18]], 'rgb(160,178,198)');   // far peaks
+                g.fillStyle = 'rgba(250,252,255,0.9)';
+                [[0.12, 8], [0.38, 4], [0.66, 6], [0.92, 2]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x * W - 8, y + 8); g.lineTo(x * W, y); g.lineTo(x * W + 8, y + 8); g.closePath(); g.fill(); });
+                [[0.3, 24, 26], [0.74, 22, 30]].forEach(([x, y, h]) => {   // waterfalls behind the stands
+                    const wf = g.createLinearGradient(0, y, 0, y + h); wf.addColorStop(0, 'rgba(255,255,255,0.9)'); wf.addColorStop(1, 'rgba(220,236,250,0.3)');
+                    g.fillStyle = wf; g.fillRect(x * W - 2, y, 4, h);
+                });
+                const top = hz - 46;   // the stands: three tiers of white marble with arches, rising to the back
+                const stand = g.createLinearGradient(0, top, 0, hz); stand.addColorStop(0, 'rgb(236,234,226)'); stand.addColorStop(1, 'rgb(206,206,200)');
+                g.fillStyle = stand; g.fillRect(0, top, W, hz - top);
+                for (let k = 0; k < 3; k++) {
+                    const y = top + 4 + k * 14;
+                    g.fillStyle = 'rgba(150,160,170,0.55)'; g.fillRect(0, y + 11, W, 1.5);   // the ledge of each tier
+                    for (let i = 0; i < 26; i++) {   // the crowd on it, in silver, blue, green and gold
+                        const x = (i + 0.5 + (k % 2) * 0.5) * W / 26;
+                        g.fillStyle = ['rgb(120,150,190)', 'rgb(236,238,242)', 'rgb(98,140,110)', 'rgb(214,184,110)', 'rgb(170,180,196)'][(Math.imul(i * 3 + k + 5, 2654435761) >>> 27) % 5];
+                        g.beginPath(); g.arc(x, y + 7, 2.3, 0, 7); g.fill();
+                    }
+                }
+                g.fillStyle = 'rgba(150,166,180,0.6)';   // arches along the front wall
+                for (let x = 8; x < W; x += 22) { g.beginPath(); g.moveTo(x - 6, hz); g.lineTo(x - 6, hz - 5); g.arc(x, hz - 5, 6, Math.PI, 0); g.lineTo(x + 6, hz); g.fill(); }
+                g.fillStyle = 'rgb(214,184,110)'; g.fillRect(0, top - 2, W, 2);   // a gilded rim along the top
+                const tower = (x, w, h, roof) => {   // slender white towers rising from the stands, pointed roofs and pennants
+                    const base = hz;
+                    g.fillStyle = 'rgb(244,242,236)'; g.fillRect(x - w / 2, base - h, w, h);
+                    g.fillStyle = 'rgba(160,170,180,0.45)'; g.fillRect(x + w / 2 - 1.5, base - h, 1.5, h);
+                    g.fillStyle = 'rgb(120,150,168)'; for (let y = base - h + 6; y < top - 2; y += 9) { g.beginPath(); g.moveTo(x - 1.2, y + 4); g.lineTo(x - 1.2, y + 1); g.arc(x, y + 1, 1.2, Math.PI, 0); g.lineTo(x + 1.2, y + 4); g.fill(); }
+                    g.fillStyle = roof; g.beginPath(); g.moveTo(x - w / 2 - 2, base - h); g.lineTo(x, base - h - w * 2.3); g.lineTo(x + w / 2 + 2, base - h); g.closePath(); g.fill();
+                    const py = base - h - w * 2.3;
+                    g.strokeStyle = 'rgb(214,184,110)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, py); g.lineTo(x, py - 9); g.stroke();
+                    g.fillStyle = roof === 'rgb(196,170,110)' ? 'rgb(70,120,170)' : 'rgb(240,240,236)'; g.beginPath(); g.moveTo(x, py - 9); g.lineTo(x + 10, py - 7); g.lineTo(x, py - 5); g.closePath(); g.fill();
+                };
+                const roofA = 'rgb(108,150,160)', roofB = 'rgb(196,170,110)';
+                tower(W * 0.06, 9, 70, roofB); tower(W * 0.2, 7, 58, roofA); tower(W * 0.8, 7, 58, roofA); tower(W * 0.94, 9, 70, roofB);
+                tower(W * 0.5, 11, 76, roofB);   // the great tower over the halfway line
+                g.strokeStyle = 'rgb(240,238,230)'; g.lineWidth = 2.2;   // arched walkways from it to the stands
+                g.beginPath(); g.moveTo(W * 0.5 - 6, hz - 58); g.quadraticCurveTo(W * 0.42, hz - 48, W * 0.34, top); g.moveTo(W * 0.5 + 6, hz - 58); g.quadraticCurveTo(W * 0.58, hz - 48, W * 0.66, top); g.stroke();
+            } else {   // grass and muddy grass: a grandstand full of fans, under the floodlights
+                g.fillStyle = sil; g.beginPath(); g.moveTo(0, hz); g.lineTo(0, hz - 30); g.lineTo(W, hz - 44); g.lineTo(W, hz); g.fill();
+                for (let i = 0; i < 70; i++) {   // heads in the crowd
+                    const x = (i * 53) % W, y = hz - 6 - ((i * 31) % 26) * (0.55 + 0.45 * x / W);
+                    g.fillStyle = ['rgb(150,60,60)', sil2, 'rgb(200,170,90)', sil2, 'rgb(70,110,170)', sil2, 'rgb(220,220,225)'][(Math.imul(i + 7, 2654435761) >>> 27) % 7]; g.beginPath(); g.arc(x, y, 2.4, 0, 7); g.fill();
+                }
+                [[W * 0.08, 0.9], [W * 0.92, 1]].forEach(([x, k]) => {   // floodlights
+                    g.fillStyle = sil; g.fillRect(x - 1.5, 10, 3, hz - 40);
+                    g.fillRect(x - 7, 6, 14, 6);   // (daytime: the lamps are off)
+                });
+            }
+            // the floor: a strip of the real pitch, a little darker towards the back
+            if (tex) {   // laid flat in perspective: row by row, the further back the row the wider (and smaller) the patch of pitch it shows
+                const tile = tex.width / CFG.cols, cx = tex.width * 0.25, nearW = tile * 3.2, D = 3.6, depth = tile * 3.4, v0 = tex.height * 0.62;
+                const rows = Math.max(12, Math.round((H - hz) * dpr)), rh = (H - hz) / rows;
+                for (let i = 0; i < rows; i++) {
+                    const t = (i + 0.5) / rows, z = 1 / (1 / D + (1 - 1 / D) * t);   // z: 1 at the front edge, D at the back
+                    const sw = Math.min(tex.width, nearW * z), sy = Math.max(0, Math.min(tex.height - 1, v0 - (z - 1) / (D - 1) * depth));
+                    g.drawImage(tex, Math.max(0, Math.min(tex.width - sw, cx - sw / 2)), sy, sw, Math.max(1, depth / rows / 2), 0, hz + i * rh, W, rh + 0.6);
+                }
+            } else { g.fillStyle = mix(base, 1); g.fillRect(0, hz, W, H - hz); }
+            const fade = g.createLinearGradient(0, hz, 0, H); fade.addColorStop(0, 'rgba(0,0,0,0.45)'); fade.addColorStop(0.5, 'rgba(0,0,0,0.12)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = fade; g.fillRect(0, hz, W, H - hz);
+            if (layered) clashBg.live = { key, cv }; else clashBg = { key, cv, live: clashBg.live };
+            return cv;
+        }
+/*BD-END*/
         // ---------- Cheerleaders and the half-time show ----------
         // CHEER_SPR: each race's cheerleader in 8 poses, 32x32 letter grids like the players' (paintSprite: k/K/d kit, t/T/l trim).
         // Packed: the poses after the first keep only what differs from it ('-' = as in the first), and a run of 4 or more of one
@@ -110,8 +1111,10 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
             // landscape: the two squads side by side; portrait (a phone held upright): one above the other, so they're drawn bigger
             const ROW = 84;
             let LW = 256, LH = ROW, tall = false;
-            // the walk-on in the dark with a spotlight on each squad, a fade to black, then a cut to a closer view for the routine
-            const T_WALK = 3000, T_CUT = 3500, T_DANCE = 8300, T_CLIMB = 9100, T_END = 12300, ZOOM = 1.22;
+            // the walk-on in the dark with a spotlight on each squad and a fade to black; then, in front of the pitch's scenery (the
+            // backdrop of the replay close-ups, darkened, with camera flashes in the crowd), quick cuts with a white flash between:
+            // the three side by side, a close-up of one, a pan along the line, and the pyramid
+            const T_WALK = 3000, T_CUT = 3500, T_S2 = 5100, T_S3 = 6500, T_DANCE = 8300, T_CLIMB = 9100, T_END = 12300, ZOOM = 1.22, RES = 4;
             let el = null, run = null;
             function build() {
                 el = document.createElement('div');
@@ -119,7 +1122,7 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Half-time show');
                 el.style.cssText = 'position:fixed;inset:0;z-index:330;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(4,12,6,.9);opacity:0;transition:opacity .35s;cursor:pointer;padding:12px';
                 el.innerHTML = '<div style="font:900 clamp(22px,6vw,44px)/1 system-ui,sans-serif;letter-spacing:.06em;color:#fde68a;text-shadow:0 3px 0 #7c2d12">HALF-TIME SHOW</div>'
-                    + '<canvas style="image-rendering:pixelated;max-width:100%;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.6)"></canvas>'
+                    + '<canvas style="max-width:100%;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.6)"></canvas>'
                     + '<button type="button" style="margin-top:4px;padding:8px 18px;border-radius:999px;border:2px solid #fde68a;background:transparent;color:#fde68a;font:700 15px system-ui,sans-serif">Skip ▸</button>';
                 document.body.appendChild(el);
                 el.addEventListener('click', () => finish());
@@ -128,7 +1131,7 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
             function size() {
                 const cv = el.querySelector('canvas');
                 tall = innerWidth < innerHeight * 0.9; LW = tall ? 128 : 256; LH = tall ? 2 * ROW : ROW;
-                if (cv.width !== LW || cv.height !== LH) { cv.width = LW; cv.height = LH; }
+                if (cv.width !== LW * RES || cv.height !== LH * RES) { cv.width = LW * RES; cv.height = LH * RES; }
                 const s = Math.max(1, Math.min((innerWidth - 24) / LW, (innerHeight * 0.66) / LH));
                 cv.style.width = Math.floor(LW * s) + 'px'; cv.style.height = Math.floor(LH * s) + 'px';
             }
@@ -142,17 +1145,48 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 return { mem, kit: kitOf(team), line, pyr, FOOT };
             }
             let shade = null;
+            // the camera for each shot: the world point it looks at, where that lands in the half, and the zoom
+            function camera(t, L, cx, by) {
+                const mid = by + ROW * 0.5;
+                if (t >= T_S2 && t < T_S3) {   // close-up on the middle one, pushing in a little
+                    const k = (t - T_S2) / (T_S3 - T_S2), z = 2.2 + 0.3 * k;
+                    return { z, e: cx - (L.line[2][0] + 16) * z, f: mid - (L.FOOT - 20) * z };
+                }
+                if (t >= T_S3 && t < T_DANCE) {   // a pan from one end of the line to the other
+                    const k = (t - T_S3) / (T_DANCE - T_S3), sm = k * k * (3 - 2 * k), z = 1.9, x = L.line[0][0] + 16 + (L.line[1][0] - L.line[0][0]) * sm;
+                    return { z, e: cx - x * z, f: mid - (L.FOOT - 17) * z };
+                }
+                const z = t >= T_CUT ? ZOOM : 1;   // the three side by side, and the pyramid
+                return { z, e: cx * (1 - z), f: L.FOOT * (1 - z) };
+            }
             function draw(t) {
                 const cv = el.querySelector('canvas'), c = cv.getContext('2d');
-                c.imageSmoothingEnabled = false;
+                c.setTransform(RES, 0, 0, RES, 0, 0); c.imageSmoothingEnabled = false;
                 const ease = k => k < 0 ? 0 : k > 1 ? 1 : 1 - Math.pow(1 - k, 2), cl = k => k < 0 ? 0 : k > 1 ? 1 : k;
-                const z = t >= T_CUT ? ZOOM : 1, spots = [];
+                const lit = t >= T_CUT, spots = [];
                 run.L.forEach((L, team) => {
-                    // each squad in its own half (or row), zoomed about its middle and its ground line after the cut
-                    const bx = tall ? 0 : team * LW / 2, by = tall ? team * ROW : 0, bw = tall ? LW : LW / 2, cx = bx + bw / 2;
-                    c.save(); c.beginPath(); c.rect(bx, by, bw, tall ? ROW : LH); c.clip();
-                    c.setTransform(z, 0, 0, z, cx * (1 - z), L.FOOT * (1 - z));
-                    for (let x = bx - 32; x < bx + bw + 32; x += 16) { c.fillStyle = Math.floor(x / 16) % 2 ? '#2f6b34' : '#357a3a'; c.fillRect(x, by - 40, 16, ROW + 80); }
+                    // each squad in its own half (or row), with its own camera
+                    const bx = tall ? 0 : team * LW / 2, by = tall ? team * ROW : 0, bw = tall ? LW : LW / 2, cx = bx + bw / 2, cam = camera(t, L, cx, by);
+                    c.save(); c.beginPath(); c.rect(bx, by, bw, ROW); c.clip();
+                    if (lit) {   // the scenery, moving a little with the camera, darkened, and the crowd's cameras flashing
+                        let bd = null; try { bd = clashBackdrop(bw * 3, ROW * 3, ROW * 3); } catch (e) {}
+                        const pz = 1 + (cam.z - 1) * 0.25, fx = (cx - cam.e) / cam.z, px = (fx - cx) * 0.25;
+                        c.imageSmoothingEnabled = true;
+                        if (bd) c.drawImage(bd, cx - bw * pz / 2 - px, by + ROW - ROW * pz, bw * pz, ROW * pz);
+                        else { c.fillStyle = '#16301a'; c.fillRect(bx, by, bw, ROW); }
+                        c.fillStyle = 'rgba(0,0,0,.42)'; c.fillRect(bx, by, bw, ROW);
+                        const fl = run.flash[team];
+                        if (Math.random() < 0.22) fl.push({ x: bx + Math.random() * bw, y: by + 3 + Math.random() * ROW * 0.5, t });
+                        for (let i = fl.length - 1; i >= 0; i--) {
+                            const f = fl[i], a = 1 - (t - f.t) / 150; if (a <= 0) { fl.splice(i, 1); continue; }
+                            const g = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, 5); g.addColorStop(0, 'rgba(255,255,255,' + a.toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+                            c.fillStyle = g; c.fillRect(f.x - 5, f.y - 5, 10, 10);
+                            c.fillStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')'; c.fillRect(f.x - 2, f.y - 0.25, 4, 0.5); c.fillRect(f.x - 0.25, f.y - 2, 0.5, 4);
+                        }
+                        c.imageSmoothingEnabled = false;
+                    }
+                    c.setTransform(RES * cam.z, 0, 0, RES * cam.z, RES * cam.e, RES * cam.f);
+                    if (!lit) for (let x = bx - 32; x < bx + bw + 32; x += 16) { c.fillStyle = Math.floor(x / 16) % 2 ? '#2f6b34' : '#357a3a'; c.fillRect(x, by - 40, 16, ROW + 80); }
                     const items = [];
                     L.mem.forEach((race, i) => {
                         let [x, y] = L.line[i], pose, flip = team === 1, air = false;
@@ -175,26 +1209,29 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                         items.push({ race, pose, x, y, flip, top: i === 2, air });
                     });
                     items.sort((a, b) => a.top - b.top).forEach(d => {
-                        if (!d.top || t < T_DANCE || d.air) { c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(d.x + 16, d.top && t >= T_DANCE ? L.FOOT : L.FOOT, 9, 2.5, 0, 0, Math.PI * 2); c.fill(); }
+                        if (!d.top || t < T_DANCE || d.air) { c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(d.x + 16, L.FOOT, 9, 2.5, 0, 0, Math.PI * 2); c.fill(); }
                         c.drawImage(sprite(d.race, d.pose, L.kit, d.flip), d.x, d.y);
                     });
                     if (t < T_CUT) spots.push([items.reduce((s, d) => s + d.x, 0) / items.length + 16, L.FOOT - 15]);
                     c.restore();
                 });
-                c.fillStyle = 'rgba(255,255,255,.55)'; if (tall) c.fillRect(0, ROW - 1, LW, 2); else c.fillRect(LW / 2 - 1, 0, 2, LH);
+                c.setTransform(RES, 0, 0, RES, 0, 0);
+                c.fillStyle = lit ? 'rgba(0,0,0,.8)' : 'rgba(255,255,255,.55)'; if (tall) c.fillRect(0, ROW - 1, LW, 2); else c.fillRect(LW / 2 - 1, 0, 2, LH);
                 if (t < T_CUT) {   // lights out, a spotlight following each squad on
-                    if (!shade || shade.width !== LW || shade.height !== LH) { shade = document.createElement('canvas'); shade.width = LW; shade.height = LH; }
-                    const s = shade.getContext('2d');
+                    if (!shade || shade.width !== LW * RES || shade.height !== LH * RES) { shade = document.createElement('canvas'); shade.width = LW * RES; shade.height = LH * RES; }
+                    const s = shade.getContext('2d'); s.setTransform(RES, 0, 0, RES, 0, 0);
                     s.globalCompositeOperation = 'source-over'; s.clearRect(0, 0, LW, LH); s.fillStyle = 'rgba(2,4,10,.9)'; s.fillRect(0, 0, LW, LH);
                     s.globalCompositeOperation = 'destination-out';
                     spots.forEach(([x, y]) => { const g = s.createRadialGradient(x, y, 8, x, y, 44); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.7, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)'); s.fillStyle = g; s.beginPath(); s.ellipse(x, y, 44, 34, 0, 0, Math.PI * 2); s.fill(); });
-                    c.drawImage(shade, 0, 0);
+                    c.drawImage(shade, 0, 0, LW, LH);
                     c.save(); c.globalCompositeOperation = 'lighter';   // a faint beam from above
                     spots.forEach(([x, y]) => { const g = c.createLinearGradient(0, 0, 0, y + 20); g.addColorStop(0, 'rgba(255,240,200,0)'); g.addColorStop(1, 'rgba(255,240,200,.10)'); c.fillStyle = g; c.beginPath(); c.moveTo(x - 6, -2); c.lineTo(x + 6, -2); c.lineTo(x + 34, y + 18); c.lineTo(x - 34, y + 18); c.closePath(); c.fill(); });
                     c.restore();
                 }
                 const black = t >= T_WALK && t < T_CUT ? cl((t - T_WALK) / (T_CUT - T_WALK)) : t >= T_CUT && t < T_CUT + 300 ? 1 - (t - T_CUT) / 300 : 0;
                 if (black > 0) { c.fillStyle = 'rgba(0,0,0,' + black.toFixed(3) + ')'; c.fillRect(0, 0, LW, LH); }
+                const white = Math.max(...[T_S2, T_S3, T_DANCE].map(tc => t >= tc && t < tc + 160 ? 0.85 * (1 - (t - tc) / 160) : 0));   // a white flash on each cut
+                if (white > 0) { c.fillStyle = 'rgba(255,255,255,' + white.toFixed(3) + ')'; c.fillRect(0, 0, LW, LH); }
             }
             function frame() {
                 if (!run) return;
@@ -217,7 +1254,7 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 if (!canShow()) { if (done) done(); return; }
                 if (!el) build();
                 size();   // (before the layout: it picks side by side or one above the other)
-                run = { t0: performance.now(), done, L: [layout(0), layout(1)], cheered: false };
+                run = { t0: performance.now(), done, L: [layout(0), layout(1)], cheered: false, flash: [[], []] };
                 el.style.display = 'flex'; void el.offsetWidth; el.style.opacity = '1';
                 draw(0);
                 run.raf = requestAnimationFrame(frame);
@@ -233,6 +1270,7 @@ document.getElementById('go').addEventListener('click', e => {
   e.stopPropagation();
   ROSTERS[0] = { key: document.getElementById('t0').value }; ROSTERS[1] = { key: document.getElementById('t1').value };
   try { localStorage.removeItem('bb-cheer-show'); } catch (er) {}
+  PITCH.style = document.getElementById('bg').value; clashBg = { key: '', cv: null };
   CHEER.show(() => {});
 });
 </script></body></html>
