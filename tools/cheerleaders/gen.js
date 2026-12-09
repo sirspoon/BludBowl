@@ -181,6 +181,140 @@ FIG.ogre = {
   sock: 'k', shoe: 'w',
 };
 
+
+// ---------- batch 2 ----------
+// Dwarf: short and stocky, ginger braids with gold beads, and (of course) a braided beard
+FIG.dwarf = {
+  skin: ['s', 'S'], leg: ['s', 'S'], armW: 3, legW: 3, pomR: 3.3,
+  head: [
+    '....yyyyyy....',
+    '..yyyyyyyyyyb.',
+    '.yyyyyyyyyyyyb',
+    '.yysssssssssyb',
+    '.ysseEssEesssyb',
+    '.ysssssSsssssy',
+    'yy.ssjsssjss.yy',
+    'yy.yyyrrryyy.yy',
+    'yy.yyyyyyyyy.yy',
+    'gg..yyyyyyy..gg',
+    'yy...yyggy...yy',
+    'yy....yyy....yy',
+    'g......g......g'],
+  headAt: [8, 2],
+  torso: [
+    '.kkkkkkkkkkkk.',
+    'kKkkkkttkkkkkd',
+    'kkkkkkttkkkkkd',
+    '.kkkkkkkkkkkd.',
+    '.ssssssssssSS.',
+    '.sssssssssSSS.',
+    '.ttttttttttttT',
+    '.kkkkkkkkkkkkd',
+    'kkktkkktkkktkd',
+    'tttttttttttttT'],
+  torsoAt: [9, 14],
+  shoulder: [[10, 15], [21, 15]], hip: [[12, 24], [19, 24]], foot: 30,
+  sock: 'k', shoe: 'B',
+};
+
+// Wood Elf: long red hair under a crown of leaves, pointed ears, leaf belt and leafy boots
+FIG.woodelf = {
+  skin: ['s', 'S'], leg: ['s', 'S'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    '....rrrrrr....',
+    '...rrrryrrrR..',
+    '..rqqQqqQqqrR.',
+    's.rrsssssrrrR.s',
+    'ss.rsessesrRRss',
+    '.sSrssssssrRRS.',
+    '..rrssjrjsrrR.',
+    '..rrrsssssrrrR.',
+    '..rrr.sSs.rrrR.',
+    '..rrR.....rrRR.',
+    '...rR......rR..'],
+  headAt: [8, 1],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkkqkkkkd.',
+    '.kkkkqkkkkd.',
+    '..kkkqkkkd..',
+    '..ssssssSS..',
+    '...ssssSS...',
+    '..qqqQqqqQ..',
+    '.kkkkkkkkkd.',
+    'kktkkkkkktkd',
+    'kkkkkkkkkkkd',
+    'qQqQqQqQqQqQ'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 22], [18, 22]], foot: 30,
+  sock: 'q', shoe: 'Q',
+};
+
+// Skaven: a rat with pink ears, a kit bow between them, red eyes, pink nose and buck teeth, and a long pink tail
+FIG.skaven = {
+  skin: ['7', '9'], leg: ['7', '9'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    '.777......777.',
+    '7JJJ7.kk.7JJJ9',
+    '7JJJ77kK77JJJ9',
+    '.7J77777777J9.',
+    '..7RE7887ER79.',
+    '..77788887799.',
+    '...778888779.',
+    '....7888879.',
+    '.....8jj89',
+    '......ww'],
+  headAt: [9, 2],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..88888888..',
+    '..8888888999',
+    '..tttttttT..',
+    '.kkkkkkkkkd.',
+    'kktkktkktkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 21], [18, 21]], foot: 30,
+  sock: '7', shoe: 'C',
+  tail: [[17, 21], [24, 26], [28, 24], [29, 19]], tailC: ['C', 'D'], tailW: 1,
+};
+
+// Skink: blue scales, a crest in the team's trim, bulging yellow eyes, a pale belly and a long tail
+FIG.lizardmen = {
+  skin: ['2', '3'], leg: ['2', '3'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    '......T.....',
+    '.....tTt....',
+    '....ttTtt...',
+    '..11222222..',
+    '.1122222223',
+    'YeY2222222YeY',
+    'YYY2222222YYY',
+    '.22222222223',
+    '.2fefefefef3',
+    '..2aaaaaaa3',
+    '...222223'],
+  headAt: [10, 1],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..aaaaaaAA..',
+    '..aaaaaAAA..',
+    '..tttttttT..',
+    '.kkkkkkkkkd.',
+    'kktkktkktkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 21], [18, 21]], foot: 30,
+  sock: '2', shoe: '3',
+  tail: [[17, 21], [23, 27], [29, 28]], tailC: ['2', '3'], tailW: 2,
+};
+
 // ---------- poses ----------
 // hands: [left hand, right hand] (pompom centres, or 'hip'); legs: [left, right] as lists of points from the hip; dy for the upper body
 function poses(f) {
@@ -226,6 +360,8 @@ function build(race) {
   return poses(f).map(p => {
     const dy = p.dy, L = [];
     const shift = ([x, y]) => [x, y + dy];
+    // a tail, behind everything
+    if (f.tail) L.push(layer(g => limb(g, f.tail.map(([x, y]) => [x, y + Math.min(0, dy)]), f.tailW, f.tailC[0], f.tailW > 1 ? f.tailC[1] : null), false));
     // legs (behind the skirt): skin, then a sock and shoe at the end
     L.push(layer(g => p.legs.forEach(pts => {
       limb(g, pts, f.legW, f.leg[0], f.leg[1]);
