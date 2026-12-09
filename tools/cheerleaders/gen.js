@@ -725,14 +725,13 @@ FIG.chaosdwarf = {
     'cc...ccggc...cc',
     'cc....ccc....cc',
     'g......g......g'],
-  headAt: [9, 5],
+  headAt: [9, 7],
   wig: [
     '...iiiiiiii...',
     '...iIiiiiiI...',
     '...iiiiiiiI...',
-    '...iIiiiiiI...',
     '.IIIIIIIIIIII.'],
-  wigAt: [9, 1],
+  wigAt: [9, 4],
   torso: [
     '..kkkkkkkkkkkk..',
     '.kKkkkkttkkkkkkd',
@@ -743,8 +742,8 @@ FIG.chaosdwarf = {
     'kkkkkkkkkkkkkkkkd',
     'kktkkktkkktkkktkd',
     'ttttttttttttttttT'],
-  torsoAt: [7, 15],
-  shoulder: [[8, 16], [23, 16]], hip: [[11, 24], [20, 24]], foot: 30,
+  torsoAt: [7, 17],
+  shoulder: [[8, 18], [23, 18]], hip: [[11, 26], [20, 26]], foot: 30, handY: 6,
   sock: 'k', shoe: 'I',
 };
 
