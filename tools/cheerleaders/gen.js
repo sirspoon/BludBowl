@@ -362,20 +362,17 @@ FIG.goblin = {
     '....uurrrruuU...',
     '.....uuuuuuU....',
     '.......uUU......'],
-  headAt: [8, 3],
+  headAt: [8, 6],
   torso: [
     '..kkkkkkkk..',
     '.kKkktkkkkd.',
-    '.kkkkttkkkd.',
     '..kkkkkkkd..',
     '..uuuuuuUU..',
-    '..uuuuuUUU..',
     '..tttttttT..',
     '.kkkkkkkkkd.',
-    'kktkktkktkkd',
     'tttttttttttT'],
-  torsoAt: [10, 13],
-  shoulder: [[11, 14], [20, 14]], hip: [[13, 22], [18, 22]], foot: 30,
+  torsoAt: [10, 16],
+  shoulder: [[11, 17], [20, 17]], hip: [[13, 23], [18, 23]], foot: 30, handY: 8,
   sock: 'k', shoe: 'c',
 };
 
@@ -449,14 +446,14 @@ FIG.norse = {
 // ---------- poses ----------
 // hands: [left hand, right hand] (pompom centres, or 'hip'); legs: [left, right] as lists of points from the hip; dy for the upper body
 function poses(f) {
-  const [sl, sr] = f.shoulder, [hl, hr] = f.hip, F = f.foot, big = !!f.big;
+  const [sl, sr] = f.shoulder, [hl, hr] = f.hip, F = f.foot, big = !!f.big, hy = f.handY || (big ? 5 : 4);
   const P = [];
   // 1. "V": both pompoms high and wide, feet together
-  P.push({ dy: 0, hands: [[sl[0] - (big ? 4 : 5), big ? 5 : 4], [sr[0] + (big ? 4 : 5), big ? 5 : 4]],
+  P.push({ dy: 0, hands: [[sl[0] - (big ? 4 : 5), hy], [sr[0] + (big ? 4 : 5), hy]],
     elbows: [[sl[0] - 3, sl[1] - 3], [sr[0] + 3, sr[1] - 3]],
     legs: [[[hl[0], hl[1]], [hl[0], F]], [[hr[0], hr[1]], [hr[0], F]]] });
   // 2. high kick: left pompom up, right hand on the hip, right leg kicked out to the side
-  P.push({ dy: 0, hands: [[sl[0] - 4, big ? 4 : 3], 'hip'],
+  P.push({ dy: 0, hands: [[sl[0] - 4, hy - 1], 'hip'],
     elbows: [[sl[0] - 3, sl[1] - 4], [sr[0] + 3, sr[1] + 3]],
     legs: [[[hl[0], hl[1]], [hl[0] + 1, F]], big ? [[hr[0], hr[1]], [hr[0] + 3, hr[1] + 2], [hr[0] + 6, hr[1] + 3]] : [[hr[0], hr[1]], [hr[0] + 6, hr[1] - 3], [hr[0] + 10, hr[1] - 6]]] });
   // 3. jump (squat for the Ogre): pompoms low and out, knees bent
@@ -473,8 +470,8 @@ function poses(f) {
     legs: [[[hl[0], hl[1]], [hl[0] - 2, F]], [[hr[0], hr[1]], [hr[0] + 2, F]]] });
   // 5 and 6. pyramid top: feet apart, one on each base's shoulder (feet under her own shoulders), pompoms high, then shaken
   const topLegs = [[[hl[0], hl[1]], [sl[0], F]], [[hr[0], hr[1]], [sr[0], F]]];
-  P.push({ dy: 0, hands: [[sl[0] - 4, big ? 5 : 4], [sr[0] + 4, big ? 5 : 4]], elbows: [[sl[0] - 3, sl[1] - 3], [sr[0] + 3, sr[1] - 3]], legs: topLegs });
-  P.push({ dy: 0, hands: [[sl[0] - 6, sl[1] - 3], [sr[0] + 3, big ? 3 : 2]], elbows: [[sl[0] - 3, sl[1] - 1], [sr[0] + 2, sr[1] - 4]], legs: topLegs });
+  P.push({ dy: 0, hands: [[sl[0] - 4, hy], [sr[0] + 4, hy]], elbows: [[sl[0] - 3, sl[1] - 3], [sr[0] + 3, sr[1] - 3]], legs: topLegs });
+  P.push({ dy: 0, hands: [[sl[0] - 6, sl[1] - 3], [sr[0] + 3, hy - 2]], elbows: [[sl[0] - 3, sl[1] - 1], [sr[0] + 2, sr[1] - 4]], legs: topLegs });
   // 7. walking on, hands (and pompoms) on hips, one knee up; the other step is this mirrored
   P.push({ dy: 0, hands: ['hip', 'hip'], walk: true,
     elbows: [[sl[0] - 4, sl[1] + 3], [sr[0] + 4, sr[1] + 3]],
