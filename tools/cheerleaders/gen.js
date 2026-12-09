@@ -648,37 +648,38 @@ FIG.bretonnian = {
 
 // Khorne: wild red hair under a horned brass helmet, red warpaint, a belt of little skulls and iron boots
 FIG.khorne = {
-  skin: ['s', 'S'], leg: ['s', 'S'], armW: 2, legW: 2, pomR: 3.3,
+  skin: ['r', 'R'], leg: ['r', 'R'], armW: 2, legW: 2, pomR: 3.3,
   head: [
-    'f..............f',
-    'fF...gggggg...Ff',
-    '.fFggGggggGggFf.',
-    '..gggggggggggG..',
-    '.rGGGGGGGGGGGGr.',
-    'rrssEessssEessrr',
-    'rrsRsssssssRssrr',
-    'rr.ssssssssss.rr',
-    'rr.sssrRRrsss.rr',
-    'r...ssssssss...r',
-    '.....ssSSs......'],
+    'F..............F',
+    'fF............Ff',
+    '.fF.cccccccc.Ff.',
+    '..fFccccccccFf..',
+    '.ccrrrrrrrrrrcc.',
+    'rcrYerrrrrrYerRr',
+    '.crrrrrrrrrrrrc.',
+    '.ccrRrrrrrrRrcc.',
+    '.cc.rrweewrr.cc.',
+    '.c...rreerR...c.',
+    '......rRRr......'],
   headAt: [8, 0],
   torso: [
     '..kkkkkkkk..',
     '.kKkktkkkkd.',
     '.kkkkttkkkd.',
     '..kkkkkkkd..',
-    '..ssssssSS..',
-    '..sssssSSS..',
+    '..rrrrrrRR..',
+    '..rrrrrRRR..',
     '..wewewewe..',
     '.kkkkkkkkkd.',
     'kktkktkktkkd',
     'tttttttttttT'],
   torsoAt: [10, 12],
   shoulder: [[11, 13], [20, 13]], hip: [[13, 21], [18, 21]], foot: 30,
-  sock: 'i', shoe: 'I',
+  sock: 'R', shoe: 'e',
+  tail: [[17, 21], [24, 26], [28, 23], [29, 19]], tailC: ['R', 'R'], tailW: 1,
 };
 
-// Snotling: tiny and green, big eyes and ears, a red-and-white-spotted mushroom hat, a cheeky lipstick grin
+// Snotling: tiny and green, big eyes and ears, scruffy black hair with a kit bow, a cheeky lipstick grin
 FIG.snotling = {
   skin: ['u', 'U'], leg: ['u', 'U'], armW: 2, legW: 2, pomR: 2.5,
   head: [
@@ -690,10 +691,11 @@ FIG.snotling = {
     '...uuuuuU...'],
   headAt: [10, 13],
   wig: [
-    '...rrrrrr...',
-    '.rrwrrrrwrr.',
-    'rrrrrwwrrrrR'],
-  wigAt: [10, 11],
+    '..c..c..c...',
+    '...ccccccc..',
+    '..ckkcccccc.',
+    '...cccccc...'],
+  wigAt: [10, 10],
   torso: [
     '.kkkkkk.',
     'kKkktkkd',
