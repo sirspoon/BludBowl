@@ -2983,16 +2983,18 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
             let LW = 256, LH = ROW, tall = false;
             // the walk-on in the dark with a spotlight on each squad and a fade to black; then, in front of the pitch's scenery (the
             // backdrop of the replay close-ups, darkened, with camera flashes in the crowd), quick cuts with a white flash between:
-            // the three side by side, a close-up of one, a pan along the line, and the pyramid
-            // It's timed in bars of the pitch's music, which plays sped up to fit (MUSIC.show): the walk-on, the routine and the pyramid
-            // three bars, the routine seven. Without music, at 150 bpm.
-            const ZOOM = 1.22, RES = 4, PARTS = [['breakdown', 3], ['drive', 7], ['chorus', 3]];
+            // the three side by side, a close-up of one, a pan along the line, the top half of one, all three again, the camera tilting
+            // up one from her feet to her head, and the pyramid - never two close-ups in a row. Every part is two bars of the pitch's
+            // music, which plays sped up to fit (MUSIC.show); without music, at 150 bpm.
+            const ZOOM = 1.22, RES = 4, SHOTS = ['wide', 'close', 'pan', 'top', 'wide2', 'tilt'];
+            const PARTS = [['breakdown', 2], ['drive', 6], ['stab', 6], ['chorus', 2]];
             // where each one's face is in her sprite (for the big close-up)
             const FACE_AT = {human:[16,7],highelf:[16,7],orc:[16,8],ogre:[16,8],dwarf:[17,12],woodelf:[16,7],skaven:[16,8],lizardmen:[17,7],darkelf:[16,7],goblin:[16,11],undead:[17,7],norse:[16,8],amazon:[16,7],halfling:[16,12],nurgle:[15,8],vampire:[16,7],blackorc:[16,7],bretonnian:[17,8],khorne:[16,6],snotling:[16,16],chaosdwarf:[17,14],tombkings:[16,7],gnome:[16,12],necromantic:[16,7],imperial:[16,7],elvenunion:[16,7],nightgoblin:[16,11],chaoschosen:[16,7],renegades:[16,6]};
-            let BAR = 1600, T_WALK, T_CUT, T_S2, T_S3, T_S4, T_S5, T_DANCE, T_CLIMB, T_END;
+            let BAR = 1600, SEC, T_WALK, T_CUT, T_DANCE, T_CLIMB, T_END, CUTS;
             function timing(bpm) {
-                BAR = 240000 / bpm;
-                T_CUT = 3 * BAR; T_WALK = T_CUT - 500; T_S2 = 4 * BAR; T_S3 = 5 * BAR; T_S4 = 6 * BAR; T_S5 = 8 * BAR; T_DANCE = 10 * BAR; T_CLIMB = T_DANCE + 800; T_END = 13 * BAR;
+                BAR = 240000 / bpm; SEC = 2 * BAR;
+                T_CUT = SEC; T_WALK = T_CUT - 500; T_DANCE = (1 + SHOTS.length) * SEC; T_CLIMB = T_DANCE + 800; T_END = T_DANCE + SEC;
+                CUTS = SHOTS.map((_, i) => (1 + i) * SEC).concat(T_DANCE);   // when each shot starts
             }
             timing(150);
             let el = null, run = null;
@@ -3027,31 +3029,27 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
             let shade = null;
             // the camera for each shot: the world point it looks at, where that lands in the half, and the zoom
             function camera(t, L, cx, by) {
-                const mid = by + ROW * 0.5;
-                if (t >= T_S2 && t < T_S3) {   // close-up on the middle one, pushing in a little
-                    const k = (t - T_S2) / (T_S3 - T_S2), z = 2.2 + 0.3 * k;
-                    return { z, e: cx - (L.line[2][0] + 16) * z, f: mid - (L.FOOT - 20) * z };
-                }
-                if (t >= T_S5 && t < T_DANCE) {   // last, right in on one face
-                    const k = (t - T_S5) / (T_DANCE - T_S5), z = 4.6 + 0.5 * k, fc = FACE_AT[L.mem[1]] || [16, 7];
-                    return { z, e: cx - (L.line[1][0] + fc[0]) * z, f: mid - (L.line[1][1] + fc[1]) * z };
-                }
-                if (t >= T_S4 && t < T_DANCE) {   // the top half of one of them, held for a couple of bars, drifting in
-                    const k = (t - T_S4) / (T_S5 - T_S4), z = 3 + 0.35 * k;
-                    return { z, e: cx - (L.line[0][0] + 16 + 1.5 * k) * z, f: mid - (L.FOOT - 24.5) * z };
-                }
-                if (t >= T_S3 && t < T_DANCE) {   // a pan from one end of the line to the other
-                    const k = (t - T_S3) / (T_S4 - T_S3), sm = k * k * (3 - 2 * k), z = 1.9, x = L.line[0][0] + 16 + (L.line[1][0] - L.line[0][0]) * sm;
-                    return { z, e: cx - x * z, f: mid - (L.FOOT - 17) * z };
-                }
+                const mid = by + ROW * 0.5, wide = z => ({ z, e: cx * (1 - z), f: L.FOOT * (1 - z) });
+                if (t < T_CUT) return wide(1);
                 if (t >= T_DANCE) {   // the pyramid: the camera slowly closing in on it as it goes up
                     const k = Math.min(1, (t - T_DANCE) / (T_END - T_DANCE)), sm = k * k * (3 - 2 * k), hgt = L.FOOT - L.pyr[2][1] + 4;
                     const z = ZOOM + (Math.min(1.45, (ROW - 3) / hgt) - ZOOM) * sm, fy = L.FOOT - hgt / 2 + 2;
                     const f0 = L.FOOT * (1 - ZOOM), f1 = by + ROW / 2 - fy * z;   // from the ground-anchored view to one centred on the pyramid
                     return { z, e: cx * (1 - z), f: f0 + (f1 - f0) * sm + (L.FOOT * (1 - z) - L.FOOT * (1 - ZOOM)) * (1 - sm) };
                 }
-                const z = t >= T_CUT ? ZOOM : 1;   // the three side by side
-                return { z, e: cx * (1 - z), f: L.FOOT * (1 - z) };
+                const n = Math.min(SHOTS.length - 1, Math.floor((t - T_CUT) / SEC)), k = (t - T_CUT - n * SEC) / SEC, sm = k * k * (3 - 2 * k);
+                const at = (x, y, z) => ({ z, e: cx - x * z, f: mid - y * z });
+                switch (SHOTS[n]) {
+                    case 'close': return at(L.line[2][0] + 16, L.FOOT - 20, 2.2 + 0.3 * k);   // close-up on the middle one, pushing in a little
+                    case 'pan': return at(L.line[0][0] + 16 + (L.line[1][0] - L.line[0][0]) * sm, L.FOOT - 17, 1.5);   // along the line, one end to the other
+                    case 'top': return at(L.line[0][0] + 16 + 1.5 * k, L.FOOT - 24.5, 3 + 0.35 * k);   // the top half of one, drifting in
+                    case 'tilt': {   // up one of them from her feet to her face
+                        const fc = FACE_AT[L.mem[1]] || [16, 7], y0 = L.FOOT - 5, y1 = L.line[1][1] + fc[1];
+                        return at(L.line[1][0] + 16 + (fc[0] - 16) * sm, y0 + (y1 - y0) * sm, 3.6);
+                    }
+                    case 'wide2': return wide(1.05 + 0.1 * k);   // all three again, easing in
+                    default: return wide(ZOOM);   // the three side by side
+                }
             }
             function draw(t) {
                 const cv = el.querySelector('canvas'), c = cv.getContext('2d');
@@ -3125,14 +3123,14 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 }
                 const black = t >= T_WALK && t < T_CUT ? cl((t - T_WALK) / (T_CUT - T_WALK)) : t >= T_CUT && t < T_CUT + 300 ? 1 - (t - T_CUT) / 300 : 0;
                 if (black > 0) { c.fillStyle = 'rgba(0,0,0,' + black.toFixed(3) + ')'; c.fillRect(0, 0, LW, LH); }
-                const white = Math.max(...[T_S2, T_S3, T_S4, T_S5, T_DANCE].map(tc => t >= tc && t < tc + 160 ? 0.85 * (1 - (t - tc) / 160) : 0));   // a white flash on each cut
+                const white = Math.max(...CUTS.slice(1).map(tc => t >= tc && t < tc + 160 ? 0.85 * (1 - (t - tc) / 160) : 0));   // a white flash on each cut
                 if (white > 0) { c.fillStyle = 'rgba(255,255,255,' + white.toFixed(3) + ')'; c.fillRect(0, 0, LW, LH); }
             }
             function frame() {
                 if (!run) return;
                 const t = performance.now() - run.t0;
                 // the crowd: a roar as the lights come on, cheers on each cut, and a huge one for the pyramid and at the end
-                [[T_CUT, 'crowdBig'], [T_S2, 'crowdYeah'], [T_S3, 'crowdYeah'], [T_S4, 'crowdYeah'], [T_S5, 'crowdYeah'], [T_CLIMB, 'crowdHuge'], [T_END - BAR, 'crowdHuge'], [T_END - BAR, 'applause']].forEach(([at, k], j) => {
+                [[T_CUT, 'crowdBig']].concat(CUTS.slice(1, -1).map(c => [c, 'crowdYeah']), [[T_CLIMB, 'crowdHuge'], [T_END - BAR, 'crowdHuge'], [T_END - BAR, 'applause']]).forEach(([at, k], j) => {
                     if (t >= at && !run.said[j]) { run.said[j] = true; try { sfx(k); } catch (e) {} }
                 });
                 if (t >= T_END) return finish();
