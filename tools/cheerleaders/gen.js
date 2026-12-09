@@ -489,7 +489,7 @@ FIG.amazon = {
 
 // Halfling: very small, curly brown hair, rosy cheeks, red lipstick and big hairy bare feet
 FIG.halfling = {
-  skin: ['s', 'S'], leg: ['s', 'S'], armW: 2, legW: 2, pomR: 2.9,
+  skin: ['s', 'S'], leg: ['s', 'S'], armW: 3, legW: 3, pomR: 2.9,
   head: [
     '...bbbbbbbb...',
     '..bBbbBbbBbb..',
@@ -502,15 +502,16 @@ FIG.halfling = {
     '......sS......'],
   headAt: [9, 7],
   torso: [
-    '..kkkkkk..',
-    '.kKkktkkd.',
-    '..kkkkkd..',
-    '..ssssSS..',
-    '.kkkkkkkd.',
-    'kktkktkktd',
-    'ttttttttTT'],
-  torsoAt: [11, 16],
-  shoulder: [[12, 17], [19, 17]], hip: [[14, 23], [17, 23]], foot: 30, handY: 6,
+    '..kkkkkkkkkk..',
+    '.kKkkkttkkkkd.',
+    'kkkkkkttkkkkkd',
+    'kkkkkkkkkkkkkd',
+    '.ssssssssssSS.',
+    '.kkkkkkkkkkkd.',
+    'kktkktkktkktkd',
+    'ttttttttttttTT'],
+  torsoAt: [9, 16],
+  shoulder: [[10, 17], [21, 17]], hip: [[12, 24], [19, 24]], foot: 30, handY: 6,
   sock: 's', shoe: 'b',
 };
 
@@ -520,30 +521,30 @@ FIG.nurgle = {
   head: [
     '.......f........',
     '......fF........',
-    '....vvfvvvvv....',
-    '...vvvvvvvvvV...',
-    '..vvvvvvvvvvvV..',
+    '....vvfxvvvv....',
+    '...vXxvvvqYvV...',
+    '..vXXvvvvvqqvV..',
     '..vYevvvvvvYeV..',
-    '..vvvvvvvvqvvV..',
-    '..vvvRRRRRRvvV..',
-    '...vvvvjjvvvV...',
-    '....vvvjjvvV....',
-    '.....vVVVVV.....'],
+    '..vvvvvvvvfFxV..',
+    '..xvvRRRRRRvvV..',
+    '...vvvvjjvvxV...',
+    '....vxvjjvvV....',
+    '.....vVVjVV.....'],
   headAt: [8, 2],
   torso: [
     '.kkkkkkkkkkkk.',
-    'kKkkkttkkkkkkd',
-    'kkkkkttkkkkkkd',
-    '.vvvvvvvvvvvVV',
-    'vvvqvvvvvvvvVV',
-    'vvvvvvvvvqvvVV',
-    '.vvvvvvvvvvVV.',
-    '.ttttttttttttT',
-    'kkktkkktkkktkd',
-    'tttttttttttttT'],
+    'kKkkkttkkk.kkd',
+    'kkkkkttkk..kkd',
+    '.vvXxvvvvvvvVV',
+    'vvqYvvvvfFfvVV',
+    'vXxvvvRevvqYVV',
+    '.vvvvvvvvxvVV.',
+    '.ttttt.tttttTT',
+    'kkktkkktk.ktkd',
+    'tttttttt.ttttT'],
   torsoAt: [9, 13],
   shoulder: [[10, 14], [21, 14]], hip: [[12, 23], [19, 23]], foot: 30,
-  sock: 'k', shoe: 'c',
+  sock: 'x', shoe: 'c', flies: [[13, 0], [21, 2], [7, 13], [25, 11]],
 };
 
 // Vampire: deathly pale, slicked black hair with a widow's peak, red eyes, red lips over little fangs
@@ -620,7 +621,7 @@ function poses(f) {
 
 function build(race) {
   const f = FIG[race];
-  return poses(f).map(p => {
+  return poses(f).map((p, pi) => {
     const dy = p.dy, L = [];
     const shift = ([x, y]) => [x, y + dy];
     // a tail, behind everything
@@ -657,6 +658,7 @@ function build(race) {
       }
     });
     if (f.wig && f.wigFront) L.push(layer(g => stamp(g, f.wig, f.wigAt[0], f.wigAt[1] + dy), false));   // pigtails in front of the arms
+    if (f.flies) { const g = blank(); f.flies.forEach(([x, y], j) => { const fx = x + ((pi + j) % 3) - 1, fy = y + ((pi * 2 + j) % 3) - 1 + 1; set(g, fx, fy, 'e'); set(g, fx + ((pi + j) % 2 ? 1 : -1), fy - 1, 'W'); }); L.push(g); }
     return compose(L);
   });
 }
