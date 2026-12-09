@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.37 (9 Dec 2026)
+- A crowd-surfed player is mostly set on by the fans again; now and then it's the other side's cheerleaders, more often when they land near them.
+
 ## v6.36 (9 Dec 2026)
 - The half-time show's sped-up music goes easier on phones, so it shouldn't break up halfway through.
 

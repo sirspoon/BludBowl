@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.36</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.37</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -24686,14 +24686,16 @@ ol.ci-steps li::marker { content: none; }
                         return [left ? -endOut : W + endOut, py + (r() - 0.5) * 5 * ts];
                     };
                     const foe = 1 - p.team;
+                    // usually a few fans; now and then (1 in 6) the other side's cheerleaders instead, more likely (1 in 2) when the player lands near them
                     let squadOk = false; try { squadOk = !clAway(foe) && !!CHEER.squad(CHEER.raceOf(foe)).length; } catch (e) {}
-                    if (squadOk) {   // the other side's cheerleaders: from beside their dugout they rush over (across the pitch if need be), kick at the player, and the last one jumps on them
+                    if (squadOk) { const near = Math.hypot(clSpot(foe, 1)[0] - px, clSpot(foe, 1)[1] - py) < 5 * ts; squadOk = r() < (near ? 0.5 : 1 / 6); }
+                    if (squadOk) {   // the cheerleaders: from beside their dugout they rush over (across the pitch if need be), kick at the player, and the last one jumps on them
                         const from = [0, 1, 2].map(i => clSpot(foe, i)), at = [[px - 0.62 * ts, py + 0.36 * ts], [px + 0.62 * ts, py + 0.36 * ts], [px + 0.1 * ts, py - 0.3 * ts]];
                         const run = Math.max(450, Math.min(1500, Math.max(...from.map((f, i) => Math.hypot(f[0] - at[i][0], f[1] - at[i][1]))) / ts / 11 * 1000));
                         a.fIn = run; a.fBeat = run + 650; a.fMed = a.fBeat + F_LATE;
                         a.cl = { team: foe, kit: CHEER.kitOf(foe), sq: CHEER.squad(CHEER.raceOf(foe)), from, at, run, end: a.fMed + run };
                         for (let i = 0; i < 6; i++) a.dust.push({ t: a.fBeat + F_LATE * 0.42 + r() * 80, x: px + (r() - 0.5) * 0.9 * ts, y: py + (r() - 0.3) * 0.5 * ts, s: 0.25 + r() * 0.3 });   // (the jump's thump)
-                    } else {   // (they're busy with someone else: a few fans run out of the stands instead)
+                    } else {   // the fans: a few run out of the stands
                         const n = 5 + ((r() * 3) | 0);
                         for (let i = 0; i < n; i++) { const ang = i / n * Math.PI * 2 + r() * 0.5; a.fans.push({ from: spot(), at: [px + Math.cos(ang) * 0.55 * ts, py + Math.sin(ang) * 0.42 * ts], team: foe, fam: famOf(foe), seed: (r() * 1e9) | 0, ph: r() * 6 }); }
                         a.late = { from: spot(), team: foe, fam: famOf(foe), seed: (r() * 1e9) | 0 };   // (the last one in: a jump on the player, like a foul's stomp)

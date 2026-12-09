@@ -2,6 +2,10 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.37 (9 Dec 2026)
+- **Crowd-surf** (the owner): mostly the fans again, as before v6.35. The other side's cheerleaders do it 1 time in 6, or 1 in 2 when
+  the player is pushed off within 5 squares of where they stand beside their dugout (and never while they're still busy with another).
+
 ## v6.36 (9 Dec 2026)
 - **Half-time show music** (the owner: still breaking up halfway, as if trying to do too much): the tempo stays, but the music is made
   lighter to play. Each distortion curve is now made once and reused, instead of a new one for every distorted note (the same kind of fix
