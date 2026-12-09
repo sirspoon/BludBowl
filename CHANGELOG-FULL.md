@@ -2,6 +2,10 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.34 (9 Dec 2026)
+- **Match intro: VS** (the owner): white instead of gold, a little smaller than the team names, and it bounces against the screen - from
+  huge it slams down past its size, springs back and settles (0.5 s) while the screen shakes.
+
 ## v6.33 (9 Dec 2026)
 - **Match intro fixes** (the owner: "it doesn't seem to be swooshing in"): putting the names' transitions back after jumping them off-screen
   cleared them, so they appeared at once; they're kept now, and the names fly in. The intro moved to after the team line-ups (the owner's

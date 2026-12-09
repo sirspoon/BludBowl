@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.33</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.34</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -20991,7 +20991,7 @@ ol.ci-steps li::marker { content: none; }
                 el.style.cssText = 'position:fixed;inset:0;z-index:335;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:#000;overflow:hidden;cursor:pointer;opacity:1;transition:opacity .25s;padding:0 4vw';
                 const name = 'font-weight:900;text-transform:uppercase;letter-spacing:.04em;line-height:1.05;text-align:center;font-size:clamp(30px,10vw,110px);max-width:100%;will-change:transform;transition:transform .32s cubic-bezier(.2,.9,.25,1.15),opacity .2s';
                 el.innerHTML = `<div class="vs-n fantasy-font" style="${name}"></div>`
-                    + `<div class="vs-v fantasy-font" style="font-weight:900;font-size:clamp(34px,11vw,120px);color:#fde68a;text-shadow:0 0 18px #f59e0b,0 4px 0 #7c2d12;opacity:0;transform:scale(3);transition:transform .18s cubic-bezier(.3,1.6,.5,1),opacity .12s">VS</div>`
+                    + `<div class="vs-v fantasy-font" style="font-weight:900;font-size:clamp(26px,8.2vw,92px);color:#fff;text-shadow:0 0 14px rgba(255,255,255,.55),0 4px 0 #333;opacity:0">VS</div>`
                     + `<div class="vs-n fantasy-font" style="${name}"></div>`
                     + '<div class="vs-f" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s"></div>';
                 document.body.appendChild(el);
@@ -21010,20 +21010,26 @@ ol.ci-steps li::marker { content: none; }
                 if (!ok) { if (done) done(); return; }
                 if (!el) build();
                 const [n0, v, n1] = el.querySelectorAll('.vs-n, .vs-v'), fl = el.querySelector('.vs-f');
-                const tr = new Map([n0, n1, v].map(n => [n, n.dataset.tr || (n.dataset.tr = n.style.transition)]));   // (their own transitions, put back after the jump to the start)
+                const tr = new Map([n0, n1].map(n => [n, n.dataset.tr || (n.dataset.tr = n.style.transition)]));   // (their own transitions, put back after the jump to the start)
                 [[n0, 0, -1], [n1, 1, 1]].forEach(([n, team, side]) => {
                     const c = colours(team);
                     n.textContent = ROSTERS[team].name;
                     n.style.color = c.main; n.style.textShadow = `0 0 3px ${c.edge}, 2px 2px 0 ${c.edge}, -2px -2px 0 ${c.edge}, 2px -2px 0 ${c.edge}, -2px 2px 0 ${c.edge}, 0 6px 18px rgba(0,0,0,.8)`;
                     n.style.transition = 'none'; n.style.transform = `translateX(${side * 130}vw) skewX(${-side * 20}deg)`;
                 });
-                v.style.transition = 'none'; v.style.opacity = '0'; v.style.transform = 'scale(3)'; fl.style.opacity = '0';
+                v.style.opacity = '0'; fl.style.opacity = '0';
                 el.style.opacity = '1'; el.style.display = 'flex'; void el.offsetWidth;
-                [n0, n1, v].forEach(n => { n.style.transition = tr.get(n); });
+                [n0, n1].forEach(n => { n.style.transition = tr.get(n); });
                 const at = (ms, f) => run.timers.push(setTimeout(f, ms));
                 run = { done, timers: [] };
                 at(60, () => { try { sfx('swoosh'); } catch (e) {} n0.style.transform = 'translateX(0) skewX(0)'; });
-                at(800, () => { try { sfx('bosh'); } catch (e) {} v.style.opacity = '1'; v.style.transform = 'scale(1)'; fl.style.transition = 'none'; fl.style.opacity = '.55'; void fl.offsetWidth; fl.style.transition = 'opacity .25s'; fl.style.opacity = '0'; });
+                at(800, () => {   // VS hits the screen: from huge, slamming down past its size and bouncing back, the screen shaking
+                    try { sfx('bosh'); } catch (e) {}
+                    v.style.opacity = '1';
+                    try {
+                        v.animate([{ transform: 'scale(4)', opacity: 0 }, { transform: 'scale(.78)', opacity: 1, offset: 0.35 }, { transform: 'scale(1.18)', offset: 0.6 }, { transform: 'scale(.94)', offset: 0.8 }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' });
+                        el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,4px)', offset: 0.2 }, { transform: 'translate(5px,-3px)', offset: 0.4 }, { transform: 'translate(-3px,2px)', offset: 0.6 }, { transform: 'translate(0,0)' }], { duration: 300, delay: 160 });
+                    } catch (e) {} fl.style.transition = 'none'; fl.style.opacity = '.55'; void fl.offsetWidth; fl.style.transition = 'opacity .25s'; fl.style.opacity = '0'; });
                 at(1450, () => { try { sfx('swoosh'); } catch (e) {} n1.style.transform = 'translateX(0) skewX(0)'; });
                 at(3000, finish);
             }

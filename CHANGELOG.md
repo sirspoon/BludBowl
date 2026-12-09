@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.34 (9 Dec 2026)
+- The match intro's VS is white, a little smaller than the names, and bounces as it hits the screen.
+
 ## v6.33 (9 Dec 2026)
 - The match intro's names really swoosh in now, and it plays after the line-ups are picked.
 
