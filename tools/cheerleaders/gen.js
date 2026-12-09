@@ -846,6 +846,120 @@ FIG.necromantic = {
 
 // ---------- poses ----------
 // hands: [left hand, right hand] (pompom centres, or 'hip'); legs: [left, right] as lists of points from the hip; dy for the upper body
+// Imperial Nobility: a court lady with a tall powdered wig tied with a kit bow, a beauty spot and red lips
+FIG.imperial = {
+  skin: ['s', 'S'], leg: ['s', 'S'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    '....wwWwww....',
+    '..wwWwwwwWww..',
+    '.wwwwwWwwwkwk.',
+    '.wWwwwwwwWkKW.',
+    'wwwwWwwWwwkwkW',
+    'wWwwwwwwwWwwWW',
+    '.wwwsssssssWw.',
+    '.wwsseEsEesswW',
+    '.wwsjssssejswW',
+    '.wwwsrRRrsSww.',
+    '..ww.sssss.wW.',
+    '..wW..sSs..W..'],
+  headAt: [9, 0],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..ssssssSS..',
+    '...wswswS...',
+    '..gggGgggG..',
+    '.kkkkkkkkkd.',
+    'kktkkkkkktkd',
+    'kkkkkkkkkkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 22], [18, 22]], foot: 30,
+  sock: 'w', shoe: 'k',
+};
+
+// Elven Union: a sporty elf with a high auburn ponytail in a kit scrunchie, a sweatband in the trim colour and red lips
+FIG.elvenunion = {
+  skin: ['s', 'S'], leg: ['s', 'S'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    '....bbbbbb...kk..',
+    '...bbbbbbbbBkkbb.',
+    '..bttttttttTb.bbB',
+    's.bbssssssbbs..bB',
+    'ss.bsessessbSs.bB',
+    '.sSbssssssbBS..bB',
+    '...bsssssssB...bB',
+    '....ssrRrsS....bB',
+    '.....ssssS......b',
+    '......sSs........'],
+  headAt: [8, 1],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..ssssssSS..',
+    '...ssssSS...',
+    '..tttttttT..',
+    '.kkkkkkkkkd.',
+    'kktkkkkkktkd',
+    'kkkkkkkkkkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 22], [18, 22]], foot: 30,
+  sock: 't', shoe: 'w', slim: true,
+};
+
+// Night Goblins: the Goblin's small build in a black hood with a long floppy point, ears poking out, red eyes and kiss lips
+FIG.nightgoblin = Object.assign({}, FIG.goblin, {
+  wig: [
+    '.............ee.',
+    '...........eeeI.',
+    '.........eeeeI..',
+    '.......eeeeeI...',
+    '.....eeeeeeeI...',
+    '....eeeeeeeeeI..',
+    '...eeeeeeeeeeI..',
+    '..eeIttttttteeI.'],
+  wigAt: [8, 0], wigFront: false,
+  sock: 'e', shoe: 'c',
+});
+
+// Chaos Chosen: a beastwoman with goat horns, a shaggy dark mane, floppy goat ears, yellow eyes, brown fur, red lips and hooves
+FIG.chaoschosen = {
+  skin: ['p', 'P'], leg: ['p', 'P'], armW: 2, legW: 2, pomR: 3.3,
+  head: [
+    '.Ff..........fF.',
+    '..Ff.cccccc.fF..',
+    '...Ffccccccfc...',
+    '..ccFcccccFccc..',
+    'ppPcpppppppcPpP.',
+    '.pPcpYeppeYpcP..',
+    '...cpppppppPc...',
+    '...cpppPPppPc...',
+    '....pprRRrpP....',
+    '.....ppcpppP....',
+    '......pPPP......'],
+  headAt: [8, 1],
+  torso: [
+    '..kkkkkkkk..',
+    '.kKkktkkkkd.',
+    '.kkkkttkkkd.',
+    '..kkkkkkkd..',
+    '..ppppppPP..',
+    '...ppppPP...',
+    '..tttttttT..',
+    '.kkkkkkkkkd.',
+    'kktkkkkkktkd',
+    'kkkkkkkkkkkd',
+    'tttttttttttT'],
+  torsoAt: [10, 12],
+  shoulder: [[11, 13], [20, 13]], hip: [[13, 22], [18, 22]], foot: 30,
+  sock: 'P', shoe: 'e',
+};
+
 function poses(f) {
   const [sl, sr] = f.shoulder, [hl, hr] = f.hip, F = f.foot, big = !!f.big, hy = f.handY || (big ? 5 : 4);
   const P = [];
