@@ -11,7 +11,7 @@ input[type=color]{width:44px;height:36px;border:none;background:none;padding:0}
 button.go{font:700 17px system-ui,sans-serif;padding:12px 26px;border-radius:999px;border:none;background:#fde68a;color:#422006;cursor:pointer}
 </style></head><body>
 <h1>Half-time show demo</h1>
-<p>This runs the same show code as v6.30 of the game. Pick two teams and their colours, then press Play. In a match it starts after the HALF TIME notice.</p>
+<p>A rework in progress (not in the game yet; v6.30 has the first version). Pick two teams and their colours, then press Play. In a match it starts after the HALF TIME notice.</p>
 <div class="row">
  <label>Home team<select id="t0"><option value="amazon">Amazons</option><option value="blackorc">Black Orcs</option><option value="bretonnian">Bretonnians</option><option value="chaoschosen">Chaos Chosen (Beastwoman)</option><option value="chaosdwarf">Chaos Dwarfs</option><option value="darkelf">Dark Elves</option><option value="dwarf">Dwarfs</option><option value="elvenunion">Elven Union</option><option value="gnome">Gnomes</option><option value="goblin">Goblins</option><option value="halfling">Halflings</option><option value="highelf">High Elves</option><option value="human">Humans</option><option value="imperial">Imperial Nobility</option><option value="khorne">Khorne</option><option value="lizardmen">Lizardmen (Skink)</option><option value="necromantic">Necromantic (Ghoul)</option><option value="nightgoblin">Night Goblins</option><option value="norse">Norse</option><option value="nurgle">Nurgle</option><option value="ogre">Ogre (Your Mum)</option><option value="oldworld">Old World Alliance</option><option value="orc">Orcs</option><option value="renegades">Renegades</option><option value="skaven">Skaven</option><option value="snotling">Snotlings</option><option value="tombkings">Tomb Kings</option><option value="undead">Undead (Skeleton)</option><option value="underworld">Underworld Denizens</option><option value="vampire">Vampires</option><option value="woodelf">Wood Elves</option></select></label><input type="color" id="k0" aria-label="Home kit"><input type="color" id="r0" aria-label="Home trim">
 </div>
@@ -106,11 +106,12 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
             const canShow = () => { if (!enabled()) return false; try { return DICEFX.live(); } catch (e) { return false; } };
 
             // the show: both squads walk on from their own side, dance a routine, then each forms a pyramid, the top one shaking
-            // her pompoms. About 11 seconds; a tap (or Skip, or Esc) ends it.
+            // her pompoms. About 12 seconds; a tap (or Skip, or Esc) ends it.
             // landscape: the two squads side by side; portrait (a phone held upright): one above the other, so they're drawn bigger
             const ROW = 84;
             let LW = 256, LH = ROW, tall = false;
-            const T_WALK = 2600, T_DANCE = 7400, T_CLIMB = 7900, T_END = 11000;
+            // the walk-on in the dark with a spotlight on each squad, a fade to black, then a cut to a closer view for the routine
+            const T_WALK = 3000, T_CUT = 3500, T_DANCE = 8300, T_CLIMB = 9100, T_END = 12300, ZOOM = 1.22;
             let el = null, run = null;
             function build() {
                 el = document.createElement('div');
@@ -136,42 +137,70 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 const race = raceOf(team), mem = squad(race), half = team && !tall ? LW / 2 : 0, FOOT = (tall && team ? 2 * ROW : ROW) - 4;
                 const line = [half + 12, half + 12 + 2 * 36, half + 12 + 36].map(x => [x, FOOT - 31]);
                 const P = CHEER_PYR[mem[0]] || [9, 13], Pt = CHEER_PYR[mem[2]] || P, w = P[0];
-                const lift = Math.max(0, Math.min(11, (Pt[1] - P[1]) * 2)), x0 = half + Math.round((LW / 2 - 32 - 2 * w) / 2), by = FOOT - 31;
+                const lift = Math.max(0, Math.min(11, (Pt[1] - P[1]) * 2)), x0 = half + Math.round(((tall ? LW : LW / 2) - 32 - 2 * w) / 2), by = FOOT - 31;
                 const pyr = [[x0, by], [x0 + 2 * w, by], [x0 + w, by - (32 - P[1]) - lift]];
                 return { mem, kit: kitOf(team), line, pyr, FOOT };
             }
+            let shade = null;
             function draw(t) {
                 const cv = el.querySelector('canvas'), c = cv.getContext('2d');
                 c.imageSmoothingEnabled = false;
-                for (let x = 0; x < LW; x += 16) { c.fillStyle = (x / 16) % 2 ? '#2f6b34' : '#357a3a'; c.fillRect(x, 0, 16, LH); }
-                c.fillStyle = 'rgba(255,255,255,.55)'; if (tall) c.fillRect(0, ROW - 1, LW, 2); else c.fillRect(LW / 2 - 1, 0, 2, LH);
-                const ease = k => k < 0 ? 0 : k > 1 ? 1 : 1 - Math.pow(1 - k, 2);
+                const ease = k => k < 0 ? 0 : k > 1 ? 1 : 1 - Math.pow(1 - k, 2), cl = k => k < 0 ? 0 : k > 1 ? 1 : k;
+                const z = t >= T_CUT ? ZOOM : 1, spots = [];
                 run.L.forEach((L, team) => {
+                    // each squad in its own half (or row), zoomed about its middle and its ground line after the cut
+                    const bx = tall ? 0 : team * LW / 2, by = tall ? team * ROW : 0, bw = tall ? LW : LW / 2, cx = bx + bw / 2;
+                    c.save(); c.beginPath(); c.rect(bx, by, bw, tall ? ROW : LH); c.clip();
+                    c.setTransform(z, 0, 0, z, cx * (1 - z), L.FOOT * (1 - z));
+                    for (let x = bx - 32; x < bx + bw + 32; x += 16) { c.fillStyle = Math.floor(x / 16) % 2 ? '#2f6b34' : '#357a3a'; c.fillRect(x, by - 40, 16, ROW + 80); }
                     const items = [];
                     L.mem.forEach((race, i) => {
-                        let [x, y] = L.line[i], pose, flip = team === 1;
-                        if (t < T_WALK) {   // walking on from their own side, two steps
-                            const from = team ? LW + 8 + i * 12 : -40 - i * 12, k = ease(t / (T_WALK - 200));
+                        let [x, y] = L.line[i], pose, flip = team === 1, air = false;
+                        if (t < T_CUT) {   // walking on from their own side, two steps
+                            const from = team ? LW + 8 + i * 12 : -40 - i * 12, k = ease(t / (T_WALK - 300));
                             x = Math.round(from + (x - from) * k); pose = k >= 1 ? 0 : 6 + (Math.floor(t / 260) + i) % 2;
                         } else if (t < T_DANCE) {   // the routine: V, kick, V, jump, each one a beat behind the last
-                            const seq = [0, 1, 0, 2]; pose = seq[(Math.floor((t - T_WALK) / 380) + i + team) % 4];
-                        } else {   // into the pyramid: the bases brace, the middle one climbs up and shakes her pompoms
-                            const k = ease((t - T_DANCE) / (T_CLIMB - T_DANCE)), [px, py] = L.pyr[i];
-                            x = Math.round(x + (px - x) * k); y = Math.round(y + (py - y) * k);
-                            if (i < 2) { pose = 3; flip = i === 1; } else { pose = t < T_CLIMB ? 4 : 4 + Math.floor((t - T_CLIMB) / 300) % 2; flip = false; }
+                            const seq = [0, 1, 0, 2]; pose = seq[(Math.floor((t - T_CUT) / 380) + i + team) % 4];
+                        } else {   // the pyramid: the bases step into place and brace, then the middle one jumps up on top
+                            const [px, py] = L.pyr[i];
+                            if (i < 2) {
+                                const k = ease((t - T_DANCE) / 300);
+                                x = Math.round(x + (px - x) * k); y = Math.round(y + (py - y) * k); pose = 3; flip = i === 1;
+                            } else {
+                                const k = cl((t - T_DANCE - 300) / (T_CLIMB - T_DANCE - 300)), crouch = t < T_DANCE + 300;
+                                x = Math.round(x + (px - x) * k); y = Math.round(y + (py - y) * k - Math.sin(Math.PI * k) * 16);
+                                air = k > 0 && k < 1; pose = crouch || air ? 2 : 4 + (t >= T_CLIMB ? Math.floor((t - T_CLIMB) / 300) % 2 : 0); flip = false;
+                            }
                         }
-                        items.push({ race, pose, x, y, flip, top: i === 2 });
+                        items.push({ race, pose, x, y, flip, top: i === 2, air });
                     });
                     items.sort((a, b) => a.top - b.top).forEach(d => {
-                        if (!d.top || t < T_DANCE) { c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(d.x + 16, L.FOOT, 9, 2.5, 0, 0, Math.PI * 2); c.fill(); }
+                        if (!d.top || t < T_DANCE || d.air) { c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(d.x + 16, d.top && t >= T_DANCE ? L.FOOT : L.FOOT, 9, 2.5, 0, 0, Math.PI * 2); c.fill(); }
                         c.drawImage(sprite(d.race, d.pose, L.kit, d.flip), d.x, d.y);
                     });
+                    if (t < T_CUT) spots.push([items.reduce((s, d) => s + d.x, 0) / items.length + 16, L.FOOT - 15]);
+                    c.restore();
                 });
+                c.fillStyle = 'rgba(255,255,255,.55)'; if (tall) c.fillRect(0, ROW - 1, LW, 2); else c.fillRect(LW / 2 - 1, 0, 2, LH);
+                if (t < T_CUT) {   // lights out, a spotlight following each squad on
+                    if (!shade || shade.width !== LW || shade.height !== LH) { shade = document.createElement('canvas'); shade.width = LW; shade.height = LH; }
+                    const s = shade.getContext('2d');
+                    s.globalCompositeOperation = 'source-over'; s.clearRect(0, 0, LW, LH); s.fillStyle = 'rgba(2,4,10,.9)'; s.fillRect(0, 0, LW, LH);
+                    s.globalCompositeOperation = 'destination-out';
+                    spots.forEach(([x, y]) => { const g = s.createRadialGradient(x, y, 8, x, y, 44); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.7, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)'); s.fillStyle = g; s.beginPath(); s.ellipse(x, y, 44, 34, 0, 0, Math.PI * 2); s.fill(); });
+                    c.drawImage(shade, 0, 0);
+                    c.save(); c.globalCompositeOperation = 'lighter';   // a faint beam from above
+                    spots.forEach(([x, y]) => { const g = c.createLinearGradient(0, 0, 0, y + 20); g.addColorStop(0, 'rgba(255,240,200,0)'); g.addColorStop(1, 'rgba(255,240,200,.10)'); c.fillStyle = g; c.beginPath(); c.moveTo(x - 6, -2); c.lineTo(x + 6, -2); c.lineTo(x + 34, y + 18); c.lineTo(x - 34, y + 18); c.closePath(); c.fill(); });
+                    c.restore();
+                }
+                const black = t >= T_WALK && t < T_CUT ? cl((t - T_WALK) / (T_CUT - T_WALK)) : t >= T_CUT && t < T_CUT + 300 ? 1 - (t - T_CUT) / 300 : 0;
+                if (black > 0) { c.fillStyle = 'rgba(0,0,0,' + black.toFixed(3) + ')'; c.fillRect(0, 0, LW, LH); }
             }
             function frame() {
                 if (!run) return;
                 const t = performance.now() - run.t0;
                 if (!run.cheered && t >= T_CLIMB) { run.cheered = true; try { sfx('applause'); } catch (e) {} }
+                if (!run.lit && t >= T_CUT) { run.lit = true; try { sfx('applause'); } catch (e) {} }   // the lights come on
                 if (t >= T_END) return finish();
                 draw(t);
                 run.raf = requestAnimationFrame(frame);
@@ -190,14 +219,12 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 size();   // (before the layout: it picks side by side or one above the other)
                 run = { t0: performance.now(), done, L: [layout(0), layout(1)], cheered: false };
                 el.style.display = 'flex'; void el.offsetWidth; el.style.opacity = '1';
-                try { sfx('applause'); } catch (e) {}
                 draw(0);
                 run.raf = requestAnimationFrame(frame);
             }
             addEventListener('resize', () => { if (el && run) { const was = tall; size(); if (tall !== was) run.L = [layout(0), layout(1)]; } });
             return { grids, squad, sprite, show, finish, enabled, setEnabled, canShow, playing: () => !!run };
         })();
-
 
 const pick = (n, race) => { document.getElementById('t' + n).value = race; document.getElementById('k' + n).value = KITS[race][0]; document.getElementById('r' + n).value = KITS[race][1]; };
 pick(0, 'human'); pick(1, 'orc');
