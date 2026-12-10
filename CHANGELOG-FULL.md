@@ -2,6 +2,15 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.42 (10 Dec 2026)
+- **Claude as a computer coach** (the owner: Claude playing against him or the game's AI, like botbowlbench). The outside-coach hook that
+  drefsante uses now takes any local server: the server's hello answer names the coach (the setting and the badge show that name) and
+  can ask for a "rich" snapshot, which adds races, player names and the legal options on its turn (each player's reachable squares with
+  the odds, blocks with the dice, the best square to Blitz each opponent from, fouls; `rich()` in the AI module). New plan line MOVETO
+  (the game's own safest route to a square). A reply's `say` text goes in the match log (commentary mode). The stall guard leaves the
+  game alone while an answer is on its way, since Claude can take a minute. The server and Claude Code tools are in `tools/claude-coach/`
+  (README there); nothing changes unless such a server is running on your computer.
+
 ## v6.41 (10 Dec 2026)
 - **Unbothered Ogre cheerleaders** (the owner: "look like they're not at all bothered and the moves are not really moving very much").
   Your Mum's poses are redrawn: the V is a half-hearted wave with the pompoms at shoulder height, the shimmy lets them hang at her sides

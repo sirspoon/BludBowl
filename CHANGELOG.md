@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.42 (10 Dec 2026)
+- Claude can coach a team: run tools/claude-coach on your computer and pick Claude as the computer coach (playing v you or the game's AI), optionally explaining its plays in the match log.
+
 ## v6.41 (10 Dec 2026)
 - The Ogre cheerleaders (Your Mum) can't be bothered any more: pompoms no higher than her chin, feet planted, a lazy kick with a lean, and long curly pigtails.
 

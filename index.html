@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.41</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.42</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -30903,7 +30903,7 @@ ol.ci-steps li::marker { content: none; }
             // the local AI server (tools/drefsante-server.py): its setting shows only when it answers, and it's only looked for when
             // the game runs from this computer or the home network (the server's own page, localhost, 192.168.x.x / 10.x.x.x) or
             // bb-dref-url is set - never from the public site, so nobody else's browser goes asking
-            drefOK: false, drefAt: 0,
+            drefOK: false, drefAt: 0, drefName: 'drefsante', drefRich: false,   // (name, rich: what the server says it is - tools/claude-coach-server.js answers 'Claude' and wants the rich snapshot)
             drefUrl() { let u = null; try { u = localStorage.getItem('bb-dref-url'); } catch (e) {} return u || (location.port === '8777' ? location.origin : 'http://127.0.0.1:8777'); },
             drefLocal() { let u = null; try { u = localStorage.getItem('bb-dref-url'); } catch (e) {} return !!u || location.port === '8777' || /^(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(location.hostname); },
             drefProbe(done) {
@@ -30911,7 +30911,7 @@ ol.ci-steps li::marker { content: none; }
                 this.drefAt = Date.now();
                 const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = setTimeout(() => { if (ac) ac.abort(); }, 1500);
                 fetch(this.drefUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: '{"q":"hello"}', signal: ac ? ac.signal : undefined })
-                    .then(r => r.json()).then(r => { this.drefOK = !!(r && r.ok); }).catch(() => { this.drefOK = false; })
+                    .then(r => r.json()).then(r => { this.drefOK = !!(r && r.ok); this.drefName = (r && r.name) || 'drefsante'; this.drefRich = !!(r && r.rich); }).catch(() => { this.drefOK = false; })
                     .finally(() => { clearTimeout(tm); if (done) done(); });
             },
             // (tried and left at 0: v5.19 fr1, Blitzing their free receivers (frW); v5.20 cd1, closing their free receivers down
@@ -36846,6 +36846,30 @@ ol.ci-steps li::marker { content: none; }
                             skills: p.skills || [], x: there(p) ? p.x : null, y: there(p) ? p.y : null, state: st(p), used: !!p.hasActed, hasBlocked: !!p.hasBlocked,
                             maLeft: p.remainingMA != null ? p.remainingMA : p.ma, rushesLeft: p.rushes != null ? p.rushes : 2, rooted: !!p.rooted })) };
                 }
+                // (rich: the server asked for more - tools/claude-coach-server.js) real races, names and positions, the score, and on its
+                // turn the legal options: each player's reachable squares (odds %, dodge, rush), blocks, the best square to Blitz each
+                // opponent from, fouls. Squares y * 26 + x.
+                function rich(o, me, kind) {
+                    o.teams.forEach((T, t) => { const R = ROSTERS[t] || {}; T.race = R.race || R.key || ''; T.name = R.name || T.name; });
+                    o.turnNo = state.turn ? [state.turn[0], state.turn[1]] : null; o.sevens = !!GEO.sev;
+                    o.players.forEach(q => { const p = getPlayerById(q.id); q.role = p.type; q.name = p.name || ''; q.ag = p.ag; q.pa = p.pa; });
+                    if (kind !== 'turn' || state.activeTeam !== me) return o;
+                    const sq = (x, y) => y * 26 + x, opp = state.players.filter(q => q.team !== me && onPitch(q));
+                    o.opts = state.players.filter(p => p.team === me && onPitch(p) && !p.hasActed && !p.isStunned && !tried.has(p.id)).map(p => {
+                        const ms = movesFor(p), budget = (p.remainingMA || 0) + (p.rushes != null ? p.rushes : 2) - (p.isDown ? 3 : 0);
+                        const r = { id: p.id, reach: ms.map(m => [sq(m.x, m.y), m.prob, (m.requiresDodge ? 'd' : '') + (m.isRush ? 'r' : '')]) };
+                        if (!p.isDown) r.blocks = opp.filter(q => !q.isDown && cheb(p, q) === 1).map(q => { const b = blockDice(p, q); return { t: q.id, n: b.n, mine: b.chooser === me }; });
+                        if (!state.blitzUsed) r.blitz = opp.filter(q => !q.isDown).map(q => {
+                            let best = null;
+                            const adj = [{ x: p.x, y: p.y, prob: 100, path: [] }].concat(ms).filter(m => Math.max(Math.abs(m.x - q.x), Math.abs(m.y - q.y)) === 1 && (m.path || []).length < budget);
+                            adj.forEach(m => { const b = blockDice(p, q, m.x, m.y), v = m.prob * (b.chooser === me ? b.n + 1 : 1 / b.n); if (!best || v > best.v) best = { t: q.id, sq: sq(m.x, m.y), prob: m.prob, n: b.n, mine: b.chooser === me, v }; });
+                            if (best) delete best.v; return best;
+                        }).filter(Boolean);
+                        if (!state.foulUsed) r.fouls = opp.filter(q => q.isDown).map(q => { const m = [{ x: p.x, y: p.y, prob: 100 }].concat(ms).find(m => Math.max(Math.abs(m.x - q.x), Math.abs(m.y - q.y)) === 1); return m ? { t: q.id, sq: sq(m.x, m.y), prob: m.prob } : null; }).filter(Boolean);
+                        return r;
+                    });
+                    return o;
+                }
                 // one question at a time: undefined while waiting (ask again on the next tick), then the answer (take() moves on)
                 function ask(kind, me, extra, actp) {
                     const sig = kind + ':' + n;
@@ -36853,12 +36877,12 @@ ol.ci-steps li::marker { content: none; }
                     if (pend === sig) return undefined;
                     if (down && Date.now() - down < 20000) { stat = { k: 'fail', msg: 'the AI server is not answering' }; return { error: 'not answering' }; }   // (asked again after 20 s)
                     pend = sig; got = null;
-                    fetch(url(), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ q: kind, game, state: snap(me, kind, actp) }, extra || {})) })
-                        .then(r => r.json()).then(r => { if (pend === sig) { pend = null; got = { sig, r }; down = 0; stat = r && !r.error ? { k: 'ok', msg: '' } : { k: 'fail', msg: 'the AI server gave an error' }; } })
+                    fetch(url(), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ q: kind, game, state: AIX.drefRich ? rich(snap(me, kind, actp), me, kind) : snap(me, kind, actp) }, extra || {})) })
+                        .then(r => r.json()).then(r => { if (r && r.say) log(`${AIX.drefName}: ${String(r.say).slice(0, 400).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}`, 'text-sky-300 italic'); if (pend === sig) { pend = null; got = { sig, r }; down = 0; stat = r && (!r.error || r.pass) ? { k: 'ok', msg: '' } : { k: 'fail', msg: 'the AI server gave an error' }; } })
                         .catch(e => {
                             if (pend !== sig) return;
                             pend = null; got = { sig, r: { error: String((e && e.message) || e) } }; down = Date.now(); stat = { k: 'fail', msg: 'the AI server is not answering' };
-                            if (!told) { told = true; log(`drefsante isn't answering at ${url()}: start tools/drefsante-server.py on this computer. The Experimental coach plays for it meanwhile.`, 'text-amber-300 font-bold'); }
+                            if (!told) { told = true; log(`${AIX.drefName} isn't answering at ${url()}: start its server on this computer. The Experimental coach plays for it meanwhile.`, 'text-amber-300 font-bold'); }
                         });
                     return undefined;
                 }
@@ -36867,6 +36891,7 @@ ol.ci-steps li::marker { content: none; }
                 const at = id => ({ x: id % 26, y: Math.floor(id / 26) });
                 const sqOf = (x, y) => y * 26 + x;
                 const faceName = f => f === FACES.SKULL ? 'skull' : f === FACES.BOTH_DOWN ? 'both' : f === FACES.STUMBLE ? 'stumble' : f === FACES.POW ? 'pow' : 'push';
+                window.BB_EXT_WAIT = () => pend !== null;   // (the stall guard leaves the game alone while an answer is on its way: Claude can take a minute)
                 return { ask, take, byName, at, sqOf, nm, faceName, busy: () => pend !== null, status: () => stat, mark: (k, msg) => { stat = { k, msg: msg || '' }; }, debug: () => ({ n, pend, got, down, stat, url: url() }) };
             })();
             // the badge (see #dref-badge): shown in a match where the computer coach is set to drefsante - green while its last
@@ -36878,11 +36903,12 @@ ol.ci-steps li::marker { content: none; }
                 let cls = 'hidden', txt = '';
                 if (live) {
                     const st = DR.status(), served = [0, 1].some(t => isAI(t) && drOn(t));
-                    if (!served) { cls = 'warn'; txt = 'drefsante: no AI server found - Experimental coach playing'; }
-                    else if (st.k === 'ok') { cls = 'ok'; txt = 'drefsante'; }
-                    else if (st.k === 'fail') { cls = 'warn'; txt = `drefsante: ${st.msg} - Experimental coach playing`; }
-                    else if (st.k === 'fallback') { cls = 'warn'; txt = `drefsante (${st.msg}: Experimental coach)`; }
-                    else { cls = ''; txt = 'drefsante: connecting'; }
+                    const nm = AIX.drefName;
+                    if (!served) { cls = 'warn'; txt = nm + ': no AI server found - Experimental coach playing'; }
+                    else if (st.k === 'ok') { cls = 'ok'; txt = nm; }
+                    else if (st.k === 'fail') { cls = 'warn'; txt = `${nm}: ${st.msg} - Experimental coach playing`; }
+                    else if (st.k === 'fallback') { cls = 'warn'; txt = `${nm} (${st.msg}: Experimental coach)`; }
+                    else { cls = ''; txt = nm + ': connecting'; }
                 }
                 const key = cls + '|' + txt;
                 if (key === drShown) return;
@@ -36909,6 +36935,7 @@ ol.ci-steps li::marker { content: none; }
                     if (KIND[c]) { kind = KIND[c]; p = DR.byName(k[1]); }
                     else if (c === 'STAND_UP') p = p || DR.byName(k[1]);
                     else if (c === 'MOVE') { p = p || DR.byName(k[2]); sqs.push(DR.at(+k[1])); }
+                    else if (c === 'MOVETO') { p = p || DR.byName(k[2]); sqs.push(...drRoute(p, sqs, +k[1])); }   // (rich servers: just the end square - the game's own safest route there)
                     else if (c === 'BLOCK' || c === 'FOUL') { p = p || DR.byName(k[2]); const s = DR.at(+k[1]), t = getPlayer(s.x, s.y); target = t ? t.id : null; done = true; }
                     else if (c === 'PASS' || c === 'HANDOFF') { p = p || DR.byName(k[2]); const s = DR.at(+k[1]), t = getPlayer(s.x, s.y); receiver = t ? t.id : null; done = closed = true; }
                     else if (c === 'END_PLAYER_TURN' || c === 'END_TURN') done = closed = true;
@@ -36942,6 +36969,7 @@ ol.ci-steps li::marker { content: none; }
                     const c = k[0], who = DR.byName(c === 'MOVE' || c === 'BLOCK' || c === 'PASS' || c === 'HANDOFF' || c === 'FOUL' ? k[2] : k[1]);
                     if (who && who.id !== p.id) break;   // (another player's action: this one is done)
                     if (c === 'MOVE') out.sqs.push(DR.at(+k[1]));
+                    else if (c === 'MOVETO') out.sqs.push(...drRoute(p, out.sqs, +k[1]));
                     else if (c === 'BLOCK') { const s = DR.at(+k[1]), t = getPlayer(s.x, s.y); out.target = t ? t.id : null; break; }
                     else if (c === 'PASS' || c === 'HANDOFF') { const s = DR.at(+k[1]), t = getPlayer(s.x, s.y); out.receiver = t ? t.id : null; break; }
                     else if (c === 'END_PLAYER_TURN' || c === 'END_TURN') { out.closed = true; break; }
@@ -36949,6 +36977,12 @@ ol.ci-steps li::marker { content: none; }
                 }
                 AIX.count(p.team, out.sqs.length ? 'dref more move' : out.target != null ? 'dref more block' : out.receiver != null ? 'dref more throw' : 'dref more end');
                 return out;
+            }
+            // MOVETO's route: the game's own best route to that square (only from where the player stands, before any MOVE squares)
+            function drRoute(p, sqs, id) {
+                if (!p || sqs.length) return [DR.at(id)];
+                const s = DR.at(id), m = movesFor(p).find(m => m.x === s.x && m.y === s.y);
+                return m && m.path ? m.path.map(q => ({ x: q.x, y: q.y })) : [];
             }
             // carry out drMore's answer; false: nothing more to do (end the action)
             function drOn2(p, r) {
@@ -37683,7 +37717,7 @@ ol.ci-steps li::marker { content: none; }
                 setInterval(() => {
                     try {
                         const idle = (state.mode === MODES.LOCKED || state.mode === MODES.ROLL_PROMPT) && state.players && state.players.length && !state.isGameOver
-                            && !state.pitchPick && !state.isResolvingKickoff && !NET.on() && !(REPLAY.get() && REPLAY.get().show) && playSettled() && CLOCK.pending() === 0
+                            && !state.pitchPick && !state.isResolvingKickoff && !NET.on() && !(window.BB_EXT_WAIT && window.BB_EXT_WAIT()) && !(REPLAY.get() && REPLAY.get().show) && playSettled() && CLOCK.pending() === 0
                             && !document.querySelector('[id^="modal-"]:not(.hidden)') && !document.querySelector('#turn-banner:not(.hidden)');
                         if (!idle) { since = 0; return; }
                         const now = CLOCK.real();
@@ -37855,7 +37889,7 @@ ol.ci-steps li::marker { content: none; }
                 { const k = document.getElementById('st-replay-kick'); if (k) k.disabled = !REPLAY.enabled(); }
                 on('st-move', twoTapPref, 'Tap twice', 'Tap once');
                 on('st-autokeep', REC.autoOn(), 'On', 'Off');
-                on('st-brain', AIX.pref !== 'classic', AIX.pref === 'dref' && AIX.drefOK ? 'drefsante' : 'Experimental', 'Classic');
+                on('st-brain', AIX.pref !== 'classic', AIX.pref === 'dref' && AIX.drefOK ? AIX.drefName : 'Experimental', 'Classic');
                 { const k = document.getElementById('st-brain-dref'); if (k) k.classList.toggle('hidden', !AIX.drefOK); }
                 on('st-hd', HD.on, HD.size === 64 ? '2x' : '1.5x', 'Off');
                 on('st-stadium', STADIUM.on, 'On', 'Off');

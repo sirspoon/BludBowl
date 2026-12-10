@@ -6,6 +6,15 @@ from "In progress" to "Recently done", note anything left open, drop entries tha
 changelogs record every game change, `ai-training/README.md` holds the AI research in detail, and CLAUDE.md the standing rules.
 
 ## In progress
+- **Claude as a computer coach (v6.42, `tools/claude-coach/`, README there).** The owner wants Claude to play v him or v our AI
+  (botbowlbench-style). Built on the drefsante hook: `server.js` (port 8777, serves the game too) answers the page's questions;
+  `--brain mcp` (default) hands them to a Claude Code session through `mcp.js` (owner's Pro plan, no API bill), `--brain api`
+  calls the API, `--brain random` tests the plumbing. Claude plans whole turns (queued, dropped if something goes wrong), decides
+  block dice and re-rolls; set-ups, kicks, pushes, follow-ups stay with the game's AI. `--commentary` puts its reasons in the
+  match log. Logs in `tools/claude-coach/logs/` (gitignored). Waiting on the owner's first real match: check usage per match
+  (he's wary of a match using a whole 5-hour window). Next maybe: Claude v our AI batches; set-ups by Claude.
+  Testing note: `--brain random` with `?simtest` in Playwright works (set AIX.drefOK/drefName/drefRich by hand: the hello probe's
+  1.5 s timeout fires at once in simtest).
 - **Evaluator, take 2 (owner, 11 Dec: "Long shot.. need to do something drastic"; "make it so if I ask you to pause it, that can be done").**
   Why the earlier evaluators failed: bb_v3c was 80% simple facts; ev1 (370k positions, 6,000 matches) no better than simple facts and memorised
   matches after one epoch (the match result too noisy for that data); picking the better of two near-identical choices tracked the truth at only
