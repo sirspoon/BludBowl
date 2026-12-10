@@ -164,7 +164,7 @@ function question(q, st, L, req, mem) {
         '- block: "target" from that player\'s block list. blitz: "target" from the blitz list ("to" optional: the square to block from).\n' +
         '- pass / handoff: "target" is the catcher (one of yours); "to" optional, where the thrower moves first. Hand-off: catcher must be next to the thrower.\n' +
         '- foul: "target" from the foul list.\n' +
-        '- "continue": true keeps the player\'s action open after the move/blitz so you can move him again (e.g. after picking up the ball, or after a Blitz block).\n' +
+        '- "continue": true keeps the player\'s action open after the move/blitz so you can move him again (e.g. after picking up the ball, or to keep moving after a Blitz block). Without it the player\'s action ends there.\n' +
         'A failed dodge, rush, pick-up, catch or a knock-down of your own player ends your turn (a turnover): do safe actions first.';
     }
     case 'dice': {
@@ -204,12 +204,12 @@ function toPlan(ans, st, L) {
     case 'block': {
       const b = (o.blocks || []).find(b => T && b.t === T.id);
       if (!b) return { retry: `${L.of(p)} can't block "${a.target}": pick from his block list.` };
-      return { plan: `${start('BLOCK')}BLOCK;${tsq};${n}`, said: `${L.of(p)} blocked ${a.target}`, expect: { pid: p.id, who: L.of(p) } };
+      return { plan: `${start('BLOCK')}BLOCK;${tsq};${n}`, said: `${L.of(p)} blocked ${a.target}`, expect: { pid: p.id, who: L.of(p) }, close: p.id };
     }
     case 'blitz': {
       if (ap && st.action === 'blitz') {   // (the Blitz's move is done: the block, if next to him)
         if (!T || Math.max(Math.abs(T.x - p.x), Math.abs(T.y - p.y)) !== 1) return { retry: `${L.of(p)} isn't next to "${a.target}".` };
-        return { plan: `BLOCK;${tsq};${n}`, said: `${L.of(p)} blitzed ${a.target}`, expect: { pid: p.id, who: L.of(p) } };
+        return { plan: `BLOCK;${tsq};${n}`, said: `${L.of(p)} blitzed ${a.target}`, expect: { pid: p.id, who: L.of(p) }, close: a.continue ? null : p.id };
       }
       const b = (o.blitz || []).find(b => T && b.t === T.id);
       if (!b) return { retry: `${L.of(p)} can't blitz "${a.target}" (or the Blitz is used): pick from his blitz list.` };
@@ -219,7 +219,7 @@ function toPlan(ans, st, L) {
         if (!reach(to) || Math.max(Math.abs(T.x - x), Math.abs(T.y - y)) !== 1) return { retry: `(${a.to}) isn't a square next to ${a.target} that ${L.of(p)} can reach.` };
         from = to;
       }
-      return { plan: `${start('BLITZ')}${moveTo(from)}BLOCK;${tsq};${n}`, said: `${L.of(p)} blitzed ${a.target}`, expect: { pid: p.id, who: L.of(p) } };
+      return { plan: `${start('BLITZ')}${moveTo(from)}BLOCK;${tsq};${n}`, said: `${L.of(p)} blitzed ${a.target}`, expect: { pid: p.id, who: L.of(p) }, close: a.continue ? null : p.id };
     }
     case 'foul': {
       const f = (o.fouls || []).find(b => T && b.t === T.id);
@@ -249,7 +249,14 @@ Key rules to keep in mind:
 - Scoring: a player holding the ball standing in the opponent's end zone at any time scores a touchdown.
 - Hand-off: to an adjacent team-mate (catch roll). Pass: Quick (up to 3 squares), Short (6), Long (10), Long Bomb (13); can be intercepted; inaccurate passes scatter.
 - 8 turns a half; the clock matters: score on your last turns, don't concede on theirs. Stall (keep the ball safe, score late) when ahead.
-Think like a strong coach: protect the ball carrier (cage of team-mates around him), take 2-dice blocks you pick, avoid 1-die and their-pick blocks unless it's worth it, mark their dangerous players, and keep the ball away from them.
+Think like a strong coach. Lessons from earlier matches:
+- Direction: the column THEY score in is right behind your own players at kick-off. Never hold, cage or pick up the ball within 5 squares of it: a ball knocked loose there is a free touchdown for them. When you get the ball, move it up the pitch towards the column you score in, not back towards your own end zone.
+- Receiving: pick up with a safe ball handler (Sure Hands if you have one), then cage him (team-mates on the 4 diagonals) a few squares behind your line, and advance the cage each turn. Throw your 2-dice blocks you pick first, then the other moves; leave risky dodges for last or not at all.
+- Re-rolls: save them for the ball (pick-up, catch, the carrier's dodge) and for scoring. Don't spend them early on blocks or a lineman's dodge.
+- Defending (this worked well): first screen the path to your end zone (players spread across their route, 2 squares apart), then Blitz the ball carrier with assists to knock the ball loose, and mark the loose ball so their pick-up is harder.
+- Passing: a long pass with no re-roll left rarely works. Prefer running the carrier in, or a hand-off to a fresh player who can reach the end zone.
+- Clock: plan to score on your last turn of the half (turn 8), and when you're ahead keep the ball safe instead of scoring early. Use your last turn of a half for free blocks or fouls, since a turnover then costs nothing.
+- Take 2-dice blocks you pick, avoid 1-die and their-pick blocks unless it really matters, mark their dangerous players, and keep the ball away from them.
 
 Reply with only the JSON the question asks for, no other text.`;
 

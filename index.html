@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.42</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.43</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -37050,12 +37050,13 @@ ol.ci-steps li::marker { content: none; }
                     if (!r.error && r.reroll) { c.aiRerolled = true; act(() => click('btn-combat-trr')); return; }
                 }
                 if (!mine) { diceChoice(); return; }
+                if (c.drPicked && c.drPicked === c.dice) return;   // (v6.43: these dice picked already - the modal can linger a moment after the click; asking again cost a second question)
                 const r = DR.ask('dice', me, { faces, atk: DR.nm(c.atk), def: DR.nm(c.def), blitz: c.atk.actionTaken === 'blitz' }, c.atk);
                 if (r === undefined) return;
                 DR.take();
                 if (r.error || r.index == null || !btns[r.index]) { diceChoice(); return; }
                 const b = btns[r.index];
-                c.aiPicking = true; b.classList.add('ai-pick');
+                c.aiPicking = true; c.drPicked = c.dice; b.classList.add('ai-pick');
                 setTimeout(() => { c.aiPicking = false; if (vis('modal-dice')) act(() => b.click()); }, 600 * speed);
             }
             function drPush(d) {

@@ -2,6 +2,16 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.43 (10 Dec 2026)
+- **Claude coach, after its first match** (the owner played it: Claude lost 0-2 and the match used ~14.8M tokens in 44 minutes, nearly all
+  of it a Claude Code session re-reading the match so far at every call). In the game: an outside coach's block-dice pick is asked once per
+  roll (the dice window can linger a moment after the click, and the question was asked a second time). In `tools/claude-coach/`: `--brain cli`
+  runs a fresh `claude -p` per decision on the owner's plan (no tools, the rules as system prompt, nothing carried over); a player whose block
+  or Blitz Claude didn't keep open is finished without asking; a repeated dice question gets the same answer; and the rules Claude reads
+  now carry lessons from the match: never hold the ball near the column the opponent scores in (its early cage stood two squares from it and
+  the loose ball was a free touchdown), cage and advance when receiving, save re-rolls for the ball, the screen-then-Blitz defence that
+  worked, no long passes without a re-roll, and the clock.
+
 ## v6.42 (10 Dec 2026)
 - **Claude as a computer coach** (the owner: Claude playing against him or the game's AI, like botbowlbench). The outside-coach hook that
   drefsante uses now takes any local server: the server's hello answer names the coach (the setting and the badge show that name) and

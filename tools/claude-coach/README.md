@@ -10,7 +10,16 @@ Blitz each opponent from, fouls), checks the answer and hands it back as the pag
 the square Claude names. Claude decides player actions, block dice and re-rolls; set-ups, kicks, pushes and follow-ups are left
 to the game's AI for now. Every decision goes in `logs/<game>.jsonl` (prompt, answer, timing, tokens).
 
-## Playing (Claude Code, no API bill)
+## Playing on your Claude plan, the cheap way (recommended)
+
+    node tools/claude-coach/server.js --brain cli --commentary   (--claude "<path to claude.exe>" if claude isn't on PATH)
+
+Each decision is a fresh `claude -p` call (Claude Code's command line, signed in with your plan): no tools, the coaching rules as
+its system prompt, nothing carried over from earlier decisions. The first match in the mcp mode (below) used ~14.8M tokens in
+44 minutes, 98.6% of it re-reading the conversation so far at every call; one fresh call per decision avoids that.
+`--model opus|sonnet`, `--effort low|medium|high`. Start a match as below; no Claude Code session needed.
+
+## Playing through a Claude Code session (you can chat with it, but it's heavy on usage)
 
     node tools/claude-coach/server.js                       (add --commentary for Claude's reasons in the match log)
     claude mcp add bludbowl -- node <full path>/tools/claude-coach/mcp.js      (once)

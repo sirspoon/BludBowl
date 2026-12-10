@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.43 (10 Dec 2026)
+- Claude coach: a cheaper way to play on your Claude plan (a fresh call per decision), better advice from its first match, and no more asking the same block-dice question twice.
+
 ## v6.42 (10 Dec 2026)
 - Claude can coach a team: run tools/claude-coach on your computer and pick Claude as the computer coach (playing v you or the game's AI), optionally explaining its plays in the match log.
 

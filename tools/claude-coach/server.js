@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Claude as a computer coach in BludBowl: a small local server the game asks for each of its decisions.
 //
-//   node tools/claude-coach/server.js [--brain mcp|api|random] [--commentary] [--model claude-opus-5-5] [--effort medium] [--port 8777]
+//   node tools/claude-coach/server.js [--brain cli|mcp|api|random] [--claude <path to claude>] [--commentary] [--model claude-opus-5-5] [--effort medium] [--port 8777]
 //   --commentary: Claude says what it's doing and why with each decision; the game shows it in the match log (costs a little more).
 //
 // Then open http://127.0.0.1:8777/ (this server serves the game too), Settings -> Computer coach -> Claude, and play a match
@@ -9,7 +9,9 @@
 // server describes the position to Claude, checks the answer against the legal options and sends it back as the page's plan.
 // Questions Claude isn't asked (set-ups, kicks, pushes, follow-ups...) are left to the game's own AI.
 //
-// Brains: api   - the Claude API (ANTHROPIC_API_KEY, or `ant auth login`); costs per call.
+// Brains: cli   - a fresh `claude -p` (Claude Code's command line, on your Claude plan) for each decision: the cheapest way to
+//                 play on a plan. --claude <path> if claude isn't on PATH; --model opus|sonnet; --effort low|medium|high.
+//         api   - the Claude API (ANTHROPIC_API_KEY, or `ant auth login`); costs per call.
 //         mcp   - a Claude Code session plays through tools/claude-coach/mcp.js (no API bill; slower).
 //         random - random legal moves, for testing the plumbing.
 // Every decision is logged to tools/claude-coach/logs/<game>.jsonl (situation, question, answer, timing, tokens).
@@ -21,6 +23,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const PORT = +arg('port', 8777), HOST = arg('host', '127.0.0.1'), BRAIN = arg('brain', 'mcp');
 const MODEL = arg('model', 'claude-opus-5-5'), EFFORT = arg('effort', 'medium'), VERBOSE = process.argv.includes('--verbose');
 const COMMENT = process.argv.includes('--commentary'); R.setCommentary(COMMENT);
+const CLAUDE = arg('claude', 'claude'), CLI_MODEL = arg('model', 'opus');   // (--brain cli: the claude command, and its model alias)
 const REPO = path.resolve(__dirname, '..', '..'), LOGS = path.join(__dirname, 'logs');
 fs.mkdirSync(LOGS, { recursive: true });
 const ASKED = new Set(['turn', 'dice', 'blockReroll', 'reroll']);
@@ -69,6 +72,29 @@ const brains = {
       return { text: res.content.filter(b => b.type === 'text').map(b => b.text).join('\n'), usage: res.usage };
     };
   })(),
+  // a fresh `claude -p` for each decision, on the owner's Claude plan: nothing carried over from one decision to the next, so
+  // usage doesn't grow through the match (the mcp mode re-reads the whole match so far at every call)
+  cli: (() => {
+    const os = require('os'), { spawn } = require('child_process');
+    const sysFile = path.join(os.tmpdir(), 'bludbowl-coach-rules.txt');
+    return (sys, prompt) => new Promise((res, rej) => {
+      fs.writeFileSync(sysFile, sys);
+      const args = ['-p', '--output-format', 'json', '--system-prompt-file', sysFile, '--tools', '', '--strict-mcp-config',
+        '--no-session-persistence', '--disable-slash-commands', '--model', CLI_MODEL, '--effort', EFFORT];
+      const win = process.platform === 'win32';
+      const ch = spawn(CLAUDE, win ? args.map(a => (a === '' ? '""' : /[\s"]/.test(a) ? '"' + a.replace(/"/g, '\\"') + '"' : a)) : args, { shell: win });
+      let out = '', err = '';
+      ch.stdout.on('data', d => (out += d)); ch.stderr.on('data', d => (err += d));
+      ch.on('error', rej);
+      ch.on('close', code => {
+        let j = null; try { j = JSON.parse(out); } catch (e) {}
+        if (!j) return rej(new Error(`claude -p failed (${code}): ${(err || out).slice(0, 300)}`));
+        if (j.is_error) return rej(new Error('claude -p: ' + String(j.result || j.subtype).slice(0, 300)));
+        res({ text: String(j.result || ''), usage: Object.assign({}, j.usage, { cost: j.total_cost_usd }) });
+      });
+      ch.stdin.end(prompt);
+    });
+  })(),
   mcp: (sys, prompt) => new Promise(res => {   // a Claude Code session takes the questions through mcp.js (GET /mcp/next, POST /mcp/answer)
     MQ.pending = { id: (++MQ.n).toString(36), prompt, res };
     MQ.waiters.splice(0).forEach(w => w());
@@ -96,11 +122,18 @@ async function decide(req) {
   const key = `${st.half}:${st.turnNo ? st.turnNo[st.me] : ''}`;
   let m = mem.get(game); if (!m || m.turnKey !== key) { m = { turnKey: key, notes: '', done: [], queue: [], expect: null }; mem.set(game, m); }
   let note = '';
+  // a player still "in action" after his block or Blitz that Claude didn't keep open: finish him without asking
+  if (q === 'turn' && st.activePlayer != null && m.closeNext === st.activePlayer) {
+    m.closeNext = null; const p = st.players.find(x => x.id === st.activePlayer);
+    log(game, { t: Date.now(), q, auto: 'end_player' }); return { plan: `END_PLAYER_TURN;${R.nm(p)}` };
+  }
+  // the same block-dice question twice (the page can ask again while its dice window closes): the same answer
+  if ((q === 'dice' || q === 'blockReroll') && m.last && m.last.key === q + JSON.stringify([req.faces, req.atk, req.def]) && Date.now() - m.last.t < 15000) return m.last.reply;
   if (q === 'turn' && m.queue.length) {   // the rest of a plan Claude gave earlier this turn: carried on while it still fits
     const why = offPlan(m, st, L);
     if (!why) {
       const a = m.queue.shift(), r = R.toPlan(a, st, L);
-      if (!r.retry) { m.done.push(r.said); m.expect = r.expect; log(game, { t: Date.now(), q, queued: a, reply: { plan: r.plan } }); return { plan: r.plan }; }
+      if (!r.retry) { m.done.push(r.said); m.expect = r.expect; m.closeNext = r.close; log(game, { t: Date.now(), q, queued: a, reply: { plan: r.plan } }); return { plan: r.plan }; }
       note = `Your planned "${JSON.stringify(a)}" couldn't go ahead: ${r.retry}`;
     } else note = `Your plan stopped: ${why}.`;
     m.queue = [];
@@ -120,13 +153,17 @@ async function decide(req) {
       const list = Array.isArray(a.actions) ? a.actions : [a];
       const r = list.length ? R.toPlan(list[0], st, L) : { retry: 'No action given.' };
       if (r.retry) why = r.retry;
-      else { reply = { plan: r.plan }; m.done.push(r.said); m.expect = r.expect; m.queue = list.slice(1); if (a.notes) m.notes = String(a.notes).slice(0, 300); }
+      else { reply = { plan: r.plan }; m.done.push(r.said); m.expect = r.expect; m.closeNext = r.close; m.queue = list.slice(1); if (a.notes) m.notes = String(a.notes).slice(0, 300); }
     }
     else if (q === 'dice') { const i = +a.die; if (Number.isInteger(i) && i >= 0 && i < req.faces.length) reply = { index: i }; else why = 'Pick a die by its index.'; }
     else reply = { reroll: !!a.reroll };
     log(game, { t: Date.now(), q, me: st.me, half: st.half, turn: st.turnNo, prompt: tries ? prompt.slice(prompt0.length) : prompt, answer: out.text, reply, retry: why, ms: Date.now() - t0, usage: out.usage });
     if (VERBOSE) console.log(q, '->', out.text.replace(/\s+/g, ' ').slice(0, 200), why ? `  (retry: ${why})` : '');
-    if (reply) { if (COMMENT && a.say) reply.say = String(a.say).slice(0, 400); return reply; }
+    if (reply) {
+      if (COMMENT && a.say) reply.say = String(a.say).slice(0, 400);
+      if (q === 'dice' || q === 'blockReroll') m.last = { key: q + JSON.stringify([req.faces, req.atk, req.def]), t: Date.now(), reply: Object.assign({}, reply, { say: undefined }) };
+      return reply;
+    }
     prompt = prompt0 + `\n\nYour answer: ${String(out.text).slice(0, 500)}\nThat didn't work: ${why} Try again.`;
   }
   m.queue = [];
