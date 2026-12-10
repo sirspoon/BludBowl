@@ -410,6 +410,11 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 10 Dec, lighter zone cover (owner: "let's try the lighter zone cover"; not kept; `nn/look/dbg/cv2_patch.py` -> frozen_cv2.html on v6.39; cv1 on
+  4 Dec was WORSE -0.043). cv2 = cv1 limited to squares within cvR 2 of the carrier's end square: 750 paired v the six level runs: won 244 drew 188
+  lost 318, touchdowns 774-899, .451, -0.050 +- 0.017 - WORSE (evidence -4.0). cv3 = cvR 3 but only when cvGate 1+ of theirs could reach him with
+  no dodge (cbFree with the carrier lifted off; ~7 a game of the 15 bp1 moves): won 263 drew 210 lost 277, .491, -0.010 +- 0.016 - too close.
+  Pulling guards in next to the carrier costs (as v6.17 found the other way: a ring further out was better); zone cover round him is done.
 - 10 Dec, fp1 (not kept; owner: "back to drefsante"; `nn/look/dbg/fp_patch.py` -> frozen_fp.html on v6.39): after lb1 plans our pick-up, the rest of
   that turn keeps the near-safe block bar (`fpTurn` 0.05; blocks with a higher Turnover chance dropped - 'fp1 dropped' 4,312 times in 750 games).
   Aimed at study_v622's receivers' first turn: Turnovers 30% v drefsante's 21%, 39 v 5 of them from blocks after we held the ball. 750 paired v
