@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.41 (10 Dec 2026)
+- **Unbothered Ogre cheerleaders** (the owner: "look like they're not at all bothered and the moves are not really moving very much").
+  Your Mum's poses are redrawn: the V is a half-hearted wave with the pompoms at shoulder height, the shimmy lets them hang at her sides
+  with no squat, her feet stay planted in every dance pose, and the kick is just one foot lifted a little off the ground while her head and
+  body lean the other way. On top of the pyramid she waves only at chin height, and her walk-on knees barely lift. Her hair now hangs in two
+  long curly pigtails tied with kit bands (behind her arms, so the pompoms show). Same face and lipstick. In gen.js: `lazy` on FIG.ogre and a
+  new pose `lean: [head, body]` sideways shift. Reviewed in a demo first.
+
 ## v6.40 (10 Dec 2026)
 - **Brain x's cage faces the threat** (cc1, `cc1` 1, `ccSkip` 1; the owner: "do we consider where the opposition can get to when forming
   cages ... if we're by the side of the pitch and noone can get to the far side do we still put guards there or do we concentrate them between

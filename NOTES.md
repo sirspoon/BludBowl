@@ -410,6 +410,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.41 (10 Dec): unbothered Ogre cheerleaders (low pompoms, planted feet, a foot-off-the-ground kick with a lean, long pigtails). gen.js `lazy` + pose `lean`; demo https://claude.ai/artifact/UEPvJGbvjrQYnHXPmPQNAT. The half-time demo (halftime-demo.html) still has the old Ogre until it's rebuilt.
 - 10 Dec, after v6.40 (cc1): sc1 and swg1 not kept, GrodBot wired up, fresh receivers measured.
   - sc1 (screen; `nn/look/dbg/sc_patch.py`, scW 0.015): bp1 guard moves also worth scW per square within scR 2 of the carrier's end square that no
     opponent reaches without a dodge (BFS round every player, stopping on entering our tackle zones; squares ahead x1.5). Picked by the screen in

@@ -178,17 +178,21 @@ FIG.ogre = {
     '...LLLrrrrLCC...',
     '.....LLLCCC.....'],
   headAt: [8, 0],
-  // curly pigtails either side, tied with bands in the kit colour
+  // long curly pigtails hanging either side, tied at the top and the ends with bands in the kit colour
   wig: [
-    '...kKk..........kKk...',
-    '..bbbBb........bBbbb..',
-    '.bbWbBb........bBbWbb.',
-    '.bBbbb..........bbbBb.',
-    'bbbBb............bBbbb',
-    'bWbb..............bbWb',
-    'bbB................Bbb',
-    '.b..................b.'],
-  wigAt: [5, 2], wigFront: true,
+    '.bbb..............bbb.',
+    '.kKk..............kKk.',
+    'bbWbb............bbWbb',
+    'bWbBb............bBbWb',
+    'bbBbb............bbBbb',
+    '.bbWb............bWbb.',
+    '.bBbb............bbBb.',
+    '.bbWb............bWbb.',
+    '.bBbb............bbBb.',
+    '.kKk..............kKk.',
+    'bbWbb............bbWbb',
+    '.b.b..............b.b.'],
+  wigAt: [5, 2], wigFront: false,
   torso: [
     '...kkkkkkkkkkkk...',
     '.kKkkkkkttkkkkkkd.',
@@ -204,7 +208,7 @@ FIG.ogre = {
     'tttttttttttttttttT'],
   torsoAt: [7, 13],
   shoulder: [[8, 15], [23, 15]], hip: [[11, 25], [20, 25]], foot: 30,
-  sock: 'k', shoe: 'w',
+  sock: 'k', shoe: 'w', lazy: true,
 };
 
 
@@ -1055,6 +1059,19 @@ function poses(f) {
   P.push({ dy: 0, hands: ['hip', [sr[0] + 3, sl[1] + (big ? 11 : 10)]], walk: true,
     elbows: [[sl[0] - 4, sl[1] + 3], [sr[0] + 2, sr[1] + 5]],
     legs: [[[hl[0], hl[1]], [hl[0] - 1, hl[1] + (big ? 2 : 4)], [hl[0], F - 2]], [[hr[0], hr[1]], [hr[0], F]]] });
+  // Your Mum can't be bothered: pompoms no higher than her chin, feet planted, a kick that's just a foot off the ground
+  // while she leans the other way (lean: [head, body] moved sideways)
+  if (f.lazy) {
+    const low = (dl, dr) => [[sl[0] - 3, dl], [sr[0] + 3, dr]], bent = [[sl[0] - 2, sl[1] + 4], [sr[0] + 2, sr[1] + 4]];
+    const stand = [[[hl[0], hl[1]], [hl[0], F]], [[hr[0], hr[1]], [hr[0], F]]];
+    P[0] = { dy: 0, hands: low(12, 12), elbows: bent, legs: stand };
+    P[1] = { dy: 0, lean: [-2, -1], hands: [[sl[0] - 4, 14], 'hip'], elbows: [[sl[0] - 3, sl[1] + 4], [sr[0] + 3, sr[1] + 3]],
+      legs: [[[hl[0], hl[1]], [hl[0] - 1, F]], [[hr[0], hr[1]], [hr[0] + 2, hr[1] + 2], [hr[0] + 4, F - 2]]] };
+    P[2] = { dy: 0, hands: low(24, 24), elbows: [[sl[0] - 2, sl[1] + 5], [sr[0] + 2, sr[1] + 5]], legs: stand };
+    P[4] = Object.assign({}, P[4], { hands: low(12, 12), elbows: bent });
+    P[5] = Object.assign({}, P[5], { hands: [[sl[0] - 3, 15], [sr[0] + 3, 10]], elbows: bent });
+    [6, 7].forEach(i => { P[i] = Object.assign({}, P[i], { legs: P[i].legs.map(l => l.length === 3 ? [l[0], [l[1][0], l[0][1] + 1], [l[2][0], F - 1]] : l) }); });
+  }
   // Tomb Kings walk like an Egyptian: arms bent at right angles at the elbow and wrist, one up and one down, swapping each step
   if (f.egypt) {
     const up = (sx, d) => ({ pom: true, path: [[sx + 4 * d, sl[1] - 1], [sx + 4 * d, sl[1] - 5], [sx + 6 * d, sl[1] - 6]] });
@@ -1069,8 +1086,8 @@ function build(race) {
   const f = FIG[race];
   SQUIG = !!f.squig;
   return poses(f).map((p, pi) => {
-    const dy = p.dy, L = [];
-    const shift = ([x, y]) => [x, y + dy];
+    const dy = p.dy, L = [], [hdx, bdx] = p.lean || [0, 0];
+    const shift = ([x, y]) => [x + bdx, y + dy];
     // a tail, behind everything
     if (f.tail) L.push(layer(g => limb(g, f.tail.map(([x, y]) => [x, y + Math.min(0, dy)]), f.tailW, f.tailC[0], f.tailW > 1 ? f.tailC[1] : null), false));
     // legs (behind the skirt): skin, then a sock and shoe at the end
@@ -1083,10 +1100,10 @@ function build(race) {
       if (uy > 0.7) set(g, ex + (ex < 16 ? -1 : 1) * Math.ceil(f.legW / 2), ey, f.shoe);   // a toe
     }), false));
     // torso and skirt
-    L.push(layer(g => stamp(g, f.torso, f.torsoAt[0], f.torsoAt[1] + dy), false));
+    L.push(layer(g => stamp(g, f.torso, f.torsoAt[0] + bdx, f.torsoAt[1] + dy), false));
     // head
-    L.push(layer(g => { stamp(g, f.head, f.headAt[0], f.headAt[1] + dy); (f.bow || []).forEach(([x, y, c]) => set(g, x, y + dy, c)); }, false));
-    if (f.wig && !f.wigFront) L.push(layer(g => stamp(g, f.wig, f.wigAt[0], f.wigAt[1] + dy), false));
+    L.push(layer(g => { stamp(g, f.head, f.headAt[0] + hdx, f.headAt[1] + dy); (f.bow || []).forEach(([x, y, c]) => set(g, x + hdx, y + dy, c)); }, false));
+    if (f.wig && !f.wigFront) L.push(layer(g => stamp(g, f.wig, f.wigAt[0] + hdx, f.wigAt[1] + dy), false));
     // arms and pompoms, each its own layer so they sit in front with an outline
     [0, 1].forEach(i => {
       const s = shift(f.shoulder[i]), e = shift(p.elbows[i]), h = p.hands[i];
@@ -1097,7 +1114,7 @@ function build(race) {
         L.push(layer(g => pompom(g, h.hold[0] + (i ? 2 : -2), h.hold[1] - 1, f.pomR * 0.8), false));
         L.push(layer(g => limb(g, [s, e, h.hold], f.armW, f.skin[0], f.skin[1]), false));
       } else if (h === 'hip') {
-        const hip = p.hipPom === undefined && p.walk ? [f.shoulder[i][0] - (i ? 1 : -1), f.torsoAt[1] + 5 + dy] : [f.shoulder[i][0] - (i ? 2 : -2), f.torsoAt[1] + 6 + dy];
+        const hip = p.hipPom === undefined && p.walk ? [f.shoulder[i][0] + bdx - (i ? 1 : -1), f.torsoAt[1] + 5 + dy] : [f.shoulder[i][0] + bdx - (i ? 2 : -2), f.torsoAt[1] + 6 + dy];
         L.push(layer(g => pompom(g, hip[0] + (i ? 4 : -4), hip[1] + 2, f.pomR * 0.8), false));   // the pompom rests against the hip
         L.push(layer(g => limb(g, [s, e, hip], f.armW, f.skin[0], f.skin[1]), false));
         if (p.hipPom) L.push(layer(g => pompom(g, hip[0] + (i ? 1 : -1), hip[1] + 1, f.pomR * 0.75), false));
@@ -1107,7 +1124,7 @@ function build(race) {
         L.push(layer(g => pompom(g, hh[0], hh[1], f.pomR), false));
       }
     });
-    if (f.wig && f.wigFront) L.push(layer(g => stamp(g, f.wig, f.wigAt[0], f.wigAt[1] + dy), false));   // pigtails in front of the arms
+    if (f.wig && f.wigFront) L.push(layer(g => stamp(g, f.wig, f.wigAt[0] + hdx, f.wigAt[1] + dy), false));   // pigtails in front of the arms
     if (f.flies) { const g = blank(); f.flies.forEach(([x, y], j) => { const fx = x + ((pi + j) % 3) - 1, fy = y + ((pi * 2 + j) % 3) - 1 + 1; set(g, fx, fy, 'e'); set(g, fx + ((pi + j) % 2 ? 1 : -1), fy - 1, 'W'); }); L.push(g); }
     return compose(L);
   });

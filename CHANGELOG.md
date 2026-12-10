@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.41 (10 Dec 2026)
+- The Ogre cheerleaders (Your Mum) can't be bothered any more: pompoms no higher than her chin, feet planted, a lazy kick with a lean, and long curly pigtails.
+
 ## v6.40 (10 Dec 2026)
 - Computer coach (brain x): its cage faces the threat - the corners the opposition can reach are filled first, and a corner nobody can reach is left so that player can go up the pitch.
 

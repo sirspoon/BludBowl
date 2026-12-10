@@ -11,7 +11,7 @@ the `CHEER_SPR` / `CHEER_PYR` lines in index.html. The mixed squads (oldworld, u
   4 pyramid top, 5 top shake, 6 walk on (hands on hips), 7 walk, other step.
 - Pyramid layout (`PYR` in gen.js, w = shoulder gap): bases 2w apart, the top at x w, y shoulderY - 32.
 - `preview.html` is the review page (data inline), as shown to the owner.
-- Done and signed off: human, highelf, orc, ogre (Your Mum: grumpy brows, small lipstick pout, feeble kick).
+- Done and signed off: human, highelf, orc, ogre (Your Mum: grumpy brows, small lipstick pout; since v6.41 `lazy`: unbothered low moves, a kick that's a foot off the ground with a `lean`, long pigtails).
 - Batch 2, signed off: dwarf (extra short and stocky, bearded, lipstick), woodelf, skaven (tail), lizardmen = Skink (tail). Tails: `tail` in FIG.
 - Batch 3, signed off: darkelf, goblin (small, blonde wig drawn as its own layer `wig`, big pigtails in front of the arms `wigFront`, `handY` raises the V pompoms), undead (skeleton in a pink wig), norse.
 - Batch 4, signed off: amazon, halfling (small, stout), nurgle (rotten, `flies`), vampire.
