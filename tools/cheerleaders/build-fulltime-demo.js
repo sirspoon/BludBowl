@@ -48,7 +48,7 @@ button.go{font:700 17px system-ui,sans-serif;padding:12px 26px;border-radius:999
 <div class="row"><label>Away team${teamSel('t1')}</label><input type="color" id="k1" aria-label="Away kit"><input type="color" id="r1" aria-label="Away trim"></div>
 <div class="row"><label>Result<select id="res"><option value="0">Home win 2–1</option><option value="1">Away win 1–3</option><option value="-1">Draw 1–1</option></select></label><label>Scenery (as in the replays)${bgSel}</label></div>
 <div class="row"><label class="ck"><input type="checkbox" id="ref"> The referee joins in (in a match: now and then)</label></div>
-<div class="row"><label class="ck"><input type="checkbox" id="foul"> A stamper whatever the team (in a match: Goblins, Night Goblins, Orcs, Black Orcs, Underworld, Snotlings)</label></div>
+<div class="row"><label class="ck"><input type="checkbox" id="foul"> A stamper whatever the team (in a match: 1 or 2 always for Goblins, Night Goblins, Orcs, Black Orcs, Underworld, Snotlings; now and then for others)</label></div>
 <div class="row"><button class="go" id="go" type="button">▶ Full-time celebrations</button></div>
 <script>
 ${kits}

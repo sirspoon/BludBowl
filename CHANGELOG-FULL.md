@@ -2,6 +2,18 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.39 (10 Dec 2026)
+- **Full-time celebrations** (the owner's plan, stage 3 after the cheerleaders and the half-time show; reviewed in a demo first,
+  tools/cheerleaders/fulltime-demo.html): after the FULL TIME whistle, before the final score board, about 14 seconds in front of the
+  pitch's scenery, cut like the half-time show (white flashes, the pitch's music sped up, the crowd): the winners' players and cheerleaders
+  run on and jump up and down side by side (the TOUCHDOWN! notice's jump) under confetti in their colours; a few of the losers lie flat at
+  the edges; Goblins, Night Goblins, Orcs, Black Orcs, Underworld and Snotlings always have one or two players stamping on them (any other
+  winner now and then); the referee joins the line about 1 match in 3; a close-up of the losers' squad crying, hands on hips, then stomping
+  off; the winners' squad builds its pyramid with a confetti cannon. A draw: both teams meet in the middle with a polite hop and each squad
+  builds its own pyramid, the two tops facing each other. Tap (or Skip, Esc) to skip. Only when the setting (now "Cheerleader shows") is on
+  and the match is watched live: never in ?simtest, sped-up play, replays or two-device play. No new sprites (the referee is the Human
+  Lineman redrawn); ~27 KB. Check: `node tools/ui-tests/full-time.js`.
+
 ## v6.38 (9 Dec 2026)
 - **Crowd-surf** (the owner: a bit too quick): the fans' (or cheerleaders') attack takes 1.5 times as long: running in, laying in, the last
   jump on the player and running back. The medics' part after it is unchanged.

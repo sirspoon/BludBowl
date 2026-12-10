@@ -1,7 +1,7 @@
         // ---------- End-of-match celebrations: after the FULL TIME whistle, before the final score (about 14 s; a tap skips it) ----------
         // In front of the pitch's scenery (as in the half-time show), the winners' players and cheerleaders run on and jump up and down
         // side by side, like the squad on the TOUCHDOWN! notice, under confetti in their colours; beaten opponents lie flat at the edges,
-        // and for the dirtier teams one of the winners stamps on one of them. The camera cuts to the losers' squad crying and stomping
+        // and one or two of the dirtier teams' players stamp on them (now and then one of any other team's). The camera cuts to the losers' squad crying and stomping
         // off past the fallen, then back to the winners: the cheerleaders build their pyramid in the middle, the players bouncing either
         // side. Now and then the referee joins in. A draw: both teams meet in the middle with a polite hop, each squad jumps on its own
         // half and builds its own pyramid, the two tops shaking their pompoms at each other. Each part is two bars of the pitch's music
@@ -73,11 +73,11 @@
                     const lose = 1 - win, race = CHEER.raceOf(win);
                     R.dirW = win ? -1 : 1; R.dirL = lose ? 1 : -1;   // the winners come on from their own side; the losers' side is the other
                     const ref = opts.ref != null ? opts.ref : Math.random() < 0.3;
-                    let P = cast(win, 7), fouler = null;
-                    if (DIRTY.test(race) || opts.foul) {   // one of the positionals (not a Lineman) stamps on a fallen opponent
-                        fouler = P.find(p => !/line|snotling$/i.test(p.type) && !p.star) || P[P.length - 1] || null;
-                        if (fouler) P = P.filter(p => p !== fouler);
-                    }
+                    // stampers: one or two of a dirty team's players, positionals first; for any other team, one now and then
+                    let P = cast(win, 8);
+                    const nF = DIRTY.test(race) ? (Math.random() < 0.5 ? 1 : 2) : opts.foul || Math.random() < 0.15 ? 1 : 0;
+                    const F = P.filter(p => !/line|snotling$/i.test(p.type) && !p.star).concat(P.filter(p => /line|snotling$/i.test(p.type))).slice(0, Math.min(nF, Math.max(0, P.length - 2)));
+                    P = P.filter(p => !F.includes(p));
                     P = P.slice(0, ref ? 4 : 5);
                     // the line: players and cheerleaders side by side (P C P C P C P), the referee in among them
                     const sq = CHEER.squad(race), kit = CHEER.kitOf(win), line = [];
@@ -99,7 +99,7 @@
                     // the fallen: a few of the losers flat out at the edges, most of them on the losers' own side
                     const L = cast(lose, 3), edge = R.dirL > 0 ? [W - 33, W - 64, 1] : [1, 32, W - 33];
                     R.down = L.map((p, i) => ({ p, x: edge[i], rot: (edge[i] < mid ? -1 : 1) * Math.PI / 2 }));
-                    if (fouler && R.down[0]) R.fouler = { p: fouler, on: R.down[0] };
+                    R.foulers = F.map((p, i) => R.down[i] && { p, on: R.down[i], ph: i * 0.45 }).filter(Boolean);
                     // the losers' squad, further back on their side, crying, then stomping off home
                     const sl = CHEER.squad(CHEER.raceOf(lose)), lx = R.dirL > 0 ? W - 56 : 24;
                     R.sqL = { mem: sl, kit: CHEER.kitOf(lose), xs: [lx - 22, lx + 22, lx] };
@@ -189,16 +189,16 @@
                     // the fallen, flat out and faded (the one being stamped on squashed a little with each stamp)
                     run.down.forEach(o => items.push({ y: FOOT - 2, d: () => {
                         const s = pc(o.p, true, 0); if (!s) return;
-                        const sq = run.fouler && run.fouler.on === o && run.stamp ? 1 : 0;
+                        const sq = run.foulers.some(F => F.on === o && F.stamp) ? 1 : 0;
                         c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(o.x + 16, FOOT - 1, 15, 2.5, 0, 0, Math.PI * 2); c.fill();
                         c.save(); c.translate(o.x + 16, FOOT - 9 + sq); c.rotate(o.rot); c.scale(1, 1 - sq * 0.06); c.drawImage(s, -16, -16, 32, 32); c.restore();
                     } }));
                     // the dirty one: stamping on a fallen opponent, the way a foul looks on the pitch
-                    if (run.fouler) {
-                        const F = run.fouler, k = ((t / 340) % 1), h = Math.sin(k * Math.PI) * 9, on = F.on.x;
-                        run.stamp = k < 0.12 || k > 0.92;
-                        items.push({ y: FOOT - 1, d: () => { shadow(c, on, FOOT - 1, 1 - h / 25); const s = pc(F.p, false, run.stamp ? 1 : 0); if (s) c.drawImage(s, on, FOOT - 31 - 7 - Math.round(h), 32, 32); } });
-                    }
+                    run.foulers.forEach(F => {
+                        const k = ((t / 340 + F.ph) % 1), h = Math.sin(k * Math.PI) * 9, on = F.on.x;
+                        F.stamp = k < 0.12 || k > 0.92;
+                        items.push({ y: FOOT - 1, d: () => { shadow(c, on, FOOT - 1, 1 - h / 25); const s = pc(F.p, false, F.stamp ? 1 : 0); if (s) c.drawImage(s, on, FOOT - 31 - 7 - Math.round(h), 32, 32); } });
+                    });
                     // the losers' squad: hands on hips and crying, then stomping off home past the fallen
                     const L = run.sqL, offAt = 2 * SEC + 500;
                     L.mem.forEach((race, i) => {

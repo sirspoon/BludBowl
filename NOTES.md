@@ -6,10 +6,6 @@ from "In progress" to "Recently done", note anything left open, drop entries tha
 changelogs record every game change, `ai-training/README.md` holds the AI research in detail, and CLAUDE.md the standing rules.
 
 ## In progress
-- **End-of-match celebrations (10 Dec, waiting for Ivan's review of the demo https://claude.ai/artifact/4npfh5qBPUpzzaeMVfqFtW).** Code in
-  `tools/cheerleaders/fulltime.js` (`FULLTIME.show(done)`, ~26 KB, no new sprites), demo built by `node tools/cheerleaders/build-fulltime-demo.js`.
-  To add to the game: paste after CHEER, export `FACE_AT` from CHEER, call `FULLTIME.show(fullTimeBoard)` in `triggerGameOver`, and keep the
-  music going while it plays (the 500 ms `MUSIC.matchEnd()` interval near the end of index.html: skip it while `FULLTIME.playing()`).
 - **Play against drefsante in BludBowl (v5.74; v5.75: the setting shows only when the server answers - looked for only on local pages, never from the public site; `--host 192.168.50.215` lets the owner's phone play at http://192.168.50.215:8777/; the in-game notes don't name the bot, the owner's wish).** Settings > Computer coach > drefsante, with
   `python tools/drefsante-server.py` running on the same computer (it finds `../drefsante` and `../java` next to the repo by
   default; `--dref`, `--java`, `--port 8777`, `--verbose`). The page posts each question to http://127.0.0.1:8777 (localStorage
@@ -414,6 +410,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.39 (10 Dec): end-of-match celebrations (`FULLTIME.show(done)`, after CHEER; called in `triggerGameOver` before `fullTimeBoard`; the 500 ms
+  music interval skips `MUSIC.matchEnd()` while `FULLTIME.playing()`). Source copy and demo builder: tools/cheerleaders/fulltime.js,
+  build-fulltime-demo.js (demo https://claude.ai/artifact/4npfh5qBPUpzzaeMVfqFtW). Dirty teams (`DIRTY`) always 1-2 stampers, others 15%; ref 30%.
+  Setting renamed "Cheerleader shows" (still bb-cheer-show). Check: tools/ui-tests/full-time.js. Next stage of Ivan's plan: the trophy ceremony.
 - v6.35 (9 Dec): cheerleaders in the match: sideline squads beside each dugout (STADIUM drawCheerleaders / clSpot), cheerleaders do the
   crowd-surf beating (removal: a.cl; fans only when that squad is busy), TOUCHDOWN! notice jumpers (CHEER.td / tdHide), the show's
   backdrop anchored to their feet, and MUSIC's show crowd is one steady noise bed (bed()) instead of a roar() burst every bar.

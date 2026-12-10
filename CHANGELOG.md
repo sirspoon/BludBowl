@@ -2,6 +2,11 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.39 (10 Dec 2026)
+- Full-time celebrations: after the final whistle the winners' players and cheerleaders jump for joy side by side under confetti, beaten
+  opponents lie at the edges (the dirtier teams stamp on them), the losers' squad stomps off in tears and the winners build their pyramid.
+  Draws get a polite version. Tap to skip; off with the cheerleader shows setting.
+
 ## v6.38 (9 Dec 2026)
 - The beating a crowd-surfed player gets lasts half as long again, so it's easier to watch.
 
