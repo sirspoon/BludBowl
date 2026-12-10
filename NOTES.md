@@ -17,7 +17,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   match every call). v6.43: `--brain cli` (fresh `claude -p` per decision) is the recommended way now; lessons from the match are in
   render.js RULES. Review copies on the owner's PC: BludBowl/tools/claude-coach/logs/review/.
   v6.44: the commentary is saved in "My matches" (`bludbowlNote` reports via `REC.note`) and shown in the replay viewer's log.
-  Still waiting: the owner logging in the standalone Claude Code CLI on his PC (`/login`) so `--brain cli` can run.
+  Owner's PC now runs `--brain cli --commentary --host 192.168.50.215` (start-claude-coach.cmd; he plays from his phone).
+  Match 2 (cli, Opus): lost 1-3, ~634k tokens v 14.8M, but CLI cost-equivalent $4.86 (fresh 1-hour cache writes + thinking).
+  After it (owner's asks): block dice are no longer asked (the game's skill-aware pick); block options say which faces knock the
+  target down; a block re-roll is only asked when the dice don't already give the best result (render.js blockRead). Next: Sonnet/lower effort.
   Testing note: `--brain random` with `?simtest` in Playwright works (set AIX.drefOK/drefName/drefRich by hand: the hello probe's
   1.5 s timeout fires at once in simtest).
 - **Evaluator, take 2 (owner, 11 Dec: "Long shot.. need to do something drastic"; "make it so if I ask you to pause it, that can be done").**

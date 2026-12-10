@@ -103,6 +103,42 @@ function situation(st, L) {
   return out.join('\n');
 }
 
+// what each block-dice face does to these two players, with their skills (BB2025): 'good' = only the defender falls,
+// 'ok' = nobody falls (no turnover), 'bad' = the attacker falls (turnover); Wrestle: both placed prone, no armour, no turnover
+const has = (p, s) => !!p && (p.skills || []).some(x => String(x).toLowerCase() === s.toLowerCase());
+function faceRead(f, atk, def, blitz) {
+  const aB = has(atk, 'Block'), dB = has(def, 'Block');
+  switch (f) {
+    case 'skull': return { v: 'bad', t: 'attacker down (turnover)' };
+    case 'both':
+      if (aB && !dB) return { v: 'good', t: 'he falls (you have Block, he has not)' };
+      if (blitz && has(atk, 'Juggernaut')) return { v: 'ok', t: 'counts as a push (Juggernaut)' };
+      if (has(atk, 'Wrestle') || (has(def, 'Wrestle') && !aB)) return { v: 'ok', t: 'both placed prone by Wrestle, no armour, no turnover' };
+      if (aB && dB) return { v: 'ok', t: 'nobody falls (both have Block)' };
+      if (dB) return { v: 'bad', t: 'you fall, he stays up (he has Block): turnover' };
+      return { v: 'bad', t: 'both fall: turnover' };
+    case 'stumble':
+      if (has(def, 'Dodge') && !has(atk, 'Tackle')) return { v: 'ok', t: 'a push only (he has Dodge)' };
+      return { v: 'good', t: has(def, 'Dodge') ? 'he falls (your Tackle beats his Dodge)' : 'he falls' };
+    case 'pow': return { v: 'good', t: 'he falls' };
+    default: return { v: 'ok', t: has(def, 'Stand Firm') ? 'nobody moves (Stand Firm)' : 'push back' };
+  }
+}
+const RANK = { good: 2, ok: 1, bad: 0 };
+// the faces that knock the target down, for the options list ("down on POW, Stumble, Both")
+function downOn(atk, def, blitz) {
+  const n = { pow: 'POW', stumble: 'Stumble', both: 'Both Down' };
+  return Object.keys(n).filter(f => faceRead(f, atk, def, blitz).v === 'good').map(f => n[f]).join('/');
+}
+// a rolled set of block dice, read for this block: the face the chooser will take, and whether a re-roll is worth a question at all
+function blockRead(st, req) {
+  const byName = s => { const m = /^p(\d+)_/.exec(s || ''); return m ? st.players.find(p => p.id === +m[1]) : null; };
+  const atk = byName(req.atk), def = byName(req.def), blitz = !!req.blitz;
+  const reads = req.faces.map(f => faceRead(f, atk, def, blitz));
+  const pick = req.ours ? reads.reduce((a, b) => RANK[b.v] > RANK[a.v] ? b : a) : reads.reduce((a, b) => RANK[b.v] < RANK[a.v] ? b : a);
+  return { atk, def, reads, pick, skills: [atk, def].map(p => p && (p.skills || []).length ? p.skills.join(', ') : 'no skills') };
+}
+
 // the legal options on its turn, per player
 function options(st, L, full) {
   const out = [], byId = new Map(st.players.map(p => [p.id, p]));
@@ -122,9 +158,10 @@ function options(st, L, full) {
       risky.forEach(r => { const k = `${r[1]}%${r[2] ? ' ' + r[2].replace('d', 'dodge').replace('r', (r[2].includes('d') ? '+' : '') + 'rush') : ''}`; if (!g.has(k)) g.set(k, []); g.get(k).push(r[0]); });
       [...g.entries()].sort((a, b) => parseInt(b[0]) - parseInt(a[0])).slice(0, groups).forEach(([k, ids]) => out.push(`  ${k}: ${ranges(ids)}`));
     }
-    if (o.blocks && o.blocks.length) out.push(`  block: ${o.blocks.map(b => `${lab(b.t)} (${dice(b)})`).join('; ')}`);
+    const dn = (t, bz) => { const d = downOn(p, byId.get(t), bz); return d ? `, down on ${d}` : ', nothing knocks him down'; };
+    if (o.blocks && o.blocks.length) out.push(`  block: ${o.blocks.map(b => `${lab(b.t)} (${dice(b)}${dn(b.t)})`).join('; ')}`);
     const bl = (o.blitz || []).filter(b => b.prob >= minP);
-    if (bl.length) out.push(`  blitz: ${bl.map(b => `${lab(b.t)} from (${sqXY(b.sq)}) ${b.prob}% ${dice(b)}`).join('; ')}`);
+    if (bl.length) out.push(`  blitz: ${bl.map(b => `${lab(b.t)} from (${sqXY(b.sq)}) ${b.prob}% ${dice(b)}${dn(b.t, true)}`).join('; ')}`);
     if (o.fouls && o.fouls.length) out.push(`  foul: ${o.fouls.map(b => `${lab(b.t)} from (${sqXY(b.sq)}) ${b.prob}%`).join('; ')}`);
   });
   return out.join('\n');
@@ -172,8 +209,11 @@ function question(q, st, L, req, mem) {
       return `${who(req.atk)} ${req.blitz ? 'blitzes' : 'blocks'} ${who(req.def)}. The dice show: ${f}. You choose. Answer with JSON: {"die": index${SAY()}}`;
     }
     case 'blockReroll': {
-      const f = req.faces.map(x => FACE[x] || x).join(', ');
-      return `${who(req.atk)} blocks ${who(req.def)}; the dice show: ${f} (${req.ours ? 'you pick the die' : 'THEY pick the die'}). Use a team re-roll on the block dice? Answer with JSON: {"reroll": true|false${SAY()}}`;
+      const b = blockRead(st, req), SH = { skull: 'Attacker Down', both: 'Both Down', stumble: 'Stumble', pow: 'POW', push: 'Push' }, f = req.faces.map((x, i) => `${SH[x] || x} = ${b.reads[i].t}`).join('; ');
+      const carrier = st.ball && st.ball.carrier != null ? st.players.find(p => p.id === st.ball.carrier) : null;
+      const ball = carrier ? ` The ball is with ${L.of(carrier)}.` : '';
+      return `${who(req.atk)} (${b.skills[0]}) ${req.blitz ? 'blitzes' : 'blocks'} ${who(req.def)} (${b.skills[1]}).${ball} The dice: ${f}. ${req.ours ? 'You pick' : 'THEY pick'}: ${b.pick.t}. ` +
+        `Use a team re-roll on the block dice (a re-roll can come up worse)? Answer with JSON: {"reroll": true|false${SAY()}}`;
     }
     case 'reroll':
       return `${who(req.player)} has just failed a roll (a dodge, rush, pick-up, catch, pass or similar), which will be a turnover. Use a team re-roll? Answer with JSON: {"reroll": true|false${SAY()}}`;
@@ -243,7 +283,7 @@ Key rules to keep in mind:
 - Turnover: if one of your players falls over (failed dodge or rush, Attacker Down, Both Down without Block), fails to pick up or catch the ball, or a pass is fumbled or caught by them, your turn ends at once. So do the safe actions first and the risky ones last.
 - Tackle zones: a standing player marks the 8 squares around him. Leaving a marked square needs a dodge (AG roll, -1 per marker on the square you move to).
 - Rushes: up to 2 extra squares beyond MA, each needs 2+ on a d6.
-- Blocks: your ST v theirs, +1 per assisting team-mate who marks the target and isn't marked by anyone else; equal: 1 die; stronger: 2 dice (you pick); more than twice as strong: 3 dice. Weaker: they pick. Results: Attacker Down (turnover), Both Down (both fall unless they have Block), Push, Stumble (down unless defender has Dodge), POW (down).
+- Blocks: your ST v theirs, +1 per assisting team-mate who marks the target and isn't marked by anyone else; equal: 1 die; stronger: 2 dice (you pick); more than twice as strong: 3 dice. Weaker: they pick. Results: Attacker Down (turnover), Both Down (both fall unless they have Block; Wrestle: both prone, no turnover), Push, Stumble (down unless defender has Dodge and the attacker lacks Tackle), POW (down). The game picks the best die for you by these rules; each block option says which faces knock that target down.
 - A Blitz is a move with one block during it (costs 1 square of movement).
 - Knocked-down players roll armour; they may be injured. Prone players stand up next turn (3 MA). Stunned players stay down a turn.
 - Scoring: a player holding the ball standing in the opponent's end zone at any time scores a touchdown.
@@ -260,4 +300,4 @@ Think like a strong coach. Lessons from earlier matches:
 
 Reply with only the JSON the question asks for, no other text.`;
 
-module.exports = { labels, situation, options, fullOptions, brief, question, toPlan, parseJSON, setCommentary, RULES, sqXY, sqId, nm };
+module.exports = { blockRead, labels, situation, options, fullOptions, brief, question, toPlan, parseJSON, setCommentary, RULES, sqXY, sqId, nm };

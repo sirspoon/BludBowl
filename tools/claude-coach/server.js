@@ -26,7 +26,7 @@ const COMMENT = process.argv.includes('--commentary'); R.setCommentary(COMMENT);
 const CLAUDE = arg('claude', 'claude'), CLI_MODEL = arg('model', 'opus');   // (--brain cli: the claude command, and its model alias)
 const REPO = path.resolve(__dirname, '..', '..'), LOGS = path.join(__dirname, 'logs');
 fs.mkdirSync(LOGS, { recursive: true });
-const ASKED = new Set(['turn', 'dice', 'blockReroll', 'reroll']);
+const ASKED = new Set(['turn', 'blockReroll', 'reroll']);   // (block dice: the game's own pick, which knows the skills - Claude only decides re-rolls)
 const MQ = { pending: null, waiters: [], n: 0 };   // (--brain mcp: the question waiting for Claude Code)
 
 // ---- brains: (system, prompt) -> { text, usage } ----
@@ -129,6 +129,11 @@ async function decide(req) {
   }
   // the same block-dice question twice (the page can ask again while its dice window closes): the same answer
   if ((q === 'dice' || q === 'blockReroll') && m.last && m.last.key === q + JSON.stringify([req.faces, req.atk, req.def]) && Date.now() - m.last.t < 15000) return m.last.reply;
+  // block-dice re-roll: no question when the dice already give the best result there is (the target down, or no harm when they pick)
+  if (q === 'blockReroll') {
+    const b = R.blockRead(st, req);
+    if (b.pick.v === 'good' || (!req.ours && b.pick.v === 'ok')) { log(game, { t: Date.now(), q, auto: 'no re-roll', why: b.pick.t }); return { reroll: false }; }
+  }
   if (q === 'turn' && m.queue.length) {   // the rest of a plan Claude gave earlier this turn: carried on while it still fits
     const why = offPlan(m, st, L);
     if (!why) {

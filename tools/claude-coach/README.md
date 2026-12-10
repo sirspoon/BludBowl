@@ -7,7 +7,7 @@ How it works: the game already asks a local server for every decision when the c
 drefsante uses, `DR` in index.html). `server.js` answers it: it describes the position to Claude (a text board, both teams, the
 legal options worked out by the game: each player's reachable squares with the odds, blocks with the dice, the best square to
 Blitz each opponent from, fouls), checks the answer and hands it back as the page's plan. The game picks the safest route to
-the square Claude names. Claude decides player actions, block dice and re-rolls; set-ups, kicks, pushes and follow-ups are left
+the square Claude names. Claude decides player actions and re-rolls (the game picks the block die itself, by the skills of both players: each block option tells Claude which faces knock that target down, and a block re-roll is only asked when the dice don't already give the best result); set-ups, kicks, pushes and follow-ups are left
 to the game's AI for now. Every decision goes in `logs/<game>.jsonl` (prompt, answer, timing, tokens).
 
 ## Playing on your Claude plan, the cheap way (recommended)
