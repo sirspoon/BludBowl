@@ -410,6 +410,11 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 10 Dec, fp1 (not kept; owner: "back to drefsante"; `nn/look/dbg/fp_patch.py` -> frozen_fp.html on v6.39): after lb1 plans our pick-up, the rest of
+  that turn keeps the near-safe block bar (`fpTurn` 0.05; blocks with a higher Turnover chance dropped - 'fp1 dropped' 4,312 times in 750 games).
+  Aimed at study_v622's receivers' first turn: Turnovers 30% v drefsante's 21%, 39 v 5 of them from blocks after we held the ball. 750 paired v
+  k_x7un2 + k_x7un2b + k_x7fs2 + k_x7gf5 + k_x7fo2 + k_x7fo6: won 276 drew 185 lost 289, touchdowns 870-886, .491, -0.009 +- 0.016 - too close, no
+  verdict; not kept. As with lb1 / cb1 / fc1, more care round the ball isn't more wins.
 - v6.39 (10 Dec): end-of-match celebrations (`FULLTIME.show(done)`, after CHEER; called in `triggerGameOver` before `fullTimeBoard`; the 500 ms
   music interval skips `MUSIC.matchEnd()` while `FULLTIME.playing()`). Source copy and demo builder: tools/cheerleaders/fulltime.js,
   build-fulltime-demo.js (demo https://claude.ai/artifact/4npfh5qBPUpzzaeMVfqFtW). Dirty teams (`DIRTY`) always 1-2 stampers, others 15%; ref 30%.
