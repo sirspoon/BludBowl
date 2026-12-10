@@ -410,6 +410,11 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 11 Dec, cc1 confirmed on fresh seeds (owner: "let's confirm the cage change with new seeds"). Seeds 930000+ (unused by tests), frozen_v640.html:
+  without cc1 (k_x7cc0n, cc1 0): won 270 drew 185 lost 295, touchdowns 851-872, .483; with it, paired (k_x7cc1n): won 276 drew 178 lost 296,
+  843-872, .487, +0.003 +- 0.018. So the first test's +0.023 (.523, seeds 910000+) was mostly luck; both runs together about +0.013 +- 0.012 -
+  level, kept (coach-like, not worse). On these seeds brain x is a little under drefsante (.483-.487): seed sets differ (930000+ ran low for
+  v5.38 too). For new paired tests on 930000+: `--seed 930000 --pair k_x7cc0n k_x7cc1n`.
 - 10-11 Dec, middle grounds on v6.40 (owner: a lighter screen; "move one player at least to where [the receiver] will end up"; and a variant with
   one guard on the thrower's spot, the rest round the receiver). Judged v k_x7cc1 (v6.40's own run, same seeds), older baselines in brackets.
   - sc2 (sc1 at scW 0.005, on v6.40): won 250 drew 211 lost 289, .474, -0.049 +- 0.020 - WORSE (-0.027 v older). The screen is done (sc1, sc2, cv1-3).
