@@ -410,6 +410,23 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 10 Dec, after v6.40 (cc1): sc1 and swg1 not kept, GrodBot wired up, fresh receivers measured.
+  - sc1 (screen; `nn/look/dbg/sc_patch.py`, scW 0.015): bp1 guard moves also worth scW per square within scR 2 of the carrier's end square that no
+    opponent reaches without a dodge (BFS round every player, stopping on entering our tackle zones; squares ahead x1.5). Picked by the screen in
+    10,800 of ~15,000 bp1 moves; 750 paired: won 257 drew 190 lost 303, .469, -0.031 +- 0.018 - leaning worse. Walling off the area round him costs
+    (as cv1, cv2); facing the cage to the threat (cc1) helped.
+  - swg1 (`swg_patch.py`, swgOn 1): with a switch offered (switchPlay with a landing square), bp1 guards the receiver's landing square instead. Fired
+    875 times v ~640 switches that happened; 750 paired: won 276 drew 172 lost 302, .483, -0.018 +- 0.016 - not kept (guards went to switches that
+    then didn't happen). study_v622 (`switch_guard.py`): after our 159 switches the new carrier had nobody within 2 squares 16% (kept the ball 65%),
+    with support 72-74%; drefsante switches mid-drive ~never.
+  - Fresh receivers (owner's question; `recv_fresh.py` on study_v622): scoring hand-offs and passes 100% to a receiver who hadn't acted, both sides.
+    Mid-drive hand-offs: ours 78% fresh (144), drefsante 100% (32). Mid-drive passes: ours 6% fresh (33 - sw4 passes "to a safer square"),
+    drefsante 94% (18), its receiver then runs on. Idea not yet tested: mid-drive throws only (or preferably) to fresh receivers.
+  - GrodBot (owner's `grodbot.txt` on the Desktop, Peter Moore's FFAI scripted bot) ported to `nn/grodbot_bot.py`: ffai -> botbowl imports, steps
+    tuple -> list, routes ending on a player filtered (`_free_paths`), BLOCK / PASS / HANDOFF actions instead of moves onto the target, the Season 3
+    Blitz target named from its planned block (`blitz_target`), a real validity check with an END_PLAYER_TURN fallback (the FFAI one compared the
+    enum's class), no agi_rolls. `evaluate.py --opponent grodbot` / `--model grodbot`. Smoke (48 games, 0 errors): v BotBowl's scripted bot 9-6-9,
+    26-21; v drefsante 2-1-21, 2-49.
 - v6.40 (10 Dec): cc1, threat-facing cage corners (owner's question about caging by the sideline; `nn/look/dbg/cc_patch.py`). formationTargets'
   cage corners (cageN 2 in brain x) sorted by reachers (theirs within Move + 2), most first; ccSkip drops corners nobody can reach (rare: 6 in
   48 games; it mostly reorders). 750 paired v k_x7un2 + k_x7un2b + k_x7fs2 + k_x7gf5 + k_x7fo2 + k_x7fo6: won 289 drew 207 lost 254, touchdowns
