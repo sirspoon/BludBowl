@@ -446,6 +446,14 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   Suspects: fumbles only below 1 (passOdds and pass choices still price the old rule?), Distracted can't use Block/Dodge/Wrestle, Steady Footing
   own turn only, Prone players may declare Throw Team-mate, Multiple Block assists, Team Captain (Humans/Orcs). Next: test copies of v6.35 with one
   errata item undone at a time to find it, then adapt brain x (not the rules).
+  Done (owner: "let's see if we can work out which it is"; `nn/look/dbg/errata_undo.py` -> frozen_unA/B/C, run_errata.sh, guard_unX.jsonl, 480 each):
+  undo A (fumble = a 1 or <= 1 after modifiers again, + the AI's team-mate-throw fumble odds) +0.271 +- 0.059, brain x Turnovers back to 4.62;
+  undo B (Distracted keeps Block/Dodge/Wrestle, + the AI's hasSk) +0.215 +- 0.062; undo C (Steady Footing in either turn) +0.385 +- 0.061. But
+  Steady Footing is only on the Bretonnian Grail Knight among these 12 races, so C plays as the current game for 11 of them - an accidental
+  placebo that scored +0.39 (vampire +1.00, necromantic +0.47). Counting it with the current-game runs: v6.26 +0.26 +- 0.035 v v6.27+ +0.22 +- 0.03,
+  -0.04 +- 0.05 - nothing. CONCLUSION: the "Human-like drop" was run-to-run luck; brain x not changed. LESSON: one 480-match ai-match run can be
+  off by ~0.2 (3 nominal se) - the per-match se understates it (matches within a run aren't independent enough, or runs differ); compare
+  versions over 1,000+ matches, ideally interleaved, before believing a 0.1 change.
 - **v6.27: the Nov 2026 errata and FAQ (9 Dec).** All the audit's fixes (CHANGELOG-FULL v6.27). The owner confirmed Grail Knight ST 4,
   Deathroller 120k, and Steady Footing only in your own turn. Team Captain teams: Humans and Orcs (from team lists online; the errata
   doesn't say). Left: Distracted still clears at the start of the team turn, not on activation (AI skips Distracted players); a bomb
