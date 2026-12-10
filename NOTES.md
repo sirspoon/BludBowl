@@ -427,6 +427,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
     Blitz target named from its planned block (`blitz_target`), a real validity check with an END_PLAYER_TURN fallback (the FFAI one compared the
     enum's class), no agi_rolls. `evaluate.py --opponent grodbot` / `--model grodbot`. Smoke (48 games, 0 errors): v BotBowl's scripted bot 9-6-9,
     26-21; v drefsante 2-1-21, 2-49.
+    Full runs (0 errors): brain x v6.40 v GrodBot 240 (`look/dbg/grod_x.txt`): won 174 drew 43 lost 23, touchdowns 417-123 (.815; blocks 35.7 v
+    41.6); drefsante v GrodBot 120 (`grod_dref.txt`): won 98 drew 15 lost 7, 230-34 (.879). As v Classic, drefsante beats the weaker bot a little
+    more convincingly than brain x (concedes 0.28 a game v our 0.51). Owner: keep pushing v drefsante; other bots as checks, not targets.
 - v6.40 (10 Dec): cc1, threat-facing cage corners (owner's question about caging by the sideline; `nn/look/dbg/cc_patch.py`). formationTargets'
   cage corners (cageN 2 in brain x) sorted by reachers (theirs within Move + 2), most first; ccSkip drops corners nobody can reach (rare: 6 in
   48 games; it mostly reorders). 750 paired v k_x7un2 + k_x7un2b + k_x7fs2 + k_x7gf5 + k_x7fo2 + k_x7fo6: won 289 drew 207 lost 254, touchdowns
