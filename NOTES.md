@@ -410,6 +410,14 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.40 (10 Dec): cc1, threat-facing cage corners (owner's question about caging by the sideline; `nn/look/dbg/cc_patch.py`). formationTargets'
+  cage corners (cageN 2 in brain x) sorted by reachers (theirs within Move + 2), most first; ccSkip drops corners nobody can reach (rare: 6 in
+  48 games; it mostly reorders). 750 paired v k_x7un2 + k_x7un2b + k_x7fs2 + k_x7gf5 + k_x7fo2 + k_x7fo6: won 289 drew 207 lost 254, touchdowns
+  872-829, .523, +0.023 +- 0.015 (evidence +7.8) - released; best full test. Queued after it: sc1 (screen: guard moves also worth scW per square
+  within 2 of the carrier that no opponent reaches without a dodge, ahead x1.5; owner's follow-up idea) and swg1 (owner: carriers who run on
+  alone after a hand-off - guard moves protect the receiver's landing square when a switch is coming; study_v622 switch_guard.py: after 159
+  switches the new carrier was alone 16% (kept 65%), with support kept 72-74%; switches keep the ball better than no switch, 72% v 66%).
+  Tests from now: `--html look/dbg/frozen_v640.html`, pair also with k_x7cc1.
 - 10 Dec, lighter zone cover (owner: "let's try the lighter zone cover"; not kept; `nn/look/dbg/cv2_patch.py` -> frozen_cv2.html on v6.39; cv1 on
   4 Dec was WORSE -0.043). cv2 = cv1 limited to squares within cvR 2 of the carrier's end square: 750 paired v the six level runs: won 244 drew 188
   lost 318, touchdowns 774-899, .451, -0.050 +- 0.017 - WORSE (evidence -4.0). cv3 = cvR 3 but only when cvGate 1+ of theirs could reach him with

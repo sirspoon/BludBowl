@@ -2,6 +2,16 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.40 (10 Dec 2026)
+- **Brain x's cage faces the threat** (cc1, `cc1` 1, `ccSkip` 1; the owner: "do we consider where the opposition can get to when forming
+  cages ... if we're by the side of the pitch and noone can get to the far side do we still put guards there or do we concentrate them between
+  the carrier and the opposition"). The guard moves (bp1) already went where they cut the opposition's ways to the carrier, but the cage
+  corners after them were filled in a fixed order, the two forward ones first. Now the corners (and the escort's) are taken by how many of
+  theirs could get to each next turn, most first, and a corner none of them can reach is left out, so that player goes up the pitch instead.
+  Tested against drefsante, 750 games paired on the same seeds as six v6.18-v6.24 runs: won 289 drew 207 lost 254, touchdowns 872-829,
+  score share .523, difference +0.023 +- 0.015 - not worse, the best full test yet (v6.24 .508). Applies to every team that cages (agile,
+  quick teams use a looser escort and are unchanged); not yet checked in mirror matches.
+
 ## v6.39 (10 Dec 2026)
 - **Full-time celebrations** (the owner's plan, stage 3 after the cheerleaders and the half-time show; reviewed in a demo first,
   tools/cheerleaders/fulltime-demo.html): after the FULL TIME whistle, before the final score board, about 14 seconds in front of the

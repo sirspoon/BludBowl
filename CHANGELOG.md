@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.40 (10 Dec 2026)
+- Computer coach (brain x): its cage faces the threat - the corners the opposition can reach are filled first, and a corner nobody can reach is left so that player can go up the pitch.
+
 ## v6.39 (10 Dec 2026)
 - Full-time celebrations: after the final whistle the winners' players and cheerleaders jump for joy side by side under confetti, beaten
   opponents lie at the edges (the dirtier teams stamp on them), the losers' squad stomps off in tears and the winners build their pyramid.
