@@ -6,6 +6,17 @@ from "In progress" to "Recently done", note anything left open, drop entries tha
 changelogs record every game change, `ai-training/README.md` holds the AI research in detail, and CLAUDE.md the standing rules.
 
 ## In progress
+- **Evaluator, take 2 (owner, 11 Dec: "Long shot.. need to do something drastic"; "make it so if I ask you to pause it, that can be done").**
+  Why the earlier evaluators failed: bb_v3c was 80% simple facts; ev1 (370k positions, 6,000 matches) no better than simple facts and memorised
+  matches after one epoch (the match result too noisy for that data); picking the better of two near-identical choices tracked the truth at only
+  +0.17 - the skill look-ahead needs. Plan: (1) ~50,000 matches in the game itself (`nn/look/evalcollect2.js`, today's index.html, all races,
+  sides brain x / bolder / safer / Classic) -> ~2M positions in `nn/look/evaldata2/`; (2) a value trained by bootstrapping (each turn start's
+  value = what happened before the next + that one's value, TD-style) plus short-horizon heads, streamed from disk (too big for RAM); (3) GATE:
+  it must pick the better of two near-identical choices (checked by many play-outs) at clearly more than +0.17 - aim +0.5 - or we stop; (4) only
+  then let it choose among brain x's own top candidates at the big decisions (Blitz target, carrier end square, cage), and test v drefsante on
+  fresh seeds. Collector: ~2,200 matches an hour (12 at a time), ~23 hours for 50,000; resumable. PAUSE: create `nn/look/evaldata2/PAUSE` -
+  each worker finishes its match, saves and stops ("PAUSED" in collect.log); to go on delete PAUSE and run
+  `node look/evalcollect2.js --n 50000 --par 12 --out look/evaldata2` (from nn/, NODE_PATH = npm root -g) - done matches are skipped.
 - **Play against drefsante in BludBowl (v5.74; v5.75: the setting shows only when the server answers - looked for only on local pages, never from the public site; `--host 192.168.50.215` lets the owner's phone play at http://192.168.50.215:8777/; the in-game notes don't name the bot, the owner's wish).** Settings > Computer coach > drefsante, with
   `python tools/drefsante-server.py` running on the same computer (it finds `../drefsante` and `../java` next to the repo by
   default; `--dref`, `--java`, `--port 8777`, `--verbose`). The page posts each question to http://127.0.0.1:8777 (localStorage
