@@ -434,6 +434,14 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   fumbles below 1, Bullseye, Steady Footing; 261 lines) / v6.28 foul assists, which play for both sides. To check: re-run the Human-like group on
   v6.29 (480 matches); if it stays ~+0.10, compare brain x's play before and after the errata. High Elf +1.20, Elven Union +0.82, Dark Elf +0.70;
   leaning worse Ogre -0.25, Chaos Dwarf -0.17, Human -0.30 +- 0.25.
+  Followed up (owner: "run more humanlike teams through"; 12 Human-like races x 40 each run, `guard_v6xx_hum.jsonl`): v6.29 again (the game was
+  v6.35 by then: v6.30-6.35 only visuals, no AI or rules lines) +0.175 +- 0.059; frozen v6.26 today +0.260 +- 0.059 (same as its first runs);
+  v6.27 +0.217 +- 0.060. v6.28 (foul-assist question, human coaches only) and v6.29 (style-only settings) don't change these matches, so pooled:
+  v6.26 +0.26 +- 0.035 (1,440) v v6.27+ +0.17 +- 0.035 (1,440) - the v6.27 errata cost brain x ~0.09 v Classic. Stats (per team per match, brain x /
+  Classic): Turnovers 4.64 / 5.16 -> 4.83 / 5.05, touchdowns 1.08 / 0.82 -> 1.01 / 0.85, hand-offs 0.60 -> 0.54; blocks, casualties, re-rolls level.
+  Suspects: fumbles only below 1 (passOdds and pass choices still price the old rule?), Distracted can't use Block/Dodge/Wrestle, Steady Footing
+  own turn only, Prone players may declare Throw Team-mate, Multiple Block assists, Team Captain (Humans/Orcs). Next: test copies of v6.35 with one
+  errata item undone at a time to find it, then adapt brain x (not the rules).
 - **v6.27: the Nov 2026 errata and FAQ (9 Dec).** All the audit's fixes (CHANGELOG-FULL v6.27). The owner confirmed Grail Knight ST 4,
   Deathroller 120k, and Steady Footing only in your own turn. Team Captain teams: Humans and Orcs (from team lists online; the errata
   doesn't say). Left: Distracted still clears at the start of the team turn, not on activation (AI skips Distracted players); a bomb
