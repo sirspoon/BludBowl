@@ -16,6 +16,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   First real match (10 Dec, mcp mode, Opus 5.5): lost 0-2, 44 min, ~14.8M tokens (98.6% cache reads: Claude Code re-reads the whole
   match every call). v6.43: `--brain cli` (fresh `claude -p` per decision) is the recommended way now; lessons from the match are in
   render.js RULES. Review copies on the owner's PC: BludBowl/tools/claude-coach/logs/review/.
+  v6.44: the commentary is saved in "My matches" (`bludbowlNote` reports via `REC.note`) and shown in the replay viewer's log.
+  Still waiting: the owner logging in the standalone Claude Code CLI on his PC (`/login`) so `--brain cli` can run.
   Testing note: `--brain random` with `?simtest` in Playwright works (set AIX.drefOK/drefName/drefRich by hand: the hello probe's
   1.5 s timeout fires at once in simtest).
 - **Evaluator, take 2 (owner, 11 Dec: "Long shot.. need to do something drastic"; "make it so if I ask you to pause it, that can be done").**

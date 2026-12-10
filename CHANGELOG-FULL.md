@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.44 (10 Dec 2026)
+- **Claude coach commentary in saved matches.** When an outside coach (tools/claude-coach with `--commentary`) explains a play, the
+  line is also recorded in the match file "My matches" keeps (a `bludbowlNote` report, coach name and text, plain text up to 400
+  characters), and the replay viewer shows it in its log at that moment, in the same light-blue italics as during the match.
+  FUMBBL replays are unaffected. Check: `tools/ui-tests/coach-notes.js`.
+
 ## v6.43 (10 Dec 2026)
 - **Claude coach, after its first match** (the owner played it: Claude lost 0-2 and the match used ~14.8M tokens in 44 minutes, nearly all
   of it a Claude Code session re-reading the match so far at every call). In the game: an outside coach's block-dice pick is asked once per

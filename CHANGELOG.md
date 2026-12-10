@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.44 (10 Dec 2026)
+- Claude coach: its commentary is now saved with the match in "My matches" and shows in the replay's log.
+
 ## v6.43 (10 Dec 2026)
 - Claude coach: a cheaper way to play on your Claude plan (a fresh call per decision), better advice from its first match, and no more asking the same block-dice question twice.
 

@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.43</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.44</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -27873,6 +27873,7 @@ ol.ci-steps li::marker { content: none; }
                     });
                     if (k === 'bludbowlAnswer' && pend.length) { const e = pend[pend.length - 1], i = Math.max(0, Math.min(e.opts.length - 1, +r.choice || 0)); settle(e, i, r.label ? esc(plain(r.label)) : null); }   // (our own matches say what was chosen)
                     if (k === 'bludbowlReplay' && r.replay) ownRep = cleanRep(r.replay);
+                    if (k === 'bludbowlNote' && r.text) add(-1, (r.who ? esc(plain(r.who)) + ': ' : '') + esc(String(r.text).trim().slice(0, 400)), 'note');   // (an outside coach's commentary)
                     if (k === 'playerAction' || k === 'turnEnd') settleAll();
                     if (k === 'playerAction') { toFail = null; curAct = r.playerAction || null; tgt = -1; }
                     try {   // (the close-up replays)
@@ -28147,7 +28148,7 @@ ol.ci-steps li::marker { content: none; }
             const dieURL = f => dieUrls[f] || (dieUrls[f] = dieCanvas(f, 48).toDataURL());
             const RES = { PUSHBACK: 'Push', POW: 'POW!', 'POW/PUSH': 'Stumble', 'BOTH DOWN': 'Both Down', SKULL: 'Skull' };
             const STATE = { 1: 'unhurt', 3: 'Prone', 4: 'Stunned', 5: "KO'd", 6: 'Badly Hurt', 7: 'Seriously Injured', 8: 'DEAD' };
-            const STYLE = { ok: 'text-green-400', bad: 'text-red-400', hurt: 'text-orange-300', big: 'text-amber-300 font-bold', td: 'text-amber-300 font-bold text-[11px]', info: 'text-slate-400', turn: 'text-amber-400 font-bold' };
+            const STYLE = { ok: 'text-green-400', bad: 'text-red-400', hurt: 'text-orange-300', big: 'text-amber-300 font-bold', td: 'text-amber-300 font-bold text-[11px]', info: 'text-slate-400', turn: 'text-amber-400 font-bold', note: 'text-sky-300 italic' };
             function logFrame(F) {
                 F.lines.forEach(([side, html, st]) => {
                     const cls = st === 'act' ? (side === 0 ? 'text-sky-300' : side === 1 ? 'text-emerald-300' : 'text-slate-300') : STYLE[st] || 'text-slate-400';
@@ -28879,6 +28880,11 @@ ol.ci-steps li::marker { content: none; }
                 delete x.at; delete x.drive; delete x.show;
                 report({ reportId: 'bludbowlReplay', replay: x });
             }
+            // an outside coach's commentary (tools/claude-coach --commentary): kept in the saved match, shown in the viewer's log
+            function note(who, text) {
+                if (!cur || cur.ended || !live() || !text) return;
+                report({ reportId: 'bludbowlNote', who: String(who || '').slice(0, 40), text: String(text).slice(0, 400) });
+            }
             // an injury is finished once the player's state has settled (a casualty's kind is rolled a moment later)
             function settleInj(all, out) {
                 if (!cur) return;
@@ -29125,7 +29131,7 @@ ol.ci-steps li::marker { content: none; }
                 setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
                 return 'saved';
             }
-            return { install, save, list, load, share, del, keep, replay, put, pin, autoOn, setAuto, title: () => { try { return done ? meta(done).title : ''; } catch (e) { return ''; } }, has: () => !!done && !saved, saved: () => saved, debug: () => ({ cur, done, now: () => cur && build(cur) }) };
+            return { install, save, list, load, share, del, keep, replay, note, put, pin, autoOn, setAuto, title: () => { try { return done ? meta(done).title : ''; } catch (e) { return ''; } }, has: () => !!done && !saved, saved: () => saved, debug: () => ({ cur, done, now: () => cur && build(cur) }) };
         })();
 
         // ---------- Ball & Chain ----------
@@ -36878,7 +36884,7 @@ ol.ci-steps li::marker { content: none; }
                     if (down && Date.now() - down < 20000) { stat = { k: 'fail', msg: 'the AI server is not answering' }; return { error: 'not answering' }; }   // (asked again after 20 s)
                     pend = sig; got = null;
                     fetch(url(), { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ q: kind, game, state: AIX.drefRich ? rich(snap(me, kind, actp), me, kind) : snap(me, kind, actp) }, extra || {})) })
-                        .then(r => r.json()).then(r => { if (r && r.say) log(`${AIX.drefName}: ${String(r.say).slice(0, 400).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}`, 'text-sky-300 italic'); if (pend === sig) { pend = null; got = { sig, r }; down = 0; stat = r && (!r.error || r.pass) ? { k: 'ok', msg: '' } : { k: 'fail', msg: 'the AI server gave an error' }; } })
+                        .then(r => r.json()).then(r => { if (r && r.say) { try { REC.note(AIX.drefName, r.say); } catch (e) {} } if (r && r.say) log(`${AIX.drefName}: ${String(r.say).slice(0, 400).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}`, 'text-sky-300 italic'); if (pend === sig) { pend = null; got = { sig, r }; down = 0; stat = r && (!r.error || r.pass) ? { k: 'ok', msg: '' } : { k: 'fail', msg: 'the AI server gave an error' }; } })
                         .catch(e => {
                             if (pend !== sig) return;
                             pend = null; got = { sig, r: { error: String((e && e.message) || e) } }; down = Date.now(); stat = { k: 'fail', msg: 'the AI server is not answering' };
