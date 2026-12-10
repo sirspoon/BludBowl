@@ -410,6 +410,14 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 10-11 Dec, middle grounds on v6.40 (owner: a lighter screen; "move one player at least to where [the receiver] will end up"; and a variant with
+  one guard on the thrower's spot, the rest round the receiver). Judged v k_x7cc1 (v6.40's own run, same seeds), older baselines in brackets.
+  - sc2 (sc1 at scW 0.005, on v6.40): won 250 drew 211 lost 289, .474, -0.049 +- 0.020 - WORSE (-0.027 v older). The screen is done (sc1, sc2, cv1-3).
+  - swg2 (`swg2` 1: switch offered with no supporters of its own -> one bp1 move round the receiver's landing square, the rest for the carrier):
+    won 273 drew 223 lost 254, .513, -0.011 +- 0.017 (+0.012 v older) - too close, not kept.
+  - swg3 (`swg3` 1: one guard round the thrower's hand-off spot, the rest round the landing square, then the switch at once): 984 switches
+    played (~640 without), won 277 drew 176 lost 297, .487, -0.037 +- 0.019 (-0.014 v older) - leaning worse: committing early plays switches
+    other plans would have beaten. Code in `nn/look/dbg/swg_patch.py` / `sc_patch.py`, not in the game.
 - v6.41 (10 Dec): unbothered Ogre cheerleaders (low pompoms, planted feet, a foot-off-the-ground kick with a lean, long pigtails). gen.js `lazy` + pose `lean`; demo https://claude.ai/artifact/UEPvJGbvjrQYnHXPmPQNAT. The half-time demo (halftime-demo.html) still has the old Ogre until it's rebuilt.
 - 10 Dec, after v6.40 (cc1): sc1 and swg1 not kept, GrodBot wired up, fresh receivers measured.
   - sc1 (screen; `nn/look/dbg/sc_patch.py`, scW 0.015): bp1 guard moves also worth scW per square within scR 2 of the carrier's end square that no
