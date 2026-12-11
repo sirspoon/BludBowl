@@ -42,6 +42,17 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   fresh seeds. Collector: ~2,200 matches an hour (12 at a time), ~23 hours for 50,000; resumable. PAUSE: create `nn/look/evaldata2/PAUSE` -
   each worker finishes its match, saves and stops ("PAUSED" in collect.log); to go on delete PAUSE and run
   `node look/evalcollect2.js --n 50000 --par 12 --out look/evaldata2` (from nn/, NODE_PATH = npm root -g) - done matches are skipped.
+  RESULT (12 Dec): data run done - 50,000 matches, 2,057,637 positions (1,005 matches lost to a recorder bug in the 2% "play facts"
+  matches: AI.debugFacts no longer exists), 259 MB gzipped. `nn/look/evaltrain2.py` (TD(lambda 0.7) value as one sigmoid, first epoch
+  on the real result, + the ev1 short-term heads; split by match 90/5/5; ~8 min an epoch on the RX 9070 XT, all in RAM ~3.5 GB) ->
+  `nn/models/ev2.pt` (epoch 4 of 7 by the stop-check's real-result loss, 0.4605; test 0.4556, squared 0.0866). GATE PASSED
+  (`nn/look/pairgate.py`, reproduces ev1's +.17 / +.60 exactly): default v defensive, 578 positions - per-position B-A correlation
+  +0.40 (+0.55 allowing for play-out noise; epochs 1-7 ranged +0.38..+0.53), value head +0.27 (ev1 +.17); its pick concedes
+  -0.011 +- 0.009 a decision v always A (-0.003 v always B). Default v idling, 600: +0.82 (ev1 +.60), and it now rates idling
+  +4.6 points riskier where it is +5.0 (ev1 +1.7) - its pick no longer costs anything (+0.0002, ev1 +0.015). Already +0.42 after
+  one epoch: the data, not the TD, made the difference (TD epochs level). Next: brain x plays its turn out with each of its top
+  candidates (own dice only - ev2 reads the board the opponent starts its turn on, so no opponent is needed in the play-outs)
+  and picks by ev2; first a BludBowl paired test v brain x without it, then v drefsante.
 - **Play against drefsante in BludBowl (v5.74; v5.75: the setting shows only when the server answers - looked for only on local pages, never from the public site; `--host 192.168.50.215` lets the owner's phone play at http://192.168.50.215:8777/; the in-game notes don't name the bot, the owner's wish).** Settings > Computer coach > drefsante, with
   `python tools/drefsante-server.py` running on the same computer (it finds `../drefsante` and `../java` next to the repo by
   default; `--dref`, `--java`, `--port 8777`, `--verbose`). The page posts each question to http://127.0.0.1:8777 (localStorage
