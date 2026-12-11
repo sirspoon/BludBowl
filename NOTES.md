@@ -25,6 +25,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   clock) + a per-turn "Coach's read" (`read()` in render.js: phase, distance, turns left, score, re-rolls, race styles). Watch Claude v
   brain x: the server's page with `?vs=x`, both teams Computer (Team 2 = Claude). Owner chose Sonnet (`--model sonnet` in his cmd).
   Ideas for our AI from it are at the end of STRATEGY.md.
+  Match 3 (11 Dec, Sonnet cli v brain x, Humans mirror): WON 1-0, 40 min, 52 calls, ~638k tokens, $2.97 (v $4.86 Opus). One mistake: waited
+  to score with a lone carrier (guide said score last turn) -> f216483 says score now with one turn left for them / no full cage.
+  Next to try: --effort low, prompt caching off for the CLI.
   Testing note: `--brain random` with `?simtest` in Playwright works (set AIX.drefOK/drefName/drefRich by hand: the hello probe's
   1.5 s timeout fires at once in simtest).
 - **Evaluator, take 2 (owner, 11 Dec: "Long shot.. need to do something drastic"; "make it so if I ask you to pause it, that can be done").**
