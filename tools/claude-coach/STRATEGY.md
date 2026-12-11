@@ -18,7 +18,8 @@ zone, too careful when behind).
 
 ## The main points
 
-1. **Order of actions.** Decide the turn's goal first. Then actions that can't fail (stand-ups, plain moves, marking), then
+1. **Order of actions.** Decide the turn's goal first. Stand up prone players you don't need for anything else at the very
+   start (Ivan's point after match 3), then other actions that can't fail (plain moves, marking), then
    2-dice blocks you pick (those that free team-mates or hit players near the ball first; a Blitz opens the turn when it
    clears the way to the ball or hits their carrier), then the ball, then risky actions last. If nothing useful is left, end
    the turn rather than gamble.
