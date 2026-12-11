@@ -27,7 +27,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   Ideas for our AI from it are at the end of STRATEGY.md.
   Match 3 (11 Dec, Sonnet cli v brain x, Humans mirror): WON 1-0, 40 min, 52 calls, ~638k tokens, $2.97 (v $4.86 Opus). One mistake: waited
   to score with a lone carrier (guide said score last turn) -> f216483 says score now with one turn left for them / no full cage.
-  Next to try: --effort low, prompt caching off for the CLI.
+  Next to try: --effort low, prompt caching off for the CLI. v6.45: a player part-way through an action (Claude's "continue", e.g. move on
+  after a Blitz or after a pick-up) was missing from the options, so Claude ended the turn; fixed. Read now lists who can reach our carrier.
   Testing note: `--brain random` with `?simtest` in Playwright works (set AIX.drefOK/drefName/drefRich by hand: the hello probe's
   1.5 s timeout fires at once in simtest).
 - **Evaluator, take 2 (owner, 11 Dec: "Long shot.. need to do something drastic"; "make it so if I ask you to pause it, that can be done").**

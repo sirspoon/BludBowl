@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.45 (11 Dec 2026)
+- Claude coach: a player can now carry on moving after a Blitz when Claude plans it (it used to stop where it blocked).
+
 ## v6.44 (10 Dec 2026)
 - Claude coach: its commentary is now saved with the match in "My matches" and shows in the replay's log.
 

@@ -19,14 +19,16 @@ const { spawn } = require('child_process'), fs = require('fs'), path = require('
   for (let i = 0; i < 40; i++) {
     await page.waitForTimeout(500);
     const t = await page.evaluate(() => { const b = document.getElementById('btn-lineup-confirm'); if (b && b.offsetParent) b.click(); return (state.turn[1] || 0) + (state.half - 1) * 8; });
-    if (t >= 5) break;
+    if (t >= 9) break;
   }
   const files = fs.readdirSync(logs).filter(f => !before.has(f));
   const rows = files.flatMap(f => fs.readFileSync(path.join(logs, f), 'utf8').trim().split('\n').map(l => JSON.parse(l)));
-  const turns = rows.filter(r => r.q === 'turn' && r.prompt);
+  const turns = rows.filter(r => r.q === 'turn' && /^You coach/.test(r.prompt || ''));   // (a retry logs only its tail)
   check(turns.length > 3, 'the coach was asked for its turns', turns.length);
   check(rows.every(r => r.me == null || r.me === 1), 'only for Team 2', [...new Set(rows.map(r => r.me))]);
   check(turns.every(r => /Coach's read:/.test(r.prompt) && /agile/.test(r.prompt)), "each turn prompt has the Coach's read");
+  const mid = rows.filter(r => /is part-way through/.test(r.prompt || ''));   // (v6.45: a player part-way through an action is in the options)
+  check(mid.every(r => !/No player can act any more/.test(r.prompt)), 'a player part-way through an action (after "continue") can carry on', `${mid.length} asked`);
   check(!errors.length, 'no page errors', errors);
   files.forEach(f => fs.unlinkSync(path.join(logs, f)));
   srv.kill();

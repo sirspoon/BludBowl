@@ -7,7 +7,8 @@ in `render.js` instead, kept short because every decision pays for it:
 - **RULES** (the fixed system prompt, ~950 words with the rules summary): turn order, odds, re-rolls, attack, defence,
   loose balls, the clock, direction.
 - **The Coach's read** (`read()`, 3-6 lines added to each turn prompt): only the advice for this moment, worked out from the
-  position: who has the ball, how far it is from scoring, turns left, the score, re-rolls, and a line on each team's style.
+  position: who has the ball, how far it is from scoring, turns left, the score, re-rolls, which opponents could reach your
+  carrier next turn, and a line on each team's style.
   Re-roll questions get a one-line version (turns left, re-rolls lost at half-time, who has the ball).
 
 Sources: standard coaching advice (Goonhammer's risk-management, cage and game-management articles, FUMBBL's newbie tips,
@@ -50,3 +51,11 @@ Things in the guide that our AI (`AI` / brain x in index.html) could use or test
 - **Trailing late:** allow 1-die blocks and Blitzes on the carrier and its cage when behind with 3 turns or fewer left
   (matches the "throws too few blocks" finding).
 - **Sideline distance** for the cage (3+ squares) to avoid crowd pushes.
+- **Brain x left a lone carrier alone** (match 3, second half turns 4-6): our carrier sat deep in their corner at (2,1) with only
+  their Catcher (MA 8) in range, and brain x neither blitzed him nor sent players along the top to close him down. When their
+  carrier is alone and near our end zone, pressure on him should outrank everything else.
+- **Brain x drifted away from the play** (same turns): two linemen walked to the bottom of the pitch (around (8,10) and (9,11))
+  while the ball and all the danger were in the top half. Defensive moves should be weighted by distance to the ball and to the
+  lanes the carrier can use, not spread evenly across the pitch.
+- **Every player ends with a job** (guard, mark, or stand in a lane), including a blitzer after his block: move him on if he has
+  movement left.

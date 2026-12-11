@@ -139,6 +139,9 @@ function read(st, L) {
       out.push(need > left ? `${d} squares to go: at a cage's pace that's ~${need} turns but you have ${left}. Go faster: hand-offs, a pass, or break the carrier free.`
         : `${d} squares to go: advance the cage ${Math.min(4, Math.ceil(d / left))}+ squares a turn, keep it safe, and aim to score on your turn ${N}.`);
     }
+    const threats = on.filter(p => p.team === them).map(p => ({ p, gap: cheb(p, c) - 1 })).filter(o => o.gap <= (o.p.ma || 6) + 2).sort((a, b) => a.gap - b.gap);
+    out.push(threats.length ? `Could reach your carrier next turn (ignoring dodges): ${threats.slice(0, 4).map(o => `${L.of(o.p)} ${o.p.role || ''} MA${o.p.ma} ${o.gap + 1} away`).join(', ')}. Block them, mark them or put players in their way.`
+      : 'No opponent can reach your carrier next turn as things stand: keep it that way.');
     if (diff > 0 && late && d > reach) out.push('You\'re ahead late: keep the ball safe above everything; no risky actions.');
   } else if (c && c.team === them && c.x != null) {
     const d = Math.abs(c.x - goalX(them)), reach = (c.ma || 6) + 2;
@@ -357,6 +360,7 @@ How to play (strong-coach habits; each turn also gets a short "Coach's read" for
 - Defence: stay on your feet and keep players out of reach of their big hitters; set a screen across their route, players 2 squares apart so going through means dodges, with 1-2 deep players behind it (never leave an open lane to your end zone). Make them roll dice every turn. Hit the carrier when you can get 2 dice or it's late; mark their receivers; foul only when a turnover costs nothing.
 - Loose ball: the side that controls it controls the drive. Near your own end zone it is the top priority: pick it up with your best AG player or surround it so their pick-up needs dodges, and never leave it to them for free.
 - Behind late (second half, few turns left): you need the ball and a score, so take risks: 1-die blocks and Blitzes on the carrier, long dodges, rushes, passes, and spend re-rolls. Ahead late: protect the ball, keep players standing, no risky actions, run the clock.
+- Every player ends the turn with a job: guarding the carrier, marking a threat, or standing in the lane their fast players would use. After a Blitz with movement left, use "continue" and move the blitzer back into such a spot; choose his block square ("to") with that in mind.
 - Mark or block their dangerous players (Block, Tackle, big ST); keep the ball away from them and from any square they can blitz.
 
 Reply with only the JSON the question asks for, no other text.`;

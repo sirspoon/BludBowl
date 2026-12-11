@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.45 (11 Dec 2026)
+- **Claude coach: moving on after a Blitz.** When Claude planned a Blitz with "continue" (block, then move on, e.g. back to guard
+  its carrier), the page's question about what the player does next left that player out of the legal options, because the AI
+  had already marked him as tried this turn. Claude was told he couldn't act and ended the turn, and the player stayed where he
+  blocked (seen in match 3: the Blitzer was meant to drop back to cover the carrier in the corner). The player part-way through
+  an action is now always in the options.
+
 ## v6.44 (10 Dec 2026)
 - **Claude coach commentary in saved matches.** When an outside coach (tools/claude-coach with `--commentary`) explains a play, the
   line is also recorded in the match file "My matches" keeps (a `bludbowlNote` report, coach name and text, plain text up to 400
