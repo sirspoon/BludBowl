@@ -53,6 +53,13 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   one epoch: the data, not the TD, made the difference (TD epochs level). Next: brain x plays its turn out with each of its top
   candidates (own dice only - ev2 reads the board the opponent starts its turn on, so no opponent is needed in the play-outs)
   and picks by ev2; first a BludBowl paired test v brain x without it, then v drefsante.
+  Look-ahead test (started 11 Dec 20:45): `nn/look/lookmatch2.js` (from the 17 Nov lookmatch.js) on `nn/look/site2` (index.html v6.45 +
+  AI.debugX.snap0/wipe so reused play-out pages start each play-out with a fresh planner memory) with `nn/look/ev2_server.py` (port
+  8766): Humans v Humans, brain x v brain x; at each of its turn starts the look side plays styles x / xdef (defN 2, dsN 1, fwD 0,
+  bpProg .02) / xbold (blkTurn .3 ...) out 6 times each to the opponent's first decision and plays the one ev2 rates best. 400 matches,
+  ~1 min each (4 at a time) -> `nn/look/look2/match.jsonl`, SUMMARY lines in match.log. Smoke: 1.7 min a match at k 2, no errors.
+  PAUSE: create `nn/look/look2/PAUSE`; go on: delete it, `python look/ev2_server.py` running, then
+  `node look/lookmatch2.js --n 400 --k 6 --mpar 4 --ppar 12 --out look/look2/match.jsonl` (from nn/, NODE_PATH = npm root -g).
 - **Play against drefsante in BludBowl (v5.74; v5.75: the setting shows only when the server answers - looked for only on local pages, never from the public site; `--host 192.168.50.215` lets the owner's phone play at http://192.168.50.215:8777/; the in-game notes don't name the bot, the owner's wish).** Settings > Computer coach > drefsante, with
   `python tools/drefsante-server.py` running on the same computer (it finds `../drefsante` and `../java` next to the repo by
   default; `--dref`, `--java`, `--port 8777`, `--verbose`). The page posts each question to http://127.0.0.1:8777 (localStorage
