@@ -42,7 +42,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   fresh seeds. Collector: ~2,200 matches an hour (12 at a time), ~23 hours for 50,000; resumable. PAUSE: create `nn/look/evaldata2/PAUSE` -
   each worker finishes its match, saves and stops ("PAUSED" in collect.log); to go on delete PAUSE and run
   `node look/evalcollect2.js --n 50000 --par 12 --out look/evaldata2` (from nn/, NODE_PATH = npm root -g) - done matches are skipped.
-  RESULT (12 Dec): data run done - 50,000 matches, 2,057,637 positions (1,005 matches lost to a recorder bug in the 2% "play facts"
+  RESULT (11 Dec): data run done - 50,000 matches, 2,057,637 positions (1,005 matches lost to a recorder bug in the 2% "play facts"
   matches: AI.debugFacts no longer exists), 259 MB gzipped. `nn/look/evaltrain2.py` (TD(lambda 0.7) value as one sigmoid, first epoch
   on the real result, + the ev1 short-term heads; split by match 90/5/5; ~8 min an epoch on the RX 9070 XT, all in RAM ~3.5 GB) ->
   `nn/models/ev2.pt` (epoch 4 of 7 by the stop-check's real-result loss, 0.4605; test 0.4556, squared 0.0866). GATE PASSED
