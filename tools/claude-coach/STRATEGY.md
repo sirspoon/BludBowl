@@ -57,5 +57,7 @@ Things in the guide that our AI (`AI` / brain x in index.html) could use or test
 - **Brain x drifted away from the play** (same turns): two linemen walked to the bottom of the pitch (around (8,10) and (9,11))
   while the ball and all the danger were in the top half. Defensive moves should be weighted by distance to the ball and to the
   lanes the carrier can use, not spread evenly across the pitch.
+- **Hand off to a receiver who hasn't acted** (Claude, match 3, second half turn 3: it moved its Catcher next to the marked
+  Thrower and handed off, so the Catcher couldn't run on). The thrower should go to the receiver where it can do so safely.
 - **Every player ends with a job** (guard, mark, or stand in a lane), including a blitzer after his block: move him on if he has
   movement left.
