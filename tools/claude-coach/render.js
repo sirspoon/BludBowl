@@ -100,6 +100,61 @@ function situation(st, L) {
     });
     if (off.length) out.push(` off pitch: ${off.join(', ')}`);
   });
+  if (st.active === me) out.push('', read(st, L));
+  return out.join('\n');
+}
+
+// ---- the Coach's read: a few lines of strategy for this moment (phase, clock, score, re-rolls, races), so the fixed RULES
+// stay short. See STRATEGY.md for where the advice comes from.
+const STYLE = { dwarf: 'bash', chaosdwarf: 'bash', blackorc: 'bash', khorne: 'bash', orc: 'bash', chaoschosen: 'bash', nurgle: 'bash',
+  woodelf: 'agile', highelf: 'agile', darkelf: 'agile', elvenunion: 'agile', skaven: 'agile', amazon: 'agile',
+  snotling: 'stunty', halfling: 'stunty', gnome: 'stunty', goblin: 'stunty', nightgoblin: 'stunty', ogre: 'stunty' };
+const styleOf = r => STYLE[String(r || '').toLowerCase().replace(/[^a-z]/g, '')] || 'mixed';
+const OWN = { bash: 'Your team bashes: hit first every turn, grind them down, cage and march slowly; time is on your side.',
+  agile: 'Your team is agile: avoid needless contact (low armour), score fast with runs, hand-offs and passes, and use your speed to go round them.',
+  stunty: 'Your team is fragile: only block with 2 dice, stay spread out, and score by running through gaps rather than fighting.',
+  mixed: 'Balanced team: block when you have the advantage, cage when you have the ball, and use your fast players to score.' };
+const OPP = { bash: 'They bash: don\'t stand next to their big hitters, stay spread 2 apart, make them chase you, and score quickly when you get the ball.',
+  agile: 'They are agile: mark their receivers, keep a deep player, cover the passing lanes, and hit their carrier: they fall over and break easily.',
+  stunty: 'They are fragile: block them whenever you can (each knock-down may injure) and press them all over the pitch.',
+  mixed: 'Balanced opponent: watch their fastest players and their big hitter.' };
+function read(st, L) {
+  const me = st.me, them = 1 - me, T = st.teams, N = st.sevens ? 6 : 8;
+  const turn = t => (st.turnNo ? st.turnNo[t] : T[t].turn) || 1;
+  const left = Math.max(1, N - turn(me) + 1), theirLeft = Math.max(0, N - turn(them) + (st.active === me ? 0 : 1));
+  const diff = T[me].score - T[them].score, late = st.half >= 2 && left <= 3, rr = T[me].rrLeft || 0;
+  const on = st.players.filter(p => p.x != null && p.state === 'up');
+  const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  const out = [`Coach's read: ${left === 1 ? 'your LAST turn of the half' : left + ' turns left for you this half, this one included'}; ` +
+    `${diff > 0 ? 'you lead by ' + diff : diff < 0 ? 'you trail by ' + -diff : 'level'}${st.half >= 2 ? ' (second half)' : ''}.`];
+  const ball = st.ball || {}, c = ball.carrier != null ? st.players.find(p => p.id === ball.carrier) : null;
+  if (c && c.team === me && c.x != null) {
+    const d = Math.abs(c.x - goalX(me)), reach = (c.ma || 6) + 2, home = Math.abs(c.x - goalX(them));
+    if (home <= 5) out.push(`Your ball is ${home} squares from your own end zone: get it away from there first.`);
+    if (d <= reach) out.push(left === 1 || (late && diff <= 0) ? `${L.of(c)} can reach the end zone (${d} squares): score now, use re-rolls and rushes if needed.`
+      : `${L.of(c)} can reach the end zone now (${d} squares). Scoring now leaves them ${theirLeft} turn(s) to answer: if the ball is safe, keep it caged and score on your last turn; score now if it's in danger${diff < 0 ? ' or you need time for another score' : ''}.`);
+    else {
+      const need = 1 + Math.ceil((d - reach) / 4);
+      out.push(need > left ? `${d} squares to go: at a cage's pace that's ~${need} turns but you have ${left}. Go faster: hand-offs, a pass, or break the carrier free.`
+        : `${d} squares to go: advance the cage ${Math.min(4, Math.ceil(d / left))}+ squares a turn, keep it safe, and aim to score on your turn ${N}.`);
+    }
+    if (diff > 0 && late && d > reach) out.push('You\'re ahead late: keep the ball safe above everything; no risky actions.');
+  } else if (c && c.team === them && c.x != null) {
+    const d = Math.abs(c.x - goalX(them)), reach = (c.ma || 6) + 2;
+    if (d <= reach) out.push(`DANGER: their carrier ${L.of(c)} is ${d} squares from scoring and can get there next turn. Knock him down now (Blitz, even 1 die), or at least mark him and stand in his path; then cover the end-zone squares.`);
+    else out.push(`They have the ball (${L.of(c)}, ${d} squares from scoring, ${theirLeft} turn(s) left). Screen their route 2 squares apart with a deep player, and Blitz the carrier when you can get 2 dice.`);
+    if (late && diff <= 0) out.push('You need the ball back now: go for the carrier whatever the dice, foul or 1-die block his cage if it helps.');
+  } else if (ball.x != null && ball.x >= 0) {
+    const b = { x: ball.x, y: ball.y }, dz = Math.abs(b.x - goalX(them));
+    const near = t => on.filter(p => p.team === t).sort((p, q) => cheb(p, b) - cheb(q, b))[0];
+    const m = near(me), o = near(them);
+    const who = `nearest: yours ${m ? L.of(m) + ' ' + cheb(m, b) : '-'}, theirs ${o ? L.of(o) + ' ' + cheb(o, b) : '-'}`;
+    out.push(dz <= 6 ? `DANGER: the ball is loose at (${b.x},${b.y}), ${dz} squares from your own end zone (${who}). Secure it first: pick it up with your best AG player and cage him, or surround the ball so their pick-up needs dodges. Don't leave it to them.`
+      : `The ball is loose at (${b.x},${b.y}) (${who}). Mark their players near it first, then pick it up with a sure-handed or high-AG player and cage him; if the pick-up is risky, do it after your safe actions.`);
+  }
+  if (late && diff < 0 && !(c && c.team === them)) out.push('Behind late: take risks and spend re-rolls; a careful loss is still a loss.');
+  if (rr && (left <= 2 || rr >= left)) out.push(`You have ${rr} re-roll(s) and they're lost at ${st.half >= 2 ? 'full time' : 'half-time'}: use them on anything that matters.`);
+  out.push(OWN[styleOf(T[me].race)] + ' ' + OPP[styleOf(T[them].race)]);
   return out.join('\n');
 }
 
@@ -170,7 +225,10 @@ function options(st, L, full) {
 // the short context for dice and re-rolls
 function brief(st, L) {
   const T = st.teams, me = st.me;
-  return `Score you ${T[me].score} - ${T[1 - me].score}, half ${st.half}, your turn ${st.turnNo ? st.turnNo[me] : T[me].turn}. Team re-rolls left: ${T[me].rrLeft}.`;
+  const N = st.sevens ? 6 : 8, turn = (st.turnNo ? st.turnNo[me] : T[me].turn) || 1, left = Math.max(1, N - turn + 1);
+  const c = st.ball && st.ball.carrier != null ? st.players.find(p => p.id === st.ball.carrier) : null;
+  return `Score you ${T[me].score} - ${T[1 - me].score}, half ${st.half}, your turn ${turn} of ${N} (${left} left, this one included). Team re-rolls left: ${T[me].rrLeft} (unused ones are lost at half-time).` +
+    (c ? ` The ball is with ${L.of(c)} (${c.team === me ? 'yours' : 'theirs'}).` : '');
 }
 function fullOptions(st, L, label) {
   const p = L.get(label);
@@ -289,14 +347,16 @@ Key rules to keep in mind:
 - Scoring: a player holding the ball standing in the opponent's end zone at any time scores a touchdown.
 - Hand-off: to an adjacent team-mate (catch roll). Pass: Quick (up to 3 squares), Short (6), Long (10), Long Bomb (13); can be intercepted; inaccurate passes scatter.
 - 8 turns a half; the clock matters: score on your last turns, don't concede on theirs. Stall (keep the ball safe, score late) when ahead.
-Think like a strong coach. Lessons from earlier matches:
-- Direction: the column THEY score in is right behind your own players at kick-off. Never hold, cage or pick up the ball within 5 squares of it: a ball knocked loose there is a free touchdown for them. When you get the ball, move it up the pitch towards the column you score in, not back towards your own end zone.
-- Receiving: pick up with a safe ball handler (Sure Hands if you have one), then cage him (team-mates on the 4 diagonals) a few squares behind your line, and advance the cage each turn. Throw your 2-dice blocks you pick first, then the other moves; leave risky dodges for last or not at all.
-- Re-rolls: save them for the ball (pick-up, catch, the carrier's dodge) and for scoring. Don't spend them early on blocks or a lineman's dodge.
-- Defending (this worked well): first screen the path to your end zone (players spread across their route, 2 squares apart), then Blitz the ball carrier with assists to knock the ball loose, and mark the loose ball so their pick-up is harder.
-- Passing: a long pass with no re-roll left rarely works. Prefer running the carrier in, or a hand-off to a fresh player who can reach the end zone.
-- Clock: plan to score on your last turn of the half (turn 8), and when you're ahead keep the ball safe instead of scoring early. Use your last turn of a half for free blocks or fouls, since a turnover then costs nothing.
-- Take 2-dice blocks you pick, avoid 1-die and their-pick blocks unless it really matters, mark their dangerous players, and keep the ball away from them.
+How to play (strong-coach habits; each turn also gets a short "Coach's read" for the moment):
+- Order every turn: (1) decide the goal first (score, stop a score, win the ball, stall). (2) Actions that can't fail: stand-ups, moves with no dodge or rush, marking. (3) 2-dice blocks you pick, starting with ones that free a team-mate or knock down a player near the ball; a Blitz usually opens the turn when it clears the way to the ball or hits their carrier. (4) The ball: pick-up, hand-off, pass, carrier move. (5) Risky actions last (dodges, rushes, 1-die blocks, fouls) and only if they matter. If nothing useful is left, end the turn rather than gamble.
+- Odds: 2+ 83%, 3+ 67%, 4+ 50%; with a re-roll 97%, 89%, 75%. Chains multiply: three 2+ rolls are only 58%. A 1-die block without Block fails (you fall) 1 in 3; 2 dice you pick, about 1 in 9 (1 in 36 with Block).
+- Re-rolls: one a turn; unused ones are lost at half-time, so in the last 2 turns of a half spend them freely. Earlier, keep them for the ball (pick-up, catch, hand-off, the carrier's dodge or rush) and the scoring move; never on a block or dodge that doesn't matter.
+- Direction: the column THEY score in is right behind your players at kick-off. Never hold, cage or pick up the ball within 5 squares of it unless forced; move the ball away from it, up the pitch.
+- Attack: cage the carrier (team-mates on the 4 diagonal squares, others in front as a screen) and move it 2-4 squares a turn up the middle, at least 3 squares from the sidelines (a push into the crowd loses the ball). Before ending the turn, check no opponent can reach the carrier: count their MA + 2 rushes, and dodges they'd need. Score on your last turn of the half (or the one before, if waiting risks the ball); don't score early and hand them the time to answer. A long pass with no re-roll rarely works: prefer running in or a hand-off to a fresh player who can reach the end zone.
+- Defence: stay on your feet and keep players out of reach of their big hitters; set a screen across their route, players 2 squares apart so going through means dodges, with 1-2 deep players behind it (never leave an open lane to your end zone). Make them roll dice every turn. Hit the carrier when you can get 2 dice or it's late; mark their receivers; foul only when a turnover costs nothing.
+- Loose ball: the side that controls it controls the drive. Near your own end zone it is the top priority: pick it up with your best AG player or surround it so their pick-up needs dodges, and never leave it to them for free.
+- Behind late (second half, few turns left): you need the ball and a score, so take risks: 1-die blocks and Blitzes on the carrier, long dodges, rushes, passes, and spend re-rolls. Ahead late: protect the ball, keep players standing, no risky actions, run the clock.
+- Mark or block their dangerous players (Block, Tackle, big ST); keep the ball away from them and from any square they can blitz.
 
 Reply with only the JSON the question asks for, no other text.`;
 

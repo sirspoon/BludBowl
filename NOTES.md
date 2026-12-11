@@ -21,6 +21,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   Match 2 (cli, Opus): lost 1-3, ~634k tokens v 14.8M, but CLI cost-equivalent $4.86 (fresh 1-hour cache writes + thinking).
   After it (owner's asks): block dice are no longer asked (the game's skill-aware pick); block options say which faces knock the
   target down; a block re-roll is only asked when the dice don't already give the best result (render.js blockRead). Next: Sonnet/lower effort.
+  11 Dec: strategy guide (`tools/claude-coach/STRATEGY.md`): RULES rewritten (turn order, odds, re-rolls, cage, screen, loose ball,
+  clock) + a per-turn "Coach's read" (`read()` in render.js: phase, distance, turns left, score, re-rolls, race styles). Watch Claude v
+  brain x: the server's page with `?vs=x`, both teams Computer (Team 2 = Claude). Owner chose Sonnet (`--model sonnet` in his cmd).
+  Ideas for our AI from it are at the end of STRATEGY.md.
   Testing note: `--brain random` with `?simtest` in Playwright works (set AIX.drefOK/drefName/drefRich by hand: the hello probe's
   1.5 s timeout fires at once in simtest).
 - **Evaluator, take 2 (owner, 11 Dec: "Long shot.. need to do something drastic"; "make it so if I ask you to pause it, that can be done").**

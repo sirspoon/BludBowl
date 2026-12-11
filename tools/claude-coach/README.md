@@ -19,6 +19,17 @@ its system prompt, nothing carried over from earlier decisions. The first match 
 44 minutes, 98.6% of it re-reading the conversation so far at every call; one fresh call per decision avoids that.
 `--model opus|sonnet`, `--effort low|medium|high`. Start a match as below; no Claude Code session needed.
 
+## Claude v the game's AI, to watch
+
+Open the server's page with `?vs=x` (e.g. http://192.168.50.215:8777/index.html?vs=x on the phone), start an Exhibition with
+**both teams set to Computer**: Team 1 is played by brain x (the game's default AI), Team 2 by Claude. `?vs=classic` pits it
+against the Classic AI instead. (The server adds `window.AIP` to the page it serves; check: `node tools/ui-tests/claude-vs.js`.)
+
+## Strategy
+
+`STRATEGY.md`: what the coach is told about playing well (in `render.js`: RULES, plus a short "Coach's read" for each turn),
+and ideas from it for the game's own AI.
+
 ## Playing through a Claude Code session (you can chat with it, but it's heavy on usage)
 
     node tools/claude-coach/server.js                       (add --commentary for Claude's reasons in the match log)

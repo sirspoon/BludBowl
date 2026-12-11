@@ -206,6 +206,14 @@ http.createServer(async (req, res) => {
   // GET: the game's own files
   let f = path.normalize(path.join(REPO, decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname)));
   if (!f.startsWith(REPO) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404, cors); return res.end('not found'); }
+  // ?vs=x (or ?vs=classic): Claude coaches Team 2 and the game's AI (brain x / Classic) Team 1 - set both teams to Computer
+  // in an Exhibition and watch. (window.AIP is the per-team AI setting test runs use; it beats Settings -> Computer coach.)
+  const vs = url.searchParams.get('vs');
+  if (path.basename(f) === 'index.html' && (vs === 'x' || vs === 'classic')) {
+    const aip = `<script>window.AIP=[{brain:'${vs}'},{brain:'dref'}];</script>`;
+    res.writeHead(200, Object.assign({ 'Content-Type': 'text/html; charset=utf-8' }, cors));
+    return res.end(fs.readFileSync(f, 'utf8').replace(/<head[^>]*>/i, m => m + aip));
+  }
   res.writeHead(200, Object.assign({ 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }, cors));
   fs.createReadStream(f).pipe(res);
 }).listen(PORT, HOST, () => console.log(`Claude coach (${BRAIN}${BRAIN === 'api' ? ', ' + MODEL + ', effort ' + EFFORT : ''}) at http://${HOST}:${PORT}/ - open it, then Settings -> Computer coach -> Claude`));
