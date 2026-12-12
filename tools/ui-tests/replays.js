@@ -22,9 +22,11 @@ const throwsIn = page => page.evaluate(() => {
   const browser = await chromium.launch();
   console.log('== own match');
   const { ctx, page, errors } = await openGame(browser);
-  await page.evaluate(() => { localStorage.setItem('bb-replays', '1'); AI.set(0, true); AI.set(1, true); window.launchMatch('orc', 'human', { replaceOk: true, exhibition: true }); });
+  await page.evaluate(() => { localStorage.setItem('bb-replays', '1'); localStorage.setItem('bb-ex-ind', 'off'); AI.set(0, true); AI.set(1, true); window.launchMatch('orc', 'human', { replaceOk: true, exhibition: true }); });
   await page.waitForTimeout(2500); await page.click('#btn-lineup-confirm').catch(() => {});
-  for (let i = 0; i < 90; i++) { await page.waitForTimeout(1000); if (await page.evaluate(() => state.players.filter(p => p.x >= 0).length >= 20 && state.mode === MODES.SELECT && state.activeTeam === 0)) break; }
+  for (let i = 0; i < 90; i++) { await page.waitForTimeout(1000); await page.evaluate(() => { const b = document.getElementById('btn-lineup-confirm'); if (b && b.offsetParent) b.click(); const m = document.getElementById('modal-announce'); if (m && !m.classList.contains('hidden')) m.click(); }); if (await page.evaluate(() => state.players.filter(p => p.x >= 0).length >= 20 && state.activeTeam === 0 && (state.turn[0] || 0) >= 1 && !state.isResolvingKickoff)) break; }
+  await page.evaluate(() => { AI.set(0, false); AI.set(1, false); });   // (then wait for team 0's turn to settle: the computer may be part-way through an action)
+  for (let i = 0; i < 30; i++) { await page.waitForTimeout(500); if (await page.evaluate(() => state.mode === MODES.IDLE && state.activeTeam === 0)) break; await page.evaluate(() => { AI.set(0, true); setTimeout(() => AI.set(0, false), 150); }); }
   const staged = await page.evaluate(() => {
     AI.set(0, false); AI.set(1, false);
     const orcs = state.players.filter(p => p.team === 0 && p.x >= 0 && !p.isDown), thr = orcs.find(p => /Troll/.test(p.type)); if (!thr) return null;

@@ -1326,7 +1326,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.54</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.55</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -15758,8 +15758,9 @@ ol.ci-steps li::marker { content: none; }
             });
             if (pp.blast && pp.sel) {   // the 3x3 the spell would hit
                 const x0 = Math.max(0, pp.sel.x - 1), y0 = Math.max(0, pp.sel.y - 1), x1 = Math.min(CFG.cols - 1, pp.sel.x + 1), y1 = Math.min(CFG.rows - 1, pp.sel.y + 1);
-                ctx.fillStyle = `rgba(249,115,22,${0.18 + 0.12 * pulse})`; ctx.fillRect(x0 * ts, y0 * ts, (x1 - x0 + 1) * ts, (y1 - y0 + 1) * ts);
-                ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3; ctx.setLineDash([8, 5]); ctx.strokeRect(x0 * ts, y0 * ts, (x1 - x0 + 1) * ts, (y1 - y0 + 1) * ts); ctx.setLineDash([]);
+                if (x1 - x0 === y1 - y0) paintSquare(ctx, x0, y0, '#f97316', { a: 0.18 + 0.12 * pulse, size: x1 - x0 + 1 });
+                else { ctx.fillStyle = `rgba(249,115,22,${0.18 + 0.12 * pulse})`; ctx.fillRect(x0 * ts, y0 * ts, (x1 - x0 + 1) * ts, (y1 - y0 + 1) * ts);   // (cut off by the pitch's edge)
+                    ctx.strokeStyle = '#f97316'; ctx.lineWidth = 4; ctx.strokeRect(x0 * ts, y0 * ts, (x1 - x0 + 1) * ts, (y1 - y0 + 1) * ts); }
             }
             ctx.restore();
         }
@@ -25388,10 +25389,10 @@ ol.ci-steps li::marker { content: none; }
                 ctx.globalAlpha = 1;
             }
             try { drawPlan(ts); } catch (e) {}
-            if (state.mode === MODES.HIT_RUN && state.hitRun) state.hitRun.squares.forEach(s => { ctx.fillStyle = 'rgba(56, 189, 248, 0.5)'; ctx.fillRect(s.x*ts+2, s.y*ts+2, ts-4, ts-4); ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2; ctx.strokeRect(s.x*ts+2, s.y*ts+2, ts-4, ts-4); });
+            if (state.mode === MODES.HIT_RUN && state.hitRun) state.hitRun.squares.forEach(s => paintSquare(ctx, s.x, s.y, '#38bdf8', { a: 0.4 }));
             let aiActs = false; try { aiActs = AI.isAI(state.activeTeam); } catch (e) {}   // (the computer's: just its own target flashes, markGlow)
             if(!quietMarks && !aiActs && [MODES.ACTION_BLOCK, MODES.ACTION_BLITZ, MODES.ACTION_FOUL, MODES.ACTION_VOMIT, MODES.ACTION_STAB, MODES.ACTION_CHAINSAW, MODES.ACTION_CHOMP].includes(state.mode)) {
-                state.targets.forEach(id => { let p = getPlayerById(id); if(p) { ctx.fillStyle='rgba(239, 68, 68, 0.6)'; ctx.fillRect(p.x*ts+2, p.y*ts+2, ts-4, ts-4); ctx.strokeStyle='#f87171'; ctx.lineWidth=2; ctx.strokeRect(p.x*ts+2, p.y*ts+2, ts-4, ts-4); }});
+                state.targets.forEach(id => { const p = getPlayerById(id); if (p) paintSquare(ctx, p.x, p.y, '#ef4444', { a: 0.4 }); });
             } 
             if(!quietMarks && [MODES.TARGET_PASS, MODES.TARGET_HANDOFF].includes(state.mode)) {
                 // passing: every square in throwing range faintly in its range's colour (Quick green, Short yellow, Long orange, Long Bomb red),
@@ -25418,7 +25419,7 @@ ol.ci-steps li::marker { content: none; }
                     }
                     ctx.restore();
                 }
-                state.targets.forEach(t => { let p = getPlayerById(t.id); if(p) { ctx.fillStyle=t.info.color; ctx.fillRect(p.x*ts+2, p.y*ts+2, ts-4, ts-4); ctx.strokeStyle=t.info.border; ctx.lineWidth=2; ctx.strokeRect(p.x*ts+2, p.y*ts+2, ts-4, ts-4); }});
+                state.targets.forEach(t => { const p = getPlayerById(t.id); if (p) paintSquare(ctx, p.x, p.y, t.info.border, { a: 0.4, label: t.info.name === 'Handoff' ? 'HAND-OFF' : t.info.name.toUpperCase() }); });   // (the range's name on each)
             }
 
             if(state.mode === MODES.TARGET_TTM || state.mode === MODES.TARGET_BOMB || state.mode === MODES.BOMB_RETHROW) {
@@ -25939,9 +25940,10 @@ ol.ci-steps li::marker { content: none; }
             c.globalAlpha = 0.45; c.strokeStyle = '#fff'; c.lineWidth = w * 0.28; c.lineCap = 'round'; trace(body.map(([x, y]) => [x, y - w * 0.2])); c.stroke();   // a highlight along the shaft
             c.restore();
         }
-        // a framed square: rounded, dark outline and shadow, a faint fill (o.a), o.grow to swell it (pulsing), o.label on a tab along the bottom, o.x a cross
+        // a framed square: rounded, dark outline and shadow, a faint fill (o.a), o.grow to swell it (pulsing), o.label on a tab along the bottom, o.x a cross,
+        // o.size squares across (x, y its top-left square)
         function paintSquare(c, x, y, col, o = {}) {
-            const ts = CFG.tileSize, k = o.grow || 0, i = ts * (0.09 - k * 0.05), w = ts - 2 * i, r = ts * 0.16, lw = ts * 0.08, x0 = x * ts + i, y0 = y * ts + i;
+            const ts = CFG.tileSize, k = o.grow || 0, i = ts * (0.09 - k * 0.05), w = ts * (o.size || 1) - 2 * i, r = ts * 0.16, lw = ts * 0.08, x0 = x * ts + i, y0 = y * ts + i;
             const frame = (dx, dy, s, l) => { c.strokeStyle = s; c.lineWidth = l; c.beginPath(); c.roundRect(x0 + dx, y0 + dy, w, w, r); c.stroke(); };
             c.save(); c.setLineDash([]);
             frame(ts * 0.04, ts * 0.07, 'rgba(0,0,0,0.35)', lw + ts * 0.1);

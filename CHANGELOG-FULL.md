@@ -2,6 +2,15 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.55 (12 Dec 2026)
+- **Painted target squares**, finishing v6.52's pitch marks: block / Blitz / Foul (and Vomit, Stab, Chainsaw, Chomp) targets are red
+  framed squares; pass and hand-off targets are framed in their range's colour with the range on a tab (QUICK, SHORT, LONG, BOMB,
+  HAND-OFF); Hit and Run squares; a spell's 3x3 blast area is one big framed square (`paintSquare` takes `size`). Throw Team-mate
+  and bomb target areas stay as shaded squares (they can cover much of the pitch).
+- Browser checks: `player-marks.js` could put the Chomp on the Eye-gouged player (two marks on one) - fixed. `replays.js` was out
+  of date (exhibition inducements screen, `MODES.SELECT` no longer exists): those fixed, but its staged throw still doesn't show
+  up in the recording (needs reworking).
+
 ## v6.54 (12 Dec 2026)
 - **Red Human second kit.** When a Human team has to change kit (Humans v Humans, or a clashing blue opponent), it now
   plays in red with white lettering (`AWAY_KIT.human`) instead of white with blue, which looked too close to the blue home kit.

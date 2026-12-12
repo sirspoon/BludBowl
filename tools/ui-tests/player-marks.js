@@ -24,7 +24,7 @@ const { chromium, OUT, check, done, openGame } = require('./lib');
       a[1].eyeGouged = true; a[2].hexHold = true; a[3].doped = true; a[3].isDistracted = true;
       b[0].cwSkills = ['Claws']; b[1].frog = { type: b[1].type };
       // a Chomp: the defender next to the chomper
-      const ch = b[2], vic = a.find(p => p !== tree && Math.max(Math.abs(p.x - ch.x), Math.abs(p.y - ch.y)) === 1) || a[4];
+      const ch = b[2], vic = a.find(p => ![tree, a[1], a[2], a[3]].includes(p) && Math.max(Math.abs(p.x - ch.x), Math.abs(p.y - ch.y)) === 1) || a[4];
       if (Math.max(Math.abs(vic.x - ch.x), Math.abs(vic.y - ch.y)) !== 1) { vic.x = ch.x - 1; vic.y = ch.y; }
       vic.chompedBy = ch.id;
       const far = b[3]; const loose = a.find(p => ![tree, a[1], a[2], a[3], vic].includes(p) && Math.max(Math.abs(p.x - far.x), Math.abs(p.y - far.y)) > 1);

@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.55 (12 Dec 2026)
+- The last thin pitch marks get the chunky look too: block, pass and hand-off targets (with Quick, Short, Long, Bomb or Hand-off on each), Hit and Run squares and a spell's blast area.
+
 ## v6.54 (12 Dec 2026)
 - Humans (and Humans classic) now wear a red kit with white lettering as their second kit, instead of white and blue.
 
