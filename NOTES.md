@@ -477,6 +477,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 12 Dec, v6.48: Sure Hands / Sure Feet re-roll pops too (owner asked), own pop colours for the five.
 - 12 Dec, v6.47 (owner's batch): two-device dice animation (DICEFX tray steps go host -> guest as 'dfx' messages; anything marked
   `data-own` in a mirrored panel is sent empty and the guest puts its own copy back: NET `plainHtml`/`ownPlace`; also the TD cheer
   canvas, which went as a JPEG = black box). DICEFX.live() still blocks the shows online; dice use diceLive(). Dodge/Catch/Pass pops on

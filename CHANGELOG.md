@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.48 (12 Dec 2026)
+- Sure Hands and Sure Feet get their pop-up too when their re-roll works, and the five re-roll skills have their own pop-up colours.
+
 ## v6.47 (12 Dec 2026)
 - Two devices: the rolling dice now show on both screens, and the TOUCHDOWN! cheerleaders no longer sit in a black box on the other screen.
 - Dodge, Catch and Pass get their pop-up when their re-roll works. In the block window, tap a skill for its description, Strength shows as 3+1 (assists apart), and dice that would knock your own player down glow red.

@@ -1326,7 +1326,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.47</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.48</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -14972,6 +14972,11 @@ ol.ci-steps li::marker { content: none; }
 
         // ---------- Skill pop-up graphics (only when a skill made the difference) ----------
         const SKILL_POP_STYLES = {
+            'Dodge':          { fill: '#a5f3fc', edge: '#083344', shadow: '#0891b2' },
+            'Catch':          { fill: '#fef08a', edge: '#3f2a00', shadow: '#ca8a04' },
+            'Pass':           { fill: '#bfdbfe', edge: '#0b1f4a', shadow: '#2563eb' },
+            'Sure Hands':     { fill: '#fde68a', edge: '#3a1d00', shadow: '#b45309' },
+            'Sure Feet':      { fill: '#bbf7d0', edge: '#052e16', shadow: '#16a34a' },
             'Claws':          { fill: '#ffffff', edge: '#2a0a0a', shadow: '#c81e1e' },
             'Break Tackle':   { fill: '#ffd23f', edge: '#4a2a00', shadow: '#e07a00' },
             'Steady Footing': { fill: '#5ee0ff', edge: '#06213a', shadow: '#1a6ad6' },
@@ -17441,7 +17446,7 @@ ol.ci-steps li::marker { content: none; }
             } else {
                 state.mode = pData.prevMode; state.pendingRoll = null;
                 if (passed && btMadeDifference(roll)) skillPop('Break Tackle');
-                if (passed && ['Dodge', 'Catch', 'Pass'].includes(skillRerolled)) skillPop(skillRerolled);   // (the skill's re-roll worked)
+                if (passed && ['Dodge', 'Catch', 'Pass', 'Sure Hands', 'Sure Feet'].includes(skillRerolled)) skillPop(skillRerolled);   // (the skill's re-roll worked)
                 state.lastRollTarget = pData.target;
                 if (passed) helpPops(pData, roll);
                 if(passed) pData.onPass(roll); else pData.onFail(roll, pData);

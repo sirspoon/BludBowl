@@ -2,6 +2,10 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.48 (12 Dec 2026)
+- **Sure Hands and Sure Feet pop-ups** when their re-roll turns a failed pick-up or rush into a success (as Dodge, Catch and
+  Pass since v6.47). Dodge, Catch, Pass, Sure Hands and Sure Feet now have their own pop-up colours instead of the plain white one.
+
 ## v6.47 (12 Dec 2026)
 - **Two devices: rolling dice on both screens.** The animated dice were switched off in two-device play (the joining device only
   got still pictures of the host's windows). Now the host rolls as usual and sends each step (dice appear, tumble, jump and land,
