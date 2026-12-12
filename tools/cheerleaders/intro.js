@@ -3,29 +3,25 @@
         // team's name flies in and their half lights up, the crowd roaring, the players hopping and the squad dancing; VS slams down;
         // then the same for the away team. Landscape: the teams side by side; portrait: one above the other. Also in two-device play.
         const VSINTRO = (function () {
-            const GAP = 1200, T_N0 = 1000, T_L0 = T_N0 + 350, T_VS = T_N0 + GAP, T_N1 = T_N0 + 2 * GAP, T_L1 = T_N1 + 350, T_FADE = T_N1 + 2000, T_END = T_FADE + 1400;   // a moment in the dark, then the names and VS evenly spaced   // name flies in, its team lights up; VS; a slow fade out; the end
+            const GAP = 1200, SLIDE = 300, T_L0 = 1300, T_VS = T_L0 + GAP, T_L1 = T_L0 + 2 * GAP, T_FADE = T_L1 + 2000, T_END = T_FADE + 1400;   // a moment in the dark; each banner lands as its team lights up, VS between, evenly spaced; a slow fade out
             let el = null, cv = null, run = null, WW = 320, WH = 180, tall = false;
             const cl = k => k < 0 ? 0 : k > 1 ? 1 : k, ease = k => 1 - Math.pow(1 - cl(k), 2);
             const lum = h => { const c = hexRgb(h); return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; };
             const lighten = (h, k) => '#' + hexRgb(h).map(v => Math.round(v + (255 - v) * k).toString(16).padStart(2, '0')).join('');
-            // the name in the team's brighter colour, edged with the other; a kit that's dark all over is lightened so it shows on black
+            // the banner in the team's kit colour, the name on it in their trim (or white / black if the two are too alike)
             function colours(team) {
-                const st = teamStyle(team), a = (st.fill || '#ffffff').slice(0, 7), b = (st.text || '#000000').slice(0, 7);
-                const sat = h => { const c = hexRgb(h); return Math.max(...c) - Math.min(...c); };
-                let main = a, edge = b;
-                if (lum(a) < 0.12 && sat(a) < 60) { main = b; edge = a; }
-                for (let k = 0.15; lum(main) < 0.12 && k < 1; k += 0.15) main = lighten(main === b ? b : a, k);
-                if (Math.abs(lum(main) - lum(edge)) < 0.25) edge = lum(main) > 0.5 ? '#111111' : '#ffffff';
-                return { main, edge };
+                const st = teamStyle(team), kit = (st.fill || '#ffffff').slice(0, 7), trim = (st.text || '#000000').slice(0, 7);
+                const ink = Math.abs(lum(kit) - lum(trim)) >= 0.3 ? trim : lum(kit) > 0.5 ? '#111111' : '#ffffff';
+                return { kit, trim, ink, dark: '#' + hexRgb(kit).map(v => Math.round(v * 0.62).toString(16).padStart(2, '0')).join('') };
             }
             function build() {
                 el = document.createElement('div');
                 el.id = 'vs-intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Match intro');
                 el.style.cssText = 'position:fixed;inset:0;z-index:335;display:none;background:#000;overflow:hidden;cursor:pointer;opacity:1;transition:opacity .3s';
-                const name = 'position:absolute;font-weight:900;text-transform:uppercase;letter-spacing:.04em;line-height:1.02;text-align:center;will-change:transform;transition:transform .3s cubic-bezier(.2,.9,.25,1.15)';
+                const name = "position:absolute;left:0;right:0;display:flex;align-items:center;font-family:Teko,'Arial Narrow',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.05em;line-height:1;white-space:nowrap;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.55);will-change:transform";
                 el.innerHTML = '<canvas style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated"></canvas>'
-                    + `<div class="vs-n fantasy-font" style="${name}"></div><div class="vs-n fantasy-font" style="${name}"></div>`
-                    + '<div class="vs-v fantasy-font" style="position:absolute;font-weight:900;color:#fff;text-shadow:0 0 14px rgba(255,255,255,.55),0 4px 0 #333;opacity:0;transform:translate(-50%,-50%)">VS</div>'
+                    + `<div class="vs-n" style="${name}"><span></span></div><div class="vs-n" style="${name}"><span></span></div>`
+                    + '<div class="vs-v" style="position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#0b0b0f;border:.07em solid #fff;box-shadow:0 0 0 .05em #0b0b0f,0 6px 20px rgba(0,0,0,.7);font-family:Teko,\'Arial Narrow\',sans-serif;font-weight:700;color:#fff;line-height:1;padding-top:.12em;box-sizing:border-box;opacity:0;transform:translate(-50%,-50%)">VS</div>'
                     + '<div class="vs-k" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none"></div>'
                     + '<div class="vs-f" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s"></div>';
                 document.body.appendChild(el);
@@ -46,17 +42,21 @@
                     const b = run.bands[tall ? team : 0], foot = b.y + b.h - (tall ? 14 : 22), cx = tall ? WW / 2 : WW / 2 + (team ? 80 : -80);
                     return { team, b, foot, cx, horizon: foot - (tall ? 44 : 56) };
                 });
-                // the names: landscape over each team, VS between; portrait at the top of each band, VS where they meet
-                const [n0, n1] = el.querySelectorAll('.vs-n'), v = el.querySelector('.vs-v'), px = W / WW, fs = tall ? Math.min(W * 0.135, 80) : Math.min(WW * 0.4 * px / 6, H * 0.15, 112);
-                [n0, n1].forEach((n, team) => {
-                    const g = run.G[team];
-                    n.style.fontSize = Math.round(fs) + 'px'; const nw = tall ? WW - 8 : WW * 0.4, nx = tall ? g.cx : WW / 2 + (team ? 1 : -1) * WW * 0.28;
-                    n.style.width = Math.round(nw * px) + 'px';
-                    n.style.left = Math.round((nx - nw / 2) * px) + 'px';
-                    n.style.top = Math.round((g.b.y + (tall ? 6 : 10)) * px + (tall && team ? fs * 0.75 : 0)) + 'px';
+                // the banners right across the screen: landscape one above the other near the top, home's name at the left, away's at
+                // the right, VS on the seam; portrait one at the top of each team's band, VS where the bands meet
+                const ns = el.querySelectorAll('.vs-n'), v = el.querySelector('.vs-v');
+                const bh = Math.round(tall ? Math.min(W * 0.15, H * 0.075) : Math.min(H * 0.13, W * 0.075)), gap = Math.round(bh * 0.35);
+                const tops = tall ? [Math.round(H * 0.025), Math.round(H / 2 + bh * 0.55)] : [Math.round(H * 0.05), Math.round(H * 0.05) + bh + gap];
+                const vd = Math.round(bh * (tall ? 1.25 : 1.35));
+                ns.forEach((n, team) => {
+                    const sp = n.firstChild, len = Math.max(6, (sp.textContent || '').length);
+                    n.style.top = tops[team] + 'px'; n.style.height = bh + 'px';
+                    n.style.justifyContent = tall ? 'center' : team ? 'flex-end' : 'flex-start';
+                    n.style.padding = `${Math.round(bh * 0.1)}px ${Math.round(W * 0.05)}px 0`;
+                    n.style.fontSize = Math.round(Math.min(bh * 0.92, (tall ? W * 0.88 : W * 0.45 - vd * 0.6) / (len * 0.5))) + 'px';   // (landscape: clear of VS in the middle)
                 });
-                v.style.fontSize = Math.round(fs * 1.15) + 'px'; v.style.left = '50%';
-                v.style.top = tall ? Math.round(H / 2 + fs * 0.1) + 'px' : Math.round((10 * px) + fs * 0.6) + 'px';
+                v.style.width = v.style.height = vd + 'px'; v.style.fontSize = Math.round(vd * 0.62) + 'px'; v.style.left = '50%';
+                v.style.top = (tall ? Math.round(H / 2) : tops[0] + bh + gap / 2) + 'px';
             }
             // a team's players for the line-up: still in the match, positionals first, five of them
             function cast(team) {
@@ -172,19 +172,20 @@
                 size(); run.P = [place(0), place(1)];
                 const ns = el.querySelectorAll('.vs-n'), v = el.querySelector('.vs-v');
                 ns.forEach((n, team) => {
-                    const c = colours(team), side = tall ? (team ? 1 : -1) : (team ? 1 : -1);
-                    n.textContent = ROSTERS[team].name;
-                    n.style.color = c.main; n.style.textShadow = `0 0 3px ${c.edge}, 2px 2px 0 ${c.edge}, -2px -2px 0 ${c.edge}, 2px -2px 0 ${c.edge}, -2px 2px 0 ${c.edge}, 0 6px 18px rgba(0,0,0,.8)`;
-                    n.style.transition = 'none'; n.style.transform = `translateX(${side * 130}vw) skewX(${-side * 20}deg)`;
+                    const c = colours(team), side = team ? 1 : -1;
+                    n.firstChild.textContent = ROSTERS[team].name;
+                    n.style.color = c.ink; n.style.background = `linear-gradient(180deg, ${c.kit} 0%, ${c.kit} 55%, ${c.dark} 100%)`;
+                    n.style.borderTop = n.style.borderBottom = `max(3px, .6vh) solid ${c.trim}`;
+                    n.style.transition = 'none'; n.style.transform = `translateX(${side * 110}%)`;
                 });
+                size();
                 v.style.opacity = '0'; const blk = el.querySelector('.vs-k'); blk.style.transition = 'none'; blk.style.opacity = '0';
                 el.style.transition = 'none'; el.style.opacity = '1'; el.style.display = 'block'; void el.offsetWidth;
-                ns.forEach(n => { n.style.transition = 'transform .3s cubic-bezier(.2,.9,.25,1.15)'; });
+                ns.forEach(n => { n.style.transition = `transform ${SLIDE}ms cubic-bezier(.25,.9,.3,1.06)`; });
                 const at = (ms, f) => run.timers.push(setTimeout(f, ms));
-                [[T_N0, T_L0, 0], [T_N1, T_L1, 1]].forEach(([tn, tl, team]) => {
-                    at(tn, () => { try { sfx('swoosh'); } catch (e) {} ns[team].style.transform = 'translateX(0) skewX(0)'; });
-                    if (team) at(tn + 230, () => { try { sfx('ching'); } catch (e) {} });   // the away name lands with a metallic ching
-                    at(tl, () => { try { sfx('crowdBig'); } catch (e) {} flash(0.35); });   // the lights come up, the crowd roars
+                [[T_L0, 0], [T_L1, 1]].forEach(([tl, team]) => {
+                    at(tl - SLIDE, () => { ns[team].style.transform = 'translateX(0)'; });   // the banner sweeps in ...
+                    at(tl, () => { try { sfx('crowdBig'); if (team) sfx('ching'); } catch (e) {} flash(0.35); });   // ... and lands as the lights come up: the crowd roars (the away team: a metallic ching too)
                 });
                 at(T_VS, () => {   // VS slams down, the screen shaking
                     try { sfx('bosh'); } catch (e) {}

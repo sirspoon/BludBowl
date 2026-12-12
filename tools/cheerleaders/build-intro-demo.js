@@ -32,6 +32,7 @@ const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BludBowl match intro demo</title>
 <meta name="claude:search" content="A demo of the match intro for the BludBowl pixel-art fantasy football game: the stadium in the dark with both teams in shadow, each team lighting up with a crowd roar as its name flies in, cheerleaders dancing beside them.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700&display=swap">
 <style>
 body{margin:0;background:#0b1a10;color:#f1f5f9;font:16px system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;box-sizing:border-box;text-align:center}
 h1{margin:0;font-size:24px} p{margin:0;color:#cbd5e1;max-width:540px;font-size:14px}
@@ -43,7 +44,7 @@ button.go{font:700 17px system-ui,sans-serif;padding:12px 26px;border-radius:999
 .fantasy-font{font-family:Georgia,'Times New Roman',serif}
 </style></head><body>
 <h1>Match intro</h1>
-<p>Sound on. About 7 seconds, ending in a slow fade; a tap skips it. The stadium starts dark with both teams in shadow; each team lights up as its name flies in, the crowd roars and their cheerleaders dance. Turn your phone to see the portrait layout (one team above the other).</p>
+<p>Sound on. About 7 seconds, ending in a slow fade; a tap skips it. The stadium starts dark with both teams in shadow; each team lights up as its banner sweeps in, the crowd roars and their cheerleaders dance. Turn your phone to see the portrait layout (one team above the other).</p>
 <div class="row"><label>Home team${teamSel('t0')}</label><input type="color" id="k0" aria-label="Home kit"><input type="color" id="r0" aria-label="Home trim"></div>
 <div class="row"><label>Away team${teamSel('t1')}</label><input type="color" id="k1" aria-label="Away kit"><input type="color" id="r1" aria-label="Away trim"></div>
 <div class="row"><label>Scenery (the home team's pitch)${bgSel}</label></div>
