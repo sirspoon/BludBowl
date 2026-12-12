@@ -1,9 +1,9 @@
-        // ---------- The match intro (about 6 seconds, the last 1.4 a slow fade; a tap skips it) ----------
+        // ---------- The match intro (about 7 seconds, the last 1.4 a slow fade; a tap skips it) ----------
         // The stadium in the dark, each team's players standing on the pitch in shadow with their cheerleaders beside them. The home
         // team's name flies in and their half lights up, the crowd roaring, the players hopping and the squad dancing; VS slams down;
         // then the same for the away team. Landscape: the teams side by side; portrait: one above the other. Also in two-device play.
         const VSINTRO = (function () {
-            const T_N0 = 300, T_L0 = 650, T_VS = 1800, T_N1 = 2400, T_L1 = 2750, T_FADE = 4600, T_END = 6000;   // name flies in, its team lights up; VS; a slow fade out; the end
+            const GAP = 1200, T_N0 = 1000, T_L0 = T_N0 + 350, T_VS = T_N0 + GAP, T_N1 = T_N0 + 2 * GAP, T_L1 = T_N1 + 350, T_FADE = T_N1 + 2000, T_END = T_FADE + 1400;   // a moment in the dark, then the names and VS evenly spaced   // name flies in, its team lights up; VS; a slow fade out; the end
             let el = null, cv = null, run = null, WW = 320, WH = 180, tall = false;
             const cl = k => k < 0 ? 0 : k > 1 ? 1 : k, ease = k => 1 - Math.pow(1 - cl(k), 2);
             const lum = h => { const c = hexRgb(h); return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; };

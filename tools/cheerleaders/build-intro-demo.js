@@ -39,7 +39,7 @@ button.go{font:700 17px system-ui,sans-serif;padding:12px 26px;border-radius:999
 .fantasy-font{font-family:Georgia,'Times New Roman',serif}
 </style></head><body>
 <h1>Match intro</h1>
-<p>Sound on. About 6 seconds, ending in a slow fade; a tap skips it. The stadium starts dark with both teams in shadow; each team lights up as its name flies in, the crowd roars and their cheerleaders dance. Turn your phone to see the portrait layout (one team above the other).</p>
+<p>Sound on. About 7 seconds, ending in a slow fade; a tap skips it. The stadium starts dark with both teams in shadow; each team lights up as its name flies in, the crowd roars and their cheerleaders dance. Turn your phone to see the portrait layout (one team above the other).</p>
 <div class="row"><label>Home team${teamSel('t0')}</label><input type="color" id="k0" aria-label="Home kit"><input type="color" id="r0" aria-label="Home trim"></div>
 <div class="row"><label>Away team${teamSel('t1')}</label><input type="color" id="k1" aria-label="Away kit"><input type="color" id="r1" aria-label="Away trim"></div>
 <div class="row"><label>Scenery (the home team's pitch)${bgSel}</label></div>
