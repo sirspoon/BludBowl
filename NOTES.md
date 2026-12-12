@@ -477,6 +477,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 12 Dec, v6.47 (owner's batch): two-device dice animation (DICEFX tray steps go host -> guest as 'dfx' messages; anything marked
+  `data-own` in a mirrored panel is sent empty and the guest puts its own copy back: NET `plainHtml`/`ownPlace`; also the TD cheer
+  canvas, which went as a JPEG = black box). DICEFX.live() still blocks the shows online; dice use diceLive(). Dodge/Catch/Pass pops on
+  a working skill re-roll; block window skill tags tappable, ST shown as base+assists, red glow on dice that knock the chooser's own
+  player down (`dieHurts`, Wrestle's both down excluded); bottom dugout cheerleaders drawn in STADIUM.drawFront. Tested with ?nettest two
+  tabs (tailwind CDN is blocked in the cloud: route cdn.tailwindcss.com to `npm pack @tailwindcss/browser` for screenshots).
 - 12 Dec, v6.46: two-device match, the joiner landed back on the Online screen when the host started (the Online hub, opened under the
   lobby, has the same z-index as #ex-ind and comes later in the page, so it covered the inducements and the pitch). NET now calls
   ONLINE.close() when the shopping or the match starts (host start(), guest 'shop'/'start'). Checked with ?nettest two tabs.

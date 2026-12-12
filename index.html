@@ -96,6 +96,8 @@
             font-size: 0.92em; line-height: 1.5; white-space: nowrap; font-weight: 600;
         }
         .skill-tag.active { background: rgba(180,83,9,0.8); border-color: #fbbf24; color: #fff; }
+        .skill-tag.clash-tag.active { outline: 1px solid #fbbf24; }
+        .die-canvas-btn.die-hurts { box-shadow: 0 0 9px 3px rgba(239,68,68,.75), 0 0 2px 1px rgba(248,113,113,.9); }
         @media (hover: hover) { .skill-tag:hover { background: rgba(180,83,9,0.8); border-color: #fbbf24; color: #fff; } }   /* phones keep :hover after a tap, so only a mouse gets it */
         :is(#teams-hub,#league-hub,#cup-hub,#online-hub,#otour-hub) .th-tbl tr.th-main td { border-bottom: 0; padding-bottom: 2px; }
         :is(#teams-hub,#league-hub,#cup-hub,#online-hub,#otour-hub) .th-tbl tr.th-sub td { padding-top: 0; padding-bottom: 8px; }
@@ -1324,7 +1326,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.46</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.47</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -17299,7 +17301,7 @@ ol.ci-steps li::marker { content: none; }
 
             let skillRerolled = false;
             if (!passed && pData.skillAllowed && pData.skill !== 'None' && pData.player.skills.includes(pData.skill) && !pData.player.usedSkills.includes(pData.skill)) {
-                pData.player.usedSkills.push(pData.skill); skillRerolled = true;
+                pData.player.usedSkills.push(pData.skill); skillRerolled = pData.skill;
                 log(`  ${pData.player.type} uses ${pData.skill} to re-roll!`, 'text-blue-400 font-bold');
                 roll = Math.floor(Math.random()*6)+1; 
                 log(`  Re-rolled ${roll} (Needed ${pData.target}+)`);
@@ -17439,6 +17441,7 @@ ol.ci-steps li::marker { content: none; }
             } else {
                 state.mode = pData.prevMode; state.pendingRoll = null;
                 if (passed && btMadeDifference(roll)) skillPop('Break Tackle');
+                if (passed && ['Dodge', 'Catch', 'Pass'].includes(skillRerolled)) skillPop(skillRerolled);   // (the skill's re-roll worked)
                 state.lastRollTarget = pData.target;
                 if (passed) helpPops(pData, roll);
                 if(passed) pData.onPass(roll); else pData.onFail(roll, pData);
@@ -18530,6 +18533,7 @@ ol.ci-steps li::marker { content: none; }
                     b.className = 'die-canvas-btn p-1 bg-slate-200 border-2 border-slate-400 rounded shadow-md';
                     if (dcol) { b.style.backgroundColor = dcol.body; b.style.backgroundImage = `linear-gradient(135deg, ${DICEFX.shade(dcol.body, .18)}, ${DICEFX.shade(dcol.body, -.22)})`; b.style.borderColor = 'rgba(0,0,0,.4)'; }   // (as the rolling dice's faces)
                     b.dataset.face = face; b.onclick = () => resolveBlock(face);
+                    if (dieHurts(face, atk, def, chooser)) { b.classList.add('die-hurts'); b.title = 'Your player would be knocked down'; }
                     const cv = document.createElement('canvas'); cv.width = 50; cv.height = 50;
                     b.appendChild(cv); c.appendChild(b); renderDieIcon(cv.getContext('2d'), face, 50, dcol);
                 });
@@ -18984,10 +18988,10 @@ ol.ci-steps li::marker { content: none; }
                 const st = teamStyle(p.team), col = (st.fill || '#94a3b8').slice(0, 7);
                 const skills = (p.skills || []).map(k => {
                     const key = CLASH_SKILLS.some(c => k.startsWith(c));
-                    return `<span style="display:inline-block;padding:0 4px;border-radius:3px;margin-top:2px;${key ? 'background:rgba(245,158,11,0.18);color:#fde68a;border:1px solid rgba(245,158,11,0.45)' : 'background:#1e293b;color:#94a3b8;border:1px solid #334155'}">${k}</span>`;
+                    return `<span class="skill-tag clash-tag" data-skill="${k.replace(/"/g, '')}" style="display:inline-block;padding:0 4px;border-radius:3px;margin:2px 0 0;font-size:inherit;line-height:inherit;${key ? 'background:rgba(245,158,11,0.18);color:#fde68a;border:1px solid rgba(245,158,11,0.45)' : 'background:#1e293b;color:#94a3b8;border:1px solid #334155'}">${k}</span>`;
                 }).join(' ');
                 return `<div class="font-bold text-slate-100 truncate"><span style="color:${col}">■</span> ${p.type}</div>
-                    <div class="text-slate-300 my-0.5"><span style="color:#fcd34d;font-weight:700;font-size:13px">ST ${stv + ast}</span>${ast || notes.length ? ` <span class="text-slate-400">(${p.st}${notes.length ? ' · ' + notes.join(' · ') : ''}${ast ? ` +${ast} assist${ast > 1 ? 's' : ''}` : ''})</span>` : ''}</div>
+                    <div class="text-slate-300 my-0.5"><span style="color:#fcd34d;font-weight:700;font-size:13px">ST ${stv}${ast ? '+' + ast : ''}</span>${ast || notes.length ? ` <span class="text-slate-400">(${notes.length ? 'ST ' + p.st + ' · ' + notes.join(' · ') + (ast ? ' · ' : '') : ''}${ast ? `${ast} assist${ast > 1 ? 's' : ''} = ${stv + ast}` : ''})</span>` : ''}</div>
                     <div style="display:flex;flex-wrap:wrap;gap:2px;${right ? 'justify-content:flex-end' : ''}">${skills || '<span class="text-slate-500 italic">no skills</span>'}</div>`;
             };
             document.getElementById('clash-atk').innerHTML = card(atk, aA, false, aSt == null ? atk.st : aSt, aNotes || []);
@@ -19008,6 +19012,16 @@ ol.ci-steps li::marker { content: none; }
             if (face === FACES.STUMBLE) return { atkDown: false, defDown: !(has(def, 'Dodge') && !has(atk, 'Tackle')), push: true };
             if (face === FACES.POW) return { atkDown: false, defDown: true, push: true };
             return { atkDown: false, defDown: false, push: true };
+        }
+        // a block die that would knock down the choosing side's own player (red glow on the dice to pick, v6.47). Wrestle's
+        // both placed prone isn't a knock-down (no armour roll, no turnover), so it doesn't count
+        function dieHurts(face, atk, def, chooser) {
+            if (!atk || !def || atk.team === def.team || (chooser !== atk.team && chooser !== def.team)) return false;
+            const was = [clash.atk, clash.def]; clash.atk = atk; clash.def = def;
+            let o; try { o = clashOutcome(face); } finally { [clash.atk, clash.def] = was; }
+            const has = (p, k) => p.skills.includes(k) && !(p.isDistracted && k === 'Wrestle');
+            if (face === FACES.BOTH_DOWN && (has(atk, 'Wrestle') || has(def, 'Wrestle'))) return false;
+            return chooser === atk.team ? o.atkDown : o.defDown;
         }
         function clashPlay(face, done) {
             clash.face = face; clash.out = clashOutcome(face); clash.play = performance.now(); clash.done = done; clash.hit = false;
@@ -20996,12 +21010,17 @@ ol.ci-steps li::marker { content: none; }
             // the TOUCHDOWN! notice: the scoring team's three jumping up and down above it, pompoms in the air (gone with the notice)
             let tdRun = null;
             function tdHide() { if (tdRun) { cancelAnimationFrame(tdRun.raf); tdRun.cv.remove(); tdRun = null; } }
-            function td(team) {
-                tdHide(); if (CLOCK.sim) return;
-                const m = document.getElementById('modal-announce'), title = document.getElementById('announce-title'); if (!m || !title) return;
-                const cv = document.createElement('canvas'), R = 4, W = 124, H = 54; cv.width = W * R; cv.height = H * R;
-                cv.style.cssText = 'position:relative;z-index:10;width:min(340px,80vw);height:auto;image-rendering:pixelated;margin-bottom:8px;pointer-events:none';
-                title.parentNode.insertBefore(cv, title);
+            let tdN = 0;
+            // (cvIn: a two-device guest's copy of the host's canvas, which it animates itself rather than being sent pictures)
+            function td(team, cvIn) {
+                tdHide(); if (CLOCK.sim) return null;
+                const m = document.getElementById('modal-announce'), title = document.getElementById('announce-title'); if (!m || !title) return null;
+                const cv = cvIn || document.createElement('canvas'), R = 4, W = 124, H = 54; cv.width = W * R; cv.height = H * R;
+                if (!cvIn) {
+                    cv.style.cssText = 'position:relative;z-index:10;width:min(340px,80vw);height:auto;image-rendering:pixelated;margin-bottom:8px;pointer-events:none';
+                    cv.dataset.own = 'td' + (++tdN); cv.dataset.team = team;
+                    title.parentNode.insertBefore(cv, title);
+                }
                 const mem = squad(raceOf(team)), kit = kitOf(team), t0 = performance.now(), c = cv.getContext('2d');
                 const frame = () => {
                     if (!tdRun) return; if (m.classList.contains('hidden')) { tdHide(); return; }
@@ -21014,6 +21033,7 @@ ol.ci-steps li::marker { content: none; }
                     tdRun.raf = requestAnimationFrame(frame);
                 };
                 tdRun = { cv, raf: requestAnimationFrame(frame) };
+                return cv;
             }
             return { FACE_AT, grids, squad, sprite, raceOf, kitOf, show, finish, enabled, setEnabled, canShow, td, tdHide, playing: () => !!run };
         })();
@@ -21502,7 +21522,8 @@ ol.ci-steps li::marker { content: none; }
         // Settings (localStorage): bb-dice-anim-block / bb-dice-anim-other ('1' / '0'; unset = on for a person, off with reduced motion
         // and in test runs), bb-dice-dur (the jump-and-settle in ms, 500-2000), bb-dice-team ('0' = the plain dice).
         // Nothing here decides a roll: the game's own code rolls, these only show the numbers they are given. Never used for the
-        // computer's rolls, in ?simtest, above normal speed or in two-device play (live()).
+        // computer's rolls, in ?simtest or above normal speed (live()). Two-device play (v6.47): the host's dice roll as usual and each
+        // step (tray, tumble, settle, finish, stop) goes to the guest, which rolls the same dice in its copy of the window (NET, 'dfx').
         const DICEFX = (function () {
             const rt = () => { try { return CLOCK.real(); } catch (e) { return performance.now(); } };   // real time (the game's clock can run ahead)
             const LS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -21517,12 +21538,14 @@ ol.ci-steps li::marker { content: none; }
                 team: () => LS('bb-dice-team') !== '0',
                 dur: () => { const v = +LS('bb-dice-dur'); return v >= 500 && v <= 2000 ? v : 1000; }
             };
-            function live() {
+            function diceLive() {
                 if (sim()) return false;
-                try { if (NET.on()) return false; } catch (e) {}
                 try { if (CLOCK.speed > 1) return false; } catch (e) {}
                 const b = document.body.classList; return !b.contains('sim-max') && !b.contains('frep-on');
             }
+            function live() { try { if (NET.on()) return false; } catch (e) {} return diceLive(); }   // (the shows and the armour strip: not in two-device play)
+            let tap = null, nid = 0;   // tap: the host's hook in a two-device match, given each step of each tray
+            const emit = (op, T, d) => { if (tap && T && T.box) try { tap(op, T.box.dataset.own, d); } catch (e) {} };
             // ---- colours ----
             const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
             const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
@@ -21596,6 +21619,8 @@ ol.ci-steps li::marker { content: none; }
                 });
                 const T = { box, dice, raf: 0, timer: 0, state: 'idle', done: null, kind: o.kind };
                 dice.forEach(d => pose(d, 0, d.ang, 1, 1));
+                box.dataset.own = 'dfx' + (++nid);
+                emit('tray', T, { W, o: { n, kind: o.kind, col: o.col || null, size: s, gap, height: H, faces: o.faces || null } });
                 return T;
             }
             function pose(d, y, a, sx, sy) {
@@ -21606,7 +21631,7 @@ ol.ci-steps li::marker { content: none; }
             // set the dice (those listed, or all) tumbling in place
             // (rattleVol: how loud their rattle is - quiet while waiting for Roll, a little more for a roll's brief tumble)
             function tumble(T, which, rattleVol = .35) {
-                cancelAnimationFrame(T.raf); T.state = 'tumble';
+                cancelAnimationFrame(T.raf); T.state = 'tumble'; emit('tumble', T, { which: which || null, vol: rattleVol });
                 const go = which || T.dice.map((_, i) => i);
                 go.forEach(i => { T.dice[i].spinning = true; });
                 let last = rt();
@@ -21624,8 +21649,9 @@ ol.ci-steps li::marker { content: none; }
                 cancelAnimationFrame(T.raf); clearTimeout(T.timer);
                 const go = new Set(which || T.dice.map((_, i) => i));
                 T.state = 'rolling'; T.done = done; T.values = values;
-                const D = T.fast ? Math.max(450, Math.round(S.dur() * .55)) : S.dur(), movers = T.dice.filter((d, i) => go.has(i)), gapMs = Math.min(90, D * .08), t0 = rt(), J = .62;
+                const D = T.durMs || (T.fast ? Math.max(450, Math.round(S.dur() * .55)) : S.dur()), movers = T.dice.filter((d, i) => go.has(i)), gapMs = Math.min(90, D * .08), t0 = rt(), J = .62;
                 T.dice.forEach((d, i) => { d.v = values[i]; d.moving = go.has(i); });
+                emit('settle', T, { values, which: which || null, D });
                 movers.forEach((d, j) => {
                     d.start = j * gapMs; d.len = D - (movers.length - 1) * gapMs; d.from = d.ang.slice(); d.landed = d.hop2 = false;
                     // keep spinning at the tumbling speed, then slow onto the result face just before landing (cubic Hermite)
@@ -21665,12 +21691,13 @@ ol.ci-steps li::marker { content: none; }
             // straight to the end (a tap during the roll)
             function finish(T, quietly) {
                 if (T.state !== 'rolling') return;
+                emit('finish', T, { quietly: !!quietly });
                 cancelAnimationFrame(T.raf); clearTimeout(T.timer); T.state = 'done';
                 T.dice.forEach(d => { d.spinning = false; if (d.v) { d.ang = TARGET[d.v].slice(); pose(d, 0, d.ang, 1, 1); } });
                 if (!quietly) { landOff(T); const sd = SD(); if (sd) sd.hit(1); }   // (skipped: the scheduled landing goes, one hit instead)
                 const f = T.done; T.done = null; if (f) f();
             }
-            function stop(T) { if (!T) return; cancelAnimationFrame(T.raf); clearTimeout(T.timer); T.state = 'gone'; T.done = null; rattleOff(T); allTrays.delete(T); }   // (a landing already sounding rings on)
+            function stop(T) { if (!T) return; if (T.state !== 'gone') emit('stop', T, {}); cancelAnimationFrame(T.raf); clearTimeout(T.timer); T.state = 'gone'; T.done = null; rattleOff(T); allTrays.delete(T); }   // (a landing already sounding rings on)
             // ---- other rolls: a short tumble, then the jump and settle, in a box inside a roll window; seq = the rolls in order
             // (a skill re-roll shows the first result, then the re-rolled die jumping again); done() once they've settled
             function rollIn(host, seq, o, done) {
@@ -21755,9 +21782,9 @@ ol.ci-steps li::marker { content: none; }
             }
             return {
                 S, live, ink, colFor, contrast, shade, tray, tumble, settle, finish, stop, rollIn, rattling: T => !!(T && T.rat && T.rat.live), waitIn, restIn, clearBox, toast, okHex, whenIdle,
-                set: (k, v) => put(k, v),
-                blockOn: () => S.block() && live(),   // (the computer's blocks too: they roll at once, then land the same way)
-                otherOn: team => S.other() && live() && !AI.isAI(team)
+                set: (k, v) => put(k, v), setTap: f => { tap = f; },
+                blockOn: () => S.block() && diceLive(),   // (the computer's blocks too: they roll at once, then land the same way)
+                otherOn: team => S.other() && diceLive() && !AI.isAI(team)
             };
         })();
         
@@ -24935,7 +24962,7 @@ ol.ci-steps li::marker { content: none; }
                 drawCheer(c, CLOCK.real());
                 hits = [];
                 [0, 1].forEach(t => { const d = dugRect(t); c.drawImage(dugs[t], d.x * ts, d.y * ts, d.w * ts, d.h * ts); drawDugoutPlayers(c, t); });
-                try { drawCheerleaders(c); } catch (e) {}
+                try { drawCheerleaders(c, 1); } catch (e) {}
             }
             // ---- the cheerleaders: each team's squad (CHEER) on the grass strip beside its dugout, team 0 to the left of theirs and team 1 to
             // the right, going through a routine all match; jumping with their pompoms up for a while after their team scores or hurts someone.
@@ -24948,9 +24975,11 @@ ol.ci-steps li::marker { content: none; }
                 const prev = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false; c.drawImage(cv, x - s / 2, y - s * 0.97 - (hop || 0), s, s); c.imageSmoothingEnabled = prev;
             }
             const clAway = t => anims.some(a => a.cl && a.cl.team === t && performance.now() - a.t0 < a.cl.end);
-            function drawCheerleaders(c) {
+            // (only: the top squad is drawn behind the pitch, the bottom one in front of it, so their heads aren't hidden when they jump: v6.47)
+            function drawCheerleaders(c, only) {
                 const now = performance.now(), ts = T(), hot = CLOCK.real() - cheerAt < 3000;
                 [0, 1].forEach(t => {
+                    if (only != null && t !== only) return;
                     if (clAway(t)) return;
                     const kit = CHEER.kitOf(t), jump = hot && cheerTeam === t;
                     CHEER.squad(CHEER.raceOf(t)).forEach((race, i) => {
@@ -25059,6 +25088,7 @@ ol.ci-steps li::marker { content: none; }
             };
             // drawn over the players, inside drawFrame's camera transform
             function drawFront(c) {
+                try { drawCheerleaders(c, 0); } catch (e) {}
                 if (!anims.length) return;
                 const now = performance.now(), ts = T();
                 for (let i = anims.length - 1; i >= 0; i--) {
@@ -30188,7 +30218,7 @@ ol.ci-steps li::marker { content: none; }
                 // the panels on screen
                 const ui = {};
                 MIRROR.forEach(n => {
-                    const id = n.replace('*', ''), el = $(id), h = el ? el.outerHTML : '';
+                    const id = n.replace('*', ''), el = $(id), h = el ? plainHtml(el) : '';
                     if (sent.ui[id] !== h) { sent.ui[id] = h; ui[id] = el ? h : null; }
                 });
                 if (Object.keys(ui).length) link.send({ t: 'ui', ui });
@@ -30197,7 +30227,7 @@ ol.ci-steps li::marker { content: none; }
                     const id = n.replace('*', ''), el = $(id);
                     if (!el || el.classList.contains('hidden') || id === 'pitch-curtain') return;
                     el.querySelectorAll('canvas').forEach((c, i) => {
-                        if (!c.width || !c.height || !c.offsetParent) return;
+                        if (!c.width || !c.height || !c.offsetParent || c.dataset.own) return;   // (one the guest draws itself: see own below)
                         let url = ''; try { url = c.toDataURL(c.width * c.height > 40000 ? 'image/jpeg' : 'image/png', 0.7); } catch (e) { return; }
                         const k = id + '#' + i;
                         if (sent.cv[k] !== url) { sent.cv[k] = url; link.send({ t: 'cv', id, i, url, w: c.width, h: c.height }); }
@@ -30213,6 +30243,42 @@ ol.ci-steps li::marker { content: none; }
                 }
             }
             let logSent = -1;
+            // things on a panel that each device animates itself (rolling dice, the TOUCHDOWN! cheerleaders, marked data-own): the
+            // panel goes without what's inside them, and the guest puts its own copy back in their place each time the panel comes
+            function plainHtml(el) {
+                if (!el.querySelector('[data-own]')) return el.outerHTML;
+                const c = el.cloneNode(true); c.querySelectorAll('[data-own]').forEach(x => { x.innerHTML = ''; }); return c.outerHTML;
+            }
+            DICEFX.setTap((op, k, d) => { if (role === 'host' && live && link && k) link.send({ t: 'dfx', op, k, d }); });
+            const own = new Map();   // the guest's: key -> { el, T (dice), placed }
+            function ownPlace() {
+                document.querySelectorAll('[data-own]').forEach(ph => {
+                    const k = ph.dataset.own; let o = own.get(k);
+                    if (o && o.el === ph) return;
+                    if (!o && /^td/.test(k) && ph.tagName === 'CANVAS') { let cv = null; try { cv = CHEER.td(+ph.dataset.team, ph); } catch (e) {} if (cv) own.set(k, { el: cv, placed: true }); return; }
+                    if (!o) return;
+                    const hold = o.el.parentNode; ph.replaceWith(o.el); o.placed = true;
+                    if (hold && hold.dataset && hold.dataset.ownHold) hold.remove();
+                });
+                own.forEach((o, k) => { if (o.placed && !o.el.isConnected) { if (o.T) DICEFX.stop(o.T); own.delete(k); } });
+            }
+            function ownDice(m) {
+                const d = m.d || {};
+                if (m.op === 'tray') {
+                    const old = own.get(m.k); if (old && old.T) DICEFX.stop(old.T);
+                    const hold = document.createElement('div'); hold.dataset.ownHold = '1';   // (until its place in the panel arrives)
+                    hold.style.cssText = `position:fixed;left:-9999px;top:0;width:${Math.max(1, d.W || 0)}px`; document.body.appendChild(hold);
+                    const T = DICEFX.tray(hold, d.o); T.box.dataset.own = m.k;
+                    own.set(m.k, { el: T.box, T, placed: false, at: real() });
+                    ownPlace(); return;
+                }
+                const o = own.get(m.k), T = o && o.T; if (!T) return;
+                if (m.op === 'tumble') DICEFX.tumble(T, d.which, d.vol);
+                else if (m.op === 'settle') { T.durMs = d.D; DICEFX.settle(T, d.values, d.which, null); }
+                else if (m.op === 'finish') DICEFX.finish(T, d.quietly);
+                else if (m.op === 'stop') DICEFX.stop(T);
+                own.forEach((x, k) => { if (!x.placed && real() - x.at > 8000) { if (x.T) DICEFX.stop(x.T); if (x.el.parentNode && x.el.parentNode.dataset.ownHold) x.el.parentNode.remove(); own.delete(k); } });
+            }
             setInterval(() => { const t0 = real(); try { hostTick(); } catch (e) { console.error('net tick', e); } tickMs = Math.max(tickMs * 0.9, real() - t0); }, 110);
             // the guest's taps, carried out for the guest's team (never on the host's own prompts)
             function guestInput(m) {
@@ -30268,6 +30334,7 @@ ol.ci-steps li::marker { content: none; }
                 if (m.t === 'snap') { applySnap(m); ownView(); return; }
                 if (m.t === 'ui') { Object.keys(m.ui).forEach(id => { mirror(id, m.ui[id]); Object.keys(pics).forEach(k => { if (k.startsWith(id + '#')) paintPic(k); }); }); ownView(); return; }
                 if (m.t === 'cv') { pics[m.id + '#' + m.i] = m; paintPic(m.id + '#' + m.i); return; }
+                if (m.t === 'dfx') { try { ownDice(m); } catch (e) { console.error('net dice', e); } return; }
                 if (m.t === 'log') { applyLog(m); return; }
                 if (m.t === 'replay') { try { REPLAY.show(m.r, myTeam()); } catch (e) {} return; }
                 if (m.t === 'sfx') { try { p0(m.k, m.d, m.sz); } catch (e) {} return; }
@@ -30339,6 +30406,7 @@ ol.ci-steps li::marker { content: none; }
                     ['display', 'opacity', 'visibility'].forEach(p => { el.style[p] = src.style[p]; });
                 }
                 el.innerHTML = src.innerHTML;
+                try { ownPlace(); } catch (e) { console.error('net own', e); }
             }
             // the guest's copy of the block dice panel is red only when the host is choosing
             // the starting eleven: the guest looks at its own team's tab unless it picks the other; both see who's confirmed

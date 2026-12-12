@@ -2,6 +2,11 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.47 (12 Dec 2026)
+- Two devices: the rolling dice now show on both screens, and the TOUCHDOWN! cheerleaders no longer sit in a black box on the other screen.
+- Dodge, Catch and Pass get their pop-up when their re-roll works. In the block window, tap a skill for its description, Strength shows as 3+1 (assists apart), and dice that would knock your own player down glow red.
+- The cheerleaders by the bottom dugout are drawn in front of the pitch, so their heads aren't cut off when they jump.
+
 ## v6.46 (12 Dec 2026)
 - Two devices: the joining player no longer lands back on the Online screen when the match starts; the inducements and the match now show on both devices.
 

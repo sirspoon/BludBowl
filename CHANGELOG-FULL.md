@@ -2,6 +2,22 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.47 (12 Dec 2026)
+- **Two devices: rolling dice on both screens.** The animated dice were switched off in two-device play (the joining device only
+  got still pictures of the host's windows). Now the host rolls as usual and sends each step (dice appear, tumble, jump and land,
+  skipped, gone) to the other device, which rolls the same dice in its own copy of the window, with the sounds. The panel pictures
+  sent across leave those dice out (`data-own`), so they no longer go over as a stream of changes. Block dice and the other rolls
+  (dodge, rush, pick-up, re-rolls) both; tapping the dice works from either device as before.
+- **Two devices: the TOUCHDOWN! cheerleaders** showed in a black box on the joining device (the canvas went across as a JPEG,
+  which has no see-through parts, and only every 110 ms). That device now draws the jumping squad itself.
+- **Skill pop-ups for Dodge, Catch and Pass** when the skill's re-roll turns a failed roll into a success (interceptions use Catch).
+- **Block window:** the skills under each player open their description when tapped, as elsewhere. Strength shows as the player's
+  own plus assists, e.g. ST 3+1, with "(1 assist = 4)" beside it (and the base ST when Dauntless, Horns etc. change it).
+  The dice to pick glow red when that result would knock the choosing side's own player down, counting Block, Dodge, Tackle,
+  Juggernaut and Wrestle (a Both Down with Wrestle is placed prone, not knocked down, so it doesn't glow).
+- **Cheerleaders by the bottom dugout** (Stadium & dugouts) are drawn in front of the pitch, so their heads no longer disappear
+  behind it when they jump; the top squad stays behind it.
+
 ## v6.46 (12 Dec 2026)
 - **Two devices: back to the Online screen on Ready.** A player who opened the lobby from the Online screen (Online → Host or
   join a match) had that screen left open underneath it. When the host started the match, the lobby closed, and the Online
