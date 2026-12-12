@@ -60,6 +60,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   ~1 min each (4 at a time) -> `nn/look/look2/match.jsonl`, SUMMARY lines in match.log. Smoke: 1.7 min a match at k 2, no errors.
   PAUSE: create `nn/look/look2/PAUSE`; go on: delete it, `python look/ev2_server.py` running, then
   `node look/lookmatch2.js --n 400 --k 6 --mpar 4 --ppar 12 --out look/look2/match.jsonl` (from nn/, NODE_PATH = npm root -g).
+  RESULT (12 Dec 03:25): LEVEL. 400 matches, look side won 144, drew 116, lost 140 (.505), touchdowns 487-457 (+0.075 +- 0.139 a
+  match), casualties 1.53 v 1.47, Turnovers 4.76 v 4.88 a match; styles picked x 37% / xdef 32% / xbold 32%. As the gate said: its
+  pick between near-identical styles is worth ~0.01 a decision, ~0.1 a match - too small to see in 400 (~2,500 matches for 2 se).
+  The judge isn't the limit any more; the choices are (three styles that rarely play a turn very differently). Next, if any: let
+  ev2 choose where the choices differ a lot (brain x's top candidates for the turn's first big action - Blitz target, carrier end
+  square, go for the score or not), or stop the look-ahead line.
 - **Play against drefsante in BludBowl (v5.74; v5.75: the setting shows only when the server answers - looked for only on local pages, never from the public site; `--host 192.168.50.215` lets the owner's phone play at http://192.168.50.215:8777/; the in-game notes don't name the bot, the owner's wish).** Settings > Computer coach > drefsante, with
   `python tools/drefsante-server.py` running on the same computer (it finds `../drefsante` and `../java` next to the repo by
   default; `--dref`, `--java`, `--port 8777`, `--verbose`). The page posts each question to http://127.0.0.1:8777 (localStorage
