@@ -1326,7 +1326,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.50</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.51</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -1804,6 +1804,7 @@ ol.ci-steps li::marker { content: none; }
                     <button id="btn-execute-handoff" class="bg-indigo-600 hover:bg-indigo-500 border border-indigo-400 rounded text-[9px] font-bold text-white py-1.5 uppercase shadow hidden col-span-2">Target Handoff</button>
                     <button id="btn-execute-ttm" class="bg-fuchsia-600 hover:bg-fuchsia-500 border border-fuchsia-400 rounded text-[9px] font-bold text-white py-1.5 uppercase shadow hidden col-span-2">Target Throw</button>
                     
+                    <button id="btn-undo-action" class="bg-sky-800 hover:bg-sky-700 border border-sky-400 rounded text-[9px] font-bold text-white py-1 uppercase shadow hidden col-span-2" title="No dice rolled yet: put the player back and pick another action">&#8630; Undo move</button>
                     <button id="btn-cancel-action" class="bg-slate-600 hover:bg-slate-500 rounded text-[9px] font-bold text-white py-1 uppercase shadow hidden col-span-2">Cancel</button>
                     <button id="btn-end-action" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-[9px] font-bold text-slate-300 py-1 uppercase shadow hidden col-span-2">End Activation</button>
                     <button id="btn-stay-put" class="bg-blue-700 hover:bg-blue-600 rounded text-[9px] font-bold text-white py-1 uppercase shadow hidden col-span-2">Stay Put</button>
@@ -11122,6 +11123,7 @@ ol.ci-steps li::marker { content: none; }
             'When an opposing ball carrier steps into one of your tackle zones, they are Placed Prone: the ball bounces and it is a Turnover.', 'A free Sports-Wizard.'];
         const dmAvail = (team, n) => !!(state.ind && state.ind[team] && (state.ind[team].dms || []).includes(n) && !(state.ind[team].dmUsed || {})[n]);
         function dmUse(team, n, note) {
+            UNDO.s = null;   // (spent: an action can't be taken back past it)
             const d = state.ind[team]; d.dmUsed = Object.assign({}, d.dmUsed, { [n]: true });
             log(`  DESPERATE MEASURES — ${DM_NAMES[n].toUpperCase()}! ${ROSTERS[team].name}${note ? ': ' + note : ''}.`, 'text-fuchsia-300 font-bold');
             skillPop(DM_NAMES[n]);
@@ -15307,7 +15309,8 @@ ol.ci-steps li::marker { content: none; }
         }
 
         // ---------- Skill helpers ----------
-        function d6() { return Math.floor(Math.random()*6)+1; }
+        let rollsMade = 0;   // every d6 the rules roll (UNDO: a move can be taken back only while none has been rolled)
+        function d6() { rollsMade++; return Math.floor(Math.random()*6)+1; }
 
         // Injury table: normal 2-7 Stunned, 8-9 KO, 10+ Casualty. Thick Skull: 8 becomes Stunned.
         // Stunty: 2-6 Stunned, 7-8 KO, 9+ Casualty. Thick Skull + Stunty: only KO'd on 8.
@@ -15398,7 +15401,7 @@ ol.ci-steps li::marker { content: none; }
         // ---------- Star Players' special rules ----------
         const starIs = (p, k) => !!p && p.star === k;
         const starFree = (p, key) => !!p && !(p.starUsed && p.starUsed[key]);
-        function starSpend(p, key, label) { (p.starUsed = p.starUsed || {})[key] = true; if (label) skillPop(label); }
+        function starSpend(p, key, label) { UNDO.s = null; (p.starUsed = p.starUsed || {})[key] = true; if (label) skillPop(label); }
         function starRuleKey(p) {   // the key a Star's once-per-game / half / drive rule is recorded under
             return { griff: 'pro', morg: 'ballista', zug: 'crush', karla: 'indom', varag: 'krump', ripper: 'tmt' + state.half, hakflem: 'treach', glotl: 'primal', jordell: 'swift', roxanna: 'nails' + state.half, zolcath: 'zoat',
                 anqi: 'savage', boa: 'eyes', cindy: 'ayce', eldril: 'dance' + state.half, estelle: 'hex', glart: 'rush' + state.half, gloriel: 'shot', grak: 'carry' + state.half, grim: 'slayer', grombrindal: 'wisdom', helmut: 'oldpro',
@@ -17303,7 +17306,7 @@ ol.ci-steps li::marker { content: none; }
             if (pData.force) { const ow = pData.force.owner || pData.player; pData.target = pData.force.set; starSpend(ow, pData.force.key, pData.force.label); log(`  ${pData.force.label.toUpperCase()} ${ow.name || ow.type}: ${pData.force.what}.`, 'text-yellow-300 font-bold'); }
             const btApplied = pData.type === 'DODGE' && pData.usingBreakTackle && pData.availableBtMod > 0;
             const btMadeDifference = r => btApplied && r !== 6 && r < pData.baseTarget;
-            let roll = Math.floor(Math.random()*6)+1; 
+            let roll = d6();
             const roll0 = roll;
             log(`  Rolled ${roll} (Needed ${pData.target}+)`);
             let passed = roll !== 1 && (roll === 6 || roll >= pData.target);
@@ -26451,7 +26454,7 @@ ol.ci-steps li::marker { content: none; }
 
         function updateUI(p) {
             const stats = document.getElementById('stats-panel'), tb = document.getElementById('action-toolbar');
-            ['btn-action-chomp', 'btn-action-punt', 'btn-execute-punt', 'btn-action-fumble', 'btn-action-hail', 'btn-action-move', 'btn-action-block', 'btn-action-blitz', 'btn-action-foul', 'btn-action-pass', 'btn-action-handoff', 'btn-action-secure', 'btn-action-ttm', 'btn-action-ktm', 'btn-action-vomit', 'btn-action-stab', 'btn-action-chainsaw', 'btn-action-bomb', 'btn-action-bnc', 'btn-action-star', 'btn-action-gaze', 'btn-action-jump', 'btn-execute-pass', 'btn-execute-handoff', 'btn-execute-ttm', 'btn-cancel-action', 'btn-end-action', 'btn-stay-put', 'btn-action-razzle'].forEach(b => document.getElementById(b).classList.add('hidden'));
+            ['btn-action-chomp', 'btn-action-punt', 'btn-execute-punt', 'btn-action-fumble', 'btn-action-hail', 'btn-action-move', 'btn-action-block', 'btn-action-blitz', 'btn-action-foul', 'btn-action-pass', 'btn-action-handoff', 'btn-action-secure', 'btn-action-ttm', 'btn-action-ktm', 'btn-action-vomit', 'btn-action-stab', 'btn-action-chainsaw', 'btn-action-bomb', 'btn-action-bnc', 'btn-action-star', 'btn-action-gaze', 'btn-action-jump', 'btn-execute-pass', 'btn-execute-handoff', 'btn-execute-ttm', 'btn-cancel-action', 'btn-undo-action', 'btn-end-action', 'btn-stay-put', 'btn-action-razzle'].forEach(b => document.getElementById(b).classList.add('hidden'));
             { const q = razzleCheck(); if (q && q !== p) { refreshSelection(q); return; } }
             
             document.getElementById('foul-indicator').classList.toggle('hidden', !state.foulUsed);
@@ -26594,6 +26597,7 @@ ol.ci-steps li::marker { content: none; }
                     
                     if ([MODES.ACTION_MOVE, MODES.ACTION_BLOCK, MODES.ACTION_CHOMP, MODES.ACTION_BLITZ, MODES.ACTION_FOUL, MODES.ACTION_PASS, MODES.ACTION_HANDOFF, MODES.ACTION_SECURE_BALL, MODES.ACTION_TTM, MODES.ACTION_VOMIT, MODES.ACTION_STAB, MODES.ACTION_CHAINSAW, MODES.TARGET_BOMB, MODES.TARGET_PASS, MODES.TARGET_HANDOFF, MODES.TARGET_TTM].includes(state.mode)) {
                         if (p.remainingMA === p.ma && p.rushes >= 2 && !p.hasBlocked && !p.jumpedUp && !p.squigForced) document.getElementById('btn-cancel-action').classList.remove('hidden');
+                        else if (UNDO.can(p)) document.getElementById('btn-undo-action').classList.remove('hidden');
                         if (!(p.squigForced && !p.hasBlocked && state.mode === MODES.ACTION_BLOCK && state.targets.length)) document.getElementById('btn-end-action').classList.remove('hidden');   // (Squig Rage: the Block must be made)
                     }
                 }
@@ -29428,6 +29432,42 @@ ol.ci-steps li::marker { content: none; }
                 updateValidActions(p); 
             }
         };
+        // UNDO: picked Move but meant Blitz, Pass or Hand-off? While no dice have been rolled in the action, the player goes back
+        // to where they started (standing up again undone too) and the coach picks again, as coaches agree at the table
+        const UNDO = (() => {
+            const FLAGS = ['blitzUsed', 'passUsed', 'handoffUsed', 'secureUsed', 'ttmUsed', 'ktmUsed', 'foulUsed', 'puntUsed', 'turnActed'];
+            const KEEP = ['x', 'y', 'isDown', 'remainingMA', 'rushes', 'jumpStoodAt', 'activatedAt', 'stallWatch', 'eyeGouged'];
+            const U = { s: null };
+            U.mark = () => {   // as an action that moves is picked
+                const p = getPlayerById(state.selectedId);
+                if (!p || p.actionTaken || p.hasActed || p.razzle || AI.isAI(p.team)) { if (!p || p.id !== (U.s && U.s.pid)) U.s = null; return; }
+                const s = U.s = { pid: p.id, at: actStamp(), drive: state.driveId || 0, n: rollsMade, p: {}, st: {}, ball: Object.assign({}, state.ball),
+                    used: (p.usedSkills || []).slice(), foulers: (state.foulers || []).slice() };
+                KEEP.forEach(k => s.p[k] = p[k]); FLAGS.forEach(k => s.st[k] = state[k]);
+            };
+            U.can = p => { const s = U.s;
+                return !!(s && p && s.pid === p.id && s.at === actStamp() && s.drive === (state.driveId || 0) && s.n === rollsMade && p.actionTaken
+                    && !p.hasActed && !p.hasBlocked && !p.squigForced && !state.pendingRoll && !isWalking() && !AI.isAI(p.team)
+                    && (p.x !== s.p.x || p.y !== s.p.y || p.isDown !== s.p.isDown || p.remainingMA !== s.p.remainingMA)); };
+            U.undo = () => {
+                const p = getPlayerById(state.selectedId); if (!U.can(p)) return;
+                const s = U.s;
+                KEEP.forEach(k => p[k] = s.p[k]); FLAGS.forEach(k => state[k] = s.st[k]);
+                p.usedSkills = s.used.slice(); state.foulers = s.foulers.slice(); Object.assign(state.ball, s.ball);
+                p.actionTaken = null; p.pendingAct = false; p.onCommit = null; p.foulPrev = null; p.shadowFrom = null; p.walkAnim = null;
+                state.movePlan = null; state.fumbleArmed = null; state.hailArmed = false; state.thrownMateId = null;
+                if (state.mbPick && state.mbPick.atkId === p.id) state.mbPick = null;
+                if (state.pathData) state.pathData.done = true;
+                log(`  UNDO: no dice were rolled, so ${p.name || p.type} goes back to [${p.x}, ${p.y}] to pick another action.`, 'text-sky-300');
+                state.mode = MODES.IDLE; refreshSelection(p); render();
+            };
+            return U;
+        })();
+        ['btn-action-move', 'btn-action-blitz', 'btn-action-foul', 'btn-action-secure', 'btn-action-pass', 'btn-action-handoff', 'btn-action-ttm', 'btn-action-ktm', 'btn-action-punt'].forEach(id => {
+            const b = document.getElementById(id), f = b.onclick;
+            b.onclick = function (e) { UNDO.mark(); return f.call(this, e); };
+        });
+        document.getElementById('btn-undo-action').onclick = () => UNDO.undo();
         document.getElementById('btn-end-action').onclick = () => { if (state.mode === MODES.BOMB_RETHROW) return; let p = getPlayerById(state.selectedId);
             if (p && p.actionTaken === 'secure_ball' && state.ball.carrierId !== p.id) {
                 if (!window.confirm('A Secure the Ball action must finish on the ball. Ending it now causes a TURNOVER. Continue?')) return;

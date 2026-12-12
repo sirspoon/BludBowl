@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.51 (12 Dec 2026)
+- Undo move: picked Move but meant to Blitz, Pass or Hand-off? As long as no dice have been rolled in the action, Undo puts the player back on their starting square to pick again.
+
 ## v6.50 (12 Dec 2026)
 - Pass replays: a caught or intercepted ball now flies right into the player's hands (and out of the thrower's), instead of jumping the last bit.
 

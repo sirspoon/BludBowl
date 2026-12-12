@@ -481,6 +481,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.51: "Undo move" (owner asked): while no dice have been rolled in the action, a player who moved / stood up goes back to
+  their start square and can pick another action (`UNDO`, snapshot taken as a moving action is picked; `rollsMade` counts every
+  d6; `starSpend`/`dmUse` end it). Not offered to the computer. `tools/ui-tests/undo-move.js`. Not yet tried on two devices.
 - v6.50: PASSFX ball lands in the catcher's / interceptor's hands (owner asked): flights take `hand: [[player, t0, t1]]` and
   `drawBall` slides the ball on screen to `handAt(p)` (the same spot as a held ball); `tools/ui-tests/pass-catch.js` checks it.
 - v6.49: scatter marks now include the ball's final bounce (`scatterBall` adds a "B" hop when it carries on from the last mark),

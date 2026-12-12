@@ -2,6 +2,17 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.51 (12 Dec 2026)
+- **Undo a move (the owner's ask).** Coaches at the table let a mis-picked action be taken back as long as no dice were
+  rolled. Now, once a player has moved (or stood up) in a Move, Blitz, Foul, Secure the Ball, Pass, Hand-off, Throw/Kick
+  Team-mate or Punt action, an "Undo move" button sits where Cancel was. It puts them back on the square they started on,
+  with their MA, Rushes, Prone/Standing, used skills and the ball as they were, frees the team's Blitz/Pass/Hand-off/Foul
+  for the turn again, and lets the coach pick another action. It goes as soon as any dice are rolled in the action
+  (a Rush, Dodge, pick-up, Bone Head and the like, Shadowing, a trapdoor), or a Star's or Desperate Measure's once-only
+  ability is spent, and never shows for the computer. `UNDO` in index.html (next to the Cancel button's handler); every
+  d6 the rules roll is counted (`rollsMade`). Two devices: the button is a normal panel button, so the guest's tap goes to
+  the host like the others. Check: `tools/ui-tests/undo-move.js`.
+
 ## v6.50 (12 Dec 2026)
 - **The ball ends in the catcher's hands.** In the pass close-up the ball's flight ended about a player's height above and
   beside where the catcher holds it, then jumped into their hands (~100 pixels on the replay screen), and the same for an
