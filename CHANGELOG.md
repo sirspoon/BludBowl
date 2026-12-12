@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.52 (12 Dec 2026)
+- Chunkier pitch marks: scatters, planned routes, the interception ruler and pushes now use fat outlined arrows, and push, follow-up, interception, Ball & Chain and kick-off squares are bold framed squares with labels.
+
 ## v6.51 (12 Dec 2026)
 - Undo move: picked Move but meant to Blitz, Pass or Hand-off? As long as no dice have been rolled in the action, Undo puts the player back on their starting square to pick again.
 

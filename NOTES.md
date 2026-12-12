@@ -6,10 +6,6 @@ from "In progress" to "Recently done", note anything left open, drop entries tha
 changelogs record every game change, `ai-training/README.md` holds the AI research in detail, and CLAUDE.md the standing rules.
 
 ## In progress
-- **Chunky pitch arrows (12 Dec, prototype only).** The owner wants the thin direction lines (scatter marks `state.ttmMarks` in
-  drawFrame, the move route `drawPlan`, the interception ruler in INTERCEPT_CHOICE, push arrows `state.blockHold`) replaced with
-  chunkier arrows. Demo artifact with 4 styles (Painted, Chalk, Chevrons, Pixel) v the current look:
-  https://claude.ai/artifact/9Sk6rke1cMwP8yRdmxynnJ (source in the project files, arrows/). Waiting for him to pick; not in the game yet.
 - **Claude as a computer coach (v6.42, `tools/claude-coach/`, README there).** The owner wants Claude to play v him or v our AI
   (botbowlbench-style). Built on the drefsante hook: `server.js` (port 8777, serves the game too) answers the page's questions;
   `--brain mcp` (default) hands them to a Claude Code session through `mcp.js` (owner's Pro plan, no API bill), `--brain api`
@@ -481,6 +477,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.52: painted pitch marks (`paintArrow`, `paintSquare`, `paintBadge`, labels over players via `markQ`) for scatters, routes,
+  interception, pushes, push/follow-up squares, Ball & Chain, kick-off landing, replay target. Prototype (owner's pick: Painted):
+  https://claude.ai/artifact/9Sk6rke1cMwP8yRdmxynnJ. Not done: thin outlines on block/pass/hand-off targets and the spell blast box.
+
 - v6.51: "Undo move" (owner asked): while no dice have been rolled in the action, a player who moved / stood up goes back to
   their start square and can pick another action (`UNDO`, snapshot taken as a moving action is picked; `rollsMade` counts every
   d6; `starSpend`/`dmUse` end it). Not offered to the computer. `tools/ui-tests/undo-move.js`. Not yet tried on two devices.

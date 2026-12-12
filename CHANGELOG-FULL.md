@@ -2,6 +2,19 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.52 (12 Dec 2026)
+- **Painted pitch marks** (the style the owner picked from the arrows prototype). The thin dashed direction lines are now fat
+  arrows with a dark outline, a drop shadow and a highlight (`paintArrow`), and square markers are rounded framed squares with
+  a label tab (`paintSquare`), plus outlined number badges (`paintBadge`):
+  - scatter marks (passes, kicks, thrown team-mates): crosshair square on the target, an arrow per hop, badges 1, 2, 3 and B;
+  - the planned route: one white arrow, D / R badges on the path, via rings outlined;
+  - interception: a purple arrow along the ruler, INTERCEPT squares;
+  - block pushes: a team-colour arrow into a framed square (was a dashed circle);
+  - PUSH / CHAIN / CROWD and FOLLOW UP squares; Ball & Chain facings (painted arrows, not text arrows) and their 1-2 / 3-4 / 5-6
+    squares; the kick-off landing square (pulsing, with a cross); the replay / computer's-turn target mark (a pulsing square,
+    for players without a sprite: sprites keep their glowing base).
+  - Square marks stay under the players, but their labels are drawn over them (`markQ`), so INTERCEPT, CHAIN and FOLLOW UP stay readable.
+
 ## v6.51 (12 Dec 2026)
 - **Undo a move (the owner's ask).** Coaches at the table let a mis-picked action be taken back as long as no dice were
   rolled. Now, once a player has moved (or stood up) in a Move, Blitz, Foul, Secure the Ball, Pass, Hand-off, Throw/Kick
