@@ -1324,7 +1324,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.45</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.46</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -30077,14 +30077,14 @@ ol.ci-steps li::marker { content: none; }
             function start(hostKey) {
                 if (league && role === 'host' && link) {   // a league fixture: the league's own pre-match screen has done the inducements
                     AI.set(0, league.cpu === 0); AI.set(1, league.cpu === 1);   // the computer may coach the host's side
-                    $('net-lobby').classList.add('hidden');
+                    $('net-lobby').classList.add('hidden'); ONLINE.close();
                     const go = league.launch; begin(); go();
                     return;
                 }
                 if (!link || !guestRace) return;
                 aiWas = [AI.isOn(0), AI.isOn(1)];
                 AI.set(0, false); AI.set(1, false);
-                $('net-lobby').classList.add('hidden');
+                $('net-lobby').classList.add('hidden'); ONLINE.close();   // (the Online screen under the lobby would cover the inducements and the match)
                 link.send({ t: 'shop' }); shopSent = '';
                 keepRoom();
                 netCareer = [wantCareer(), !!guestRace.careerTeamId];
@@ -30258,11 +30258,11 @@ ol.ci-steps li::marker { content: none; }
                 if (m.t === 'leagueview') { leagueHtml = m.html; paintLeagueBtn(); const lh = $('net-league'); if (lh && !lh.classList.contains('hidden')) leagueView(); return; }
                 if (m.t === 'postteam') { postTeam = m.team; if (!postOpen) { postAsked = false; postGame(); } return; }
                 if (m.t === 'posthere') { if (!postOpen) { const el = $('net-end'); if (el && el.dataset.kind === 'post') showEnd(`${them()} is filling in ${ROSTERS[guestSide].name}'s report on the host's device.`); } return; }
-                if (m.t === 'shop') { shopping = true; $('net-lobby').classList.add('hidden'); $('ex-body').innerHTML = '<p class="pg-dim">Opening the inducements…</p>'; $('ex-back').hidden = true; $('ex-ind').classList.remove('hidden'); return; }
+                if (m.t === 'shop') { shopping = true; $('net-lobby').classList.add('hidden'); ONLINE.close(); $('ex-body').innerHTML = '<p class="pg-dim">Opening the inducements…</p>'; $('ex-back').hidden = true; $('ex-ind').classList.remove('hidden'); return; }
                 if (m.t === 'exind') { if (shopping) $('ex-body').innerHTML = m.html; return; }
                 if (m.t === 'lobby') { shopping = false; $('ex-ind').classList.add('hidden'); openLobby(); sendTeam(); status(m.why === 'reopened' ? "The host's game was closed during the inducements: you're back in the lobby to start again." : 'The host went back to the lobby.', 'wait'); return; }
                 if (m.t === 'start' && !live && !league) setTimeout(settleMine, 1500);
-                if (m.t === 'start') { PRES.met(); live = true; shopping = false; $('ex-ind').classList.add('hidden'); shown = false; raw.keys = {}; raw.pl = new Map(); raw.order = []; $('net-lobby').classList.add('hidden'); paintChip(); return; }
+                if (m.t === 'start') { PRES.met(); live = true; shopping = false; $('ex-ind').classList.add('hidden'); shown = false; raw.keys = {}; raw.pl = new Map(); raw.order = []; $('net-lobby').classList.add('hidden'); ONLINE.close(); paintChip(); return; }
                 if (!live) return;
                 if (m.t === 'meta') { applyMeta(m.d); return; }
                 if (m.t === 'snap') { applySnap(m); ownView(); return; }

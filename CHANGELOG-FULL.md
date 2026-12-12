@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.46 (12 Dec 2026)
+- **Two devices: back to the Online screen on Ready.** A player who opened the lobby from the Online screen (Online → Host or
+  join a match) had that screen left open underneath it. When the host started the match, the lobby closed, and the Online
+  screen, which sits above the inducements screen and the pitch, covered them: the player seemed to be sent back to the choice
+  of online games while the other device went on to the inducements. The Online screen now closes when the inducements or the
+  match start, on both the host's and the joining device.
+
 ## v6.45 (11 Dec 2026)
 - **Claude coach: moving on after a Blitz.** When Claude planned a Blitz with "continue" (block, then move on, e.g. back to guard
   its carrier), the page's question about what the player does next left that player out of the legal options, because the AI

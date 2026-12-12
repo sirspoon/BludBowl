@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.46 (12 Dec 2026)
+- Two devices: the joining player no longer lands back on the Online screen when the match starts; the inducements and the match now show on both devices.
+
 ## v6.45 (11 Dec 2026)
 - Claude coach: a player can now carry on moving after a Blitz when Claude plans it (it used to stop where it blocked).
 

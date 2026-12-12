@@ -477,6 +477,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 12 Dec, v6.46: two-device match, the joiner landed back on the Online screen when the host started (the Online hub, opened under the
+  lobby, has the same z-index as #ex-ind and comes later in the page, so it covered the inducements and the pitch). NET now calls
+  ONLINE.close() when the shopping or the match starts (host start(), guest 'shop'/'start'). Checked with ?nettest two tabs.
 - 11 Dec, cc1 confirmed on fresh seeds (owner: "let's confirm the cage change with new seeds"). Seeds 930000+ (unused by tests), frozen_v640.html:
   without cc1 (k_x7cc0n, cc1 0): won 270 drew 185 lost 295, touchdowns 851-872, .483; with it, paired (k_x7cc1n): won 276 drew 178 lost 296,
   843-872, .487, +0.003 +- 0.018. So the first test's +0.023 (.523, seeds 910000+) was mostly luck; both runs together about +0.013 +- 0.012 -
