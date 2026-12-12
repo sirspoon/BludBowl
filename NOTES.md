@@ -66,6 +66,13 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   The judge isn't the limit any more; the choices are (three styles that rarely play a turn very differently). Next, if any: let
   ev2 choose where the choices differ a lot (brain x's top candidates for the turn's first big action - Blitz target, carrier end
   square, go for the score or not), or stop the look-ahead line.
+  Bigger choices (owner, 12 Dec: "Bigger choices"): `nn/look/lookmatch3.js` on `nn/look/site3` (v6.45 + AI.debugX snap0 / wipe /
+  blitzCands (roBlitzCands) / blitzLater (as roBlitz)). When the look side is about to Blitz: brain x's own Blitz, its 3 best other
+  Blitzes and the best non-Blitz action (Blitz kept) are each played out 5 times to the opponent's first decision and rated by ev2;
+  the best is played if it beats brain x's own by > 0.01. Each choice logged to match.choices.jsonl. Smoke (1 match, k 2): 13 Blitz
+  choices a match, own kept 69%, candidates' ev2 means 0.04-0.09 apart (the styles' were far closer). 400 matches started 12 Dec
+  18:10 -> `nn/look/look3/`. PAUSE: create `nn/look/look3/PAUSE`; go on: delete it, `python look/ev2_server.py` running, then
+  `node look/lookmatch3.js --n 400 --k 5 --mpar 4 --ppar 12 --out look/look3/match.jsonl` (from nn/, NODE_PATH = npm root -g).
 - **Play against drefsante in BludBowl (v5.74; v5.75: the setting shows only when the server answers - looked for only on local pages, never from the public site; `--host 192.168.50.215` lets the owner's phone play at http://192.168.50.215:8777/; the in-game notes don't name the bot, the owner's wish).** Settings > Computer coach > drefsante, with
   `python tools/drefsante-server.py` running on the same computer (it finds `../drefsante` and `../java` next to the repo by
   default; `--dref`, `--java`, `--port 8777`, `--verbose`). The page posts each question to http://127.0.0.1:8777 (localStorage
