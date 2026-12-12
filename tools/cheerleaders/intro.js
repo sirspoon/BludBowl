@@ -47,14 +47,15 @@
                     return { team, b, foot, cx, horizon: foot - (tall ? 44 : 56) };
                 });
                 // the names: landscape over each team, VS between; portrait at the top of each band, VS where they meet
-                const [n0, n1] = el.querySelectorAll('.vs-n'), v = el.querySelector('.vs-v'), px = W / WW, fs = tall ? Math.min(W * 0.11, 64) : Math.min(W * 0.055, H * 0.11, 84);
+                const [n0, n1] = el.querySelectorAll('.vs-n'), v = el.querySelector('.vs-v'), px = W / WW, fs = tall ? Math.min(W * 0.135, 80) : Math.min(WW * 0.4 * px / 6, H * 0.15, 112);
                 [n0, n1].forEach((n, team) => {
                     const g = run.G[team];
-                    n.style.fontSize = Math.round(fs) + 'px'; n.style.width = Math.round((tall ? WW - 12 : 150) * px) + 'px';
-                    n.style.left = Math.round((g.cx - (tall ? WW - 12 : 150) / 2) * px) + 'px';
+                    n.style.fontSize = Math.round(fs) + 'px'; const nw = tall ? WW - 8 : WW * 0.4, nx = tall ? g.cx : WW / 2 + (team ? 1 : -1) * WW * 0.28;
+                    n.style.width = Math.round(nw * px) + 'px';
+                    n.style.left = Math.round((nx - nw / 2) * px) + 'px';
                     n.style.top = Math.round((g.b.y + (tall ? 6 : 10)) * px + (tall && team ? fs * 0.75 : 0)) + 'px';
                 });
-                v.style.fontSize = Math.round(fs * 0.85) + 'px'; v.style.left = '50%';
+                v.style.fontSize = Math.round(fs * 1.15) + 'px'; v.style.left = '50%';
                 v.style.top = tall ? Math.round(H / 2 + fs * 0.1) + 'px' : Math.round((10 * px) + fs * 0.6) + 'px';
             }
             // a team's players for the line-up: still in the match, positionals first, five of them
@@ -182,6 +183,7 @@
                 const at = (ms, f) => run.timers.push(setTimeout(f, ms));
                 [[T_N0, T_L0, 0], [T_N1, T_L1, 1]].forEach(([tn, tl, team]) => {
                     at(tn, () => { try { sfx('swoosh'); } catch (e) {} ns[team].style.transform = 'translateX(0) skewX(0)'; });
+                    if (team) at(tn + 230, () => { try { sfx('ching'); } catch (e) {} });   // the away name lands with a metallic ching
                     at(tl, () => { try { sfx('crowdBig'); } catch (e) {} flash(0.35); });   // the lights come up, the crowd roars
                 });
                 at(T_VS, () => {   // VS slams down, the screen shaking

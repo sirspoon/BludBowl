@@ -19,6 +19,10 @@ parts.push('        let clashBg = { key: \'\', cv: null };\n        const PITCH 
 let cheer = cut('        const CHEER_SPR = {', '        // ---------- The match intro');
 cheer = cheer.replace('return { grids, squad, sprite,', 'return { FACE_AT, grids, squad, sprite,');
 parts.push(cheer);
+// the new sound (goes into SFX in index.html with the intro): a blade-like ching, ringing inharmonic partials over a bright scrape
+const CHING = "    'ching': () => { noise(0.16, 0.18, 0, 2500, 9000); noise(0.05, 0.35, 0.12, 12000); [[1760, 1.6, 0.2], [2794, 1.2, 0.13], [4186, 0.9, 0.09], [5920, 0.6, 0.06], [8370, 0.35, 0.04]].forEach(([f, d, v]) => tone(f, f * 0.995, d, 'sine', v, 0.12, 0.002)); },   // the match intro: the away name landing\n";
+for (let i = 0; i < parts.length; i++) if (parts[i].includes("    'gong': () =>")) parts[i] = parts[i].replace("    'gong': () =>", CHING + "    'gong': () =>");
+if (!parts.some(p => p.includes("'ching'"))) throw new Error('ching not added');
 parts.push(fs.readFileSync(path.join(dir, 'intro.js'), 'utf8'));
 
 const kits = ht.find(l => l.startsWith('const KITS ='));
