@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.54 (12 Dec 2026)
+- Humans (and Humans classic) now wear a red kit with white lettering as their second kit, instead of white and blue.
+
 ## v6.53 (12 Dec 2026)
 - The half-time show is about a third shorter (two look-alike camera shots cut), the music is louder, and Settings has Music volume and Effects volume sliders.
 

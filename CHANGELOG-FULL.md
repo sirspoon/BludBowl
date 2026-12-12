@@ -2,6 +2,11 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.54 (12 Dec 2026)
+- **Red Human second kit.** When a Human team has to change kit (Humans v Humans, or a clashing blue opponent), it now
+  plays in red with white lettering (`AWAY_KIT.human`) instead of white with blue, which looked too close to the blue home kit.
+  Humans (classic) uses the same kit.
+
 ## v6.53 (12 Dec 2026)
 - **Shorter half-time show.** Two near-duplicate camera shots are gone (the top half of one cheerleader, and the second wide
   shot of all three) and the close-up is now one bar instead of two: walk-on 2 bars, wide 2, close-up 1, pan 2, tilt 2,
