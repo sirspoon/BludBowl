@@ -481,6 +481,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.50: PASSFX ball lands in the catcher's / interceptor's hands (owner asked): flights take `hand: [[player, t0, t1]]` and
+  `drawBall` slides the ball on screen to `handAt(p)` (the same spot as a held ball); `tools/ui-tests/pass-catch.js` checks it.
 - v6.49: scatter marks now include the ball's final bounce (`scatterBall` adds a "B" hop when it carries on from the last mark),
   so they end where the ball stops; before, the ball always finished one square from the last mark.
 - 12 Dec, v6.48: Sure Hands / Sure Feet re-roll pops too (owner asked), own pop colours for the five.

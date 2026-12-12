@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.50 (12 Dec 2026)
+- **The ball ends in the catcher's hands.** In the pass close-up the ball's flight ended about a player's height above and
+  beside where the catcher holds it, then jumped into their hands (~100 pixels on the replay screen), and the same for an
+  interceptor, a kick-off catch and a bomb. The flight now ends at hand height and, over its last stretch, slides on screen to
+  exactly where the catcher (or interceptor) holds the ball; it also leaves the thrower's hands the same way, and a dropped
+  catch pops up out of the hands. Check: `tools/ui-tests/pass-catch.js` (largest jump now ~2 pixels).
+
 ## v6.49 (12 Dec 2026)
 - **Scatter marks end where the ball stops.** An inaccurate pass showed the target square and its three numbered scatter
   squares, but a ball that comes down on an empty square (or isn't caught) then bounces once more, and that bounce wasn't drawn,
