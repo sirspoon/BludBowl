@@ -13,7 +13,7 @@ button.go{font:700 17px system-ui,sans-serif;padding:12px 26px;border-radius:999
 .fantasy-font{font-family:Georgia,'Times New Roman',serif}
 </style></head><body>
 <h1>Match intro</h1>
-<p>Sound on. About 4 seconds; a tap skips it. The stadium starts dark with both teams in shadow; each team lights up as its name flies in, the crowd roars and their cheerleaders dance. Turn your phone to see the portrait layout (one team above the other).</p>
+<p>Sound on. About 6 seconds, ending in a slow fade; a tap skips it. The stadium starts dark with both teams in shadow; each team lights up as its name flies in, the crowd roars and their cheerleaders dance. Turn your phone to see the portrait layout (one team above the other).</p>
 <div class="row"><label>Home team<select id="t0"><option value="amazon">Amazons</option><option value="blackorc">Black Orcs</option><option value="bretonnian">Bretonnians</option><option value="chaoschosen">Chaos Chosen (Beastwoman)</option><option value="chaosdwarf">Chaos Dwarfs</option><option value="darkelf">Dark Elves</option><option value="dwarf">Dwarfs</option><option value="elvenunion">Elven Union</option><option value="gnome">Gnomes</option><option value="goblin">Goblins</option><option value="halfling">Halflings</option><option value="highelf">High Elves</option><option value="human">Humans</option><option value="imperial">Imperial Nobility</option><option value="khorne">Khorne</option><option value="lizardmen">Lizardmen (Skink)</option><option value="necromantic">Necromantic (Ghoul)</option><option value="nightgoblin">Night Goblins</option><option value="norse">Norse</option><option value="nurgle">Nurgle</option><option value="ogre">Ogre (Your Mum)</option><option value="oldworld">Old World Alliance</option><option value="orc">Orcs</option><option value="renegades">Renegades</option><option value="skaven">Skaven</option><option value="snotling">Snotlings</option><option value="tombkings">Tomb Kings</option><option value="undead">Undead (Skeleton)</option><option value="underworld">Underworld Denizens</option><option value="vampire">Vampires</option><option value="woodelf">Wood Elves</option></select></label><input type="color" id="k0" aria-label="Home kit"><input type="color" id="r0" aria-label="Home trim"></div>
 <div class="row"><label>Away team<select id="t1"><option value="amazon">Amazons</option><option value="blackorc">Black Orcs</option><option value="bretonnian">Bretonnians</option><option value="chaoschosen">Chaos Chosen (Beastwoman)</option><option value="chaosdwarf">Chaos Dwarfs</option><option value="darkelf">Dark Elves</option><option value="dwarf">Dwarfs</option><option value="elvenunion">Elven Union</option><option value="gnome">Gnomes</option><option value="goblin">Goblins</option><option value="halfling">Halflings</option><option value="highelf">High Elves</option><option value="human">Humans</option><option value="imperial">Imperial Nobility</option><option value="khorne">Khorne</option><option value="lizardmen">Lizardmen (Skink)</option><option value="necromantic">Necromantic (Ghoul)</option><option value="nightgoblin">Night Goblins</option><option value="norse">Norse</option><option value="nurgle">Nurgle</option><option value="ogre">Ogre (Your Mum)</option><option value="oldworld">Old World Alliance</option><option value="orc">Orcs</option><option value="renegades">Renegades</option><option value="skaven">Skaven</option><option value="snotling">Snotlings</option><option value="tombkings">Tomb Kings</option><option value="undead">Undead (Skeleton)</option><option value="underworld">Underworld Denizens</option><option value="vampire">Vampires</option><option value="woodelf">Wood Elves</option></select></label><input type="color" id="k1" aria-label="Away kit"><input type="color" id="r1" aria-label="Away trim"></div>
 <div class="row"><label>Scenery (the home team's pitch)<select id="bg"><option value="altdorf">Altdorf (Humans)</option><option value="blackark">Black Ark (Dark Elves)</option><option value="blades">Grass</option><option value="bretonnia">Bretonnia</option><option value="brimstone">Brimstone (Khorne)</option><option value="chaos">Chaos</option><option value="dwarfhold">Dwarf hold</option><option value="elven">Elven</option><option value="fjord">Frozen fjord (Norse)</option><option value="flagstone">Flagstone (Goblins)</option><option value="graveyard">Graveyard</option><option value="jungle">Jungle</option><option value="khemri">Khemri (Tomb Kings)</option><option value="moot">The Moot (Halflings)</option><option value="plague">Plague (Nurgle)</option><option value="shanty">Shanty town (Orcs)</option><option value="warpstone">Warpstone (Skaven)</option><option value="wastes">Wastes (Ogres)</option><option value="woodland">Woodland</option><option value="worn">Worn grass</option><option value="ziggurat">Ziggurat (Chaos Dwarfs)</option></select></label></div>
@@ -309,6 +309,8 @@ const state = { players: [], score: [2, 1], penalties: null };
         const SFX = (function () {
   let ctx = null, master = null, filt = null, wet = null, muted = false, vsize = 1, userKicked = false, lastStep = 0;
   try { muted = localStorage.getItem('bb-sound-muted') === '1'; } catch (e) {}
+  let vol = 1; try { const v = parseFloat(localStorage.getItem('bb-sfx-vol')); if (v >= 0) vol = v; } catch (e) {}   // the Effects volume slider (1 = as before v6.53)
+  const level = () => muted ? 0 : 0.29 * vol;
   const pf = () => 1;
   function ensure() {
     if (!ctx) {
@@ -323,7 +325,7 @@ const state = { players: [], score: [2, 1], penalties: null };
       verb.buffer = ir; wet = ctx.createGain(); wet.gain.value = 0.32; filt.connect(verb); verb.connect(wet); wet.connect(master);
     }
     if (ctx.state === 'suspended') ctx.resume();
-    master.gain.value = muted ? 0 : 0.29;
+    master.gain.value = level();
     loadVox();
     return true;
   }
@@ -687,8 +689,9 @@ const state = { players: [], score: [2, 1], penalties: null };
     delayMs ? setTimeout(go, delayMs) : go();
   }
   function voice(key, player, delayMs) { play(key, delayMs, sizeFor(player)); }
-  function setMuted(m) { muted = !!m; try { localStorage.setItem('bb-sound-muted', muted ? '1' : '0'); } catch (e) {} if (master) master.gain.value = muted ? 0 : 0.29; }
-  return { play, voice, setMuted, isMuted: () => muted, dice: DICE, has: k => !!SOUNDS[k], unlock: () => { if (!muted) ensure(); },
+  function setMuted(m) { muted = !!m; try { localStorage.setItem('bb-sound-muted', muted ? '1' : '0'); } catch (e) {} if (master) master.gain.value = level(); }
+  function setVol(v) { vol = Math.max(0, Math.min(1.5, +v || 0)); try { localStorage.setItem('bb-sfx-vol', String(vol)); } catch (e) {} if (master) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.03); }
+  return { play, voice, setMuted, isMuted: () => muted, setVol, vol: () => vol, dice: DICE, has: k => !!SOUNDS[k], unlock: () => { if (!muted) ensure(); },
            team: race => { if (TEAM_CALLS[race]) play('team:' + race); } };
         })();
         const sfx = (k, d) => SFX.play(k, d), sfxVoice = (k, p, d) => SFX.voice(k, p, d);
@@ -697,13 +700,15 @@ const state = { players: [], score: [2, 1], penalties: null };
         const MUSIC = (function () {
   let ctx = null, out = null, verbIn = null, duckG = null, timer = null, run = null, enabled = true, matchOn = false, mood = 'calm', duckUntil = 0, duckDepth = 1;
   try { enabled = localStorage.getItem('bb-music-off') !== '1'; } catch (e) {}
-  const LEVELMUL = 0.36;
+  // the music's level: v6.53 raised it by about 8 dB (it sat ~10 dB under the effects), and the Music volume slider scales it (1 = this)
+  const LEVELMUL = 0.36 * 2.5;
+  let vol = 1; try { const v = parseFloat(localStorage.getItem('bb-music-vol')); if (v >= 0) vol = v; } catch (e) {}
   function init() {
     if (ctx) { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); return; }   // (held back, or 'interrupted' on an iPhone by a call or another app)
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC(); out = ctx.createGain(); duckG = ctx.createGain(); const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.01; comp.release.value = 0.25;
-    out.gain.value = LEVELMUL * 0.3; out.connect(duckG); duckG.connect(comp); comp.connect(ctx.destination);
+    out.gain.value = LEVELMUL * 0.3 * vol; out.connect(duckG); duckG.connect(comp); comp.connect(ctx.destination);
     const verb = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 2.2), ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
     verb.buffer = ir; verbIn = ctx.createGain(); verbIn.gain.value = 0.9; const wet = ctx.createGain(); wet.gain.value = 0.3;
@@ -2184,6 +2189,7 @@ const state = { players: [], score: [2, 1], penalties: null };
     run.chantUntil = t + len + 1;
     return true;
   }
+  function setVol(v) { vol = Math.max(0, Math.min(1.5, +v || 0)); try { localStorage.setItem('bb-music-vol', String(vol)); } catch (e) {} if (out) out.gain.setTargetAtTime(LEVELMUL * 0.3 * vol, ctx.currentTime, 0.03); }
   function setEnabled(v) { enabled = !!v; try { localStorage.setItem('bb-music-off', enabled ? '0' : '1'); } catch (e) {} sync(); }
   function matchStart() { matchOn = true; sync(); }
   function matchEnd() { matchOn = false; sync(); }
@@ -2194,7 +2200,7 @@ const state = { players: [], score: [2, 1], penalties: null };
   // touch as a tap for sound, hence the release and the click too.
   const wake = () => { try { if (!enabled || SFX.isMuted() || document.hidden || pauseTimer) return; if (!ctx) init(); else if (ctx.state !== 'running') ctx.resume(); } catch (e) {} };
   ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, wake, true));
-  return { start, stop, sync, setMood, duck, pause, setEnabled, crowd, show, showEnd, isEnabled: () => enabled, matchStart, matchEnd, state: () => run && { mood, style: run.style, kind: run.el.cur, next: run.el.next, bar: run.el.bar, bpm: Math.round(run.el.bpm) },
+  return { start, stop, sync, setMood, duck, pause, setEnabled, setVol, vol: () => vol, crowd, show, showEnd, isEnabled: () => enabled, matchStart, matchEnd, state: () => run && { mood, style: run.style, kind: run.el.cur, next: run.el.next, bar: run.el.bar, bpm: Math.round(run.el.bpm) },
            _force: k => { if (run) run.el.next = k; } };   // (tests: play a given section next)
         })();
 
@@ -3259,18 +3265,19 @@ const state = { players: [], score: [2, 1], penalties: null };
             let LW = 256, LH = ROW, tall = false;
             // the walk-on in the dark with a spotlight on each squad and a fade to black; then, in front of the pitch's scenery (the
             // backdrop of the replay close-ups, darkened, with camera flashes in the crowd), quick cuts with a white flash between:
-            // the three side by side, a close-up of one, a pan along the line, the top half of one, all three again, the camera tilting
-            // up one from her feet to her head, and the pyramid - never two close-ups in a row. Every part is two bars of the pitch's
-            // music, which plays sped up to fit (MUSIC.show); without music, at 150 bpm.
-            const ZOOM = 1.22, RES = 4, SHOTS = ['wide', 'close', 'pan', 'top', 'wide2', 'tilt'];
-            const PARTS = [['breakdown', 2], ['drive', 6], ['stab', 6], ['chorus', 2]];
+            // the three side by side, a quick close-up of one, a pan along the line, the camera tilting up one from her feet to her head,
+            // and the pyramid - never two close-ups in a row. Each shot is [name, bars] of the pitch's music, which plays sped up to fit
+            // (MUSIC.show); without music, at 150 bpm. (v6.53: 11 bars, ~18 s; the top-half and second wide shots were cut.)
+            const ZOOM = 1.22, RES = 4, SHOTS = [['wide', 2], ['close', 1], ['pan', 2], ['tilt', 2]];
+            const PARTS = [['breakdown', 2], ['drive', 3], ['stab', 4], ['chorus', 2]];
             // where each one's face is in her sprite (for the big close-up)
             const FACE_AT = {human:[16,7],highelf:[16,7],orc:[16,8],ogre:[16,8],dwarf:[17,12],woodelf:[16,7],skaven:[16,8],lizardmen:[17,7],darkelf:[16,7],goblin:[16,11],undead:[17,7],norse:[16,8],amazon:[16,7],halfling:[16,12],nurgle:[15,8],vampire:[16,7],blackorc:[16,7],bretonnian:[17,8],khorne:[16,6],snotling:[16,16],chaosdwarf:[17,14],tombkings:[16,7],gnome:[16,12],necromantic:[16,7],imperial:[16,7],elvenunion:[16,7],nightgoblin:[16,11],chaoschosen:[16,7],renegades:[16,6]};
             let BAR = 1600, SEC, T_WALK, T_CUT, T_DANCE, T_CLIMB, T_END, CUTS;
             function timing(bpm) {
                 BAR = 240000 / bpm; SEC = 2 * BAR;
-                T_CUT = SEC; T_WALK = T_CUT - 500; T_DANCE = (1 + SHOTS.length) * SEC; T_CLIMB = T_DANCE + 800; T_END = T_DANCE + SEC;
-                CUTS = SHOTS.map((_, i) => (1 + i) * SEC).concat(T_DANCE);   // when each shot starts
+                T_CUT = SEC; T_WALK = T_CUT - 500;
+                CUTS = [T_CUT]; SHOTS.forEach(([, b]) => CUTS.push(CUTS[CUTS.length - 1] + b * BAR));   // when each shot starts, then the pyramid
+                T_DANCE = CUTS[CUTS.length - 1]; T_CLIMB = T_DANCE + 800; T_END = T_DANCE + SEC;
             }
             timing(150);
             let el = null, run = null;
@@ -3313,17 +3320,16 @@ const state = { players: [], score: [2, 1], penalties: null };
                     const f0 = L.FOOT * (1 - ZOOM), f1 = by + ROW / 2 - fy * z;   // from the ground-anchored view to one centred on the pyramid
                     return { z, e: cx * (1 - z), f: f0 + (f1 - f0) * sm + (L.FOOT * (1 - z) - L.FOOT * (1 - ZOOM)) * (1 - sm) };
                 }
-                const n = Math.min(SHOTS.length - 1, Math.floor((t - T_CUT) / SEC)), k = (t - T_CUT - n * SEC) / SEC, sm = k * k * (3 - 2 * k);
+                let n = 0; while (n < SHOTS.length - 1 && t >= CUTS[n + 1]) n++;
+                const k = (t - CUTS[n]) / (CUTS[n + 1] - CUTS[n]), sm = k * k * (3 - 2 * k);
                 const at = (x, y, z) => ({ z, e: cx - x * z, f: mid - y * z });
-                switch (SHOTS[n]) {
+                switch (SHOTS[n][0]) {
                     case 'close': return at(L.line[2][0] + 16, L.FOOT - 20, 2.2 + 0.3 * k);   // close-up on the middle one, pushing in a little
                     case 'pan': return at(L.line[0][0] + 16 + (L.line[1][0] - L.line[0][0]) * sm, L.FOOT - 17, 1.5);   // along the line, one end to the other
-                    case 'top': return at(L.line[0][0] + 16 + 1.5 * k, L.FOOT - 24.5, 3 + 0.35 * k);   // the top half of one, drifting in
                     case 'tilt': {   // up one of them from her feet to her face
                         const fc = FACE_AT[L.mem[1]] || [16, 7], y0 = L.FOOT - 5, y1 = L.line[1][1] + fc[1];
                         return at(L.line[1][0] + 16 + (fc[0] - 16) * sm, y0 + (y1 - y0) * sm, 3.6);
                     }
-                    case 'wide2': return wide(1.05 + 0.1 * k);   // all three again, easing in
                     default: return wide(ZOOM);   // the three side by side
                 }
             }
@@ -3762,12 +3768,12 @@ const state = { players: [], score: [2, 1], penalties: null };
         })();
 
 
-        // ---------- The match intro (about 4 seconds; a tap skips it) ----------
+        // ---------- The match intro (about 6 seconds, the last 1.4 a slow fade; a tap skips it) ----------
         // The stadium in the dark, each team's players standing on the pitch in shadow with their cheerleaders beside them. The home
         // team's name flies in and their half lights up, the crowd roaring, the players hopping and the squad dancing; VS slams down;
         // then the same for the away team. Landscape: the teams side by side; portrait: one above the other. Also in two-device play.
         const VSINTRO = (function () {
-            const T_N0 = 200, T_L0 = 480, T_VS = 1350, T_N1 = 1750, T_L1 = 2030, T_END = 4000;   // name flies in, its team lights up; VS; the end
+            const T_N0 = 300, T_L0 = 650, T_VS = 1800, T_N1 = 2400, T_L1 = 2750, T_FADE = 4600, T_END = 6000;   // name flies in, its team lights up; VS; a slow fade out; the end
             let el = null, cv = null, run = null, WW = 320, WH = 180, tall = false;
             const cl = k => k < 0 ? 0 : k > 1 ? 1 : k, ease = k => 1 - Math.pow(1 - cl(k), 2);
             const lum = h => { const c = hexRgb(h); return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; };
@@ -3790,6 +3796,7 @@ const state = { players: [], score: [2, 1], penalties: null };
                 el.innerHTML = '<canvas style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated"></canvas>'
                     + `<div class="vs-n fantasy-font" style="${name}"></div><div class="vs-n fantasy-font" style="${name}"></div>`
                     + '<div class="vs-v fantasy-font" style="position:absolute;font-weight:900;color:#fff;text-shadow:0 0 14px rgba(255,255,255,.55),0 4px 0 #333;opacity:0;transform:translate(-50%,-50%)">VS</div>'
+                    + '<div class="vs-k" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none"></div>'
                     + '<div class="vs-f" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s"></div>';
                 document.body.appendChild(el);
                 cv = el.querySelector('canvas');
@@ -3921,7 +3928,7 @@ const state = { players: [], score: [2, 1], penalties: null };
             function finish() {
                 if (!run) return;
                 const r = run; run = null; r.timers.forEach(clearTimeout); cancelAnimationFrame(r.raf);
-                el.style.opacity = '0';
+                el.style.transition = 'opacity .3s'; el.style.opacity = '0';
                 setTimeout(() => { if (!run) el.style.display = 'none'; }, 320);
                 if (r.done) r.done();
             }
@@ -3939,8 +3946,8 @@ const state = { players: [], score: [2, 1], penalties: null };
                     n.style.color = c.main; n.style.textShadow = `0 0 3px ${c.edge}, 2px 2px 0 ${c.edge}, -2px -2px 0 ${c.edge}, 2px -2px 0 ${c.edge}, -2px 2px 0 ${c.edge}, 0 6px 18px rgba(0,0,0,.8)`;
                     n.style.transition = 'none'; n.style.transform = `translateX(${side * 130}vw) skewX(${-side * 20}deg)`;
                 });
-                v.style.opacity = '0';
-                el.style.opacity = '1'; el.style.display = 'block'; void el.offsetWidth;
+                v.style.opacity = '0'; const blk = el.querySelector('.vs-k'); blk.style.transition = 'none'; blk.style.opacity = '0';
+                el.style.transition = 'none'; el.style.opacity = '1'; el.style.display = 'block'; void el.offsetWidth;
                 ns.forEach(n => { n.style.transition = 'transform .3s cubic-bezier(.2,.9,.25,1.15)'; });
                 const at = (ms, f) => run.timers.push(setTimeout(f, ms));
                 [[T_N0, T_L0, 0], [T_N1, T_L1, 1]].forEach(([tn, tl, team]) => {
@@ -3955,7 +3962,8 @@ const state = { players: [], score: [2, 1], penalties: null };
                         el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,4px)', offset: 0.2 }, { transform: 'translate(5px,-3px)', offset: 0.4 }, { transform: 'translate(-3px,2px)', offset: 0.6 }, { transform: 'translate(0,0)' }], { duration: 300, delay: 160 });
                     } catch (e) {}
                 });
-                at(T_END - 1200, () => { try { sfx('applause'); } catch (e) {} });
+                at(T_FADE - 900, () => { try { sfx('applause'); } catch (e) {} });
+                at(T_FADE, () => { const k = el.querySelector('.vs-k'); k.style.transition = `opacity ${T_END - T_FADE - 100}ms ease-in`; k.style.opacity = '1'; });   // the lights go down slowly, to black
                 draw(0);
                 run.raf = requestAnimationFrame(frame);
             }

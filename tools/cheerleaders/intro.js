@@ -1,9 +1,9 @@
-        // ---------- The match intro (about 4 seconds; a tap skips it) ----------
+        // ---------- The match intro (about 6 seconds, the last 1.4 a slow fade; a tap skips it) ----------
         // The stadium in the dark, each team's players standing on the pitch in shadow with their cheerleaders beside them. The home
         // team's name flies in and their half lights up, the crowd roaring, the players hopping and the squad dancing; VS slams down;
         // then the same for the away team. Landscape: the teams side by side; portrait: one above the other. Also in two-device play.
         const VSINTRO = (function () {
-            const T_N0 = 200, T_L0 = 480, T_VS = 1350, T_N1 = 1750, T_L1 = 2030, T_END = 4000;   // name flies in, its team lights up; VS; the end
+            const T_N0 = 300, T_L0 = 650, T_VS = 1800, T_N1 = 2400, T_L1 = 2750, T_FADE = 4600, T_END = 6000;   // name flies in, its team lights up; VS; a slow fade out; the end
             let el = null, cv = null, run = null, WW = 320, WH = 180, tall = false;
             const cl = k => k < 0 ? 0 : k > 1 ? 1 : k, ease = k => 1 - Math.pow(1 - cl(k), 2);
             const lum = h => { const c = hexRgb(h); return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; };
@@ -26,6 +26,7 @@
                 el.innerHTML = '<canvas style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated"></canvas>'
                     + `<div class="vs-n fantasy-font" style="${name}"></div><div class="vs-n fantasy-font" style="${name}"></div>`
                     + '<div class="vs-v fantasy-font" style="position:absolute;font-weight:900;color:#fff;text-shadow:0 0 14px rgba(255,255,255,.55),0 4px 0 #333;opacity:0;transform:translate(-50%,-50%)">VS</div>'
+                    + '<div class="vs-k" style="position:absolute;inset:0;background:#000;opacity:0;pointer-events:none"></div>'
                     + '<div class="vs-f" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s"></div>';
                 document.body.appendChild(el);
                 cv = el.querySelector('canvas');
@@ -157,7 +158,7 @@
             function finish() {
                 if (!run) return;
                 const r = run; run = null; r.timers.forEach(clearTimeout); cancelAnimationFrame(r.raf);
-                el.style.opacity = '0';
+                el.style.transition = 'opacity .3s'; el.style.opacity = '0';
                 setTimeout(() => { if (!run) el.style.display = 'none'; }, 320);
                 if (r.done) r.done();
             }
@@ -175,8 +176,8 @@
                     n.style.color = c.main; n.style.textShadow = `0 0 3px ${c.edge}, 2px 2px 0 ${c.edge}, -2px -2px 0 ${c.edge}, 2px -2px 0 ${c.edge}, -2px 2px 0 ${c.edge}, 0 6px 18px rgba(0,0,0,.8)`;
                     n.style.transition = 'none'; n.style.transform = `translateX(${side * 130}vw) skewX(${-side * 20}deg)`;
                 });
-                v.style.opacity = '0';
-                el.style.opacity = '1'; el.style.display = 'block'; void el.offsetWidth;
+                v.style.opacity = '0'; const blk = el.querySelector('.vs-k'); blk.style.transition = 'none'; blk.style.opacity = '0';
+                el.style.transition = 'none'; el.style.opacity = '1'; el.style.display = 'block'; void el.offsetWidth;
                 ns.forEach(n => { n.style.transition = 'transform .3s cubic-bezier(.2,.9,.25,1.15)'; });
                 const at = (ms, f) => run.timers.push(setTimeout(f, ms));
                 [[T_N0, T_L0, 0], [T_N1, T_L1, 1]].forEach(([tn, tl, team]) => {
@@ -191,7 +192,8 @@
                         el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,4px)', offset: 0.2 }, { transform: 'translate(5px,-3px)', offset: 0.4 }, { transform: 'translate(-3px,2px)', offset: 0.6 }, { transform: 'translate(0,0)' }], { duration: 300, delay: 160 });
                     } catch (e) {}
                 });
-                at(T_END - 1200, () => { try { sfx('applause'); } catch (e) {} });
+                at(T_FADE - 900, () => { try { sfx('applause'); } catch (e) {} });
+                at(T_FADE, () => { const k = el.querySelector('.vs-k'); k.style.transition = `opacity ${T_END - T_FADE - 100}ms ease-in`; k.style.opacity = '1'; });   // the lights go down slowly, to black
                 draw(0);
                 run.raf = requestAnimationFrame(frame);
             }
