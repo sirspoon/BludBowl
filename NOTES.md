@@ -6,6 +6,10 @@ from "In progress" to "Recently done", note anything left open, drop entries tha
 changelogs record every game change, `ai-training/README.md` holds the AI research in detail, and CLAUDE.md the standing rules.
 
 ## In progress
+- **Match intro, lit-up version (12 Dec, prototype only).** The owner wants VSINTRO ~4 s (tap skips): the stadium dark, both teams'
+  players and cheerleaders in shadow; each team lights up (floodlight pool, crowd roar, hop, squad dancing) as its name flies in;
+  also in two-device play (needs DICEFX's diceLive exported, as live() is off in NET). Prototype `tools/cheerleaders/intro.js`
+  (drop-in VSINTRO), demo built by `build-intro-demo.js`: https://claude.ai/artifact/GDkWuvDJwoNxHjCk2kTaiJ. Waiting for sign-off.
 - **Claude as a computer coach (v6.42, `tools/claude-coach/`, README there).** The owner wants Claude to play v him or v our AI
   (botbowlbench-style). Built on the drefsante hook: `server.js` (port 8777, serves the game too) answers the page's questions;
   `--brain mcp` (default) hands them to a Claude Code session through `mcp.js` (owner's Pro plan, no API bill), `--brain api`
