@@ -1326,7 +1326,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.52</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.53</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -1371,7 +1371,9 @@ ol.ci-steps li::marker { content: none; }
         <section id="settings-panel" class="hidden" aria-label="Settings">
             <h2 class="fantasy-font text-xl md:text-2xl text-slate-300 uppercase tracking-widest mb-3 text-center">Settings</h2>
             <div class="st-row"><span>Sound effects</span><button type="button" class="st-tog" id="st-sound"></button></div>
+            <div class="st-row"><span>Effects volume</span><span class="st-range"><input type="range" id="st-sfx-vol" min="0" max="150" step="5" aria-label="Effects volume"><output id="st-sfx-vol-o" for="st-sfx-vol"></output></span></div>
             <div class="st-row"><span>Music</span><button type="button" class="st-tog" id="st-music"></button></div>
+            <div class="st-row"><span>Music volume</span><span class="st-range"><input type="range" id="st-music-vol" min="0" max="150" step="5" aria-label="Music volume"><output id="st-music-vol-o" for="st-music-vol"></output></span></div>
             <div class="st-row"><span>Text size</span><button type="button" class="st-tog" id="st-text"></button></div>
             <div class="st-row"><span>Pitch</span><select id="st-pitch" class="st-sel">
                 <option value="home">Home Team</option><option value="random">Random</option><option value="blades">Grass</option><option value="worn">Muddy Grass</option><option value="flagstone">Mossy Flagstones</option><option value="jungle">Jungle Temple</option><option value="graveyard">Graveyard</option><option value="elven">High Elven</option><option value="brimstone">Brimstone</option><option value="woodland">Woodland</option><option value="blackark">Black Ark</option><option value="shanty">Orc Shantytown</option><option value="dwarfhold">Dwarf Hold</option><option value="wastes">Ogre Wastes</option><option value="plague">Plague Garden</option><option value="bretonnia">Bretonnian Castle</option><option value="ziggurat">Ziggurat</option><option value="altdorf">Altdorf</option><option value="fjord">Frozen Fjord</option><option value="moot">Mootland Green</option><option value="khemri">Khemri</option><option value="warpstone">Warped Flagstones</option><option value="chaos">Chaos Wastes</option></select></div>
@@ -13083,6 +13085,8 @@ ol.ci-steps li::marker { content: none; }
         const SFX = (function () {
   let ctx = null, master = null, filt = null, wet = null, muted = false, vsize = 1, userKicked = false, lastStep = 0;
   try { muted = localStorage.getItem('bb-sound-muted') === '1'; } catch (e) {}
+  let vol = 1; try { const v = parseFloat(localStorage.getItem('bb-sfx-vol')); if (v >= 0) vol = v; } catch (e) {}   // the Effects volume slider (1 = as before v6.53)
+  const level = () => muted ? 0 : 0.29 * vol;
   const pf = () => 1;
   function ensure() {
     if (!ctx) {
@@ -13097,7 +13101,7 @@ ol.ci-steps li::marker { content: none; }
       verb.buffer = ir; wet = ctx.createGain(); wet.gain.value = 0.32; filt.connect(verb); verb.connect(wet); wet.connect(master);
     }
     if (ctx.state === 'suspended') ctx.resume();
-    master.gain.value = muted ? 0 : 0.29;
+    master.gain.value = level();
     loadVox();
     return true;
   }
@@ -13461,8 +13465,9 @@ ol.ci-steps li::marker { content: none; }
     delayMs ? setTimeout(go, delayMs) : go();
   }
   function voice(key, player, delayMs) { play(key, delayMs, sizeFor(player)); }
-  function setMuted(m) { muted = !!m; try { localStorage.setItem('bb-sound-muted', muted ? '1' : '0'); } catch (e) {} if (master) master.gain.value = muted ? 0 : 0.29; }
-  return { play, voice, setMuted, isMuted: () => muted, dice: DICE, has: k => !!SOUNDS[k], unlock: () => { if (!muted) ensure(); },
+  function setMuted(m) { muted = !!m; try { localStorage.setItem('bb-sound-muted', muted ? '1' : '0'); } catch (e) {} if (master) master.gain.value = level(); }
+  function setVol(v) { vol = Math.max(0, Math.min(1.5, +v || 0)); try { localStorage.setItem('bb-sfx-vol', String(vol)); } catch (e) {} if (master) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.03); }
+  return { play, voice, setMuted, isMuted: () => muted, setVol, vol: () => vol, dice: DICE, has: k => !!SOUNDS[k], unlock: () => { if (!muted) ensure(); },
            team: race => { if (TEAM_CALLS[race]) play('team:' + race); } };
         })();
         const sfx = (k, d) => SFX.play(k, d), sfxVoice = (k, p, d) => SFX.voice(k, p, d);
@@ -13471,13 +13476,15 @@ ol.ci-steps li::marker { content: none; }
         const MUSIC = (function () {
   let ctx = null, out = null, verbIn = null, duckG = null, timer = null, run = null, enabled = true, matchOn = false, mood = 'calm', duckUntil = 0, duckDepth = 1;
   try { enabled = localStorage.getItem('bb-music-off') !== '1'; } catch (e) {}
-  const LEVELMUL = 0.36;
+  // the music's level: v6.53 raised it by about 8 dB (it sat ~10 dB under the effects), and the Music volume slider scales it (1 = this)
+  const LEVELMUL = 0.36 * 2.5;
+  let vol = 1; try { const v = parseFloat(localStorage.getItem('bb-music-vol')); if (v >= 0) vol = v; } catch (e) {}
   function init() {
     if (ctx) { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); return; }   // (held back, or 'interrupted' on an iPhone by a call or another app)
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC(); out = ctx.createGain(); duckG = ctx.createGain(); const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.01; comp.release.value = 0.25;
-    out.gain.value = LEVELMUL * 0.3; out.connect(duckG); duckG.connect(comp); comp.connect(ctx.destination);
+    out.gain.value = LEVELMUL * 0.3 * vol; out.connect(duckG); duckG.connect(comp); comp.connect(ctx.destination);
     const verb = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 2.2), ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
     verb.buffer = ir; verbIn = ctx.createGain(); verbIn.gain.value = 0.9; const wet = ctx.createGain(); wet.gain.value = 0.3;
@@ -14958,6 +14965,7 @@ ol.ci-steps li::marker { content: none; }
     run.chantUntil = t + len + 1;
     return true;
   }
+  function setVol(v) { vol = Math.max(0, Math.min(1.5, +v || 0)); try { localStorage.setItem('bb-music-vol', String(vol)); } catch (e) {} if (out) out.gain.setTargetAtTime(LEVELMUL * 0.3 * vol, ctx.currentTime, 0.03); }
   function setEnabled(v) { enabled = !!v; try { localStorage.setItem('bb-music-off', enabled ? '0' : '1'); } catch (e) {} sync(); }
   function matchStart() { matchOn = true; sync(); }
   function matchEnd() { matchOn = false; sync(); }
@@ -14968,7 +14976,7 @@ ol.ci-steps li::marker { content: none; }
   // touch as a tap for sound, hence the release and the click too.
   const wake = () => { try { if (!enabled || SFX.isMuted() || document.hidden || pauseTimer) return; if (!ctx) init(); else if (ctx.state !== 'running') ctx.resume(); } catch (e) {} };
   ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, wake, true));
-  return { start, stop, sync, setMood, duck, pause, setEnabled, crowd, show, showEnd, isEnabled: () => enabled, matchStart, matchEnd, state: () => run && { mood, style: run.style, kind: run.el.cur, next: run.el.next, bar: run.el.bar, bpm: Math.round(run.el.bpm) },
+  return { start, stop, sync, setMood, duck, pause, setEnabled, setVol, vol: () => vol, crowd, show, showEnd, isEnabled: () => enabled, matchStart, matchEnd, state: () => run && { mood, style: run.style, kind: run.el.cur, next: run.el.next, bar: run.el.bar, bpm: Math.round(run.el.bpm) },
            _force: k => { if (run) run.el.next = k; } };   // (tests: play a given section next)
         })();
 
@@ -20842,18 +20850,19 @@ ol.ci-steps li::marker { content: none; }
             let LW = 256, LH = ROW, tall = false;
             // the walk-on in the dark with a spotlight on each squad and a fade to black; then, in front of the pitch's scenery (the
             // backdrop of the replay close-ups, darkened, with camera flashes in the crowd), quick cuts with a white flash between:
-            // the three side by side, a close-up of one, a pan along the line, the top half of one, all three again, the camera tilting
-            // up one from her feet to her head, and the pyramid - never two close-ups in a row. Every part is two bars of the pitch's
-            // music, which plays sped up to fit (MUSIC.show); without music, at 150 bpm.
-            const ZOOM = 1.22, RES = 4, SHOTS = ['wide', 'close', 'pan', 'top', 'wide2', 'tilt'];
-            const PARTS = [['breakdown', 2], ['drive', 6], ['stab', 6], ['chorus', 2]];
+            // the three side by side, a quick close-up of one, a pan along the line, the camera tilting up one from her feet to her head,
+            // and the pyramid - never two close-ups in a row. Each shot is [name, bars] of the pitch's music, which plays sped up to fit
+            // (MUSIC.show); without music, at 150 bpm. (v6.53: 11 bars, ~18 s; the top-half and second wide shots were cut.)
+            const ZOOM = 1.22, RES = 4, SHOTS = [['wide', 2], ['close', 1], ['pan', 2], ['tilt', 2]];
+            const PARTS = [['breakdown', 2], ['drive', 3], ['stab', 4], ['chorus', 2]];
             // where each one's face is in her sprite (for the big close-up)
             const FACE_AT = {human:[16,7],highelf:[16,7],orc:[16,8],ogre:[16,8],dwarf:[17,12],woodelf:[16,7],skaven:[16,8],lizardmen:[17,7],darkelf:[16,7],goblin:[16,11],undead:[17,7],norse:[16,8],amazon:[16,7],halfling:[16,12],nurgle:[15,8],vampire:[16,7],blackorc:[16,7],bretonnian:[17,8],khorne:[16,6],snotling:[16,16],chaosdwarf:[17,14],tombkings:[16,7],gnome:[16,12],necromantic:[16,7],imperial:[16,7],elvenunion:[16,7],nightgoblin:[16,11],chaoschosen:[16,7],renegades:[16,6]};
             let BAR = 1600, SEC, T_WALK, T_CUT, T_DANCE, T_CLIMB, T_END, CUTS;
             function timing(bpm) {
                 BAR = 240000 / bpm; SEC = 2 * BAR;
-                T_CUT = SEC; T_WALK = T_CUT - 500; T_DANCE = (1 + SHOTS.length) * SEC; T_CLIMB = T_DANCE + 800; T_END = T_DANCE + SEC;
-                CUTS = SHOTS.map((_, i) => (1 + i) * SEC).concat(T_DANCE);   // when each shot starts
+                T_CUT = SEC; T_WALK = T_CUT - 500;
+                CUTS = [T_CUT]; SHOTS.forEach(([, b]) => CUTS.push(CUTS[CUTS.length - 1] + b * BAR));   // when each shot starts, then the pyramid
+                T_DANCE = CUTS[CUTS.length - 1]; T_CLIMB = T_DANCE + 800; T_END = T_DANCE + SEC;
             }
             timing(150);
             let el = null, run = null;
@@ -20896,17 +20905,16 @@ ol.ci-steps li::marker { content: none; }
                     const f0 = L.FOOT * (1 - ZOOM), f1 = by + ROW / 2 - fy * z;   // from the ground-anchored view to one centred on the pyramid
                     return { z, e: cx * (1 - z), f: f0 + (f1 - f0) * sm + (L.FOOT * (1 - z) - L.FOOT * (1 - ZOOM)) * (1 - sm) };
                 }
-                const n = Math.min(SHOTS.length - 1, Math.floor((t - T_CUT) / SEC)), k = (t - T_CUT - n * SEC) / SEC, sm = k * k * (3 - 2 * k);
+                let n = 0; while (n < SHOTS.length - 1 && t >= CUTS[n + 1]) n++;
+                const k = (t - CUTS[n]) / (CUTS[n + 1] - CUTS[n]), sm = k * k * (3 - 2 * k);
                 const at = (x, y, z) => ({ z, e: cx - x * z, f: mid - y * z });
-                switch (SHOTS[n]) {
+                switch (SHOTS[n][0]) {
                     case 'close': return at(L.line[2][0] + 16, L.FOOT - 20, 2.2 + 0.3 * k);   // close-up on the middle one, pushing in a little
                     case 'pan': return at(L.line[0][0] + 16 + (L.line[1][0] - L.line[0][0]) * sm, L.FOOT - 17, 1.5);   // along the line, one end to the other
-                    case 'top': return at(L.line[0][0] + 16 + 1.5 * k, L.FOOT - 24.5, 3 + 0.35 * k);   // the top half of one, drifting in
                     case 'tilt': {   // up one of them from her feet to her face
                         const fc = FACE_AT[L.mem[1]] || [16, 7], y0 = L.FOOT - 5, y1 = L.line[1][1] + fc[1];
                         return at(L.line[1][0] + 16 + (fc[0] - 16) * sm, y0 + (y1 - y0) * sm, 3.6);
                     }
-                    case 'wide2': return wide(1.05 + 0.1 * k);   // all three again, easing in
                     default: return wide(ZOOM);   // the three side by side
                 }
             }
@@ -38012,6 +38020,7 @@ ol.ci-steps li::marker { content: none; }
                 on('st-dice-arm', DICEFX.S.arm(), 'On', 'Off');
                 on('st-dice-team', DICEFX.S.team(), 'On', 'Off');
                 on('st-cheer', CHEER.enabled(), 'On', 'Off');
+                [['st-sfx-vol', SFX.vol()], ['st-music-vol', MUSIC.vol()]].forEach(([id, v]) => { document.getElementById(id).value = Math.round(v * 100); document.getElementById(id + '-o').textContent = Math.round(v * 100) + '%'; });
                 { const d = DICEFX.S.dur(); document.getElementById('st-dice-dur').value = d; document.getElementById('st-dice-dur-o').textContent = (d / 1000).toFixed(1) + ' s'; }
                 document.getElementById('st-text').textContent = uiPref === 'auto' ? 'Auto' : Math.round(uiPref * 100) + '%';
                 document.getElementById('st-pitch').value = pitchPref;
@@ -38040,13 +38049,18 @@ ol.ci-steps li::marker { content: none; }
             document.getElementById('st-dice-arm').addEventListener('click', () => { DICEFX.set('bb-dice-anim-arm', DICEFX.S.arm() ? '0' : '1'); paintSettings(); });
             document.getElementById('st-dice-team').addEventListener('click', () => { DICEFX.set('bb-dice-team', DICEFX.S.team() ? '0' : '1'); paintSettings(); });
             document.getElementById('st-cheer').addEventListener('click', () => { CHEER.setEnabled(!CHEER.enabled()); paintSettings(); });
+            [['st-sfx-vol', SFX], ['st-music-vol', MUSIC]].forEach(([id, M]) => {
+                const inp = document.getElementById(id);
+                inp.addEventListener('input', () => { M.setVol(+inp.value / 100); document.getElementById(id + '-o').textContent = inp.value + '%'; });
+                if (M === SFX) inp.addEventListener('change', () => { if (!SFX.isMuted()) sfx('menuClick'); });   // a click at the new level to judge it by
+            });
             document.getElementById('st-dice-dur').addEventListener('input', e => { DICEFX.set('bb-dice-dur', String(+e.target.value)); document.getElementById('st-dice-dur-o').textContent = (+e.target.value / 1000).toFixed(1) + ' s'; });
             document.getElementById('st-hd').addEventListener('click', () => { HD.set(HD.size === 0 ? 48 : HD.size === 48 ? 64 : 0); paintSettings(); });
             document.getElementById('st-stadium').addEventListener('click', () => { STADIUM.set(!STADIUM.on); paintSettings(); try { render(); } catch (e) {} });
             document.getElementById('st-pitch').addEventListener('change', e => { setPitchPref(e.target.value); selPitch.value = pitchPref; });
             {   // the in-match Settings sheet (⚙ in the top bar): the rows above that are safe to change mid-match are moved into it while
                 // it's open (their buttons, handlers and paintSettings stay the same) and put back where they were when it closes
-                const LIVE = ['st-sound', 'st-music', 'st-text', 'st-move', 'st-anim', 'st-dice-block', 'st-dice-other', 'st-dice-arm', 'st-dice-dur', 'st-dice-team', 'st-cheer', 'st-replay', 'st-replay-kick', 'st-weather', 'st-stadium'];
+                const LIVE = ['st-sound', 'st-sfx-vol', 'st-music', 'st-music-vol', 'st-text', 'st-move', 'st-anim', 'st-dice-block', 'st-dice-other', 'st-dice-arm', 'st-dice-dur', 'st-dice-team', 'st-cheer', 'st-replay', 'st-replay-kick', 'st-weather', 'st-stadium'];
                 const sheet = document.getElementById('game-settings'), box = document.getElementById('gs-rows');
                 let moved = [];
                 const close = () => {

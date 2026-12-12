@@ -11,7 +11,7 @@ input[type=color]{width:44px;height:36px;border:none;background:none;padding:0}
 button.go{font:700 17px system-ui,sans-serif;padding:12px 26px;border-radius:999px;border:none;background:#fde68a;color:#422006;cursor:pointer}
 </style></head><body>
 <h1>Match intro and half-time show</h1>
-<p>Sound on: the pitch's music and the crowd play along. This is the show in v6.31 of the game. Pick two teams and their colours, then press Play. In a match it starts after the HALF TIME notice.</p>
+<p>Sound on: the pitch's music and the crowd play along. This is the show in v6.53 of the game. Pick two teams and their colours, then press Play. In a match it starts after the HALF TIME notice.</p>
 <div class="row">
  <label>Home team<select id="t0"><option value="amazon">Amazons</option><option value="blackorc">Black Orcs</option><option value="bretonnian">Bretonnians</option><option value="chaoschosen">Chaos Chosen (Beastwoman)</option><option value="chaosdwarf">Chaos Dwarfs</option><option value="darkelf">Dark Elves</option><option value="dwarf">Dwarfs</option><option value="elvenunion">Elven Union</option><option value="gnome">Gnomes</option><option value="goblin">Goblins</option><option value="halfling">Halflings</option><option value="highelf">High Elves</option><option value="human">Humans</option><option value="imperial">Imperial Nobility</option><option value="khorne">Khorne</option><option value="lizardmen">Lizardmen (Skink)</option><option value="necromantic">Necromantic (Ghoul)</option><option value="nightgoblin">Night Goblins</option><option value="norse">Norse</option><option value="nurgle">Nurgle</option><option value="ogre">Ogre (Your Mum)</option><option value="oldworld">Old World Alliance</option><option value="orc">Orcs</option><option value="renegades">Renegades</option><option value="skaven">Skaven</option><option value="snotling">Snotlings</option><option value="tombkings">Tomb Kings</option><option value="undead">Undead (Skeleton)</option><option value="underworld">Underworld Denizens</option><option value="vampire">Vampires</option><option value="woodelf">Wood Elves</option></select></label><input type="color" id="k0" aria-label="Home kit"><input type="color" id="r0" aria-label="Home trim">
 </div>
@@ -50,6 +50,8 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
         const SFX = (function () {
   let ctx = null, master = null, filt = null, wet = null, muted = false, vsize = 1, userKicked = false, lastStep = 0;
   try { muted = localStorage.getItem('bb-sound-muted') === '1'; } catch (e) {}
+  let vol = 1; try { const v = parseFloat(localStorage.getItem('bb-sfx-vol')); if (v >= 0) vol = v; } catch (e) {}   // the Effects volume slider (1 = as before v6.53)
+  const level = () => muted ? 0 : 0.29 * vol;
   const pf = () => 1;
   function ensure() {
     if (!ctx) {
@@ -64,7 +66,7 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
       verb.buffer = ir; wet = ctx.createGain(); wet.gain.value = 0.32; filt.connect(verb); verb.connect(wet); wet.connect(master);
     }
     if (ctx.state === 'suspended') ctx.resume();
-    master.gain.value = muted ? 0 : 0.29;
+    master.gain.value = level();
     loadVox();
     return true;
   }
@@ -428,8 +430,9 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
     delayMs ? setTimeout(go, delayMs) : go();
   }
   function voice(key, player, delayMs) { play(key, delayMs, sizeFor(player)); }
-  function setMuted(m) { muted = !!m; try { localStorage.setItem('bb-sound-muted', muted ? '1' : '0'); } catch (e) {} if (master) master.gain.value = muted ? 0 : 0.29; }
-  return { play, voice, setMuted, isMuted: () => muted, dice: DICE, has: k => !!SOUNDS[k], unlock: () => { if (!muted) ensure(); },
+  function setMuted(m) { muted = !!m; try { localStorage.setItem('bb-sound-muted', muted ? '1' : '0'); } catch (e) {} if (master) master.gain.value = level(); }
+  function setVol(v) { vol = Math.max(0, Math.min(1.5, +v || 0)); try { localStorage.setItem('bb-sfx-vol', String(vol)); } catch (e) {} if (master) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.03); }
+  return { play, voice, setMuted, isMuted: () => muted, setVol, vol: () => vol, dice: DICE, has: k => !!SOUNDS[k], unlock: () => { if (!muted) ensure(); },
            team: race => { if (TEAM_CALLS[race]) play('team:' + race); } };
         })();
         const sfx = (k, d) => SFX.play(k, d), sfxVoice = (k, p, d) => SFX.voice(k, p, d);
@@ -438,13 +441,15 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
         const MUSIC = (function () {
   let ctx = null, out = null, verbIn = null, duckG = null, timer = null, run = null, enabled = true, matchOn = false, mood = 'calm', duckUntil = 0, duckDepth = 1;
   try { enabled = localStorage.getItem('bb-music-off') !== '1'; } catch (e) {}
-  const LEVELMUL = 0.36;
+  // the music's level: v6.53 raised it by about 8 dB (it sat ~10 dB under the effects), and the Music volume slider scales it (1 = this)
+  const LEVELMUL = 0.36 * 2.5;
+  let vol = 1; try { const v = parseFloat(localStorage.getItem('bb-music-vol')); if (v >= 0) vol = v; } catch (e) {}
   function init() {
     if (ctx) { if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); return; }   // (held back, or 'interrupted' on an iPhone by a call or another app)
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC(); out = ctx.createGain(); duckG = ctx.createGain(); const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.01; comp.release.value = 0.25;
-    out.gain.value = LEVELMUL * 0.3; out.connect(duckG); duckG.connect(comp); comp.connect(ctx.destination);
+    out.gain.value = LEVELMUL * 0.3 * vol; out.connect(duckG); duckG.connect(comp); comp.connect(ctx.destination);
     const verb = ctx.createConvolver(), len = Math.floor(ctx.sampleRate * 2.2), ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
     verb.buffer = ir; verbIn = ctx.createGain(); verbIn.gain.value = 0.9; const wet = ctx.createGain(); wet.gain.value = 0.3;
@@ -1925,6 +1930,7 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
     run.chantUntil = t + len + 1;
     return true;
   }
+  function setVol(v) { vol = Math.max(0, Math.min(1.5, +v || 0)); try { localStorage.setItem('bb-music-vol', String(vol)); } catch (e) {} if (out) out.gain.setTargetAtTime(LEVELMUL * 0.3 * vol, ctx.currentTime, 0.03); }
   function setEnabled(v) { enabled = !!v; try { localStorage.setItem('bb-music-off', enabled ? '0' : '1'); } catch (e) {} sync(); }
   function matchStart() { matchOn = true; sync(); }
   function matchEnd() { matchOn = false; sync(); }
@@ -1935,7 +1941,7 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
   // touch as a tap for sound, hence the release and the click too.
   const wake = () => { try { if (!enabled || SFX.isMuted() || document.hidden || pauseTimer) return; if (!ctx) init(); else if (ctx.state !== 'running') ctx.resume(); } catch (e) {} };
   ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, wake, true));
-  return { start, stop, sync, setMood, duck, pause, setEnabled, crowd, show, showEnd, isEnabled: () => enabled, matchStart, matchEnd, state: () => run && { mood, style: run.style, kind: run.el.cur, next: run.el.next, bar: run.el.bar, bpm: Math.round(run.el.bpm) },
+  return { start, stop, sync, setMood, duck, pause, setEnabled, setVol, vol: () => vol, crowd, show, showEnd, isEnabled: () => enabled, matchStart, matchEnd, state: () => run && { mood, style: run.style, kind: run.el.cur, next: run.el.next, bar: run.el.bar, bpm: Math.round(run.el.bpm) },
            _force: k => { if (run) run.el.next = k; } };   // (tests: play a given section next)
         })();
 
@@ -2939,6 +2945,7 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
             if (layered) clashBg.live = { key, cv }; else clashBg = { key, cv, live: clashBg.live };
             return cv;
         }
+
 /*BD-END*/
         // ---------- Cheerleaders and the half-time show ----------
         // CHEER_SPR: each race's cheerleader in 8 poses, 32x32 letter grids like the players' (paintSprite: k/K/d kit, t/T/l trim).
@@ -2950,7 +2957,7 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 human: '`.5oo.o`.4`o6`.5oo.o`.7ooKKoko..o`b6oo.ooKKoko`.5otKKKkko.o`b8BotKKKkko`.5oKtKkkkoo`baoKtKkkko`.6oK`k4do`baBoK`k4do`.4oKktkkdoobb`s5bbboKktkkdo`.5oktkkTdoobssessessboktkkTdo`.6ookdoToob`s9BookdoTo`.8oosooobsj`s5jsBos`o4`.aosSo.osssrrrsssoosSoo`.bosSSo.o`s7oossSo`.dosSS`o4SS`o4sssSo`.eosSSokkookkossSoo`.gosSSoktkkkosSo`.josSokttkkosSo`.koo`k6doo`.lo`s6SSo`.mo`s5SSSo`.mo`t7To`.lo`k9do`.jokktkktkktkkdo`.io`tbTo`.j`oc`.mosSo.osSo`.nosSo.osSo`.nosSo.osSo`.nosSo.osSo`.nosSo.osSo`.nokko.okko`.nowwo.owwo`.mowwwo.owwo`.nowwo.owwo`.b `-4o-KK-ko`-d..-.`-8t--K-ko`-b.-o.-..`-5.o-t---ko`-bok-odo.`-5..o`-4kdo`-9Bbbk-o..`-9t`-fbbBo`.4`-4.o`-4Td`-bBobBo...`-5..oo-doT`-bBobBo...`-6...o-S`-fbB-..`-8.--S`-eobB-.`-dSo`-b..ob`-c.os-So`-9`.4`-e.os-S`-8`.6`-pkoo...`-zoo`-nsSo--oowwo`-mssSookwwwo`-joos`S4okwwSo`-ios-`S5okkoo`-josSSS`o4So`-losSo-kkooo`-nooK`k4do`-ooktkkoo`-rkkTdo`-n.oo.`o4`-o`.4`-s`.4`-s`.4`-s`.4`-s`.4`-s`.4`-m.o--wo`.4`-n.o-wo`.4`-b `-5..-.---o`b6oo--o-.o.`-7`.7-ob`-6bBo-k-odo.`-5`.8ob`-8bBbbkko..`-5`.8`-bBbbBo...`-6`.7---`s5`-5bBo`.4`-4`.8--s-e--ess-BobBo...`-5`.8`-4s--s--sBoobBo..`-6`.7---j`-5j`-4bB-..`-8`.6o-s-rrr-s-o..-b-.`-a`.4-.o--sss--o`.4-.`-9oo.ooo-o-ooSSooo--ooo-o-o`-5ooKKoko--S-kkookk-s--ooKKoko---otKKKkk-S--So-tk`-5otKKKkko---oKtKkkko-os`-4t`-6KtKkkko`-4oK`k4do.ook-kk--doo.oK`k4do--oKktkkdo---`s6SS-.oKktkkdo---oktkkTdo`-8S`-4oktkkTdo`-4ookdoTo---`t7T---ookdoTo`-6oo-o--o`k9do---oo-o`-cok-t--t--t-kdo`-jtt-tt-tt-ttT`-j.`oc.`-ksSS-...-ssSo`-iosSSo..-.ossSo`-iosS-...-..osSSo`-hosS-...-..osSSo`-hoskko..-.okkSo`-jowwo..-.owwo`-kowwwo.--wwwo`-low-o.`-4So`-l.oo..-.oo`-o`.4-`.4`-b `-5..-.`-f..-.`-7`.7`-c.-o.-..`-5`.8`-cok-odo.`-5`.8`-bBbbk-o..`-6`.7`-dooo`.4`-4`.8`-dKk-o..`-5`.8`-aotKk-oo..`-6`.7`-aoo-k-kdo.`-8`.5`-aosSok--.`-a`.4`-aosSoTd`-c`.5`-asSSo`-e`.5`-9o-So.`-e..oo`-asSSo`-rsssSo`-eosSS`-boo`-eosSS`-rooSoo`-pooKKoko`-ootKKKkko`-ooKtKkkk`-qoK`k4do`-noKktkkdo`-ooktkkTd`-qookdoToosSo.`-moo-o-osSo.`-qosSSo.---sSo`-kosSSo.---sSo`-kosSo..-.osSo`-kokko..-.o-ko`-kowwo..-.o-wo`-joww-o..-.o-wwo`-iowwSo..-..owwo`-9 `-5.-o.o`-do-.o.`-7.-o-Koko`-ao-K-oko.`-5.ot--K-ko`-9otK--k-o.`-5.oKtK--k`-aoKtKk--o.`-6.oK---kdo`-9oKk---do.`-4.oKkt-kd`-aoKktk-do.`-5.okt-kTd`-aoktk-Tdo.`-6.-okdoT`-bo-kdoTo.`-8.-oS`-eo---.`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-8osSo.`-rosSo.`-qosSSo.---sSo`-kosSSo.---sSo`-kosSo..-.osSo`-kokko..-.o-ko`-kowwo..-.o-wo`-joww-o..-.o-wwo`-iowwSo..-..owwo`-9 `-5..-.`-aotKKKkko.`-7`.7`-aKtKkkk-..`-5`.8`-aoK`k4do.`-5`.8`-9oKktkkdo..`-6`.7`-9oktkkTdo...`-4`.8`-ao-kdoTo..`-5..oo.o..`-c`o4...`-5o-KKoko.`-bosSoB-..`-4otKKKkk-.`-bosS-B-.`-5oKtKkkko.`-aossSob`-8oK`k4do.`-as-So`-8oKktkkdooo`-9s-So..`-7oktkkTd-S`-bSo..`-9ookdoToSS`-poo-ooo`-z`-z`-z`-z`-z`-z`-z`-z`-9osSo.`-rosSo.`-qosSSo.---sSo`-kosSSo.---sSo`-kosSo..-.osSo`-kokko..-.o-ko`-kowwo..-.o-wo`-joww-o..-.o-wwo`-iowwSo..-..owwo`-9 `-5..-.`-f..-.`-7`.7`-c.-o.-..`-5`.8`-cok-odo.`-5`.8`-bBbbk-o..`-6`.7`-cbbBo`.4`-4`.8`-bBobBo...`-5`.8`-bBobBo...`-6`.7`-ebB-..`-8`.5`-dobB-.`-a`.4`-c..ob`-c`.5`-a`.4`-e`.5`-8`.6`-e..oo`-7koo...`-fo`-eo`-fosSSS`-9ssSo`-dosSSS`-8o-sssSo`-co`s5So`-4os`S6o`-bo`s5-So---os`S6o`-aot`o4-sSo---osS`o6`-aoK`k4doo`-5ooK`k4do`-9oktkkoo`-8oktkkoo`-bokkTdo`-9okkTdo`-cooo`-c`o4`-z`-z`-kSo`-skkSo`-sww`-sowww`-sow-S`-uoo.`-s`.4`-b `-5..-.`-f..-.`-7`.7`-c.-o.-..`-5`.8`-cok-odo.`-5`.8`-bBbbk-o..`-6`.7`-cbbBo`.4`-4`.8`-bBobBo...`-5`.8`-bBobBo...`-6`.7`-ebB-..`-8`.5`-dobB-.`-a`.4`-c..ob`-c`.5`-a`.4`-e`.5`-8`.6`-e..oo`-7koo...`-fo`-uosSSS`-qosSSS`-8ossSo`-eo`s5So`-5ossSo`-eo`s5-So`-6sSo`-dot`o4-sSo`-6ssSo`-coK`k4doo`-8`o4`-boktkkoo`-8ooKKoko`-bokkTdo`-7o-KKKkko`-cooo`-aKtKkkko`-gosSo.`-5K`k4do`-fosSo.---oKktkkdo`-gosSo.---oktkkTdo`-gokko.`-5okdoTo`-gowwo.`-6oo-o`-howww`-z`-p..oo.`-s`.4`-g',
                 highelf: '`.5oo.o...`o6`.6oo.o`.7ooKKoko.o`h6oo..ooKKoko`.5otKKKkkoo`h8HootKKKkko`.5oKtKkkkohgggG`g4hHoKtKkkko`.6oK`k4doh`s6hhHooK`k4do`.4oKktkkdoohsessesshHoKktkkdo`.5oktkkTdoSh`s7hHoktkkTdo`.6ookdoTohhsssrssshhHookdoTo`.8oosoohhh`s5hhhHosoo.o`.aosSohhhosSsohhhHosSo`.cosSSohH`o5hhHossSo`.dosSSoH`o6hosssSo`.eosSSo`k6ossSoo`.gosSSokgkkkosSo`.josSokgkkkosSo`.kookkgkkkdoo`.lo`s6SSo`.no`s4SSo`.nogggGgggGo`.lo`k9do`.jokkt`k6tkdo`.io`kbdo`.io`tbTo`.j`oc`.mosSo.osSo`.nosSo.osSo`.nosSo.osSo`.nosSo.osSo`.nosso.osso`.noggo.oggo`.mogggo.oggo`.noggo.oggo`.b `-4o-KK-ko`-d..-.`-8t--K-ko`-b`.7`-5.o-t---k`-b`.8`-5..o`-4kdo`-ao`.6`-9t`-fso`.6`-4.o`-4Td`-bsso`.5`-5..oo-doTo`-aSo`.6`-6...o-S`-e`.6`-8.--S`-e...-.`-dSo`-c...`-c.os-So`-9Ho...`-d.os-So`-7HHo...`-qoo...`-z`-psSo`-4oo`-nssSo-ooggo`-joos`S4osgggo`-ios`S6osggSo`-iosSSS`o4ssoo`-josSo-kkooSo`-mooK`k4do`-oo-tkkoo`-qokkTdo`-sooo`-o.oo.`-s`.4`-s`.4`-s`.4`-s`.4`-s`.4`-m.o--go`.4`-n.o-go`.4`-b `-5..-.--o`h6oo`-4..-.`-7`.7oh`-6hHo-`.7`-5`.6o-hgggG`g4hH-o`.6`-5`.5os--h`s6h---so`.5`-6`.4oss---e--e-s--sso`.6`-4`.6osS--s--s`-4So`.6`-5`.7-h`-4r`-4hHo`.6`-6`.6---h--s--h`-4`.6`-8`.4`-4o-S-o`-5...-.`-a...---H-ooo---H--...`-aoo.ooo-o`-6o-o-ooo-o-o`-5ooKKoko--So`k6os--ooKKoko---otKKKkk-S--So-g`-6otKKKkko---oKtKkkko-os`-bKtKkkko`-4oK`k4do.ook`-5doo.oK`k4do--oKktkkdo---`s6SS-.oKktkkdo---oktkkTdo--.o`-4S-o.-oktkkTdo`-4ookdoTo--ogggGgggGo--ookdoTo`-6oo-o--o`k9do---oo-o`-cok-t`-6tkdo`-lk`-6k`-m`tbT`-j.`oc.`-ksSS-...-ssSo`-iosSSo..-.ossSo`-iosS-...-..osSSo`-hossso..-.osssSo`-hosggo..-.oggso`-jogggo.--gggo`-log-o.`-4So`-l.oo..-.oo`-o`.4-`.4`-b `-5..-.`-f..-.`-7`.7`-c`.7`-5`.8`-b`.8`-5`.6o`-do`.6`-6`.4osoh`-cooo`.4`-4`.5oss`-dKk-o..`-5`.6os`-aotKk-oo..`-6`.6`-boo-k-kdo.`-8`.4`-bosSok-o.`-a...`-bosSoTdo`-b...oh`-9osSSo`-e..ohh`-9o-So.`-e..oo`-asSSo`-rsssSo`-eosSS`-boo`-eosSS`-rooSoo`-pooKKoko`-ootKKKkko`-ooKtKkkk`-qoK`k4do`-noKktkkdo`-ooktkkTdo`-pookdoT`-soo-o-osSo.`-rosSo.`-qosSSo.---sSo`-kosSo..-.osSo`-kosso..-.o-so`-koggo..-.o-go`-jogg-o..-.o-ggo`-ioggSo..-..oggo`-9 `-5.-o.o`-do-.o.`-7.-o-Koko`-ao-K-oko.`-5.ot--K-k`-btK--k-o.`-5.oKtK--ko`-9oKtKk--o.`-6.oK---kdo`-aKk---do.`-4.oKkt-kd`-aoKktk-do.`-5.okt-kTdo`-9oktk-Tdo.`-6.-okdoTo`-ao-kdoTo.`-8.-oS`-eo--o.`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-5osSo.`-rosSo.`-qosSSo.---sSo`-kosSo..-.osSo`-kosso..-.o-so`-koggo..-.o-go`-jogg-o..-.o-ggo`-ioggSo..-..oggo`-9 `-5..-.`-aotKKKkko.`-7`.7`-aKtKkkk-..`-5`.8`-bK`k4do.`-5`.6o`-aoKktkkdo..`-6`.4osoh`-8oktkkTdo...`-4`.5oss`-ao-kdoTo..`-5..oo.oos`-c`o4...`-5o-KKoko`-cosSo`.4`-4otKKKkk`-dosS-.-.`-5oKtKkkko`-bossSo.`-8oK`k4doh`-9os-So.`-7oKktkkdooo`-8os-So..`-7oktkkTd-S`-bSo..`-9ookdoToSS`-poo-ooo`-z`-z`-z`-z`-z`-z`-z`-z`-z`-6osSo.`-rosSo.`-qosSSo.---sSo`-kosSo..-.osSo`-kosso..-.o-so`-koggo..-.o-go`-jogg-o..-.o-ggo`-ioggSo..-..oggo`-9 `-5..-.`-f..-.`-7`.7`-c`.7`-5`.8`-b`.8`-5`.6o`-do`.6`-6`.4osoh`-bso`.6`-4`.5oss`-bsso`.5`-5`.6os`-bSo`.6`-6`.6`-e`.6`-8`.4`-e...-.`-a...`-e...`-c...oh`-aHo...`-d..ohh`-8HHo...`-e..oo`-8oo...`-fo`-eo`-fosSSS`-9ssSo`-dosSSS`-8o-sssSo`-co`s5So`-4os`S6o`-bo`s6So---os`S6o`-aot`o4-sSo---osS`o6`-aoK`k4doo`-5ooK`k4do`-9oktkkoo`-8oktkkoo`-bokkTdo`-9okkTdo`-coo-o`-cooo`-z`-z`-z`-gsSo`-sggSo`-qoggg`-sog-S`-uoo.`-s`.4`-b `-5..-.`-f..-.`-7`.7`-c`.7`-5`.8`-b`.8`-5`.6o`-do`.6`-6`.4osoh`-bso`.6`-4`.5oss`-bsso`.5`-5`.6os`-bSo`.6`-6`.6`-e`.6`-8`.4`-e...-.`-a...`-e...`-c...oh`-aHo...`-d..ohh`-8HHo...`-e..oo`-8oo...`-fo`-uosSSS`-qosSSS`-8ossSo`-eo`s5So`-5ossSo`-eo`s6So`-5osSo`-dot`o4-sSo`-6ssSo`-coK`k4doo`-8`o4`-boktkkoo`-8ooKKoko`-bokkTdo`-7otKKKkko`-coo-o`-8oKtKkkko`-qK`k4do`-fosSo.---oKktkkdo`-gosSo.---oktkkTdo`-gos-o.`-5okdoTo`-goggo.`-6oo-o`-hoggg`-z`-p..oo.`-s`.4`-g',
                 orc: '`.4oo.o`.hoo.o`.5ooKKokoo..`o8..oooKKoko...otKKKkkocoo`c8oootKKKkko...oKtKkkkocck`c9koKtKkkko`.4oK`k5okc`u8ckcoK`k5o..oKktkkkocc`u9UcoKktkkko...oktkkTdoccurR`u4RruUoktkkTdo`.4ookkoTooc`u4UUuuuUcoookkoTo`.6oouooo`uaUUoou`o4`.7ouuUUouuwu`r4uwuUouuuUo`.8ouuUUouuwR`X4RwuUouuuUo`.9ouuUUouuu`r4uuUouuuUo`.aouuUUUoou`U5oo`u4Uo`.bouuUUU`o8`u4Uo`.douuUUokttkkkouuuUo`.fouuUokttkkkouuUo`.hooo`k8ooo`.io`uaUUo`.io`u9UUUo`.io`tcTo`.ho`kcdo`.gokkktkkktkkktkdo`.go`tdTo`.h`oe`.jouuUo..ouuUo`.kouuUo..ouuUo`.kouuUo..ouuUo`.kokkko..okkko`.kokkko..okkko`.koccco..occco`.jo`c4o..o`c4o`.joccco..occco`.a ---o-KK-ko`-f..-.`-6t--K-k`-f`.6---.o-t---ko`-ccco`.5---..o`-4kko`-bcco`.5`-7t`-i`.7--.o`-4Tdo`-cco`.6---..oo-koTo`-ccco`.5`-4..oo-U`-g`.6`-6.--uU`-e`.6`-7.o-u`-f`.5`-8.o-u-Uo`-c`.5`-eUo`-a`.5`-a.o-u`-coo`.4`-rUo..`-z`-puuUo-`o4`-ko-uuuUUokccco`-io-u-`U4okccco`-ho-u--`U4okccco`-houu`U5ookkko`-iouuUUo-ooouUo`-k`o4`k4doo`-noktkkoo`-rkkTdo`-puU`o4`-n.ooo`-ouUo-`.5`-lu--ko-`.5`-k.o--ko-`.5`-k.o--co-`.5`-j.o---co-`.6`-j.o--co-`.5`-a `-4..-.oo--`o8--oo-..-.`-5`.5occoo`c8oocc-`.5---`.6oc-ck`-8ckcco`.5---`.7--kc`u8--co`.6`-4`.6occu`-8Uc--`.7--`.7`-4rR`-4RruUcco`.5---`.8o--uu-UU-uuUc-o`.6`-4`.7-u`-4uu`-4U-`.7`-6`.5---w-`r4-wu--`.6`-7`.5`-4R`X4R`-4`.5`-8..ooo-o-uu`r4uuUo-ooo..`-7oo-o`-4oo-`U5oo`-6o-o---ooKK-ko---U-`o6-u---ooKKoko-otKKKkkoU`-4kttkkk`-4otKKKkko-oKtKkkk`-goKtKkkko--oK`k5-oook-kk---kooo-oK`k5ooKktkkko--`uaUU-oKktkkko-oktkkTdo`-bU---oktkkTdo--ookkoTo--`tcToookkoTo`-4oo-o---`kcd---oo-o`-aok--t---t---t`-kttt-ttt-ttt-tT`-h.`oe.`-gouuUUU-..-`u4Uo`-gouuUUo.--.o-uuUo`-fouuUUUo.--.o-uuuUo`-eoukkko..--..okkkUo`-eoukccco.--.occckUo`-fo`c4o.--.o`c4o`-hoc--o.--.o--co`-i.ooo..--..ooo.`-j`.5--`.5`-a `-4..-.`-h..-.`-5`.6`-g`.6---`.6oc`-dcco`.5---`.6oc`-dcco`.5`-4`.6oc`-e`.7--`.7`-ec`o4...---`.7`-fKK--o..`-4`.7`-co--k-o-..`-6`.5`-bouuUokkd`-8`.5`-bouuUUoo`-9`.5`-bouuUUod`-a`.5`-aou-UU`-c`.4oo`-ao--U`-d..ouu`-eUo`-suuUo`-bouuUU`-buUoo`-bouuUUU`-co`-doouoUo`-oooKKok`-potKKKkk`-poKtKkkk`-qoK`k4-o`-noKktkkko`-ooktkkTd`-qookkoTou-U`-7uUo`-eoo-oou-U`-7uUo`-iou-Uo.--.o-uUo`-hokk--o.--.o--kko`-gokk--o.--.o--kko`-gocc-ko.--.ok-cco`-focc--o..--..o--cco`-focc-o..--..o-cco`-8 `-4.-o.o`-fo-.o.`-5.-o-Kok`-fK-oko.---.ot--K-ko`-ctK--k-o.---.oKtK--ko`-boKtKk--o.`-4.oK`-4ko`-boKk`-4o.--.oKkt--ko`-boKktk--o.---.okt-kTdo`-boktk-Tdo.`-4.-o-koT`-fk-oTo.`-8oU`-fuo-U-.`-7.o-u`-hUo.`-8.o-u`-hUo.`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-9ou-U`-7uUo`-iou-U`-7uUo`-iou-Uo.--.o-uUo`-hokk--o.--.o--kko`-gokk--o.--.o--kko`-gocc-ko.--.ok-cco`-focc--o..--..o--cco`-focc-o..--..o-cco`-8 `-4..-.`-cotKKKkko.`-5`.6`-coKtKkkk-..---`.6oc`-dK`k4-o.---`.6oc`-boKktkk-o..`-4`.6oc`-ao-tkkTdo...--`.7`-do-k-oTo..---`.7`-douooUo...`-4.-o.-..`-couuuUo...---ooKK-k-.`-couuU-...---otKKKkko.`-cou-Uo..`-4oKtKkkko.`-bouu-Uo..`-5oK`k5oo`-aou--Uo.`-5oKktkkko--o`-9u---Uo.`-5oktkkTdoU`-eUo.`-7ookkoT-UU`-poo-oou-U`-to`-z`-z`-z`-z`-z`-z`-z`-bou-U`-7uUo`-iou-U`-7uUo`-iou-Uo.--.o-uUo`-hokk--o.--.o--kko`-gokk--o.--.o--kko`-gocc-ko.--.ok-cco`-focc--o..--..o--cco`-focc-o..--..o-cco`-8 `-4..-.`-h..-.`-5`.6`-g`.6---`.6oc`-dcco`.5---`.6oc`-dcco`.5`-4`.6oc`-e`.7--`.7`-eco`.6---`.7`-ecco`.5`-4`.7`-f`.6`-6`.5`-e`.6`-7`.5`-e`.5`-8`.5`-e`.5`-9`.5`-c`.5`-a`.4oo`-aoo`.4`-b.oouu`-bUoo.`-cou-U`-duUo`-bouuUUU`-buuuUo`-9o`u4UU-o`-6o-uuuUUUo`-8o`u5--Uo`-4o-u-`U5o`-8o`u5--Uo`-4ouu-`U5o`-8`o4`u4Uo`-4ouuUUU`o4`-8oKkko-ooo`-6`o4-kkkdo`-7oktkkoo`-aoktkkoo`-9okkTdo`-bokkTdo`-aooo`-e`o4`-puUo`-tuUo`-skkko`-rcccko`-r`c4o`-z`-n.ooo..`-q`.5`-a `-4..-.`-h..-.`-5`.6`-g`.6---`.6oc`-dcco`.5---`.6oc`-dcco`.5`-4`.6oc`-e`.7--`.7`-eco`.6---`.7`-ecco`.5`-4`.7`-f`.6`-6`.5`-e`.6`-7`.5`-e`.5`-8`.5`-e`.5`-9`.5`-c`.5`-a`.4oo`-aoo`.4`-b.oouu`-bUo..`-cou-U`-rouuUUU`-buUo`-bo`u4UU-o`-6ouuuUo`-bo`u5--Uo`-6ouuuUo`-ao`u5--Uo`-6ouuuUo`-a`o4`u4Uo`-6ouuuUo`-aoKkko-ooo`-8ou-ooo`-9oktkkoo`-aooKKoko`-9okkTdo`-9o-KKKkko`-aooo`-cKtKkkko`-dou-U`-9K`k5o`-cou-U`-7oKktkkko`-dokkk`-7oktkkTdo`-dokccc`-8okkoTo`-do`c4`-9oo-o`-z`-b..ooo.`-r`.5`-h',
-                ogre: '...o`.7oo`b6ooo`.4o`.7oKooo.ooobbBbWbbBbbooo.oKooo...ooKKKkokKkobbBbbWbbokKkooKKKko.otKKKkobbbBboWbbBbbobBbbboKKkko.oKtKkobbWbBbo`L6obBbWbbo`k4ooKKkkobBbbboBB`L4BBobbbBbo`k4doKktobbbBboLeELCCLEeLobBbbbokkdooktkobWbbo`LbCobbWboTdo..ookobbBoo`L4rLLrLLLCooBbbodTo...okoobo.oLLL`r6LLCo.ob`o4`.5oLLoo.o`L4`R4LLLCo.oooCo`.6oLLCo..oLLL`r4LCCo..oLLCo`.6oLLCCo.oooLLLCCCooo.oLLLCo`.6oLLCCCokkk`o6kkko`L4Co`.7oLLCCCo`k4tt`k4o`L4Co`.9oLLCCo`k4tt`k4oLLLCo`.boLLCo`kaoLLCo`.dooo`kcooo`.eo`LdCCCo`.do`L8C`L6CCCo`.co`LfCCCo`.do`tfTo`.do`khdo`.cokktkktkktkktkktkkdo`.co`thTo`.d`oi`.goLLLCo...oLLLCo`.ho`k4o...o`k4o`.ho`w4o...o`w4o`.ho`w4o...o`w4o`.go`w5o...o`w4o`.ho`w4o...o`w4o`.8 --oKooo`-j.`-6o--KKko`-h`.5--otK--k`-j`.6--Kt-k`-l`.5---Kk`-n`.5--kt`-n`.5-ktk`-o`.5oo`-p...--.`-q...---.oL`-m...`-q.-...`-aCo`-f`.5`-bCo`-d`.6`-6.o-L`-goo`.4`-rCo..`-z`-pLLCo`-ooo-LLCCCo`-mo-L--`C4o`-mo`-5CCCo`-mo`-6ooo`-n`o4-kkkdo`-noK-tkkdo`-pookkTdo`-qok-oo`-tooo`-qLk`w4o`-m`L4k`w5o`-k.oLLLk`w5o`-gwo--..ooLk`w5o`-a.o`-4wo--`.4o-o`w4o`-gwo--`.6-`o4--- ---.`-7..`o6...`-4.`-7`.5-...oob-b--boo-..-`.5---`.7ooob-BbW-bB-booo`.7-`.7okKkobbB-bW-bokKko`.6-`.6o-b`-4WbbBbb`-4b-o`.b--bW-BboL`-4LobB-Wb--`.ao-Bb-boBB-LL-BBob-bB-o`.9--b-Bbo-eE-CC-Ee-obB-b--...--...--Wbb`-5L--L`-5bbW--...---..-b-Bo`-4L-LL-L`-4oB-b-..`-5..ob`-6`r6`-6b-..`-6...o.-oL---`R4-LLCo-.o...`-6`.6--LL-`r4LCC--`.6`-6`.7oooLLLCCCooo`.7`-7...oook--`o6--kooo...`-9.o-L`-fCo.`-aoL-C`-6tt`-7LCo`-9oLLCCCo`-ao`L4Co`-7oLLCCCo`kcoLLLoCo`-5oKoo-Co`-6L`-5C-oL-Kooo---ooKKKko`-7C`-8o-KKKko-otKKKkk-`LeCotKKKkko-oKtKkkk-o`teoKtK`k4ooKK`k4-do--k--k--k--k-oKK`k5doKktkkkdo-kk-kk-kk-kk-koKktkkkdooktkkTd-`tf-ktkkTdo--ookkdToo-`o4-ooo-`o4-ookkdTo---ok`o4kk--CC`-5L---kookooo`-5o---oww--CC`-5L---wo-o`-bowww--Co.`-4L---wwo`-coww---o..---.o---wwo`-cowww--o..---.o---wwo`-6 ---.`-m.`-7`.5`-i`.5---`.6`-i`.6-`.6`-k`.5-`.5`-m`.a`-m`.9`-oo`.7`-oko.--...`-oko.---...`-iL---kkdo`-4...-.`-fLL-Codo`-5`.5`-eoLLCCodo`-5`.6`-doL-CC`-8`.4oo`-eo--C`-9..oLL`-iCo`-sLLCo`-7oLLCC`-fLCoo`-7oLLCCC`-go`-8oKoooCo`-oooKKKko`-ootKKKkko`-ooKtK`k4o`-noKK`k4-do`-moKktkkkdo`-noktkkTdo`-pookkdT`-rok`o4LL-CC`-9LCo`-ao---okk--CC`-5L---ko`-eoww--Co.`-4L---wo`-dowww--Co.`-4L---wwo`-coww---o..---.o---wwo`-cowww--o..---.o---wwo`-6 `-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-yoLL-CC`-9LCo`-dokkk--CC`-5L---kko`-cowww-kCo.`-4Lk--wwo`-bo`w4-ko..---.ok--wwwo`-aowww--ko..---.ok--wwwo`-ao`w4-o...---..o--wwwo`-5 ---.`-jooKKKko`-4`.5`-hKK-kk`-4`.6`-iKkkk---`.6`-kkk--do`.5`-odo`.6`-mTdo`.6`-oTo...o..`-oo..-oK-o`-oo..-oKKKk`-io`-4..--KKKkko-.`-foL-Co.---tK`k4o.`-eoLL-Co.---K`k5do.`-doL--Co.---ktkkkdo-o`-coL---Co.---tkkTdoC`-iCo.`-4okkdT-CC`-ook`o4L-C`-oo`-4o`-z`-z`-z`-z`-z`-z`-z`-z`-8oLL-CC`-9LCo`-dokkk--CC`-5L---kko`-cowww-kCo.`-4Lk--wwo`-bo`w4-ko..---.ok--wwwo`-aowww--ko..---.ok--wwwo`-ao`w4-o...---..o--wwwo`-5 ---.`-m.`-7`.5`-i`.5---`.6`-i`.6-`.6`-k`.5-`.5`-m`.a`-m`.9`-o`.8`-o...--...`-o...---...`-m...`-5...-.`-g.-...`-6`.5`-g`.5`-6`.6`-e`.6`-6`.4oo`-eoo`.4`-7.ooLL`-fCoo.`-8oL-C`-hLCo`-7oLLCCC`-fLLLCo`-5o`L7Co`-8oLL`C6o`-4o`L5--Co`-8oLL-`C5o---oo`L4---Co`-8o-L--`C4o`-4`o4-`o4`-a`o4-ooodo--oKktkkdo`-doKktkkdo`-4ookkTdo`-eookkTdo`-5oko-o`-gokooo`-7o`-z`-z`-8`w4ko`-oo`w5ko`-oow`-4ko`-oow`-4Co`-oow---C`-s`o4.`-8 ---.`-m.`-7`.5`-i`.5---`.6`-i`.6-`.6`-k`.5-`.5`-m`.a`-m`.9`-o`.8`-o...--...`-o...---...`-m...`-5...-.`-g.-...`-6`.5`-g`.5`-6`.6`-e`.6`-6`.4oo`-eoo`.4`-7.ooLL`-fCo..`-8oL-C`-roLLCCC`-fLCo`-7o`L7Co`-9oLLLCo`-7o`L5--Co`-aoLLLCo`-5oo`L4---Co`-aoLLLCo`-6`o4-`o4`-boLLLCo`-5oKktkkdo`-eoLoCo`-6ookkTdo`-eooKooo`-6oko-o`-fooKKKko`-6o`-ho-KKKkko`-pKtK`k4o`-8ok`w4`-9oKK`k5do`-7ok`w5`-8oKktkkkdo`-8okw`-coktkkTdo`-aow`-eokkdTo`-a.o`-eokooo`-c.`o4.`-ao`-6',
+                ogre: '`.boo`b6ooo`.gooo.obbBbWbbBbbb`o4`.bobbbobWbbBbbWbbBbobbbo`.aokKkobBbWbbBbbBbbokKko`.9obbWbboBB`L6BBobbWbbo`.8obWbBboLBB`L4BBLobBbWbo`.8obbBbboLeELCCLEeLobbBbbo`.8oobbWbo`LaobWboo`.8oKooobboLLLrLLrLLLobboKooo`.5ooKKKkoboLL`r6LLobooKKKko...otKKKkkoboLLL`R4LLLootKKKkko...oKtK`k4ooLLL`r4LCCooKtK`k4o..oKK`k5doooLLLCCC`o4KK`k5do.oKktkkkdokkk`o6kkkoKktkkkdo..oktkkTdoCo`k4tt`k4ooktkkTdo`.4ookkdToCo`k4tt`k4oLookkdTo`.5okoooCCo`kaoLLokooo`.7oLLCCCo`kaoLLLoCo`.8oLLCCo`LbCoLLLCo`.8oLLCCo`L5C`L6oLLLCo`.8oLLCo`LdCoLLCo`.9ooo`tfTooo`.bo`khdo`.cokktkktkktkktkktkkdo`.co`thTo`.d`oi`.goLLLCo...oLLLCo`.ho`k4o...o`k4o`.ho`w4o...o`w4o`.ho`w4o...o`w4o`.go`w5o...o`w4o`.ho`w4o...o`w4o`.8 `-9oobb`-4oo-..`-eoo-.-bbB-W-bB-b-oo--..`-9obb-o-W-bB-bW-bB-o-b-o..`-8okK-obB-W-bB-bB-bokK-o..`-7obbW-boBBLL`-4BBobbW-bo..`-6obW-B-oLBBLL--BBLobB-W-o..`-6obbB-boLeELCCLEeLobbB-bo..`-7obbW-oLL`-8obW-bo..`-9bBbboLL-r-Lr-L-obbB--`.4`-5.-bbWb-LLrr`-4LLobW-b-`.5---.o-ooob-LL-RR--LL-obbBbo`.5`-4oK-K-ooLL-rr--LCCookKko`.6-ot--K--ooo-LL-CC-oo-bbWbbo`.6oKtKk---ok-oo`-4kk-oo-oo`.6-oKKk--kkdok---t-k---oLLCo`.5--oKkt--kd-ok---t-k---oL-LCo`.4--oktk-Td--ok`-9oL--LC-..`-4ookkdTookk`-8oo---CC`-8ok-oo-oL`-8o---`C4`-8ooLCCoLL`-4CL--o--`C5`-8oLLCoLL`-9o--C-Cooo`-8oo--t`-b`o5kkkdo`-8ok`-doK-tkkdo`-9ok-tk-tk-tk-tk-too-kTdo`-9ot`-foko-o`-bo`-io`-eoL--C`-8k`w4o`-dok---C`-5LL-`w5o`-cow---o.---.oLk-`w4o`-boww---o.---..ok-`w4o`-bow`-4o.---...oo`w4o`-boww---o.---`.5-ooo`-5 `-z`-z`-z`-z`-z`-z`-i.`-kb`-9..-bB`-gBb-..`-5...obbW`-eWbbo...---`.4obBb`-dbbBbo...---`.4o-K`-fkKko`.4--...obbWbb`-cbbWbbo`.4-`.4oboo`-eoobo`.4--`.5oLL`-dLLCo`.4`-4...oLLC`-eLLCo...`-5..-LL`-gLC-..`-7.o-L`-hCo.`-z`-qo`-9oKoooCo`-coLoKo-o`-5ooKKKko`-eo-KKKko---otKKKk-o`-dotKKKkko---oKtKkk--o`-coKtK`k4o--oKK`k5do`-boKK`k5do-oKktkkkd`-eKktkkkdo--oktkkTdo`-doktkkTdo`-4ookkdTo`-fokkdTo`-5okooo`-gokooo`-7o`-ko`-z`-z `-z`-z`-z`-z`-z`-ao`-uoKo-o`-7.`-iooKKkko`-5..-bB`-eoo-okkko`-4...obbW`-doLLCok-do--`.4obBb`-eLLCCod`-4`.4o-K`-fLLCCodo.--...obbWbb`-dLLCCCo...-`.4oboo`-eoLLCCo..--`.5oLL`-d`L4CCo.`-4...oLLC`-e`L4Co.`-5.oLLC`-gLC--.`-6oL-C--ok`-akooo-..`-6oK-oo-oL`-cCCo...`-5ooKKKkoLL`-cCCCo..`-4otKKKkkoL`-eCCo..`-4oKtK`k4o`-g..`-5oKK`k4-do`-moKktkkkdo`-noktkkTdo`-pookkdT`-rok`o4LL-CC`-9LCo`-ao---okk--CC`-5L---ko`-eoww--Co.`-4L---wo`-dowww--Co.`-4L---wwo`-coww---o..---.o---wwo`-cowww--o..---.o---wwo`-6 `-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-yoLL-CC`-9LCo`-dokkk--CC`-5L---kko`-cowww-kCo.`-4Lk--wwo`-bo`w4-ko..---.ok--wwwo`-aowww--ko..---.ok--wwwo`-ao`w4-o...---..o--wwwo`-5 `-z`-z`-z`-z`-z`-ao`-uoKo-o`-7.`-iooKKKko`-5..-bB`-eotK-Kkko`-4...obbW`-doKt-kk-ko--...oobBb`-eK-kk--kdo-..o-ooo`-gkt---d---.ooKKK-ob`-dkt--Tdo..--tKKK--o`-eook-dTo.---K-K-kkko`-cLLo-ooo.---oKK--kkkd`-dLLoLCo.---oKktkkkdo`-eLLC-.`-4oktkkTdo`-gL`-8ookkdTo`-qokooo`-z`-z`-z`-z`-z`-z`-doLL-CC`-9LCo`-dokkk--CC`-5L---kko`-cowww-kCo.`-4Lk--wwo`-bo`w4-ko..---.ok--wwwo`-aowww--ko..---.ok--wwwo`-ao`w4-o...---..o--wwwo`-5 `-z`-z`-z`-z`-z`-z`-i.`-kb`-9..-bB`-gBb-..`-5...obbW`-eWbbo...---`.4obBb`-dbbBbo...---`.4o-K`-fkKko`.4--...obbWbb`-cbbWbbo`.4-`.4oboo`-eoobo`.4--`.4ooLL`-dLLCoo...`-4..oLLCC`-eLLLCo..`-6LLCC`-gLLLC`-6oLL--LLLCo`-8oL-CCC-CCo`-4oLL--LLLCo`-8oLLCCC-CCo---ooLL--LLLCo`-8o-LCCC-CCo`-4oo-ooo-oo`-aoo-ooo-odo--oKktkkdo`-doKktkkdo`-4ookkTdo`-eookkTdo`-5oko-o`-gokooo`-7o`-z`-z`-8`k4Co`-q`w4Co`-oow`-4Co`-oow`-uow`-uow---C`-9 `-z`-z`-z`-z`-z`-z`-i.`-kb`-9..-bB`-gBb-..`-5...obbW`-eWbbo...---`.4obBb`-dbbBbo...---`.4o-K`-fkKko`.4--...obbWbb`-cbbWbbo`.4-`.4oboo`-eoobo`.4--`.4ooLL`-dLLCo`.4`-4..oLLCC`-eLLCo...`-6LLCC`-gLC-..`-5oLL--LLLCo`-dCo.`-6oLL--LLLCo`-looLL--LLLCo`-moo-ooo-oo`-boL`-9oKktkkdo`-eoL-Co`-6ookkTdo`-eooKooo`-6oko-o`-fooKKKko`-6o`-ho-KKKkko`-pKtK`k4o`-9o`k4`-9oKK`k5do`-8o`w4C`-8oKktkkkdo`-9ow`-coktkkTdo`-aow`-eokkdTo`-qokooo`-so`-6',
                 dwarf: '..oo.o`.loo.o.ooKKoko`.iooKKokotKKKkko`.hotKKKkkoKtKkkko`.hoKtKkkkooK`k4do`.5`o6`.6oK`k4dKktkkdo`.4oo`y6ooo..oKktkkdoktkkTdo...o`yabo.oktkkTdoookdoTo..o`ycbo.ookdoTo..oosoo..oyy`s9ybo.os`o4...ossSo..oysseEssEesssyboossSo`.4ossSSo.oy`s5S`s5yoosssSo`.4ossSSooyyosjsrRrsjsoyyosssSo`.4ossSSooyyoyyyRRRyyyoyyosssSo`.5ossSSoyyo`y9oyosssSo`.6ossSSSogoo`y7ooo`s4So`.7ossSSSookoyyggyoko`s4So`.9ossSSookkoyyyokkosssSo`.bossSokkktogokkkossSo`.c`o4`k6o`k5ooo`.eo`sb`S4o`.fo`teTo`.eo`kgdo`.dokktkkktkkktkkktkdo`.do`tgTo`.e`oh`.hosssSo...osssSo`.hosssSo...osssSo`.ho`k4o...o`k4o`.ho`B4o...o`B4o`.ho`B4o...o`B4o`.go`B5o...o`B4o`.ho`B4o...o`B4o`.8 -o-KK-ko`-j..-.--t--K-ko`-h`.7o-t---ko`-g`.9o`-4kdo`-f`.8---t`-l`.7o`-4Tdo`-g`.9oo-doTo`-g`.aoo-S-o`-h`.7---s-SSo`-h`.6---.o-sSo`-h`.5`-4.o-s`-i`.6`-4.o-s`-j`.5`-4.o-s-S`-h`.5`-aSo`-dyo`.4`-6.o-s`-goo`.4`-rSo..-ooo`-rooBBB`-ossSo`B4`-lo-sssSSoBBB`-koss`S5oBBB`-joss`S6oBBB`-joss`S5ookko`-jossSS-`o4So`-l`o4`k4do`-pktkkoo`-ps-kkTdo`-r`o4`-m.`o4.`-q`.6`-mBo--`.6`-g.o`-4Bo--`.6`-mBo--`.6`-8 --..-.`-l..-.-`.7`-i`.e`-h`.f`-6`o6`-5`.g---oo`y6ooo---`.e---oyy`-6yybo-`.f--oy`-aybo`.f`-5`s9`-4`.7--`.5`-4s-eE--Ee--sybo`.6---`.5`-6ss-Sss`-4o`.6`-4`.6oy-o-j-rRr-j-o-y-`.5`-4`.6`-4yyyR-Ryyy`-4`.5`-4..ooo`-8yyy`-7ooo..---oo-o`-4og-o`-7o-o`-6o-ooKK-ko---So-ko--gg-ok-s---ooKKokKKKkkoS`-6ko-yyok`-5otKKKkktKkkk`-6k--togok`-6oKtKkkkK`k4d-oook---kkok---kooo-oK`k5tkkdo.-`sb`S4-.oKktkkdtkkTdo--`teT--oktkkTdokdoToo`kgdo-ookdoT-oo-o`-4t---t---t---t`-6oo-o`-7tt-ttt-ttt-ttt-tT`-e.`oh`-gsssSSS-...-`s5So`-cosssSSS`-9ssSo`-cok`B4So.---.o`B4kSo`-bok`B5o.`-4`B5kSo`-bokBB---o.`-8BkSo`-bokBB---o.`-8BkSo`-co`-5o.`-8Soo`-gooo..---.`o4`-9 --..-.`-l..-.-`.7`-i`.e`-h`.f`-h`.g`-h`.e`-h`.f`-h`.f`-koo...--`.5`-hoKKkk-.---`.5`-go--kko`-5`.6`-eossSokkdo---`.6`-eossSSoo`-5`.6`-eossSSod`-6`.5`-eos-SS`-8`.4oo`-eo--S`-9..oss`-iSo`-sssSo`-7ossSS`-fsSoo`-7ossSSS`-go`-9oosoSo`-oooKKok`-potKKKkko`-ooKtKkkko`-poK`k4do`-noKktkkd`-poktkkTdoos--S`-kookdoToss-SS`-9sSo`-aoo-ookk--So.`-4s---ko`-eoBB--So.`-4s---Bo`-doBBB--o..---.o---BBo`-coBB---o..---.o---BBo`-coBBB--o..---.o---BBo`-6 --.-o.o`-jo-.o.-.-o-Koko`-go-K-oko.ot--K-ko`-fotK--k-o.oKtK--ko`-foKtKk--o..oK---kdo`-foKk---dooKkt-kdo`-foKktk-do.okt-kTdo`-foktk-Tdo..-okdoTo`-go-kdoTo.`-4oS-o`-goso-S-.`-7So`-hs`-8.o-s`-lSo.`-4.o-s`-lSo.`-4.o-s`-lSo.`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-8oss-SS`-9sSo`-eoss-SS`-9sSo`-dokkk-SSo.`-4ss--kko`-coBBB-So..---.os--BBo`-bo`B4-So..---.os--BBBo`-aoBBB--o...---..o--BBBo`-ao`B4-o...---..o--BBBo`-5 --..-.`-gotKKKkko.-`.7`-foKtKkkk-`.9`-goK`k4do`.8`-foKktkkdo`.a`-eoktkkTdo`.9`-go-kdoTo`.9`-gosooSo`.a`-hsssSo...--`.5`-hss-S-..--o-.o..`-gossSo..--oKKoko..`-gs-So..--KKKkko..`-fos-So..--tKkkko..`-eoss-So..--K`k4doo`-eos--So.---ktkkdo--o`-ds---So.---tkkTdoS`-iSo.`-4okdoT-SS`-poo-oos-S`-z`-z`-z`-z`-z`-z`-z`-9oss-SS`-9sSo`-eoss-SS`-9sSo`-dokkk-SSo.`-4ss--kko`-coBBB-So..---.os--BBo`-bo`B4-So..---.os--BBBo`-aoBBB--o...---..o--BBBo`-ao`B4-o...---..o--BBBo`-5 --..-.`-l..-.-`.7`-i`.e`-h`.f`-h`.g`-h`.e`-h`.f`-h`.f`-i`.7--`.5`-i`.6---`.5`-i`.5`-4`.6`-g`.6`-4`.6`-h`.5`-4`.6`-h`.5`-5`.5`-fyo`.4`-6`.4oo`-eoo`.4`-7.ooss`-fSoo.`-8os-S`-hsSo`-7ossSSS`-fsssSo`-5o`s4SS-o`-ao-sssSSSo`-4o`s5--So`-8oss`S6o`-4o`s7So`-8oss`S6o`-4`o4`s4So`-8ossSSS`o4`-4oKkk-`o4`-aooo-okkkdo---oktkkoo`-eoktkkoo`-5okkTd`-gokkTdo`-6`o4`-h`o4`-ro`-oo`B5kko`-noB`-4kko`-noB`-4kko`-noB`-4kko`-p`o4-o`-7 --..-.`-l..-.-`.7`-i`.e`-h`.f`-h`.g`-h`.e`-h`.f`-h`.f`-i`.7--`.5`-i`.6---`.5`-i`.5`-4`.6`-g`.6`-4`.6`-h`.5`-4`.6`-h`.5`-5`.5`-fyo`.4`-6`.4oo`-eoo`.4`-7.ooss`-fSo..`-8os-S`-rossSSS`-fsSo`-7o`s4SS-o`-aosssSo`-7o`s5--So`-aosssSo`-6o`s7So`-aosssSo`-6`o4`s4So`-aosssSo`-6oKkk-`o4`-cos`o4`-5oktkkoo`-eo-KKoko`-5okkTd`-ftKKKkko`-6`o5s--S`-9oKtKkkko`-aos--S`-bK`k4do`-8ok`B5`-8oKktkkdo`-9okB`-coktkkTdo`-9okB`-eokdoTo`-9ok`-goo-o`-bo-`o4.`-h',
                 woodelf: '`.5oo.o...`o6`.6oo.o`.7ooKKoko.o`r6oo..ooKKoko`.5otKKKkkoo`r4yrrrRootKKKkko`.5oKtKkkkorqqQqqQqqrRoKtKkkko`.6oK`k4dor`s5rrrRooK`k4do`.4oKktkkdoorsessesrRRoKktkkdo`.5oktkkTdoSr`s6rRRoktkkTdo`.6ookdoTorrssjrjsrrRoookdoTo`.8oosoorrr`s5rrrRosoo.o`.aosSorrrosSsorrrRosSo`.cosSSorR`o5rrRossSo`.dosSSoR`o6rosssSo`.eosSSo`k6ossSoo`.gosSSokqkkkosSo`.josSokqkkkosSo`.kookkqkkkdoo`.lo`s6SSo`.no`s4SSo`.noqqqQqqqQo`.lo`k9do`.jokkt`k6tkdo`.io`kbdo`.ioqQqQqQqQqQqQo`.j`oc`.mosSo.osSo`.nosSo.osSo`.nosSo.osSo`.nosSo.osSo`.noqqo.oqqo`.noQQo.oQQo`.moQQQo.oQQo`.noQQo.oQQo`.b `-4o-KK-ko`-d..-.`-8t--K-ko`-b`.7`-5.o-t---k`-b`.8`-5..o`-4kdo`-ao`.6`-9t`-fso`.6`-4.o`-4Td`-bsso`.5`-5..oo-doTo`-aSo`.6`-6...o-S`-d`.7`-8.--S`-e...-.`-dSo`-c...`-c.os-So`-9Ro...`-d.os-So`-7Ro`.4`-qoo...`-z`-psSo`-4oo`-nssSo-ooQQo`-joos`S4oqQQQo`-ios`S6oqQQSo`-iosSSS`o4qqoo`-josSo-kkooSo`-mooK`k4do`-oo-tkkoo`-qokkTdo`-sooo`-o.oo.`-s`.4`-s`.4`-s`.4`-s`.4`-s`.4`-m.o--Qo`.4`-n.o-Qo`.4`-b `-5..-.--o`r6oo`-4..-.`-7`.7or---y--rRo-`.7`-5`.6o-rqqQqqQqqrR-o`.6`-5`.5os--r`s5rr---so`.5`-6`.4oss---e--es-R-sso`.6`-4`.6osS--s--s`-4So`.6`-5`.7-r---jrj--r--`.7`-6`.6---r-sss---rR-`.6`-8`.4`-4o-S-o`-5...-.`-a...---R-ooo---R--...`-aoo.ooo-o`-6o-o-ooo-o-o`-5ooKKoko--So`k6os--ooKKoko---otKKKkk-S--So-q`-6otKKKkko---oKtKkkko-os`-bKtKkkko`-4oK`k4do.ook`-5doo.oK`k4do--oKktkkdo---`s6SS-.oKktkkdo---oktkkTdo--.o`-4S-o.-oktkkTdo`-4ookdoTo--oqqqQqqqQo--ookdoTo`-6oo-o--o`k9do---oo-o`-cok-t`-6tkdo`-lk`-6k`-mqQqQqQqQqQqQ`-j.`oc.`-ksSS-...-ssSo`-iosSSo..-.ossSo`-iosS-...-..osSSo`-hoqqqo..-.oqqqSo`-hoqQQo..-.oQQqo`-joQQQo.--QQQo`-loQ-o.`-4So`-l.oo..-.oo`-o`.4-`.4`-b `-5..-.`-f..-.`-7`.7`-c`.7`-5`.8`-b`.8`-5`.6o`-do`.6`-6`.4osor`-cooo`.4`-4`.5oss`-dKk-o..`-5`.6os`-aotKk-oo..`-6`.6`-bo--k-kdo.`-8`.4`-bosSok-o.`-a...`-bosSoTdo`-b...or`-9osSSo`-e...or`-9o-So.`-e..oo`-asSSo`-rsssSo`-eosSS`-boo`-eosSS`-rooSoo`-pooKKoko`-ootKKKkko`-ooKtKkkk`-qoK`k4do`-noKktkkdo`-ooktkkTdo`-pookdoT`-soo-o-osSo.`-rosSo.`-qosSSo.---sSo`-kosSo..-.osSo`-koqqo..-.o-qo`-koQQo..-.o-Qo`-joQQ-o..-.o-QQo`-ioQQSo..-..oQQo`-9 `-5.-o.o`-do-.o.`-7.-o-Koko`-ao-K-oko.`-5.ot--K-k`-btK--k-o.`-5.oKtK--ko`-9oKtKk--o.`-6.oK---kdo`-aKk---do.`-4.oKkt-kd`-aoKktk-do.`-5.okt-kTdo`-9oktk-Tdo.`-6.-okdoTo`-ckdoTo.`-8.-oS`-eo--o.`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-5osSo.`-rosSo.`-qosSSo.---sSo`-kosSo..-.osSo`-koqqo..-.o-qo`-koQQo..-.o-Qo`-joQQ-o..-.o-QQo`-ioQQSo..-..oQQo`-9 `-5..-.`-aotKKKkko.`-7`.7`-aKtKkkk-..`-5`.8`-bK`k4do.`-5`.6o`-aoKktkkdo..`-6`.4osor`-8oktkkTdo...`-4`.5oss`-ao-kdoTo..`-5..oo.oos`-c`o4...`-5o-KKoko`-dsSo`.4`-4otKKKkk`-dosS-.-.`-5oKtKkkko`-bossSo.`-8oK`k4dor`-9os-So.`-7oKktkkdooo`-8os-So..`-7oktkkTd-S`-bSo..`-9ookdoToSS`-poo-ooo`-z`-z`-z`-z`-z`-z`-z`-z`-z`-6osSo.`-rosSo.`-qosSSo.---sSo`-kosSo..-.osSo`-koqqo..-.o-qo`-koQQo..-.o-Qo`-joQQ-o..-.o-QQo`-ioQQSo..-..oQQo`-9 `-5..-.`-f..-.`-7`.7`-c`.7`-5`.8`-b`.8`-5`.6o`-do`.6`-6`.4osor`-bso`.6`-4`.5oss`-bsso`.5`-5`.6os`-bSo`.6`-6`.6`-d`.7`-8`.4`-e...-.`-a...`-e...`-c...or`-aRo...`-d...or`-8Ro`.4`-e..oo`-8oo...`-fo`-eo`-fosSSS`-9ssSo`-dosSSS`-8o-sssSo`-co`s5So`-4os`S6o`-bo`s6So---os`S6o`-aot`o4-sSo---osS`o6`-aoK`k4doo`-5ooK`k4do`-9oktkkoo`-8oktkkoo`-bokkTdo`-9okkTdo`-coo-o`-cooo`-z`-z`-z`-fqqSo`-sQQSo`-qoQQQ`-soQ-S`-uoo.`-s`.4`-b `-5..-.`-f..-.`-7`.7`-c`.7`-5`.8`-b`.8`-5`.6o`-do`.6`-6`.4osor`-bso`.6`-4`.5oss`-bsso`.5`-5`.6os`-bSo`.6`-6`.6`-d`.7`-8`.4`-e...-.`-a...`-e...`-c...or`-aRo...`-d...or`-8Ro`.4`-e..oo`-8oo...`-fo`-uosSSS`-qosSSS`-8ossSo`-eo`s5So`-5ossSo`-eo`s6So`-5osSo`-dot`o4-sSo`-6ssSo`-coK`k4doo`-8`o4`-boktkkoo`-8ooKKoko`-bokkTdo`-7otKKKkko`-coo-o`-8oKtKkkko`-qK`k4do`-fosSo.---oKktkkdo`-gosSo.---oktkkTdo`-goqqo.`-5okdoTo`-goQQo.`-6oo-o`-hoQQQ`-z`-p..oo.`-s`.4`-g',
                 skaven: '`.5oo.o`.foo.o`.7ooKKok`o4`.6`o5KKoko`.5otKKKkko777o.oo.o77otKKKkko`.5oKtKkkkoJJJ7okko7JJoKtKkkko`.6oK`k4doJJ77kK77JJJoK`k4do`.4oKktkkdo7J`78JoKktkkdo`.5oktkkTdoo7RE7887ER7oktkkTdo`.6ookdoToo777`847799ookdoTo`.8oo7oo.o77`84779oo7oo.o`.ao79o..o7`8479o.o79o`.co799o..o8jj89o.o779o`.do799`o4ww`o47779o`.eo799okkookko779oo`.go799oktkkko79o`.jo79okttkko79o`.koo`k6doo`.lo`88oo`.lo`87999o`.ko`t7Too`.7o`.co`k9do`.6oCo`.aokktkktkktkkdo`.5oCo`.ao`tbTo`.5oCo`.b`oc`.5oCo`.eo79o.o79ooo`.4oCo`.eo79o.o79oCCo.ooCCo`.eo79o.o79ooCCoCCCo`.fo79o.o79o.ooCCoo`.go79o.o79o...oo`.io77o.o77o`.noCCo.oCCo`.moCCCo.oCCo`.noCCo.oCCo`.b `-4o-KK-ko`-d..-.`-8t--K-k`-c`.7`-5.o-t---ko`-a7o`.6`-5..o`-4kdo`-9J9o`.5`-9t`-f9o`.6`-4.o`-4Tdo`-a9o`.6`-5..oo-doT`-b9o`.6`-6...o-9`-e`.6`-8.--9`-d`.4-.`-d9o`-b`.4`-c.o7-9o`-9`.5`-d.o7-9`-8`.6`-pkoo...`-zoo`-n79o--ooCCo`-m779oo7CCCo`-joo7`94o7CC9o`-io7---999o77oo`-jo7999`o49o`-lo79o-kkooo`-nooK`k4do`-ooktkkoo`-rkkTdo`-n.ooC--oo`-o..o`-t`.4`-s`.4`-s`.4`-s`.4`-s`.4`-m.o--Co`.4`-n.o-Co`.4`-b `-5..-.-ooo`-6ooo--..-.`-7`.6-777o-oo-o777-`.6`-5`.6o7JJJ7okko7JJJ9o`.5`-5`.6o7`-47-K7---J9o`.5`-6`.6o7-7--77--7-9-`.7`-4`.8o7RE-88-ER79o`.6`-5`.8--778--87799o`.6`-6`.8o`-9o`.7`-8`.5-.o`-69o`.5-.`-a`.4--.o-jj-9o.-`.4`-aoo.ooo-oo-owwoo-o-ooo-o-o`-5ooKKoko--9-kkookk-7--ooKKoko---otKKKkk-9--9o-tk`-5otKKKkko---oKtKkkko-o7`-4t`-6KtKkkko`-4oK`k4do.ook-kk--doo.oK`k4do--oKktkkdo---`88--oKktkkdo---oktkkTdo`-a999oktkkTdo`-4ookdoTo---`t7Too.ookdoTo`-6oo-o--o`k9d`-4oo-oCo`-aok-t--t--t-kdo`-jtt-tt-tt-ttT`-j.`oc.`-4oCo.`-c799-...-779o`-io799o..-.o779-o-ooC`-do79-...-..o799-oCC-o.`-bo79-...-..o799oC-oo.`-co777o..-.o779-.oo..`-eoCCo..-.oCCo--..`-goCCCo.--CCCo`-loC-o.`-49o`-l.oo..-.oo`-o`.4-`.4`-b `-5..-.`-f..-.`-7`.7`-c`.7`-5`.7`-c7o`.6`-5`.6o7`-bJ9o`.5`-6`.5o7J`-cooo`.4`-4`.7`-eKk-o..`-5`.8`-aotKk-oo..`-6`.7`-aoo-k-kdo.`-8`.5`-ao79ok-o.`-a`.4`-b79oTdo`-b`.5`-9o799o`-e`.5`-9o-9o.`-e..oo`-a799o`-r7779o`-eo799`-boo`-eo799`-roo9oo`-pooKKoko`-ootKKKkko`-ooKtKkkk`-qoK`k4do`-noKktkkdo`-ooktkkTd`-qookdoToo79o.`-moo-o-o79o.`-qo799o.---79`-lo799o.---79o`-ko79o..-.o79o`-ko77o..-.o-7o`-koCCo..-.o-Co`-joCC-o..-.o-CCo`-ioCC9o..-..oCCo`-9 `-5.-o.o`-do-.o.`-7.-o-Kok`-dK-oko.`-5.ot--K-ko`-9otK--k-o.`-5.oKtK--ko`-9oKtKk--o.`-6.oK---kdo`-9oKk---do.`-4.oKkt-kdo`-9oKktk-do.`-5.okt-kTd`-aoktk-Tdo.`-6.-okdoT`-bo-kdoTo.`-8.-o9`-eo--o.`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-z`-8o79o.`-ro79o.`-qo799o.---79`-lo799o.---79o`-ko79o..-.o79o`-ko77o..-.o-7o`-koCCo..-.o-Co`-joCC-o..-.o-CCo`-ioCC9o..-..oCCo`-9 `-5..-.`-aotKKKkko.`-7`.7`-aKtKkkk-..`-5`.7`-boK`k4do.`-5`.6o7`-9oKktkkdo..`-6`.5o7J`-8oktkkTdo...`-4`.7`-bo-kdoTo..`-5..oo.o..`-c`o4...`-5o-KKoko.`-bo79o`.4`-4otKKKkk-.`-c79-.-.`-5oKtKkkko.`-b779o.`-8oK`k4do.`-9o7-9o.`-7oKktkkdooo`-97-9o..`-7oktkkTd-9`-b9o..`-9ookdoTo99`-poo-ooo`-z`-z`-z`-z`-z`-z`-z`-z`-9o79o.`-ro79o.`-qo799o.---79`-lo799o.---79o`-ko79o..-.o79o`-ko77o..-.o-7o`-koCCo..-.o-Co`-joCC-o..-.o-CCo`-ioCC9o..-..oCCo`-9 `-5..-.`-f..-.`-7`.7`-c`.7`-5`.7`-c7o`.6`-5`.6o7`-bJ9o`.5`-6`.5o7J`-b9o`.6`-4`.7`-c9o`.6`-5`.8`-b9o`.6`-6`.7`-d`.6`-8`.5`-c`.4-.`-a`.4`-c`.4`-c`.5`-a`.5`-d`.5`-8`.6`-e..oo`-7koo...`-fo`-eo`-fo7999`-9779o`-do7999`-8o-7779o`-co`759o`-4o7`96o`-bo`769o---o7--`94o`-aot`o4-79o---o79-`o5`-aoK`k4doo`-5ooK`k4do`-9oktkkoo`-8oktkkoo`-bokkTdo`-9okkTdo`-cooo`-c`o4`-z`-z`-k9`-u79o`-sCC`-soCCC`-soC-9`-uoo.`-s`.4`-b `-5..-.`-f..-.`-7`.7`-c`.7`-5`.7`-c7o`.6`-5`.6o7`-bJ9o`.5`-6`.5o7J`-b9o`.6`-4`.7`-c9o`.6`-5`.8`-b9o`.6`-6`.7`-d`.6`-8`.5`-c`.4-.`-a`.4`-c`.4`-c`.5`-a`.5`-d`.5`-8`.6`-e..oo`-7koo...`-fo`-uo7999`-qo7999`-8o779o`-eo`759o`-5o779o`-eo`769o`-5o79o`-dot`o4-79o`-6779o`-coK`k4doo`-8`o4`-boktkkoo`-8ooKKoko`-bokkTdo`-7o-KKKkko`-cooo`-aKtKkkko`-go79o.`-5K`k4d`-go79o.---oKktkkd`-ho79o.---oktkkTdo`-go7-o.`-5okdoT`-hoCCo.`-6oo`-joCCC`-z`-p..oo.`-s`.4`-g',
@@ -3008,18 +3015,19 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
             let LW = 256, LH = ROW, tall = false;
             // the walk-on in the dark with a spotlight on each squad and a fade to black; then, in front of the pitch's scenery (the
             // backdrop of the replay close-ups, darkened, with camera flashes in the crowd), quick cuts with a white flash between:
-            // the three side by side, a close-up of one, a pan along the line, the top half of one, all three again, the camera tilting
-            // up one from her feet to her head, and the pyramid - never two close-ups in a row. Every part is two bars of the pitch's
-            // music, which plays sped up to fit (MUSIC.show); without music, at 150 bpm.
-            const ZOOM = 1.22, RES = 4, SHOTS = ['wide', 'close', 'pan', 'top', 'wide2', 'tilt'];
-            const PARTS = [['breakdown', 2], ['drive', 6], ['stab', 6], ['chorus', 2]];
+            // the three side by side, a quick close-up of one, a pan along the line, the camera tilting up one from her feet to her head,
+            // and the pyramid - never two close-ups in a row. Each shot is [name, bars] of the pitch's music, which plays sped up to fit
+            // (MUSIC.show); without music, at 150 bpm. (v6.53: 11 bars, ~18 s; the top-half and second wide shots were cut.)
+            const ZOOM = 1.22, RES = 4, SHOTS = [['wide', 2], ['close', 1], ['pan', 2], ['tilt', 2]];
+            const PARTS = [['breakdown', 2], ['drive', 3], ['stab', 4], ['chorus', 2]];
             // where each one's face is in her sprite (for the big close-up)
             const FACE_AT = {human:[16,7],highelf:[16,7],orc:[16,8],ogre:[16,8],dwarf:[17,12],woodelf:[16,7],skaven:[16,8],lizardmen:[17,7],darkelf:[16,7],goblin:[16,11],undead:[17,7],norse:[16,8],amazon:[16,7],halfling:[16,12],nurgle:[15,8],vampire:[16,7],blackorc:[16,7],bretonnian:[17,8],khorne:[16,6],snotling:[16,16],chaosdwarf:[17,14],tombkings:[16,7],gnome:[16,12],necromantic:[16,7],imperial:[16,7],elvenunion:[16,7],nightgoblin:[16,11],chaoschosen:[16,7],renegades:[16,6]};
             let BAR = 1600, SEC, T_WALK, T_CUT, T_DANCE, T_CLIMB, T_END, CUTS;
             function timing(bpm) {
                 BAR = 240000 / bpm; SEC = 2 * BAR;
-                T_CUT = SEC; T_WALK = T_CUT - 500; T_DANCE = (1 + SHOTS.length) * SEC; T_CLIMB = T_DANCE + 800; T_END = T_DANCE + SEC;
-                CUTS = SHOTS.map((_, i) => (1 + i) * SEC).concat(T_DANCE);   // when each shot starts
+                T_CUT = SEC; T_WALK = T_CUT - 500;
+                CUTS = [T_CUT]; SHOTS.forEach(([, b]) => CUTS.push(CUTS[CUTS.length - 1] + b * BAR));   // when each shot starts, then the pyramid
+                T_DANCE = CUTS[CUTS.length - 1]; T_CLIMB = T_DANCE + 800; T_END = T_DANCE + SEC;
             }
             timing(150);
             let el = null, run = null;
@@ -3062,17 +3070,16 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                     const f0 = L.FOOT * (1 - ZOOM), f1 = by + ROW / 2 - fy * z;   // from the ground-anchored view to one centred on the pyramid
                     return { z, e: cx * (1 - z), f: f0 + (f1 - f0) * sm + (L.FOOT * (1 - z) - L.FOOT * (1 - ZOOM)) * (1 - sm) };
                 }
-                const n = Math.min(SHOTS.length - 1, Math.floor((t - T_CUT) / SEC)), k = (t - T_CUT - n * SEC) / SEC, sm = k * k * (3 - 2 * k);
+                let n = 0; while (n < SHOTS.length - 1 && t >= CUTS[n + 1]) n++;
+                const k = (t - CUTS[n]) / (CUTS[n + 1] - CUTS[n]), sm = k * k * (3 - 2 * k);
                 const at = (x, y, z) => ({ z, e: cx - x * z, f: mid - y * z });
-                switch (SHOTS[n]) {
+                switch (SHOTS[n][0]) {
                     case 'close': return at(L.line[2][0] + 16, L.FOOT - 20, 2.2 + 0.3 * k);   // close-up on the middle one, pushing in a little
                     case 'pan': return at(L.line[0][0] + 16 + (L.line[1][0] - L.line[0][0]) * sm, L.FOOT - 17, 1.5);   // along the line, one end to the other
-                    case 'top': return at(L.line[0][0] + 16 + 1.5 * k, L.FOOT - 24.5, 3 + 0.35 * k);   // the top half of one, drifting in
                     case 'tilt': {   // up one of them from her feet to her face
                         const fc = FACE_AT[L.mem[1]] || [16, 7], y0 = L.FOOT - 5, y1 = L.line[1][1] + fc[1];
                         return at(L.line[1][0] + 16 + (fc[0] - 16) * sm, y0 + (y1 - y0) * sm, 3.6);
                     }
-                    case 'wide2': return wide(1.05 + 0.1 * k);   // all three again, easing in
                     default: return wide(ZOOM);   // the three side by side
                 }
             }
@@ -3188,12 +3195,17 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
             // the TOUCHDOWN! notice: the scoring team's three jumping up and down above it, pompoms in the air (gone with the notice)
             let tdRun = null;
             function tdHide() { if (tdRun) { cancelAnimationFrame(tdRun.raf); tdRun.cv.remove(); tdRun = null; } }
-            function td(team) {
-                tdHide(); if (CLOCK.sim) return;
-                const m = document.getElementById('modal-announce'), title = document.getElementById('announce-title'); if (!m || !title) return;
-                const cv = document.createElement('canvas'), R = 4, W = 124, H = 54; cv.width = W * R; cv.height = H * R;
-                cv.style.cssText = 'position:relative;z-index:10;width:min(340px,80vw);height:auto;image-rendering:pixelated;margin-bottom:8px;pointer-events:none';
-                title.parentNode.insertBefore(cv, title);
+            let tdN = 0;
+            // (cvIn: a two-device guest's copy of the host's canvas, which it animates itself rather than being sent pictures)
+            function td(team, cvIn) {
+                tdHide(); if (CLOCK.sim) return null;
+                const m = document.getElementById('modal-announce'), title = document.getElementById('announce-title'); if (!m || !title) return null;
+                const cv = cvIn || document.createElement('canvas'), R = 4, W = 124, H = 54; cv.width = W * R; cv.height = H * R;
+                if (!cvIn) {
+                    cv.style.cssText = 'position:relative;z-index:10;width:min(340px,80vw);height:auto;image-rendering:pixelated;margin-bottom:8px;pointer-events:none';
+                    cv.dataset.own = 'td' + (++tdN); cv.dataset.team = team;
+                    title.parentNode.insertBefore(cv, title);
+                }
                 const mem = squad(raceOf(team)), kit = kitOf(team), t0 = performance.now(), c = cv.getContext('2d');
                 const frame = () => {
                     if (!tdRun) return; if (m.classList.contains('hidden')) { tdHide(); return; }
@@ -3206,8 +3218,303 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                     tdRun.raf = requestAnimationFrame(frame);
                 };
                 tdRun = { cv, raf: requestAnimationFrame(frame) };
+                return cv;
             }
-            return { grids, squad, sprite, raceOf, kitOf, show, finish, enabled, setEnabled, canShow, td, tdHide, playing: () => !!run };
+            return { FACE_AT, grids, squad, sprite, raceOf, kitOf, show, finish, enabled, setEnabled, canShow, td, tdHide, playing: () => !!run };
+        })();
+
+        // ---------- End-of-match celebrations: after the FULL TIME whistle, before the final score (about 14 s; a tap skips it) ----------
+        // In front of the pitch's scenery (as in the half-time show), the winners' players and cheerleaders run on and jump up and down
+        // side by side, like the squad on the TOUCHDOWN! notice, under confetti in their colours; beaten opponents lie flat at the edges,
+        // and one or two of the dirtier teams' players stamp on them (now and then one of any other team's). The camera cuts to the losers' squad crying and stomping
+        // off past the fallen, then back to the winners: the cheerleaders build their pyramid in the middle, the players bouncing either
+        // side. Now and then the referee joins in. A draw: both teams meet in the middle with a polite hop, each squad jumps on its own
+        // half and builds its own pyramid, the two tops shaking their pompoms at each other. Each part is two bars of the pitch's music
+        // sped up (MUSIC.show), white flashes on the cuts. Off with the half-time show (bb-cheer-show); only in a match watched live.
+        const FULLTIME = (function () {
+            const W = 300, FOOT = 90, BACK = 76, RES = 4;   // the world: 300 wide; the line's feet at 90, the losers' squad (further back) at 76
+            const PARTS = { win: [['drive', 2], ['stab', 2], ['breakdown', 2], ['chorus', 4]], draw: [['stab', 2], ['drive', 2], ['chorus', 4]] };
+            const DIRTY = /^(goblin|nightgoblin|orc|blackorc|underworld|snotling)$/;   // teams whose players stamp on a fallen opponent
+            let el = null, run = null, VW = 256, VH = 100, tall = false, BAR = 1600, SEC = 3200, refArt = null;
+            const cl = k => k < 0 ? 0 : k > 1 ? 1 : k, ease = k => 1 - Math.pow(1 - cl(k), 2), sm = k => { k = cl(k); return k * k * (3 - 2 * k); };
+            function build() {
+                el = document.createElement('div');
+                el.id = 'fulltime-show'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Full-time celebrations');
+                el.style.cssText = 'position:fixed;inset:0;z-index:330;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(4,12,6,.97);opacity:0;transition:opacity .35s;cursor:pointer;padding:12px;text-align:center';
+                el.innerHTML = '<div style="font:800 clamp(13px,3.2vw,18px)/1 system-ui,sans-serif;letter-spacing:.3em;color:#cbd5e1">FULL TIME</div>'
+                    + '<div class="ft-h fantasy-font" style="font-weight:900;font-size:clamp(26px,7vw,52px);line-height:1.05;letter-spacing:.04em;text-transform:uppercase"></div>'
+                    + '<div class="ft-s" style="font:800 clamp(16px,4vw,24px)/1.2 system-ui,sans-serif;color:#f1f5f9"></div>'
+                    + '<canvas style="max-width:100%;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.6)"></canvas>'
+                    + '<button type="button" style="margin-top:4px;padding:8px 18px;border-radius:999px;border:2px solid #fde68a;background:transparent;color:#fde68a;font:700 15px system-ui,sans-serif">Skip ▸</button>';
+                document.body.appendChild(el);
+                el.addEventListener('click', () => finish());
+                addEventListener('keydown', e => { if (run && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) finish(); });
+            }
+            function size() {
+                const cv = el.querySelector('canvas');
+                tall = innerWidth < innerHeight * 0.9; VW = tall ? 160 : 256; VH = tall ? 112 : 100;
+                if (cv.width !== VW * RES || cv.height !== VH * RES) { cv.width = VW * RES; cv.height = VH * RES; }
+                const s = Math.max(1, Math.min((innerWidth - 24) / VW, (innerHeight * 0.6) / VH));
+                cv.style.width = Math.floor(VW * s) + 'px'; cv.style.height = Math.floor(VH * s) + 'px';
+            }
+            // a team's name in its own colours, edged with the other (a dark kit's name in its trim, so it shows on the dark screen)
+            function colours(team) {
+                const k = CHEER.kitOf(team), lum = h => { const c = hexRgb(h); return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; };
+                let main = k[0], edge = k[1]; if (lum(main) < 0.15) { main = k[1]; edge = k[0]; }
+                if (lum(main) < 0.15) main = '#f1f5f9';
+                if (Math.abs(lum(main) - lum(edge)) < 0.25) edge = lum(main) > 0.5 ? '#111111' : '#ffffff';
+                return { main, edge };
+            }
+            // the referee: the Human Lineman redrawn in a black cap, a striped shirt, black shorts and white socks, with a whistle
+            function refSprite() {
+                if (refArt) return refArt;
+                const g = SPRITES.human.Lineman.map((r, y) => [...r].map((ch, x) => {
+                    if (ch === '.' || ch === 'o') return ch;
+                    if (y <= 6) return 'e';                                   // the cap
+                    if (y <= 13) return y === 12 && x === 17 ? 'Y' : ({ c: 'c', e: 'e', s: 's', S: 'S' })[ch] || (ch === 'M' ? 'S' : 's');   // the face, a whistle
+                    if (y <= 20) return /[kKdmME]/.test(ch) ? (x % 2 ? 'e' : 'w') : ch;   // the stripes
+                    if (y === 21) return 'e';
+                    if (y <= 24) return /[bB]/.test(ch) ? 's' : 'e';         // black shorts, bare hands
+                    if (y === 25) return 's';
+                    if (y <= 27) return 'w';
+                    return ch === 'c' ? 'c' : 'e';
+                }).join(''));
+                return (refArt = paintSprite(g, '#111111', '#ffffff', false, false));
+            }
+            // who celebrates: a team's players still in the match, the ones who did most first
+            function cast(team, n) {
+                let ps = []; try { ps = state.players.filter(p => p.team === team && !p.isCasualty && !p.sentOff && !p.ejected); } catch (e) {}
+                const did = p => { const g = p.gStats || {}; return 3 * (g.td || 0) + 2 * (g.cas || 0) + (g.cp || 0) + (g.int || 0) * 2; };
+                ps.sort((a, b) => did(b) - did(a) || a.id - b.id);
+                return ps.filter(p => { try { return !!spriteCanvas(p, false); } catch (e) { return false; } }).slice(0, n);
+            }
+            // a player sprite (drawn 32 x 32 whatever its grid size): f 1 = crouched, 2 = slumped
+            function pc(p, dim, f) { try { return spriteCanvas(p, dim, f); } catch (e) { return null; } }
+            // a line of n spread around cx
+            const spread = (n, cx, gap) => Array.from({ length: n }, (_, i) => Math.round(cx - 16 + (i - (n - 1) / 2) * gap));
+            function setup(win, opts) {
+                const R = { win, said: [], conf: [], flash: [] }, mid = W / 2;
+                if (win >= 0) {
+                    const lose = 1 - win, race = CHEER.raceOf(win);
+                    R.dirW = win ? -1 : 1; R.dirL = lose ? 1 : -1;   // the winners come on from their own side; the losers' side is the other
+                    const ref = opts.ref != null ? opts.ref : Math.random() < 0.3;
+                    // stampers: one or two of a dirty team's players, positionals first; for any other team, one now and then
+                    let P = cast(win, 8);
+                    const nF = DIRTY.test(race) ? (Math.random() < 0.5 ? 1 : 2) : opts.foul || Math.random() < 0.15 ? 1 : 0;
+                    const F = P.filter(p => !/line|snotling$/i.test(p.type) && !p.star).concat(P.filter(p => /line|snotling$/i.test(p.type))).slice(0, Math.min(nF, Math.max(0, P.length - 2)));
+                    P = P.filter(p => !F.includes(p));
+                    P = P.slice(0, ref ? 4 : 5);
+                    // the line: players and cheerleaders side by side (P C P C P C P), the referee in among them
+                    const sq = CHEER.squad(race), kit = CHEER.kitOf(win), line = [];
+                    const C = [sq[0], sq[2], sq[1]].map((r, i) => ({ c: r, i: [0, 2, 1][i] }));
+                    for (let i = 0; i < Math.max(P.length, 3); i++) { if (P[i]) line.push({ p: P[i] }); if (C[i]) line.push(C[i]); }
+                    if (ref) line.splice(Math.min(line.length, 3 + Math.floor(Math.random() * 3)), 0, { ref: true });
+                    const gap = Math.min(21, 150 / Math.max(1, line.length - 1)), xs = spread(line.length, mid, gap);
+                    // the pyramid in the middle; the others make room either side of it
+                    const PY = CHEER_PYR[sq[0]] || [9, 13], Pt = CHEER_PYR[sq[2]] || PY, w = PY[0], by = FOOT - 31;
+                    const lift = Math.max(0, Math.min(11, (Pt[1] - PY[1]) * 2)), x0 = mid - 16 - w;
+                    const pyr = [[x0, by], [x0 + 2 * w, by], [x0 + w, by - (32 - PY[1]) - lift]];
+                    const rest = line.filter(o => !o.c), half = Math.ceil(rest.length / 2), g2 = Math.min(22, 80 / Math.max(1, half));
+                    rest.forEach((o, k) => { const left = k < half, j = left ? half - 1 - k : k - half; o.x2 = Math.round(left ? x0 - 22 - j * g2 : x0 + 2 * w + 22 + j * g2); });
+                    line.forEach((o, k) => {
+                        o.x1 = xs[k]; o.ph = ((k * 0.37) % 1) * 2; o.x0 = R.dirW > 0 ? -40 - k * 15 : W + 8 + k * 15;
+                        if (o.c) o.x2 = pyr[o.i][0];
+                    });
+                    R.line = line; R.kit = kit; R.pyr = pyr; R.race = race;
+                    // the fallen: a few of the losers flat out at the edges, most of them on the losers' own side
+                    const L = cast(lose, 3), edge = R.dirL > 0 ? [W - 33, W - 64, 1] : [1, 32, W - 33];
+                    R.down = L.map((p, i) => ({ p, x: edge[i], rot: (edge[i] < mid ? -1 : 1) * Math.PI / 2 }));
+                    R.foulers = F.map((p, i) => R.down[i] && { p, on: R.down[i], ph: i * 0.45 }).filter(Boolean);
+                    // the losers' squad, further back on their side, crying, then stomping off home
+                    const sl = CHEER.squad(CHEER.raceOf(lose)), lx = R.dirL > 0 ? W - 56 : 24;
+                    R.sqL = { mem: sl, kit: CHEER.kitOf(lose), xs: [lx - 22, lx + 22, lx] };
+                    R.cols = [kit[0], kit[1], hexMix(kit[0], 0.5, 255), '#facc15', hexMix(kit[1], 0.5, 255)];
+                } else {   // a draw: four of each meet in the middle, mixed, and each squad stays on its own half
+                    const A = cast(0, 4), B = cast(1, 4), both = [];
+                    for (let i = 0; i < Math.max(A.length, B.length); i++) { if (A[i]) both.push([A[i], 0]); if (B[i]) both.push([B[i], 1]); }
+                    const xs = spread(both.length, mid, Math.min(24, 160 / Math.max(1, both.length - 1)));
+                    R.mix = both.map(([p, t], i) => ({ p, x1: xs[i], x0: t ? W + 8 + i * 10 : -40 - i * 10, ph: (i * 0.29) % 1 }));
+                    R.sqs = [0, 1].map(team => {
+                        const sq = CHEER.squad(CHEER.raceOf(team)), PY = CHEER_PYR[sq[0]] || [9, 13], Pt = CHEER_PYR[sq[2]] || PY, w = PY[0];
+                        const cx = team ? W - 54 : 54, lift = Math.max(0, Math.min(11, (Pt[1] - PY[1]) * 2)), x0 = cx - 16 - w, by = FOOT - 31;
+                        return { team, mem: sq, kit: CHEER.kitOf(team), line: [cx - 16 - 30, cx - 16 + 30, cx - 16].map(x => [x, by]), pyr: [[x0, by], [x0 + 2 * w, by], [x0 + w, by - (32 - PY[1]) - lift]] };
+                    });
+                    const a = CHEER.kitOf(0), b = CHEER.kitOf(1); R.cols = [a[0], a[1], b[0], b[1]];
+                }
+                return R;
+            }
+            // the parts: win = wide, the line close up, the losers' side close up, the pyramid (two parts); draw = wide, the middle, pyramids
+            const T = () => run.win >= 0 ? { cut: [SEC, 2 * SEC, 3 * SEC], pyr: 3 * SEC, end: 5 * SEC } : { cut: [SEC, 2 * SEC], pyr: 2 * SEC, end: 4 * SEC };
+            function camera(t) {
+                const Z = tall ? 0.8 : 1, wideZ = tall ? 0.6 : VW / W, tm = T();
+                const wide = z => ({ z, cx: W / 2, cy: FOOT + 5 - VH / 2 / z });
+                if (t < SEC) return wide(wideZ * (1 + 0.04 * t / SEC));
+                if (run.win >= 0) {
+                    if (t < 2 * SEC) { const k = (t - SEC) / SEC; return { z: (1.5 + 0.15 * k) * Z, cx: W / 2 + run.dirW * -10 * k, cy: FOOT - 25 }; }   // along the line
+                    if (t < 3 * SEC) { const k = (t - 2 * SEC) / SEC; return { z: (1.9 + 0.15 * k) * Z, cx: run.dirL > 0 ? W - 50 : 50, cy: FOOT - 26 }; }   // the losers' side
+                } else if (t < 2 * SEC) { const k = (t - SEC) / SEC; return { z: (1.8 + 0.2 * k) * Z, cx: W / 2, cy: BACK - 15 }; }   // the middle
+                const k = sm((t - tm.pyr) / (tm.end - tm.pyr - BAR));
+                if (run.win < 0) return wide(wideZ * (1.02 + 0.06 * k));
+                const hgt = FOOT - run.pyr[2][1] + 8, z1 = Math.min(1.55, (VH - 6) / hgt) * Z, z = wideZ + (z1 - wideZ) * k, w = wide(wideZ);
+                return { z, cx: W / 2, cy: w.cy + (FOOT - hgt / 2 + 2 - w.cy) * k };   // from wide, closing in on the pyramid
+            }
+            // the TOUCHDOWN! notice's jump: up for one beat, down for the next; [height, up]
+            function jump(t, ph, h = 17, beat = BAR / 4) {
+                const k = ((t / beat + ph) % 2 + 2) % 2;
+                return k < 1 ? [Math.sin(k * Math.PI) * h, true] : [0, false];
+            }
+            function shadow(c, x, y, s = 1) { c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x + 16, y, 9 * Math.max(0.4, s), 2.5 * Math.max(0.4, s), 0, 0, Math.PI * 2); c.fill(); }
+            function confetti(c, t, dt, cam) {
+                const C = run.conf, tm = T(), top = cam.cy - VH / 2 / cam.z - 6;
+                const rate = run.win >= 0 ? (t > SEC * 0.3 ? 70 : 0) : (t > tm.pyr + 800 ? 25 : 0);   // pieces a second
+                for (let n = rate * dt + Math.random(); n >= 1 && C.length < 420; n--) C.push({ x: Math.random() * W, y: top - Math.random() * 10, vx: 0, vy: 14 + Math.random() * 12, c: run.cols[Math.floor(Math.random() * run.cols.length)], ph: Math.random() * 6, s: 0.7 + Math.random() * 0.6 });
+                if (run.win >= 0 && !run.burst && t >= tm.pyr + 800) {   // a cannon of confetti as the top one lands
+                    run.burst = true;
+                    for (let i = 0; i < 140; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 40 + Math.random() * 70; C.push({ x: W / 2, y: run.pyr[2][1] + 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: run.cols[i % run.cols.length], ph: Math.random() * 6, s: 0.7 + Math.random() * 0.6 }); }
+                }
+                for (let i = C.length - 1; i >= 0; i--) {
+                    const p = C[i]; p.vy = Math.min(26, p.vy + 60 * dt); p.vx *= 1 - 2 * dt; p.ph += dt * 7;
+                    p.x += (p.vx + Math.sin(p.ph * 0.6) * 7) * dt; p.y += p.vy * dt;
+                    if (p.y > FOOT + 14) { C.splice(i, 1); continue; }
+                    const w = Math.abs(Math.cos(p.ph)) * 1.8 * p.s + 0.4; c.fillStyle = p.c; c.fillRect(p.x - w / 2, p.y, w, 1.5 * p.s);
+                }
+            }
+            function tears(c, race, x, y, flip, t) {   // two drops falling from her eyes, over and over
+                const f = (CHEER.FACE_AT || {})[race] || [16, 7], fx = flip ? 31 - f[0] : f[0];
+                [-3, 3].forEach((dx, j) => {
+                    const k = ((t / 650 + j * 0.5) % 1); c.fillStyle = `rgba(125,211,252,${(1 - k).toFixed(2)})`;
+                    c.fillRect(x + fx + dx - 0.5, y + f[1] + 1 + k * 7, 1, 1.5);
+                });
+            }
+            // a squad's three in the pyramid: the bases step in and brace, the top jumps up onto them and shakes her pompoms
+            function pyramid(c, S, i, x, y, t, at, drawFn) {
+                const [px, py] = S.pyr[i], climb = at + 800;
+                if (i < 2) { const k = ease((t - at) / 300); return drawFn(Math.round(x + (px - x) * k), Math.round(y + (py - y) * k), 3, i === 1, false); }
+                const k = cl((t - at - 300) / 500), crouch = t < at + 300, air = k > 0 && k < 1;
+                return drawFn(Math.round(x + (px - x) * k), Math.round(y + (py - y) * k - Math.sin(Math.PI * k) * 16), crouch || air ? 2 : 4 + (t >= climb ? Math.floor((t - climb) / 300) % 2 : 0), false, !air && !crouch);
+            }
+            function draw(t, dt) {
+                const cv = el.querySelector('canvas'), c = cv.getContext('2d'), cam = camera(t), tm = T(), half = VW / 2 / cam.z;
+                if (half < W / 2) cam.cx = Math.max(half, Math.min(W - half, cam.cx));   // (never past the ends of the world)
+                c.setTransform(RES, 0, 0, RES, 0, 0); c.imageSmoothingEnabled = false;
+                // the scenery behind, moving a little with the camera (as in the half-time show), the crowd's cameras flashing
+                let bd = null; try { bd = clashBackdrop(VW * 4.5, VW * 3.6, VW * 2.7); } catch (e) {}
+                const pz = 1 + (cam.z - 1) * 0.25, hz = (64 - cam.cy) * cam.z + VH / 2, px = (cam.cx - W / 2) * 0.25 * cam.z;
+                if (bd) { c.imageSmoothingEnabled = true; const s = pz / 3; c.drawImage(bd, VW / 2 - VW * pz * 0.75 - px, hz - (VW * 2.7 - 22) * s, VW * pz * 1.5, VW * 3.6 * s); c.imageSmoothingEnabled = false; }
+                else { c.fillStyle = '#16301a'; c.fillRect(0, 0, VW, VH); }
+                c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(0, 0, VW, VH);
+                if (Math.random() < 0.3) run.flash.push({ x: Math.random() * VW, y: 2 + Math.random() * Math.max(4, hz - 14), t });
+                for (let i = run.flash.length - 1; i >= 0; i--) {
+                    const f = run.flash[i], a = 1 - (t - f.t) / 150; if (a <= 0) { run.flash.splice(i, 1); continue; }
+                    c.fillStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')'; c.fillRect(f.x - 1.5, f.y - 0.25, 3, 0.5); c.fillRect(f.x - 0.25, f.y - 1.5, 0.5, 3);
+                }
+                c.setTransform(RES * cam.z, 0, 0, RES * cam.z, RES * (VW / 2 - cam.cx * cam.z), RES * (VH / 2 - cam.cy * cam.z));
+                const items = [];   // drawn back to front by y
+                if (run.win >= 0) {
+                    // the fallen, flat out and faded (the one being stamped on squashed a little with each stamp)
+                    run.down.forEach(o => items.push({ y: FOOT - 2, d: () => {
+                        const s = pc(o.p, true, 0); if (!s) return;
+                        const sq = run.foulers.some(F => F.on === o && F.stamp) ? 1 : 0;
+                        c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(o.x + 16, FOOT - 1, 15, 2.5, 0, 0, Math.PI * 2); c.fill();
+                        c.save(); c.translate(o.x + 16, FOOT - 9 + sq); c.rotate(o.rot); c.scale(1, 1 - sq * 0.06); c.drawImage(s, -16, -16, 32, 32); c.restore();
+                    } }));
+                    // the dirty one: stamping on a fallen opponent, the way a foul looks on the pitch
+                    run.foulers.forEach(F => {
+                        const k = ((t / 340 + F.ph) % 1), h = Math.sin(k * Math.PI) * 9, on = F.on.x;
+                        F.stamp = k < 0.12 || k > 0.92;
+                        items.push({ y: FOOT - 1, d: () => { shadow(c, on, FOOT - 1, 1 - h / 25); const s = pc(F.p, false, F.stamp ? 1 : 0); if (s) c.drawImage(s, on, FOOT - 31 - 7 - Math.round(h), 32, 32); } });
+                    });
+                    // the losers' squad: hands on hips and crying, then stomping off home past the fallen
+                    const L = run.sqL, offAt = 2 * SEC + 500;
+                    L.mem.forEach((race, i) => {
+                        let x = L.xs[i], pose = 6, flip = run.dirL < 0;
+                        if (t >= offAt) { x += run.dirL * (t - offAt) / 1000 * 40; pose = 6 + Math.floor(t / (BAR / 4)) % 2; }
+                        else if (i === 1) flip = !flip;
+                        if (x < -40 || x > W + 8) return;
+                        items.push({ y: BACK, d: () => { shadow(c, x, BACK); const y = BACK - 31; c.drawImage(CHEER.sprite(race, pose, L.kit, flip), x, y); tears(c, race, x, y, flip, t + i * 200); } });
+                    });
+                    // the winners: running on, then all jumping up and down side by side; at the pyramid the others make room for it
+                    const inAt = 0.8 * SEC;
+                    run.line.forEach((o, k) => {
+                        let x, h = 0, up = false, pose;
+                        if (t < inAt) { const q = t / inAt; x = Math.round(o.x0 + (o.x1 - o.x0) * ease(q)); h = Math.abs(Math.sin(t / 110 + k)) * 3; }
+                        else {
+                            const q = cl((t - tm.pyr) / 500); x = Math.round(o.x1 + ((o.x2 != null ? o.x2 : o.x1) - o.x1) * ease(q));
+                            [h, up] = jump(t, o.ph);
+                        }
+                        if (o.c) {
+                            if (t >= tm.pyr) { items.push({ y: FOOT + (o.i === 2 ? 0.5 : 0), d: () => pyramid(c, run, o.i, x, FOOT - 31 - Math.round(h * (1 - cl((t - tm.pyr) / 200))), t, tm.pyr, (X, Y, P, fl, top) => { if (!top) shadow(c, X, FOOT); c.drawImage(CHEER.sprite(o.c, P, run.kit, fl), X, Y); }) }); return; }
+                            pose = t < inAt ? 6 + Math.floor(t / (BAR / 8)) % 2 : up ? 2 : 0;
+                            items.push({ y: FOOT, d: () => { shadow(c, x, FOOT, 1 - h / 40); c.drawImage(CHEER.sprite(o.c, pose, run.kit, t < inAt ? run.dirW < 0 : k % 4 === 3), x, FOOT - 31 - Math.round(h)); } });
+                        } else {
+                            items.push({ y: FOOT, d: () => { shadow(c, x, FOOT, 1 - h / 40); const s = o.ref ? refSprite() : pc(o.p, false, h === 0 && t >= inAt ? 1 : 0); if (s) c.drawImage(s, x, FOOT - 31 - Math.round(h), 32, 32); } });
+                        }
+                    });
+                } else {
+                    run.mix.forEach(o => {   // walking into the middle, then a polite hop now and then
+                        const k = cl(t / (0.8 * SEC)), x = Math.round(o.x0 + (o.x1 - o.x0) * sm(k)), j = k < 1 ? [Math.floor(t / 200) % 2, false] : jump(t, o.ph * 4, 6, BAR / 2);
+                        items.push({ y: BACK, d: () => { shadow(c, x, BACK); const s = pc(o.p, false, k >= 1 && !j[1] ? 1 : 0); if (s) c.drawImage(s, x, BACK - 31 - Math.round(j[0]), 32, 32); } });
+                    });
+                    run.sqs.forEach(S => S.mem.forEach((race, i) => {
+                        const [x, y] = S.line[i], fl = S.team === 1;
+                        if (t >= tm.pyr) { items.push({ y: FOOT + (i === 2 ? 0.5 : 0), d: () => pyramid(c, S, i, x, y, t, tm.pyr, (X, Y, P, f, top) => { if (!top) shadow(c, X, FOOT); c.drawImage(CHEER.sprite(race, P, S.kit, i === 2 ? fl : f), X, Y); }) }); return; }
+                        const [h, up] = jump(t, i * 0.67 + S.team, 12);
+                        items.push({ y: FOOT, d: () => { shadow(c, x, FOOT, 1 - h / 40); c.drawImage(CHEER.sprite(race, up ? 2 : 0, S.kit, fl), x, y - Math.round(h)); } });
+                    }));
+                }
+                items.sort((a, b) => a.y - b.y).forEach(o => o.d());
+                confetti(c, t, dt, cam);
+                c.setTransform(RES, 0, 0, RES, 0, 0);
+                const black = t < 300 ? 1 - t / 300 : 0;
+                if (black > 0) { c.fillStyle = 'rgba(0,0,0,' + black.toFixed(3) + ')'; c.fillRect(0, 0, VW, VH); }
+                const white = Math.max(0, ...tm.cut.map(tc => t >= tc && t < tc + 160 ? 0.85 * (1 - (t - tc) / 160) : 0));   // a white flash on each cut
+                if (white > 0) { c.fillStyle = 'rgba(255,255,255,' + white.toFixed(3) + ')'; c.fillRect(0, 0, VW, VH); }
+            }
+            function frame() {
+                if (!run) return;
+                const now = performance.now(), t = Math.max(0, now - run.t0), dt = Math.min(0.05, (now - (run.prev || now)) / 1000); run.prev = now;
+                const tm = T(), cues = run.win >= 0
+                    ? [[SEC, 'crowdSing'], [2 * SEC, 'crowdBoo'], [tm.pyr + 800, 'crowdHuge'], [tm.end - BAR, 'applause'], [tm.end - BAR, 'crowdYeah']]
+                    : [[300, 'applause'], [SEC, 'crowdClap'], [tm.pyr + 800, 'crowdYeah'], [tm.end - BAR, 'applause']];
+                cues.forEach(([at, k], j) => { if (t >= at && !run.said[j]) { run.said[j] = true; try { sfx(k); } catch (e) {} } });
+                if (t >= tm.end) return finish();
+                draw(t, dt);
+                run.raf = requestAnimationFrame(frame);
+            }
+            function finish() {
+                if (!run) return;
+                const r = run; run = null;
+                cancelAnimationFrame(r.raf);
+                try { MUSIC.showEnd(); } catch (e) {}
+                el.style.opacity = '0';
+                setTimeout(() => { if (!run) el.style.display = 'none'; }, 350);
+                if (r.done) r.done();
+            }
+            // winner: 0 or 1, or -1 for a draw (from the score, or the penalty shoot-out)
+            function winner() {
+                const s = state.score; if (s[0] !== s[1]) return s[0] > s[1] ? 0 : 1;
+                return state.penalties && state.penalties.w != null ? state.penalties.w : -1;
+            }
+            // opts (for the demo page): ref true/false to have the referee or not, foul true for a stamper whatever the team
+            function show(done, opts = {}) {
+                let ok = false; try { ok = CHEER.canShow(); } catch (e) {}
+                if (!ok) { if (done) done(); return; }
+                if (!el) build();
+                size();
+                const win = winner();
+                const h = el.querySelector('.ft-h'), s = el.querySelector('.ft-s');
+                if (win >= 0) { const c = colours(win); h.textContent = `${ROSTERS[win].name} win!`; h.style.color = c.main; h.style.textShadow = `0 0 3px ${c.edge}, 2px 2px 0 ${c.edge}, -2px -2px 0 ${c.edge}, 2px -2px 0 ${c.edge}, -2px 2px 0 ${c.edge}, 0 5px 14px rgba(0,0,0,.8)`; }
+                else { h.textContent = "It's a draw!"; h.style.color = '#fde68a'; h.style.textShadow = '0 3px 0 #7c2d12'; }
+                s.textContent = `${ROSTERS[0].name} ${state.score[0]} – ${state.score[1]} ${ROSTERS[1].name}` + (state.penalties ? ` (${state.penalties.s[0]}–${state.penalties.s[1]} on penalties)` : '');
+                let m = null; try { m = MUSIC.show(PARTS[win >= 0 ? 'win' : 'draw']); } catch (e) {}
+                BAR = 240000 / (m ? m.bpm : 150); SEC = 2 * BAR;
+                run = Object.assign(setup(win, opts), { t0: performance.now() + (m ? m.delay : 0), done });
+                el.style.display = 'flex'; void el.offsetWidth; el.style.opacity = '1';
+                draw(0, 0);
+                run.raf = requestAnimationFrame(frame);
+            }
+            addEventListener('resize', () => { if (el && run) size(); });
+            return { show, finish, playing: () => !!run, _at: t => { if (run) { run.t0 = performance.now() - t; } } };
         })();
 
         // ---------- The match intro: the two teams' names fly in on a black screen, VS between (about 3 seconds; a tap skips it) ----------

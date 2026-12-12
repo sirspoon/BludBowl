@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.53 (12 Dec 2026)
+- The half-time show is about a third shorter (two look-alike camera shots cut), the music is louder, and Settings has Music volume and Effects volume sliders.
+
 ## v6.52 (12 Dec 2026)
 - Chunkier pitch marks: scatters, planned routes, the interception ruler and pushes now use fat outlined arrows, and push, follow-up, interception, Ball & Chain and kick-off squares are bold framed squares with labels.
 

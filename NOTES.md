@@ -477,6 +477,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- v6.53: half-time show cut from 16 to 11 bars (~18 s; shots wide 2 / close 1 / pan 2 / tilt 2 bars, `SHOTS` [name, bars]); music
+  ~8 dB louder (it measured ~10 dB under the effects); Music / Effects volume sliders in Settings (0-150%). Demo page refreshed by
+  `tools/cheerleaders/build-halftime-demo.js`. The match intro (lit-up players, cheerleaders) is another job.
 - v6.52: painted pitch marks (`paintArrow`, `paintSquare`, `paintBadge`, labels over players via `markQ`) for scatters, routes,
   interception, pushes, push/follow-up squares, Ball & Chain, kick-off landing, replay target. Prototype (owner's pick: Painted):
   https://claude.ai/artifact/9Sk6rke1cMwP8yRdmxynnJ. Not done: thin outlines on block/pass/hand-off targets and the spell blast box.

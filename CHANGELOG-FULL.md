@@ -2,6 +2,17 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.53 (12 Dec 2026)
+- **Shorter half-time show.** Two near-duplicate camera shots are gone (the top half of one cheerleader, and the second wide
+  shot of all three) and the close-up is now one bar instead of two: walk-on 2 bars, wide 2, close-up 1, pan 2, tilt 2,
+  pyramid 2 = 11 bars instead of 16, so about 18 s instead of 25 s at the same sped-up tempo (no extra load on phones).
+  `SHOTS` in CHEER now gives each shot its length in bars; the music parts are breakdown 2, drive 3, stab 4, chorus 2.
+- **Louder music.** Measured in Chromium, the music sat about 10 dB under the crowd and other effects (RMS -42 dB v -32 to -37);
+  it's now ~8 dB louder (-34 dB), level with the effects.
+- **Music volume and Effects volume sliders** in Settings (and the in-match ⚙ sheet), 0-150%, saved (`bb-music-vol`,
+  `bb-sfx-vol`; `MUSIC.setVol`, `SFX.setVol`). The on/off switches stay as they were. Check: `node tools/ui-tests/volume.js`.
+- `tools/cheerleaders/build-halftime-demo.js` refreshes the half-time demo page from index.html.
+
 ## v6.52 (12 Dec 2026)
 - **Painted pitch marks** (the style the owner picked from the arrows prototype). The thin dashed direction lines are now fat
   arrows with a dark outline, a drop shadow and a highlight (`paintArrow`), and square markers are rounded framed squares with
