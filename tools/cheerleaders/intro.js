@@ -58,7 +58,7 @@
                 v.style.width = v.style.height = vd + 'px'; v.style.fontSize = Math.round(vd * 0.62) + 'px'; v.style.left = '50%';
                 v.style.top = (tall ? Math.round(H / 2) : tops[0] + bh + gap / 2) + 'px';
             }
-            // a team's players for the line-up: still in the match, positionals first, five of them
+            // a team's players for the line-up: still in the match, positionals first, seven of them
             function cast(team) {
                 let ps = []; try { ps = state.players.filter(p => p.team === team && !p.isCasualty && !p.sentOff && !p.ejected); } catch (e) {}
                 const rank = p => (p.star ? 0 : /line|snotling$/i.test(p.type) ? 2 : 1);
@@ -67,16 +67,16 @@
                     try { if (!spriteCanvas(p, false)) return; } catch (e) { return; }
                     if (rank(p) < 2 && !seen.has(p.type)) { seen.add(p.type); pos.push(p); } else line.push(p);
                 });
-                const pick = pos.slice(0, 3).concat(line, pos.slice(3)).slice(0, 5);
-                return [pick[1], pick[3], pick[0], pick[4], pick[2]].filter(Boolean);   // the best in the middle of the front row
+                const pick = pos.slice(0, 4).concat(line, pos.slice(4)).slice(0, 7);
+                return [pick[3], pick[5], pick[6], pick[4], pick[1], pick[0], pick[2]].filter(Boolean);   // the best in the middle of the front row
             }
-            // where each one stands in a group: three players behind, two in front; the squad on the outside, in front
+            // where each one stands in a group: four players behind, three in front; the squad on the outside, in front
             function place(team) {
                 const g = run.G[team], out = team ? 1 : -1, ps = cast(team), sq = CHEER.squad(CHEER.raceOf(team));
-                const pc = g.cx - out * (tall ? 26 : 20);   // the players' middle, the squad further out
-                const spots = [[-24, -11], [0, -12], [24, -11], [-12, 0], [12, 0]];
+                const pc = g.cx - out * (tall ? 26 : 22);   // the players' middle, the squad further out
+                const spots = [[-33, -13], [-11, -14], [11, -14], [33, -13], [-22, 0], [0, 1], [22, 0]];
                 const players = ps.map((p, i) => ({ p, x: pc + spots[i][0] - 16, y: g.foot + spots[i][1], ph: i * 0.17 }));
-                const cheer = sq.map((race, i) => ({ race, x: g.cx + out * ((tall ? 36 : 32) + i * (tall ? 17 : 16)) - 16, y: g.foot + 2 - (i === 1 ? 6 : 0), i }));
+                const cheer = sq.map((race, i) => ({ race, x: g.cx + out * ((tall ? 40 : 38) + i * (tall ? 16 : 16)) - 16, y: g.foot + 2 - (i === 1 ? 6 : 0), i }));
                 return { players: players.sort((a, b) => a.y - b.y), cheer, kit: CHEER.kitOf(team) };
             }
             const sil = new WeakMap();   // each sprite's shadow: the same shape, almost black
@@ -93,7 +93,6 @@
                 c.globalAlpha = 1; c.drawImage(lit < 1 ? shadowOf(img) : img, x, y, 32, 32);
                 if (lit > 0 && lit < 1) { c.globalAlpha = lit; c.drawImage(img, x, y, 32, 32); c.globalAlpha = 1; }
             }
-            let shade = null;
             function draw(t) {
                 const c = cv.getContext('2d'), s = cv.width / WW, lit = [cl((t - T_L0) / 260), cl((t - T_L1) / 260)];
                 c.setTransform(s, 0, 0, s, 0, 0); c.imageSmoothingEnabled = true;
@@ -103,19 +102,6 @@
                     let bd = null; try { bd = clashBackdrop(b.w * 2, b.h * 2, (g.horizon - b.y) * 2); } catch (e) {}
                     if (bd) c.drawImage(bd, b.x, b.y, b.w, b.h); else { c.fillStyle = '#16301a'; c.fillRect(b.x, b.y, b.w, b.h); }
                 });
-                // lights out, a pool of floodlight opening over each team as it's announced
-                if (!shade || shade.width !== cv.width || shade.height !== cv.height) { shade = document.createElement('canvas'); shade.width = cv.width; shade.height = cv.height; }
-                const h = shade.getContext('2d'); h.setTransform(s, 0, 0, s, 0, 0);
-                h.globalCompositeOperation = 'source-over'; h.clearRect(0, 0, WW, WH); h.fillStyle = 'rgba(2,4,10,.8)'; h.fillRect(0, 0, WW, WH);
-                h.globalCompositeOperation = 'destination-out';
-                run.G.forEach((g, team) => {
-                    const k = ease(lit[team]); if (k <= 0) return;
-                    h.save(); h.translate(g.cx, g.foot - 26); h.scale(1, 0.62);
-                    const r = (tall ? 120 : 112) * (0.55 + 0.45 * k), gr = h.createRadialGradient(0, 0, r * 0.25, 0, 0, r);
-                    gr.addColorStop(0, `rgba(0,0,0,${(0.92 * k).toFixed(3)})`); gr.addColorStop(0.7, `rgba(0,0,0,${(0.6 * k).toFixed(3)})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
-                    h.fillStyle = gr; h.beginPath(); h.arc(0, 0, r, 0, Math.PI * 2); h.fill(); h.restore();
-                });
-                c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(shade, 0, 0); c.setTransform(s, 0, 0, s, 0, 0);
                 // the floodlight beams from above, and the crowd's cameras flashing on the lit side
                 c.save(); c.globalCompositeOperation = 'lighter';
                 run.G.forEach((g, team) => {
@@ -185,7 +171,7 @@
                 const at = (ms, f) => run.timers.push(setTimeout(f, ms));
                 [[T_L0, 0], [T_L1, 1]].forEach(([tl, team]) => {
                     at(tl - SLIDE, () => { ns[team].style.transform = 'translateX(0)'; });   // the banner sweeps in ...
-                    at(tl, () => { try { sfx('crowdBig'); if (team) sfx('ching'); } catch (e) {} flash(0.35); });   // ... and lands as the lights come up: the crowd roars (the away team: a metallic ching too)
+                    at(tl, () => { try { sfx('crowdBig'); sfx(team ? 'introStab2' : 'introStab'); if (team) sfx('ching'); } catch (e) {} flash(0.35); });   // ... and lands as the lights come up: the crowd roars (the away team: a metallic ching too)
                 });
                 at(T_VS, () => {   // VS slams down, the screen shaking
                     try { sfx('bosh'); } catch (e) {}
@@ -195,6 +181,8 @@
                         el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,4px)', offset: 0.2 }, { transform: 'translate(5px,-3px)', offset: 0.4 }, { transform: 'translate(-3px,2px)', offset: 0.6 }, { transform: 'translate(0,0)' }], { duration: 300, delay: 160 });
                     } catch (e) {}
                 });
+                try { sfx('introRoll'); } catch (e) {}   // the music: a drum roll building in the dark, a brass stab as each team lands, a big chord to finish
+                at(T_L1 + 1100, () => { try { sfx('introEnd'); } catch (e) {} });
                 at(T_FADE - 900, () => { try { sfx('applause'); } catch (e) {} });
                 at(T_FADE, () => { const k = el.querySelector('.vs-k'); k.style.transition = `opacity ${T_END - T_FADE - 100}ms ease-in`; k.style.opacity = '1'; });   // the lights go down slowly, to black
                 draw(0);
