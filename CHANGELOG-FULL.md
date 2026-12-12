@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.49 (12 Dec 2026)
+- **Scatter marks end where the ball stops.** An inaccurate pass showed the target square and its three numbered scatter
+  squares, but a ball that comes down on an empty square (or isn't caught) then bounces once more, and that bounce wasn't drawn,
+  so the ball always ended up one square away from the last mark. `scatterBall` now adds a "B" mark for each bounce that
+  carries on from the last marked square (passes, thrown team-mates, chained bounces off prone players).
+
 ## v6.48 (12 Dec 2026)
 - **Sure Hands and Sure Feet pop-ups** when their re-roll turns a failed pick-up or rush into a success (as Dodge, Catch and
   Pass since v6.47). Dodge, Catch, Pass, Sure Hands and Sure Feet now have their own pop-up colours instead of the plain white one.

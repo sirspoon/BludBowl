@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.49 (12 Dec 2026)
+- A scattered pass's marks on the pitch now include the ball's last bounce, so they end on the square where the ball actually stops.
+
 ## v6.48 (12 Dec 2026)
 - Sure Hands and Sure Feet get their pop-up too when their re-roll works, and the five re-roll skills have their own pop-up colours.
 
