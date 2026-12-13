@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.76 (13 Dec 2026)
+- **Movement squares kept redrawing as a player walked (owner).** The moves are worked out again after every step, and each time the
+  Painted tiles grew out from the player again (and Zones faded in). Now the squares just appear, with no pop-in or fade, and they're
+  hidden while a player is part-way along a route (rolls on the way included, `MSQ.walking`), coming back once the move is over (or
+  1.5 s after a move stops some other way). (Commit 16a4a3a was labelled v6.75 by mistake: another change took v6.75.)
+
 ## v6.75 (13 Dec 2026)
 - **Saved-match cards the same height, and colour-coded** (owner: the menu below jumped as the carousel turned). Each card now shows
   two single lines, cut short with "…" if too long: the teams and score, then one line of detail (competition, half and turn, when
