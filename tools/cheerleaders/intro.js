@@ -34,7 +34,7 @@
             function size() {
                 const W = innerWidth, H = innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
                 tall = W < H * 0.9;
-                if (tall) { WW = 180; WH = Math.max(320, 180 * H / W); } else { WH = 180; WW = Math.max(320, 180 * W / H); }
+                if (tall) { WH = Math.max(320, 180 * H / W); WW = WH * W / H; } else { WW = Math.max(320, 180 * W / H); WH = WW * H / W; }   // (exactly the screen's shape)
                 cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
                 // the bands: landscape one across the screen, portrait one per team; where each team's group stands in it
                 run.bands = tall ? [{ x: 0, y: 0, w: WW, h: WH / 2 }, { x: 0, y: WH / 2, w: WW, h: WH / 2 }] : [{ x: 0, y: 0, w: WW, h: WH }];

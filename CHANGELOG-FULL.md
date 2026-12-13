@@ -2,6 +2,19 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.56 (13 Dec 2026)
+- **Match intro reworked** (VSINTRO; prototyped in `tools/cheerleaders/intro.js` + `build-intro-demo.js`, demo
+  https://claude.ai/artifact/GDkWuvDJwoNxHjCk2kTaiJ): ~7 s, a tap skips it. The pitch's stadium (the replay backdrop) with 7 of each
+  team's players (positionals first) and their 3 cheerleaders blacked out; after a second, the home team's banner (kit colour, trim
+  edges, Teko lettering) sweeps in and lands as their side lights up (white flash, floodlight beams, camera flashes, players hop,
+  squad dances, crowd roar); VS badge slams in 1.2 s later, then the away team the same; a slow 1.4 s fade to black. Landscape: the
+  banners stacked near the top (home name left, away right); portrait: one team above the other, a banner over each.
+- **Intro music** (`SFX` 'introMusic', synthesised): 100 bpm; a snare roll into a chord hit as the home team lights, drums and bass,
+  VS on the beat, a higher hit for the away team, a last chord into the fade. The old 'swoosh' is gone.
+- **Two-device play:** the intro now plays there too (it uses `DICEFX.diceLive`, now exported, instead of `live()`); the host sends
+  `{ t: 'vsi' }` and the guest plays it silently, the host's sounds coming along as usual.
+- Browser check: `tools/ui-tests/match-intro.js`.
+
 ## v6.55 (12 Dec 2026)
 - **Painted target squares**, finishing v6.52's pitch marks: block / Blitz / Foul (and Vomit, Stab, Chainsaw, Chomp) targets are red
   framed squares; pass and hand-off targets are framed in their range's colour with the range on a tab (QUICK, SHORT, LONG, BOMB,

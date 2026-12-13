@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.56 (13 Dec 2026)
+- A new match intro: the stadium with both teams blacked out, then each team's banner sweeps in as their side lights up, the crowd roars and their cheerleaders dance, all on the beat of a short intro tune. It plays in two-device games too; a tap skips it.
+
 ## v6.55 (12 Dec 2026)
 - The last thin pitch marks get the chunky look too: block, pass and hand-off targets (with Quick, Short, Long, Bomb or Hand-off on each), Hit and Run squares and a spell's blast area.
 

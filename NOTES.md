@@ -6,11 +6,6 @@ from "In progress" to "Recently done", note anything left open, drop entries tha
 changelogs record every game change, `ai-training/README.md` holds the AI research in detail, and CLAUDE.md the standing rules.
 
 ## In progress
-- **Match intro, lit-up version (12 Dec, prototype only).** VSINTRO ~7 s, tap skips: stadium lit, each side's 7 players + 3
-  cheerleaders blacked out; a kit-colour banner (Teko) sweeps in and lands as its team lights up (crowd roar, hop, squad dances),
-  VS badge between, 1.2 s apart; new SFX `introMusic` (100 bpm, lights/VS/last chord on beats; added to SFX by the demo builder);
-  1.4 s fade to black. Also in two-device play (needs DICEFX's diceLive exported: live() is off in NET). Prototype
-  `tools/cheerleaders/intro.js` (drop-in VSINTRO) + `build-intro-demo.js`: https://claude.ai/artifact/GDkWuvDJwoNxHjCk2kTaiJ. Waiting for sign-off.
 - **Claude as a computer coach (v6.42, `tools/claude-coach/`, README there).** The owner wants Claude to play v him or v our AI
   (botbowlbench-style). Built on the drefsante hook: `server.js` (port 8777, serves the game too) answers the page's questions;
   `--brain mcp` (default) hands them to a Claude Code session through `mcp.js` (owner's Pro plan, no API bill), `--brain api`
@@ -482,6 +477,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- **Match intro (v6.56, 13 Dec).** Lit-up VSINTRO with banners and `introMusic`, also in two-device play; signed off from the demo
+  (tools/cheerleaders/intro.js + build-intro-demo.js). Check: tools/ui-tests/match-intro.js.
 - v6.55: painted target squares (block/pass/hand-off with range tabs, Hit and Run, spell blast). Checks: player-marks fixed (test bug);
   chain-block and leap-route are timing-flaky (pass on re-run); replays.js still fails: its staged Troll throw doesn't appear in
   `REC.debug().now()` frames (the inducements screen and the old `MODES.SELECT` wait are fixed) - needs reworking.

@@ -37,7 +37,7 @@ const MUS = [
   "    },\n",
 ].join('');
 const CHING = MUS;
-for (let i = 0; i < parts.length; i++) if (parts[i].includes("    'gong': () =>")) parts[i] = parts[i].replace("    'gong': () =>", CHING + "    'gong': () =>");
+if (!src.includes("'introMusic'")) for (let i = 0; i < parts.length; i++) if (parts[i].includes("    'gong': () =>")) parts[i] = parts[i].replace("    'gong': () =>", CHING + "    'gong': () =>");
 if (!parts.some(p => p.includes("'introMusic'"))) throw new Error('intro music not added');
 parts.push(fs.readFileSync(path.join(dir, 'intro.js'), 'utf8'));
 
