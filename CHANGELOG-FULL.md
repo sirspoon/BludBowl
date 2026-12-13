@@ -2,6 +2,11 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.81 (13 Dec 2026)
+- **Continue match missing from the main menu on a phone on its side** (owner). In the two-column landscape menu (a grid), the
+  carousel's `overflow: hidden` let its grid row shrink to nothing, so the card was squashed out of sight. It now uses
+  `overflow: clip`, which clips the peeking cards the same way without that. Check: `tools/ui-tests/saves.js` (landscape).
+
 ## v6.80 (13 Dec 2026)
 - **Jump button: one jump, nothing else (owner).** Armed, it offered every square a jump could land in by the safest way there, which
   could mean dodging round first and jumping back to a square next to the player. Now it offers only the squares one jump from where the

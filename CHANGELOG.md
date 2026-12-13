@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.81 (13 Dec 2026)
+- Fixed: Continue match was missing from the main menu with the phone on its side.
+
 ## v6.80 (13 Dec 2026)
 - The Jump button is now just one jump from where the player stands: no walking before or after it in the same route.
 

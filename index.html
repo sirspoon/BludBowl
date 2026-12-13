@@ -742,7 +742,7 @@
         .sv-card { width: 100%; padding: 10px 14px; border-radius: 12px; border: 2px solid #059669; background: rgba(6,78,59,.55); box-shadow: 0 0 22px rgba(16,185,129,.3); color: #e2e8f0; text-align: left; }
         /* several saved matches: a carousel, swiped or stepped with the arrows; the matches either side peek out, smaller and faded */
         .sv-car { position: relative; width: 100%; flex: none; touch-action: pan-y; } .sv-car.hidden { display: none; }
-        .sv-car.multi { overflow: hidden; padding: 0 10%; box-sizing: border-box; }
+        .sv-car.multi { overflow: hidden; overflow: clip; padding: 0 10%; box-sizing: border-box; }   /* (clip, not just hidden: in the landscape menu grid a hidden-overflow row shrank to nothing) */
         .sv-car #save-card { position: relative; z-index: 1; }
         :is(#save-card, .sv-ghost)[data-kind=lg] { background: rgba(14,83,45,.8); border-color: #22c55e; } :is(#save-card, .sv-ghost)[data-kind=cup] { background: rgba(92,62,6,.82); border-color: #eab308; }
         #save-card .sv-info > *, .sv-ghost > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1603,7 +1603,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.80</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.81</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game

@@ -107,6 +107,15 @@ const pick = (page, label) => page.evaluate(l => { const b = [...document.queryS
   const txt = await page.evaluate(() => document.getElementById('choice-text').textContent);
   check(/storage for the game is full/.test(txt), 'storage full: the exit question says so', txt);
   await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('junk')).forEach(k => localStorage.removeItem(k)));
+  // a phone on its side (the menu in two columns): the Continue match carousel still shows (v6.80 lost it: its grid row shrank to 0)
+  { const L = await openGame(browser, { viewport: { width: 800, height: 364 } });
+    await L.page.evaluate(() => { const mk = (k, at) => localStorage.setItem(k, JSON.stringify({ v: 1, at, rosters: [], state: {}, card: { t: ['Orcs', 'Humans'], s: [1, 0], half: 1, turn: 4, who: 'Orcs', comp: 'Exhibition' } })); mk('bb-match-save:ex:a', Date.now()); mk('bb-match-save:ex:b', Date.now() - 9000); });
+    await L.page.reload(); await L.page.waitForTimeout(1500);
+    await L.page.evaluate(() => { const s = document.getElementById('splash'); if (s) s.style.display = 'none'; document.getElementById('btn-play').click(); });
+    await L.page.waitForTimeout(800);
+    const row = await L.page.evaluate(() => [getComputedStyle(document.getElementById('main-menu')).display, parseFloat(getComputedStyle(document.getElementById('main-menu')).gridTemplateRows), document.getElementById('save-card').offsetHeight]);
+    check(row[0] !== 'grid' || (row[1] > 30 && row[1] >= row[2] - 1), 'landscape menu: the saved-match carousel has its own row', row);
+    await L.page.screenshot({ path: OUT + '/saves-landscape.png' }); }
   check(!errors.length, 'no page errors', errors);
   await done(browser);
 })();
