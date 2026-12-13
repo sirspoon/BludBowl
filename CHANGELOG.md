@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.77 (13 Dec 2026)
+- Movement squares no longer flash up for a moment at the end of a move, and the Movement squares setting shows its choice on phones.
+
 ## v6.76 (13 Dec 2026)
 - Movement squares just appear (no spreading out), and stay hidden while a player walks a route until the move is over.
 

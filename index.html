@@ -1603,7 +1603,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.76</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.77</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -1670,8 +1670,8 @@ ol.ci-steps li::marker { content: none; }
             <div class="st-row"><span>Computer coach<small>Experimental: the newest AI, still being tuned (on Humans v Humans so far). Classic: the AI as it was before v5.43<span id="st-brain-dref" class="hidden">. drefsante: the Bot Bowl V winner, from the AI server running on this computer</span></small></span><button type="button" class="st-tog" id="st-brain"></button></div>
             <div class="st-row"><span>Keep my last matches<small>Every finished match is kept in I Like to Watch &gt; My matches; the newest three stay (a fourth replaces the oldest) unless you press Keep on one</small></span><button type="button" class="st-tog" id="st-autokeep"></button></div>
             <div class="st-row"><span>Moving<small>Tap twice: the first tap shows the route (drag its dots to change it), the second moves</small></span><button type="button" class="st-tog" id="st-move"></button></div>
-            <div class="st-row"><span>Movement squares<small>where a player can go: the colour shows the odds (blue sure, yellow to red riskier), rushes are striped, the odds show along a picked route</small></span><select id="st-msq" class="st-sel" aria-label="Movement squares"><option value="tiles">Painted tiles</option><option value="zone">Zones</option><option value="classic">Classic</option></select></div>
-            <div class="st-row"><span>Square strength<small>how solid the movement squares are</small></span><span class="st-range"><input type="range" id="st-msq-a" min="40" max="100" step="5" aria-label="Square strength"><output id="st-msq-a-o" for="st-msq-a"></output></span></div>
+            <div class="st-row"><span>Movement squares<small>colour shows the odds</small></span><select id="st-msq" class="st-sel" aria-label="Movement squares"><option value="tiles">Painted tiles</option><option value="zone">Zones</option><option value="classic">Classic</option></select></div>
+            <div class="st-row"><span>Square strength</span><span class="st-range"><input type="range" id="st-msq-a" min="40" max="100" step="5" aria-label="Square strength"><output id="st-msq-a-o" for="st-msq-a"></output></span></div>
             <div class="st-row"><span>Animations<small>walking, block clashes and foul stomps</small></span><button type="button" class="st-tog" id="st-anim"></button></div>
             <div class="st-row"><span>Animate block dice<small>your dice tumble until you press Roll, then jump and land on the result; the computer's roll at once and land the same way</small></span><button type="button" class="st-tog" id="st-dice-block"></button></div>
             <div class="st-row"><span>Animate other rolls<small>Dodges, Rushes, pick-ups, catches, passes and team re-rolls land in the roll window</small></span><button type="button" class="st-tog" id="st-dice-other"></button></div>
@@ -26583,7 +26583,7 @@ ol.ci-steps li::marker { content: none; }
                 walking() { const pd = state.pathData; if (!pd || pd.done || pd.pid == null || pd.pid !== state.selectedId) return false;
                     if (!state.pendingRoll && Date.now() - (pd.t || 0) > 1500) return false;   // (a move that stopped some other way: show them again)
                     if ((pd.drive || 0) !== (state.driveId || 0) || pd.team !== state.activeTeam || pd.turn !== state.turn[state.activeTeam]) return false;
-                    const p = getPlayerById(pd.pid); return !!p && !p.isDown && pd.stepIndex < pd.path.length; },
+                    const p = getPlayerById(pd.pid); return !!p && !p.isDown; },   // (the last step too: until the move is marked done the squares are still the old ones)
                 set(s) { style = s; try { localStorage.setItem('bb-msq', s); } catch (e) {} },
                 setOpa(a) { opa = Math.max(.4, Math.min(1, a)); try { localStorage.setItem('bb-msq-a', String(Math.round(opa * 100))); } catch (e) {} },
                 // c: the pitch's context (camera transform set); PL: a route on show (the other squares step back, less so the fainter they are)

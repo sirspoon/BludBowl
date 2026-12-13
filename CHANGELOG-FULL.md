@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.77 (13 Dec 2026)
+- **Movement squares flashed up again at the end of a move (owner).** On the last step the move isn't marked done until the player's
+  last stride finishes (~120 ms), and in that gap the squares from where the move started were drawn again before the new ones.
+  `MSQ.walking` now covers the last step too. Also the Movement squares row's long description squeezed its drop-down to an empty box
+  on phones: the text is now just "colour shows the odds" (and Square strength has none).
+
 ## v6.76 (13 Dec 2026)
 - **Movement squares kept redrawing as a player walked (owner).** The moves are worked out again after every step, and each time the
   Painted tiles grew out from the player again (and Zones faded in). Now the squares just appear, with no pop-in or fade, and they're
