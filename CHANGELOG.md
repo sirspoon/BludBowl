@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.60 (13 Dec 2026)
+- The new menu colours now reach every screen: the Team Builder, Teams, Leagues, Tournaments, Online, Rulesets, Help, I Like to Watch, the match pop-ups (line-ups, dice, rosters, choices) and the drop-down menus.
+
 ## v6.59 (13 Dec 2026)
 - New look for the menus: the screen split between two sides' colours, with slanted, sports-TV style buttons. Choose the colours in Settings > Menu colours (Random, five pairs, your own pair, or Classic for the old look). In a match the panels and pop-ups take the two teams' colours (Settings > Team colours in a match).
 

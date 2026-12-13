@@ -2,6 +2,16 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.60 (13 Dec 2026)
+- **Menu colours on every screen** (the owner: "we don't want to leave anything behind"). With a colour pair chosen (not
+  Classic): the full-screen pages (Team Builder, Teams, League, Tournaments, Online, online tournaments, shared leagues, Rulesets,
+  match summary, post-match report) get the split colours fading to ink at the top, darker cards, slanted Barlow Condensed tabs
+  and buttons (selected tab white), split-colour main buttons; the pop-up cards (Help, I Like to Watch, team pop-ups, colour
+  picker, rename, inducements intro, online lobby and end, coach tour, skill tips, drop-down menus) and every in-match pop-up
+  (`.modal-bg > div`: line-ups, dice, rosters, choices, team re-roll) get the dark card with the split top border; the coach
+  card and the replay bar too. All CSS (`[data-skin=rivals]` rules after "menu colours (SKIN)"). The Team Builder's hire buttons
+  keep their old shape (the slanted font pushed them out of their card: `tools/ui-tests/team-builder.js`).
+
 ## v6.59 (13 Dec 2026)
 - **Menu colours (the "Red v Blue" theme, the owner's pick from the menu-theme prototypes).** The title screen, main menu,
   Settings, Exhibition set-up, save pop-ups, What's new and the in-match panels, End Turn button and roll dialog are restyled:
