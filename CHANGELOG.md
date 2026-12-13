@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.75 (13 Dec 2026)
+- Saved-match cards are all the same size now, with less text, and coloured by type: exhibition dark, league green, tournament gold.
+
 ## v6.74 (13 Dec 2026)
 - New movement squares: Painted tiles (default) or Zones, coloured by the odds, rushes striped, with a gentle shimmer. The odds show along a picked route. Settings > Movement squares (Classic keeps the old look) and Square strength.
 

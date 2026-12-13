@@ -53,6 +53,9 @@ const pick = (page, label) => page.evaluate(l => { const b = [...document.queryS
   const now = await page.evaluate(() => [document.querySelector('#save-card .sv-info b').textContent, document.querySelector('#save-card .sv-count').textContent, document.getElementById('save-card').style.transform]);
   check(now[0] !== first && now[1] === '2 of 3' && !now[2], 'swipe left turns to the next match', now);
   check(await page.evaluate(() => !state.live), 'the swipe did not press a button');
+  // every saved match's card is the same height (one with a long note too), so the menu below doesn't jump
+  const hs = await page.evaluate(async () => { const k = Object.keys(localStorage).find(k => k.startsWith('bb-match-save:ex:')); const d = JSON.parse(localStorage.getItem(k)); d.over = true; d.card.t[0] = 'A Team With A Really Very Long Name Indeed'; localStorage.setItem(k, JSON.stringify(d)); const out = []; for (let i = 0; i < 3; i++) { SAVE.step(1); out.push(document.getElementById('save-card').offsetHeight); } return out; });
+  check(new Set(hs).size === 1, 'every saved match card is the same height', hs);
   await page.evaluate(() => SAVE.spin(-1)); await page.waitForTimeout(600);
   check(await page.evaluate(() => document.querySelector('#save-card .sv-count').textContent) === '1 of 3', 'the ‹ arrow turns back');
   // resume the oldest, play on, exit without saving: its save is as it was before

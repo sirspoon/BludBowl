@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.75 (13 Dec 2026)
+- **Saved-match cards the same height, and colour-coded** (owner: the menu below jumped as the carousel turned). Each card now shows
+  two single lines, cut short with "…" if too long: the teams and score, then one line of detail (competition, half and turn, when
+  saved; or "Full time: Resume to record the result" / "This fixture has a result now: discard only"). Exhibition (and career)
+  cards stay dark, league cards are green and tournament cards gold (`data-kind` ex / lg / cup), the peeking ones too.
+  Check: `tools/ui-tests/saves.js`.
+
 ## v6.74 (13 Dec 2026)
 - **Livelier movement squares (owner: the old ones looked drab next to the Painted arrows; picked from the prototype).** Settings >
   Movement squares: **Painted tiles** (default: rounded tiles with a dark outline and coloured rim, like the push markers), **Zones**
