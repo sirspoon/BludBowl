@@ -1603,7 +1603,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.77</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.78</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -16989,7 +16989,7 @@ ol.ci-steps li::marker { content: none; }
             let qi = 0;
             while(qi < q.length) {
                 let curr = q[qi++];
-                if(curr.dist > 0 && (!JO || curr.j)) {
+                if(curr.dist > 0 && (!JO || curr.j) && (!o.jumpLast || curr.path[curr.path.length - 1].jump)) {   // (jumpLast: only routes that end with the jump)
                     let requiresDodge = false;
                     for(let step of curr.path) { if(step.jump || tzG[step.prevY * W + step.prevX] > 0) requiresDodge = true; }
                     let isRush = curr.dist + dist0 > player.remainingMA;
@@ -17044,7 +17044,7 @@ ol.ci-steps li::marker { content: none; }
                     }
                 }
                 // Pogo: bounce over any one adjacent square into an empty square beyond (2 squares of movement, a plain AG test, no dodge)
-                if (pogo && curr.dist + 2 <= totalAvailableMovement) {
+                if (pogo && curr.dist + 2 <= totalAvailableMovement && !(o.jumpLast && curr.j)) {   // (jumpLast: one jump, the last step)
                     for (const js of jumpSquares(player, curr.x, curr.y)) {
                         const nx = js.x, ny = js.y, key = K(nx, ny, 1);
                         if (!JO) { if (visited.has(key) && visited.get(key) <= curr.dist + 2) continue; visited.set(key, curr.dist + 2); }
@@ -26677,7 +26677,7 @@ ol.ci-steps li::marker { content: none; }
                 const to = pts[i];
                 if (to.x === from.x && to.y === from.y) return null;
                 const need = !!jump && !jumped && i === pts.length - 1;
-                const leg = getValidMoves(p, { from, dist0: used, canDodge: cd, canSF: csf, maxDist: !need && cheb1(from, to) === 1 ? 1 : undefined, jump: need ? 'only' : undefined }).find(q => q.x === to.x && q.y === to.y);
+                const leg = getValidMoves(p, { from, dist0: used, canDodge: cd, canSF: csf, maxDist: !need && cheb1(from, to) === 1 ? 1 : undefined, jump: need ? 'only' : undefined, jumpLast: need }).find(q => q.x === to.x && q.y === to.y);
                 if (!leg) return null;
                 if (leg.path.some(st => st.jump)) jumped = true;
                 path = path.concat(leg.path); prob *= leg.raw; used += leg.cost; cd = leg.endCanDodge; csf = leg.endCanSF; from = to;
@@ -27062,17 +27062,9 @@ ol.ci-steps li::marker { content: none; }
             checkChargeProgress();
             if (p && p.team === state.activeTeam && !p.hasActed && !p.isStunned) { 
                 if ([MODES.ACTION_MOVE, MODES.ACTION_BLITZ, MODES.ACTION_FOUL, MODES.ACTION_PASS, MODES.ACTION_HANDOFF, MODES.ACTION_SECURE_BALL, MODES.ACTION_TTM].includes(state.mode)) {
-                    state.moves = state.jumpArmed ? getValidMoves(p, { jump: 'only' }) : getValidMoves(p);
-                    if (state.jumpArmed) {   // (armed: leave out squares the jump doesn't help with: it takes them further away, or a plain walk is both safer and shorter)
-                        const d = (a, m) => Math.max(Math.abs(a.x - m.x), Math.abs(a.y - m.y));
-                        const walk = new Map(getValidMoves(p, { noJump: true }).map(m => [m.x + ',' + m.y, m]));
-                        const keep = state.moves.filter(m => {
-                            const j = m.path.find(st => st.jump), w = walk.get(m.x + ',' + m.y);
-                            if (w && w.prob > m.prob && w.cost < m.cost) return false;
-                            return !j || d(j, m) < d({ x: j.prevX, y: j.prevY }, m);
-                        });
-                        if (keep.length) state.moves = keep;
-                    }
+                    // (armed, the Jump / Leap button: the squares a jump can land in, each by its safest way there - walking to the take-off square
+                    // first if need be; v6.78: the v6.73 filter hid jumps a walk round would beat, so every jump to one side could vanish)
+                    state.moves = state.jumpArmed ? getValidMoves(p, { jump: 'only', jumpLast: true }) : getValidMoves(p);
                     // (a person's: is there a jump within reach, for the Jump / Leap button)
                     let ai = false; try { ai = AI.isAI(p.team); } catch (e) {}
                     state.jumpCan = state.jumpArmed ? state.moves.length > 0 : !ai && getValidMoves(p, { jump: 'only' }).length > 0;

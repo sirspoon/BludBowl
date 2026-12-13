@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.78 (13 Dec 2026)
+- **Jumping over a fallen player: no option to one side (owner).** A Thrower with a fallen team-mate above and another to the left
+  could jump the one above but got no squares over the one to the left. v6.73's filter for the Jump button hid any square a plain walk
+  reached more safely and in fewer squares, and a dodge round beat the 5+ jump there. With the button pressed the squares offered are
+  now exactly where one jump lands (`getValidMoves` `jumpLast`: the route ends with the jump, walking to the take-off square first if
+  that's safer; one jump only), whatever a walk would do; the planned route ends with the jump too. Check: `tools/ui-tests/leap-route.js`.
+
 ## v6.77 (13 Dec 2026)
 - **Movement squares flashed up again at the end of a move (owner).** On the last step the move isn't marked done until the player's
   last stride finishes (~120 ms), and in that gap the squares from where the move started were drawn again before the new ones.

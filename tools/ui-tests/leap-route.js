@@ -33,7 +33,7 @@ const { chromium, OUT, check, done, openGame } = require('./lib');
       out.armed = state.jumpArmed; out.jumpMove = !!(jm && jm.path.some(s => s.jump)); out.allJump = state.moves.every(q => q.path.some(s => s.jump)); out.nMoves = state.moves.length;
       handleGridClick(9, 7); render();
       const P = state.movePlan; out.plan = P ? P.path.map(s => (s.jump ? 'J' : '') + s.x + ',' + s.y).join(' ') : null;
-      out.behind = state.moves.filter(q => q.x < 9).map(q => q.x + ',' + q.y); out.jStep = P && P.steps.some(s => s.j && !s.d);
+      out.notLanding = state.moves.filter(q => !q.path[q.path.length - 1].jump || q.path.filter(s => s.jump).length > 1).map(q => q.x + ',' + q.y); out.jStep = P && P.steps.some(s => s.j && !s.d);
       window.__mv = mv.id;
       return out;
     });
@@ -43,7 +43,7 @@ const { chromium, OUT, check, done, openGame } = require('./lib');
     check(r.btn && /Jump over fallen player/.test(r.label), `${name}: the Jump button shows two squares from the fallen player`, r);
     check(r.armed && r.jumpMove && r.allJump && r.nMoves > 1, `${name}: armed, every square offered is reached with a jump (not just one jump away)`, r);
     check(r.plan && r.plan.includes('J9,7'), `${name}: the route shown after the first tap jumps over him`, r);
-    check(!r.behind.length && r.jStep, `${name}: armed, no squares where the jump doesn't help (over and back); the route's jump step is a J, not a D`, r.behind);
+    check(!r.notLanding.length && r.jStep, `${name}: armed, the squares offered are where one jump lands (v6.78); the route's jump step is a J, not a D`, r.notLanding);
     // the second tap: it goes (roll the jump if the dice ask)
     await page.evaluate(() => handleGridClick(9, 7));
     for (let i = 0; i < 80; i++) {

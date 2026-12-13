@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.78 (13 Dec 2026)
+- Fixed the Jump button sometimes offering no way over a fallen player (for example over one to the side): it now offers every square a jump can land in.
+
 ## v6.77 (13 Dec 2026)
 - Movement squares no longer flash up for a moment at the end of a move, and the Movement squares setting shows its choice on phones.
 
