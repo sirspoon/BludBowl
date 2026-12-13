@@ -1419,7 +1419,35 @@ ol.ci-steps li::marker { content: none; }
 [data-skin=rivals] #skill-tip { background: #10131f; border: 0; border-top: 3px solid; border-image: var(--split) 1; border-radius: 0; }
 [data-skin=rivals] #skill-tip b { color: #fff; }
 #st-skin-own.hidden, #st-skin-team-row.hidden { display: none; } .st-row > .fs-wrap:has(#st-skin) { flex: none; min-width: 150px; }
-#st-skin-own .st-cols { display: flex; gap: 8px; } #st-skin-own input { width: 46px; height: 34px; padding: 0; border: 2px solid #475569; border-radius: 6px; background: none; cursor: pointer; }
+#st-skin-own .st-cols { display: flex; gap: 8px; } .sk-sw { width: 50px; height: 36px; border: 2px solid #fff; border-radius: 4px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+[data-skin=rivals] .sk-sw { transform: skewX(-10deg); border-radius: 2px; }
+#sk-pick .sk-prev { display: flex; height: 54px; margin: 10px 0 12px; overflow: hidden; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+#sk-pick .sk-prev span { flex: 1; } #sk-pick .sk-prev span + span { margin-left: -14px; clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%); }
+#sk-pick .sk-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; margin-bottom: 12px; }
+#sk-pick .sk-grid button { aspect-ratio: 1.4; border: 2px solid rgba(255,255,255,.15); border-radius: 4px; cursor: pointer; }
+#sk-pick .sk-grid button.on { border-color: #fff; box-shadow: 0 0 0 2px #fff; }
+#sk-pick .sk-sl { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
+#sk-pick .sk-sl input { -webkit-appearance: none; appearance: none; height: 14px; border-radius: 7px; cursor: pointer; }
+#sk-pick .sk-sl input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 3px solid #0c0f1a; }
+#sk-pick .sk-sl input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid #0c0f1a; }
+/* Pick your starting eleven: a slab per team in its colour, each player a slanted row with his team's stripe */
+[data-skin=rivals] #modal-lineup > div { max-width: 640px; }
+[data-skin=rivals] #lineup-title { font-size: 34px; }
+[data-skin=rivals] #modal-lineup [role=tablist] { background: none; border: 0; gap: 8px; padding: 2px 8px 6px; }
+[data-skin=rivals] :is(#lineup-tab0, #lineup-tab1) { transform: skewX(-10deg); border: 0 !important; border-bottom: 4px solid !important; background: #1a1f31 !important; color: #c3c8de !important;
+  font-family: var(--bc); font-weight: 800; font-size: 17px; letter-spacing: .03em; padding: 6px 4px; }
+[data-skin=rivals] #lineup-tab0 { border-color: var(--red) !important; } [data-skin=rivals] #lineup-tab1 { border-color: var(--blue) !important; }
+[data-skin=rivals] #lineup-tab0[aria-selected=true] { background: var(--red) !important; color: #fff !important; } [data-skin=rivals] #lineup-tab1[aria-selected=true] { background: var(--blue) !important; color: #fff !important; }
+[data-skin=rivals] :is(#lineup-list0, #lineup-list1) { display: flex; flex-direction: column; gap: 5px; padding: 0 6px; }
+[data-skin=rivals] :is(#lineup-list0, #lineup-list1) > label { --c: var(--red); background: #161a29; border: 0; border-radius: 0; border-left: 6px solid var(--c); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  padding: 6px 14px 6px 8px; font-size: 12px; transition: background .12s; }
+[data-skin=rivals] #lineup-list1 > label { --c: var(--blue); }
+[data-skin=rivals] :is(#lineup-list0, #lineup-list1) > label:has(input:checked) { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 30%, #161a29), #1d2236 60%); }
+[data-skin=rivals] :is(#lineup-list0, #lineup-list1) > label > span:nth-of-type(1) { color: #fff; font-size: 13px; }
+[data-skin=rivals] :is(#lineup-list0, #lineup-list1) input { accent-color: var(--c); }
+[data-skin=rivals] #btn-lineup-confirm { transform: skewX(-10deg); border-radius: 2px; margin: 12px 10px 2px; font-family: var(--bc); font-style: italic; font-weight: 900; font-size: 22px; letter-spacing: .04em;
+  background: linear-gradient(180deg, rgba(255,255,255,.22), transparent 45%), linear-gradient(105deg, var(--red) 0 50%, var(--blue) 50%); }
+[data-skin=rivals] #btn-lineup-confirm:disabled { background: #262c40; }
 </style>
 </head>
 <body class="w-screen h-screen relative text-slate-200">
@@ -1428,7 +1456,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.60</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.61</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -1454,6 +1482,13 @@ ol.ci-steps li::marker { content: none; }
         </nav>
         <div id="backup-ask" class="sv-ask hidden" role="dialog" aria-modal="true"><div class="sv-ask-card"><div class="sv-head"></div><p class="sv-ask-text"></p>
             <div class="sv-btns"><button type="button" class="sv-btn sv-go" data-bk="yes">Restore</button><button type="button" class="sv-btn" data-bk="no">Cancel</button></div></div></div>
+        <div id="sk-pick" class="sv-ask hidden" role="dialog" aria-modal="true" aria-labelledby="sk-pick-h"><div class="sv-ask-card">
+            <div class="sv-head" id="sk-pick-h">Team 1's colour</div>
+            <div class="sk-prev" aria-hidden="true"><span></span><span></span></div>
+            <div class="sk-grid" id="sk-grid"></div>
+            <label class="sk-sl"><span>Shade</span><input type="range" id="sk-h" min="0" max="359" aria-label="Shade"></label>
+            <label class="sk-sl"><span>Brightness</span><input type="range" id="sk-l" min="14" max="58" aria-label="Brightness"></label>
+            <div class="sv-btns"><button type="button" class="sv-btn sv-go" id="sk-set">Set</button><button type="button" class="sv-btn" id="sk-cancel">Cancel</button></div></div></div>
         <div id="save-ask" class="sv-ask hidden" role="dialog" aria-modal="true"><div class="sv-ask-card"><div class="sv-head">Match in progress</div><p class="sv-ask-text"></p>
             <div class="sv-btns"><button type="button" class="sv-btn sv-go" data-ask="resume">Resume it</button><button type="button" class="sv-btn sv-bad" data-ask="go">Start new match</button><button type="button" class="sv-btn" data-ask="back">Cancel</button></div></div></div>
         <div id="frep-ask" class="sv-ask hidden" role="dialog" aria-modal="true" aria-labelledby="frep-h"><div class="sv-ask-card">
@@ -1479,7 +1514,7 @@ ol.ci-steps li::marker { content: none; }
             <div class="st-row"><span>Text size</span><button type="button" class="st-tog" id="st-text"></button></div>
             <div class="st-row"><span>Menu colours<small>the two sides' colours on the menus and pop-ups. Random: a different pair each time the game opens</small></span><select id="st-skin" class="st-sel" aria-label="Menu colours">
                 <option value="random">Random</option><option value="redblue">Red v Blue</option><option value="greenpurple">Green v Purple</option><option value="orangeteal">Orange v Teal</option><option value="goldblack">Gold v Black</option><option value="maroonsky">Maroon v Sky</option><option value="custom">My own colours</option><option value="classic">Classic (the old look)</option></select></div>
-            <div class="st-row hidden" id="st-skin-own"><span>My colours<small>Team 1's side, then Team 2's</small></span><span class="st-cols"><input type="color" id="st-skin-a" aria-label="Team 1 side colour"><input type="color" id="st-skin-b" aria-label="Team 2 side colour"></span></div>
+            <div class="st-row hidden" id="st-skin-own"><span>My colours<small>Team 1's side, then Team 2's</small></span><span class="st-cols"><button type="button" class="sk-sw" id="st-skin-a" aria-label="Team 1 side colour"></button><button type="button" class="sk-sw" id="st-skin-b" aria-label="Team 2 side colour"></button></span></div>
             <div class="st-row" id="st-skin-team-row"><span>Team colours in a match<small>during a match the menus, panels and pop-ups take the two teams' own colours</small></span><button type="button" class="st-tog" id="st-skin-team"></button></div>
             <div class="st-row"><span>Pitch</span><select id="st-pitch" class="st-sel">
                 <option value="home">Home Team</option><option value="random">Random</option><option value="blades">Grass</option><option value="worn">Muddy Grass</option><option value="flagstone">Mossy Flagstones</option><option value="jungle">Jungle Temple</option><option value="graveyard">Graveyard</option><option value="elven">High Elven</option><option value="brimstone">Brimstone</option><option value="woodland">Woodland</option><option value="blackark">Black Ark</option><option value="shanty">Orc Shantytown</option><option value="dwarfhold">Dwarf Hold</option><option value="wastes">Ogre Wastes</option><option value="plague">Plague Garden</option><option value="bretonnia">Bretonnian Castle</option><option value="ziggurat">Ziggurat</option><option value="altdorf">Altdorf</option><option value="fjord">Frozen Fjord</option><option value="moot">Mootland Green</option><option value="khemri">Khemri</option><option value="warpstone">Warped Flagstones</option><option value="chaos">Chaos Wastes</option></select></div>
@@ -38278,7 +38313,8 @@ ol.ci-steps li::marker { content: none; }
                     if (S.pair === 'classic') { delete R.dataset.skin; return; }
                     R.dataset.skin = 'rivals';
                     let [a, b] = S.pair === 'custom' ? [S.a, S.b] : PAIRS[S.pair === 'random' ? luck : S.pair] || PAIRS.redblue;
-                    if (S.team && ss && ss.style.display === 'none') {
+                    const lu = document.getElementById('modal-lineup');
+                    if (S.team && ss && (ss.style.display === 'none' || (lu && !lu.classList.contains('hidden')))) {
                         if (state.players && state.players.length) { try { a = teamStyle(0).fill; b = teamStyle(1).fill; } catch (e) {} }
                         else { clearTimeout(paint.t); paint.t = setTimeout(paint, 600); }   // (the teams are still being set up)
                     }
@@ -38286,6 +38322,7 @@ ol.ci-steps li::marker { content: none; }
                     [['a', a], ['b', b]].forEach(([k, c]) => { R.style.setProperty('--sk-' + k, c); R.style.setProperty('--sk-' + k + '2', mix(c, '#000000', 0.45)); R.style.setProperty('--sk-' + k + 'L', mix(c, '#ffffff', 0.1)); });
                 }
                 if (ss) new MutationObserver(paint).observe(ss, { attributes: true, attributeFilter: ['style'] });   // (a match starts or ends)
+                { const lu = document.getElementById('modal-lineup'); if (lu) new MutationObserver(paint).observe(lu, { attributes: true, attributeFilter: ['class'] }); }   // (the line-ups come first)
                 paint();
                 return { S, paint, set(k, v) { S[k] = v; try { localStorage.setItem('bb-menu-skin', JSON.stringify(S)); } catch (e) {} paint(); } };
             })();
@@ -38293,11 +38330,37 @@ ol.ci-steps li::marker { content: none; }
                 document.getElementById('st-skin').value = SKIN.S.pair;
                 document.getElementById('st-skin-own').classList.toggle('hidden', SKIN.S.pair !== 'custom');
                 document.getElementById('st-skin-team-row').classList.toggle('hidden', SKIN.S.pair === 'classic');
-                document.getElementById('st-skin-a').value = SKIN.S.a; document.getElementById('st-skin-b').value = SKIN.S.b;
+                document.getElementById('st-skin-a').style.background = SKIN.S.a; document.getElementById('st-skin-b').style.background = SKIN.S.b;
                 const t = document.getElementById('st-skin-team'); t.textContent = SKIN.S.team ? 'On' : 'Off'; t.classList.toggle('on', !!SKIN.S.team);
             };
             document.getElementById('st-skin').addEventListener('change', e => { SKIN.set('pair', e.target.value); paintSkin(); });
-            ['a', 'b'].forEach(k => document.getElementById('st-skin-' + k).addEventListener('input', e => SKIN.set(k, e.target.value)));
+            // the colour picker for My own colours (the phone's own picker looked out of place)
+            const SKPICK = (function () {
+                const SW = ['#b91c1c', '#d61f2f', '#e11d48', '#be185d', '#8a1538', '#7e22ce', '#6d28d9', '#4338ca', '#1f55d6', '#1d4ed8', '#0369a1', '#2b8fd6',
+                    '#0f9a9a', '#047857', '#1f9d4a', '#15803d', '#4d7c0f', '#a16207', '#c9940f', '#ea6a17', '#c2410c', '#92400e', '#565d68', '#1f2937'];
+                const hsl = (h, l) => { const s = 0.78, c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+                    const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+                    return '#' + [r, g, b].map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join(''); };
+                const toHL = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+                    let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [Math.round((h * 60 + 360) % 360), Math.round((mx + mn) * 50)]; };
+                const box = document.getElementById('sk-pick'), grid = document.getElementById('sk-grid'), H = document.getElementById('sk-h'), L = document.getElementById('sk-l');
+                let key = 'a', hex = '#d61f2f';
+                grid.innerHTML = SW.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('');
+                const paint = sliders => {
+                    if (!sliders) { const [h, l] = toHL(hex); H.value = h; L.value = Math.max(14, Math.min(58, l)); }
+                    H.style.background = `linear-gradient(90deg, ${[0, 60, 120, 180, 240, 300, 359].map(h => hsl(h, 0.45)).join(',')})`;
+                    L.style.background = `linear-gradient(90deg, ${hsl(+H.value, 0.14)}, ${hsl(+H.value, 0.58)})`;
+                    const pv = box.querySelectorAll('.sk-prev span'); pv[0].style.background = key === 'a' ? hex : SKIN.S.a; pv[1].style.background = key === 'b' ? hex : SKIN.S.b;
+                    grid.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.c === hex));
+                };
+                grid.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { hex = b.dataset.c; paint(false); } });
+                [H, L].forEach(el => el.addEventListener('input', () => { hex = hsl(+H.value, +L.value / 100); paint(true); }));
+                document.getElementById('sk-set').addEventListener('click', () => { SKIN.set(key, hex); box.classList.add('hidden'); paintSkin(); });
+                document.getElementById('sk-cancel').addEventListener('click', () => box.classList.add('hidden'));
+                box.addEventListener('click', e => { if (e.target === box) box.classList.add('hidden'); });
+                return { open(k) { key = k; hex = SKIN.S[k]; document.getElementById('sk-pick-h').textContent = k === 'a' ? "Team 1's side" : "Team 2's side"; box.classList.remove('hidden'); paint(false); } };
+            })();
+            ['a', 'b'].forEach(k => document.getElementById('st-skin-' + k).addEventListener('click', () => SKPICK.open(k)));
             document.getElementById('st-skin-team').addEventListener('click', () => { SKIN.set('team', !SKIN.S.team); paintSkin(); });
             // Settings: the same switches as the in-match buttons, in one place
             const paintSettings = () => {

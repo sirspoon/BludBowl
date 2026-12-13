@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.61 (13 Dec 2026)
+- **Own menu colours: the game's own picker** (the owner found Android's colour dialog ugly). Settings > My colours shows two
+  slanted swatches; each opens `#sk-pick` (`SKPICK`): 24 team colours, Shade and Brightness sliders (saturation fixed, brightness
+  kept dark enough for white lettering), a split preview of the pair, Set / Cancel.
+- **Pick Your Starting Eleven** (with menu colours on): a slanted tab per team in its colour, each player a slanted row with
+  his team's stripe, the picked ones tinted in the team colour, a split-colour Confirm button. Team colours in a match now
+  apply as soon as the line-ups open (SKIN also watches `#modal-lineup`).
+
 ## v6.60 (13 Dec 2026)
 - **Menu colours on every screen** (the owner: "we don't want to leave anything behind"). With a colour pair chosen (not
   Classic): the full-screen pages (Team Builder, Teams, League, Tournaments, Online, online tournaments, shared leagues, Rulesets,

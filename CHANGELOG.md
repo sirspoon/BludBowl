@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.61 (13 Dec 2026)
+- My own menu colours now open the game's own colour picker (a set of colours plus shade and brightness sliders, with a preview of the pair) instead of the phone's.
+- Pick Your Starting Eleven restyled: each team's tab in its colour, each player a slanted row with a team stripe, picked players lit up.
+
 ## v6.60 (13 Dec 2026)
 - The new menu colours now reach every screen: the Team Builder, Teams, Leagues, Tournaments, Online, Rulesets, Help, I Like to Watch, the match pop-ups (line-ups, dice, rosters, choices) and the drop-down menus.
 
