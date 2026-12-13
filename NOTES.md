@@ -1688,3 +1688,13 @@ picks another bridge script, BB_GAME_LIMIT / BB_STALL the limits. ~2 s a play-ou
 Run (from nn/, ev2 server up): BB_BRIDGE_SERVER=look/look_bridge.js LOOK_LOG=look/look4/look1.choices.jsonl BB_BRIDGE_TIMEOUT=900
 BB_GAME_LIMIT=3600 BB_STALL=3600 python look/dbg/k_seq.py x7look1 '{"brain":"x"}' --html look/site3/index.html --pair k_x7cc1n --seed 930000
 (sequential, blocks of 125 games, ~3 h each; stop it any time and run the same command again - finished games are kept).
+RESULT (13 Dec 22:20), Blitz look-ahead v drefsante (k_x7look1, paired with k_x7cc1n on seeds 930000+): 245 games (+5 lost to the hour
+limit, all one worker), won 95 drew 59 lost 91, touchdowns 289-261, .508; paired -0.014 +- 0.038 (v6.40 .512 on these seeds) - LEVEL,
+stopped as agreed (owner: if level at 250, stop and check the evaluator v drefsante). The mirror test's +0.085 didn't carry over; only
+16 of the first 152 games ended as the baseline's did, so pairing took out less luck than hoped. Likely cause: ev2 learned from
+BludBowl-v-BludBowl games, so it rates boards as if brain x will reply; drefsante doesn't. Next: the check below, then maybe fine-tune ev2.
+Evaluator v drefsante check: nn/look/drefrec.py (evaluate.py BB_REC_DIR=dir: the board from the side to move at every turn start, both
+sides, labelled as evalcollect2's) - 2,000 games, seeds 950000+ (no test uses them), look/drefdata; then python look/drefcheck.py:
+ev2's accuracy on boards v drefsante (BludBowl to move / drefsante to move) beside its own test matches. If clearly worse on drefsante's
+boards, collect 10-20k games and fine-tune ev2 on them, then re-run the look-ahead test. Later (owner agreed): a random-switch control
+in mirror games, and the carrier's end square as the next choice point.
