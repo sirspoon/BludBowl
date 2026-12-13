@@ -90,6 +90,18 @@ const pick = (page, label) => page.evaluate(l => { const b = [...document.queryS
   await pick(page, 'Save and exit');
   await page.waitForTimeout(300);
   check(await page.evaluate(s => !!localStorage.getItem('bb-match-save:' + s) && !state.live, slot6), 'Save and exit keeps it');
+  // storage full: the oldest other exhibition saves make way; with no room at all the exit question says why
+  await page.evaluate(() => { state.live = false; backToMenu(); });
+  const nEx = (await exKeys(page)).length;
+  await page.evaluate(() => { const big = 'x'.repeat(200000); for (let i = 0; i < 200; i++) { try { localStorage.setItem('junk' + i, big); } catch (e) { break; } } let n = 20000; for (let i = 0; i < 40 && n >= 100; ) { try { localStorage.setItem('junkS' + i, 'x'.repeat(n)); i++; } catch (e) { n = Math.floor(n / 2); } } });
+  check(await startAndSave(page, 'orc', 'human'), 'storage full: the new match still saves');
+  const after = await exKeys(page);
+  check(after.length < nEx + 1, 'storage full: an older exhibition save made way', [nEx, after.length]);
+  await page.evaluate(() => { Object.keys(localStorage).filter(k => k.startsWith('bb-match-save:ex:') && k !== 'bb-match-save:' + state.saveSlot).forEach(k => localStorage.removeItem(k)); localStorage.removeItem('bb-match-save:' + state.saveSlot); let j = 0; for (let n = 200000; n >= 50; ) { try { localStorage.setItem('junkT' + j++, 'x'.repeat(n)); } catch (e) { n = Math.floor(n / 2); } } state.score[0] += 1; SAVE.exitAsk(); });
+  await page.waitForTimeout(600);
+  const txt = await page.evaluate(() => document.getElementById('choice-text').textContent);
+  check(/storage for the game is full/.test(txt), 'storage full: the exit question says so', txt);
+  await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('junk')).forEach(k => localStorage.removeItem(k)));
   check(!errors.length, 'no page errors', errors);
   await done(browser);
 })();

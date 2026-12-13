@@ -1599,7 +1599,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.69</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.70</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -8918,14 +8918,24 @@ ol.ci-steps li::marker { content: none; }
             }
             const vis = id => { const e = document.getElementById(id); return !!e && !e.classList.contains('hidden'); };
             // a moment the match can be picked up again from
+            // (why: what stopped the last try, in words, for the Save & exit question)
+            let why = '', full = false;
             function quiet() {
                 try { finishFades(); } catch (e) {}
-                if (!state.live || state.isGameOver || state.mode !== MODES.IDLE || state.pendingRoll || state.isResolvingKickoff || state.charge || state.kickEvent) return false;
-                if ((state.ballAnimation && state.ballAnimation.active) || (state.flightAnimation && state.flightAnimation.active)) return false;
-                if (!(state.turn[state.activeTeam] >= 1) || state.players.some(p => p.isFading)) return false;
-                if (['modal-roll', 'modal-dice', 'modal-team-reroll', 'modal-choice', 'modal-announce', 'modal-lineup', 'post-game', 'match-summary'].some(vis)) return false;
-                if (apoQueue.length || CLOCK.pending() > 0) return false;
-                return true;
+                const w = [];
+                if (!state.live || state.isGameOver) w.push('the match is over');
+                if (state.mode !== MODES.IDLE) w.push('a player is part-way through an action (mode ' + state.mode + ')');
+                if (state.pendingRoll) w.push('a roll is waiting');
+                if (state.isResolvingKickoff || state.kickEvent || state.charge) w.push('the kick-off is still going (' + [state.isResolvingKickoff && 'k', state.kickEvent && 'e', state.charge && 'c'].filter(Boolean).join('') + ')');
+                if ((state.ballAnimation && state.ballAnimation.active) || (state.flightAnimation && state.flightAnimation.active)) w.push('the ball is in the air');
+                if (!(state.turn[state.activeTeam] >= 1)) w.push('the first turn hasn\'t started');
+                if (state.players.some(p => p.isFading)) w.push('a player is leaving the pitch');
+                const m = ['modal-roll', 'modal-dice', 'modal-team-reroll', 'modal-choice', 'modal-announce', 'modal-lineup', 'post-game', 'match-summary'].filter(vis);
+                if (m.length) w.push('a window is open (' + m.join(', ') + ')');
+                if (apoQueue.length) w.push('an apothecary question is waiting');
+                if (CLOCK.pending() > 0) w.push('something is still playing out (' + CLOCK.pending() + ')');
+                why = w.join('; ');
+                return !w.length;
             }
             const sig = () => [state.half, state.turn[0], state.turn[1], state.activeTeam, state.score[0], state.score[1], state.ball.x, state.ball.y, state.ball.carrierId, state.rr[0], state.rr[1]].join('|') + '#'
                 + state.players.map(p => `${p.x},${p.y}${p.hasActed ? 'a' : ''}${p.isDown ? 'd' : ''}${p.isStunned ? 's' : ''}${p.isReserve ? 'r' : ''}${p.isKO ? 'k' : ''}${p.isCasualty ? 'c' : ''}`).join(';');
@@ -8947,11 +8957,13 @@ ol.ci-steps li::marker { content: none; }
                 if (!NET.hosting()) ensureSlot();
                 const key = NET.hosting() ? KEYN : keyOf(curSlot());
                 const g = sig(); if (!force && g === last) return false;
-                let txt = '';
-                try { const d = snapshot(); txt = JSON.stringify(d); localStorage.setItem(key, txt); }
-                catch (e) {   // out of room: try again without the match log
-                    try { const d = snapshot(); d.log = ''; localStorage.setItem(key, JSON.stringify(d)); } catch (e2) { console.error('match save failed', e2); return false; }
-                }
+                const put = t => { try { localStorage.setItem(key, t); return true; } catch (e) { return false; } };
+                const d = snapshot(), txt = JSON.stringify(d);
+                let ok = put(txt);
+                // out of room: make space by letting the oldest other exhibition saves go, then try without the match log
+                if (!ok && !NET.hosting()) { const L = list().filter(x => isEx(x.slot) && x.key !== key); while (!ok && L.length) { try { localStorage.removeItem(L.pop().key); } catch (e) {} ok = put(txt); } }
+                if (!ok) { d.log = ''; ok = put(JSON.stringify(d)); }
+                full = !ok; if (!ok) { why = "this browser's storage for the game is full"; console.error('match save failed: storage full'); return false; }
                 last = g; return true;
             }
             if (!CLOCK.sim) setInterval(() => { try { save(false); } catch (e) { console.error('autosave', e); } }, 700);
@@ -9121,8 +9133,24 @@ ol.ci-steps li::marker { content: none; }
             function exitAsk() {
                 if (!state.live || state.isGameOver) return;
                 if (NET.on()) { askChoice('LEAVE MATCH', "Leave this two-device match and go back to the main menu? It isn't saved, and it ends on the other device too.", 'Leave match', 'Keep playing', () => { state.live = false; backToMenu(); }, null); return; }
-                const saved = save(true) || has(curSlot()), out = () => { state.live = false; backToMenu(); };
-                if (!saved) { askChoice('EXIT MATCH', "Nothing is saved yet: the match saves from the first turn. Go back to the main menu anyway?", 'Exit to menu', 'Keep playing', out, null); return; }
+                const out = () => { state.live = false; backToMenu(); };
+                if (exitAsk.wait) return;
+                // nothing saved for this match yet: wait a moment for a quiet spell (an animation finishing), then say why if it still can't be saved
+                if (!save(true) && !has(curSlot())) {
+                    const btn = document.getElementById('btn-saveexit'), t0 = Date.now(); if (btn) btn.style.opacity = '.4';
+                    exitAsk.wait = setInterval(() => {
+                        if (!state.live || state.isGameOver) { clearInterval(exitAsk.wait); exitAsk.wait = null; if (btn) btn.style.opacity = ''; return; }
+                        const ok = save(true); if (!ok && !full && Date.now() - t0 < 3000) return;
+                        clearInterval(exitAsk.wait); exitAsk.wait = null; if (btn) btn.style.opacity = '';
+                        if (ok) { exitAsk(); return; }
+                        const started = (state.turn[0] || 0) + (state.turn[1] || 0) > 0;
+                        askChoice('EXIT MATCH', !started ? "Nothing is saved yet: the match saves from the first turn. Go back to the main menu anyway?"
+                            : full ? "The match couldn't be saved: this browser's storage for the game is full. Discard a saved match on the main menu (or delete old leagues and teams) to make room. Go back to the main menu without saving?"
+                            : `The match couldn't be saved just now (${why || 'unknown'}). Keep playing and try again after the next action, or go back to the main menu without saving?`,
+                            'Exit to menu', 'Keep playing', out, null);
+                    }, 150);
+                    return;
+                }
                 const back = orig && orig.slot === curSlot() && orig.txt;
                 askOptions('EXIT MATCH', `Save and exit keeps the match${quiet() ? '' : ' as it was at the end of the last action'}: carry on any time with Continue match${curSlot().startsWith('ex:') || curSlot() === '' ? '' : ', or by playing this fixture again'}. `
                     + (back ? 'Exit without saving puts it back to how it was when you picked it up.' : 'Exit without saving throws this match away.'), [

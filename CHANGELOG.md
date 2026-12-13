@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.70 (13 Dec 2026)
+- Saving a match copes with a full browser storage, and Save & exit says why if a match can't be saved.
+
 ## v6.69 (13 Dec 2026)
 - Saved matches on the main menu are a carousel: swipe between them, with the ones either side peeking out and fading.
 

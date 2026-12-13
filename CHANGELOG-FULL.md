@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.70 (13 Dec 2026)
+- **Save & exit said "Nothing is saved yet" in a match well past its first turn** (owner, Humans v Orcs exhibition on his phone,
+  turn 2, a league match also saved). Not reproduced here (matches save after every action in tests), so: if the browser's storage
+  is full, a save now makes room by letting the oldest other exhibition saves go, then tries without the match log; Save & exit
+  with nothing saved waits up to 3 seconds for a quiet moment to save; and if it still can't, the question says why (storage full,
+  or what's still going on, from `SAVE.quiet`'s reasons) instead of "the match saves from the first turn". Check: `tools/ui-tests/saves.js`.
+
 ## v6.69 (13 Dec 2026)
 - **Saved matches carousel.** With more than one saved match, the main menu's Continue match card is a carousel (`#sv-car`): the
   matches either side peek out at the edges, smaller and fading; swipe the card (it follows the finger and fades as it goes) or tap
