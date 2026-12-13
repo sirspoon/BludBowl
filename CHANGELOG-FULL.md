@@ -2,6 +2,16 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.62 (13 Dec 2026)
+- **Skill pop-ups on the guest's screen.** In a two-device game the skill pop-ups (the Dodge / Catch / Pass / Sure Hands / Sure Feet
+  re-roll ones from v6.47-6.48, and every other `skillPop`: Block, Leader, Sidestep...) only showed on the host's screen; the guest
+  heard the sound but saw nothing. The host now sends `{ t: 'pop' }` (`NET.pop`) and the guest shows the same pop-up silently.
+- **A real two-device match as a browser check:** `tools/ui-tests/net-live.js` joins two tabs through the lobby and the NET link
+  (`?nettest`), the guest playing by real taps, and checks on both screens: the lobby closing (v6.46), the match intro and its
+  music (v6.56), team colours (v6.59), Undo from the guest (v6.51), the block window and rolling dice (v6.47), skill pop-ups,
+  a touchdown with the cheerleaders and no black box (v6.47), the ~14 s half-time show (v6.57-6.58) and the full-time celebrations.
+  All passed apart from the guest's skill pop-ups (fixed above).
+
 ## v6.61 (13 Dec 2026)
 - **Own menu colours: the game's own picker** (the owner found Android's colour dialog ugly). Settings > My colours shows two
   slanted swatches; each opens `#sk-pick` (`SKPICK`): 24 team colours, Shade and Brightness sliders (saturation fixed, brightness

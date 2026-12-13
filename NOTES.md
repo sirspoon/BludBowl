@@ -477,6 +477,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 13 Dec, v6.62: two real online games (two tabs through the lobby + NET link) to check v6.46-6.60. Everything worked on both
+  screens except skill pop-ups on the guest (fixed). Check: `tools/ui-tests/net-live.js`. Small things seen, not fixed: the host's
+  camera once slid off to the stands while the guest acted; the guest's block window shows Use Team Re-roll while the dice tumble.
 - **Menu colours (v6.59, 13 Dec).** The owner picked "Red v Blue" from five menu-theme prototypes (demo:
   https://claude.ai/artifact/EoEr3n3kp5Xv8R9eosYtbn; other themes there: Leather Trim, Face Mask, Pitch & Chalk, Painted,
   Matchday Programme). In the game: `SKIN` (Settings > Menu colours: Random default, five pairs, own pair, Classic; Team colours
