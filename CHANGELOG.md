@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.79 (13 Dec 2026)
+- Jumps (and Leap / Pogo) land only in the three squares on the far side of the square jumped over; a diagonal jump could also land beside the player.
+
 ## v6.78 (13 Dec 2026)
 - Fixed the Jump button sometimes offering no way over a fallen player (for example over one to the side): it now offers every square a jump can land in.
 

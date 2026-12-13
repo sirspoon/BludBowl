@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.79 (13 Dec 2026)
+- **Jump landing squares (owner: "you can only jump to the opposing three squares").** `jumpSquares` allowed any empty square two away
+  that touched the square jumped over, so a diagonal jump had five landings, two of them off to the side (level with the player), and
+  routes used them (a step, then a sideways hop over a fallen team-mate). Now a jump lands only in the three squares on the far side:
+  straight across and either side of that for a straight jump; the far corner and the two squares next to it for a diagonal one. Same
+  for Leap and Pogo. Check: `tools/ui-tests/leap-route.js`.
+
 ## v6.78 (13 Dec 2026)
 - **Jumping over a fallen player: no option to one side (owner).** A Thrower with a fallen team-mate above and another to the left
   could jump the one above but got no squares over the one to the left. v6.73's filter for the Jump button hid any square a plain walk

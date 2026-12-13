@@ -1603,7 +1603,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.78</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.79</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -17225,19 +17225,24 @@ ol.ci-steps li::marker { content: none; }
         // where a player can jump to from (x, y): anyone may jump over a Prone or Stunned player into an empty square
         // next to that player (two squares away); Pogo and Leap can bounce over any adjacent square
         const jumpSkill = p => p.skills.includes('Pogo') ? 'Pogo' : p.skills.includes('Leap') ? 'Leap' : null;
+        // where a jump can land: over an adjacent square (a Prone / Stunned player's; with Leap or Pogo any square) into one of the three
+        // empty squares on the far side of it - straight across or either side of that (v6.79: a diagonal jump had five, the two
+        // squares beside the player as well)
         function jumpSquares(player, x, y) {
-            const out = [], any = !!jumpSkill(player);
-            for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) {
-                if (Math.max(Math.abs(dx), Math.abs(dy)) !== 2) continue;
-                const tx = x + dx, ty = y + dy;
-                if (tx < 0 || tx >= CFG.cols || ty < 0 || ty >= CFG.rows || getPlayer(tx, ty)) continue;
-                let ok = any;
-                if (!ok) for (let ax = -1; ax <= 1 && !ok; ax++) for (let ay = -1; ay <= 1 && !ok; ay++) {
-                    if (!ax && !ay) continue;
-                    const q = getPlayer(x + ax, y + ay);
-                    if (q && q.id !== player.id && (q.isDown || q.isStunned) && Math.max(Math.abs(q.x - tx), Math.abs(q.y - ty)) === 1) ok = true;
+            const out = [], seen = new Set(), any = !!jumpSkill(player), sg = v => v > 0 ? 1 : v < 0 ? -1 : 0;
+            for (let ax = -1; ax <= 1; ax++) for (let ay = -1; ay <= 1; ay++) {
+                if (!ax && !ay) continue;
+                const jx = x + ax, jy = y + ay;
+                if (!any) { const q = getPlayer(jx, jy); if (!q || q.id === player.id || !(q.isDown || q.isStunned)) continue; }
+                for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+                    if (!dx && !dy) continue;
+                    if ((ax && dx && sg(dx) !== sg(ax)) || (ay && dy && sg(dy) !== sg(ay))) continue;   // (away from the player, never back)
+                    if ((ax && !dx) || (ay && !dy)) { if (!(ax && ay)) continue; }   // (straight jumps keep going across; a diagonal may bend one way)
+                    const tx = jx + dx, ty = jy + dy;
+                    if (Math.max(Math.abs(tx - x), Math.abs(ty - y)) !== 2) continue;
+                    if (tx < 0 || tx >= CFG.cols || ty < 0 || ty >= CFG.rows || getPlayer(tx, ty) || seen.has(tx + ',' + ty)) continue;
+                    seen.add(tx + ',' + ty); out.push({ x: tx, y: ty });
                 }
-                if (ok) out.push({ x: tx, y: ty });
             }
             return out;
         }
