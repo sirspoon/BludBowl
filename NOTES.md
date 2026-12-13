@@ -1698,3 +1698,12 @@ sides, labelled as evalcollect2's) - 2,000 games, seeds 950000+ (no test uses th
 ev2's accuracy on boards v drefsante (BludBowl to move / drefsante to move) beside its own test matches. If clearly worse on drefsante's
 boards, collect 10-20k games and fine-tune ev2 on them, then re-run the look-ahead test. Later (owner agreed): a random-switch control
 in mirror games, and the carrier's end square as the next choice point.
+RESULT (13 Dec 23:50), evaluator check v drefsante (2,000 games, look/drefdata, 63,331 boards; brain x .489, 2219-2340): ev2 reads
+drefsante's games about as well as it reads Human mirrors. Value skill (1 - sq error / the result's spread): drefsante to move +0.42,
+BludBowl to move +0.40 - v +0.38 on ev2's own Human v Human data (1,821 boards, mostly ones it trained on; its all-race test +0.53 is
+easier: race mismatches). Bias small (-0.01 / -0.04). "Score this turn" / "they score next" heads on drefsante-to-move boards (what the
+look-ahead scores): skill +0.54 / +0.53. One bad number, "we score now" on BludBowl-to-move boards (predicted 2%, real 7%), was the
+recorder's fault: it described those boards with last turn's set-aside players (fixed in drefrec.py; those boards not re-recorded).
+So no sign that ev2 misreads drefsante: fine-tuning it on drefsante games is unlikely to rescue the Blitz look-ahead - not done.
+The level result has another cause (play-outs in BludBowl's rules v BotBowl's game, plans carried out differently in BotBowl, or the
+mirror gain partly exploiting brain x's own replies). Output: look/look4/drefcheck.txt.
