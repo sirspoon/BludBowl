@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.57 (13 Dec 2026)
+- The half-time show is down to about 14 seconds: quick one-bar cuts, then a longer pyramid that fades to black.
+
 ## v6.56 (13 Dec 2026)
 - A new match intro: the stadium with both teams blacked out, then each team's banner sweeps in as their side lights up, the crowd roars and their cheerleaders dance, all on the beat of a short intro tune. It plays in two-device games too; a tap skips it.
 

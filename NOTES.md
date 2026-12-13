@@ -483,7 +483,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   chain-block and leap-route are timing-flaky (pass on re-run); replays.js still fails: its staged Troll throw doesn't appear in
   `REC.debug().now()` frames (the inducements screen and the old `MODES.SELECT` wait are fixed) - needs reworking.
 - v6.54: Human second kit (`AWAY_KIT.human`, also used by Humans (classic)) is now red with white lettering, not white/blue.
-- v6.53: half-time show cut from 16 to 11 bars (~18 s; shots wide 2 / close 1 / pan 2 / tilt 2 bars, `SHOTS` [name, bars]); music
+- v6.57: half-time show 9 bars (~14 s): one-bar shots, 3-bar pyramid fading to black. v6.53: cut from 16 to 11 bars (~18 s; shots wide 2 / close 1 / pan 2 / tilt 2 bars, `SHOTS` [name, bars]); music
   ~8 dB louder (it measured ~10 dB under the effects); Music / Effects volume sliders in Settings (0-150%). Demo page refreshed by
   `tools/cheerleaders/build-halftime-demo.js`. The match intro (lit-up players, cheerleaders) is another job.
 - v6.52: painted pitch marks (`paintArrow`, `paintSquare`, `paintBadge`, labels over players via `markQ`) for scatters, routes,

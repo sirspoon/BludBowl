@@ -11,7 +11,7 @@ input[type=color]{width:44px;height:36px;border:none;background:none;padding:0}
 button.go{font:700 17px system-ui,sans-serif;padding:12px 26px;border-radius:999px;border:none;background:#fde68a;color:#422006;cursor:pointer}
 </style></head><body>
 <h1>Match intro and half-time show</h1>
-<p>Sound on: the pitch's music and the crowd play along. This is the show in v6.53 of the game. Pick two teams and their colours, then press Play. In a match it starts after the HALF TIME notice.</p>
+<p>Sound on: the pitch's music and the crowd play along. This is the show in v6.57 of the game. Pick two teams and their colours, then press Play. In a match it starts after the HALF TIME notice.</p>
 <div class="row">
  <label>Home team<select id="t0"><option value="amazon">Amazons</option><option value="blackorc">Black Orcs</option><option value="bretonnian">Bretonnians</option><option value="chaoschosen">Chaos Chosen (Beastwoman)</option><option value="chaosdwarf">Chaos Dwarfs</option><option value="darkelf">Dark Elves</option><option value="dwarf">Dwarfs</option><option value="elvenunion">Elven Union</option><option value="gnome">Gnomes</option><option value="goblin">Goblins</option><option value="halfling">Halflings</option><option value="highelf">High Elves</option><option value="human">Humans</option><option value="imperial">Imperial Nobility</option><option value="khorne">Khorne</option><option value="lizardmen">Lizardmen (Skink)</option><option value="necromantic">Necromantic (Ghoul)</option><option value="nightgoblin">Night Goblins</option><option value="norse">Norse</option><option value="nurgle">Nurgle</option><option value="ogre">Ogre (Your Mum)</option><option value="oldworld">Old World Alliance</option><option value="orc">Orcs</option><option value="renegades">Renegades</option><option value="skaven">Skaven</option><option value="snotling">Snotlings</option><option value="tombkings">Tomb Kings</option><option value="undead">Undead (Skeleton)</option><option value="underworld">Underworld Denizens</option><option value="vampire">Vampires</option><option value="woodelf">Wood Elves</option></select></label><input type="color" id="k0" aria-label="Home kit"><input type="color" id="r0" aria-label="Home trim">
 </div>
@@ -383,6 +383,18 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
     'whistle': () => whistle(0.6),
     'whistle2': () => { whistle(0.22, 0); whistle(0.22, 0.3); },
     'coinToss': () => { for (let i = 0; i < 6; i++) tone(2200 + i * 80, 2200 + i * 80, 0.05, 'p125', 0.16, i * 0.07); tone(1800, 1300, 0.25, 'p125', 0.2, 0.5); },
+    'introMusic': () => { const B = 0.6, d0 = 0.1, at = k => d0 + k * B;
+      const kick = (t, v = 0.7) => { tone(120, 38, 0.28, 'sine', v, t); noise(0.02, v * 0.3, t, 3000); };
+      const snare = (t, v = 0.32) => { noise(0.16, v, t, 5000, 1400); tone(200, 150, 0.09, 'triangle', v * 0.6, t); };
+      const hat = (t, v = 0.05) => noise(0.03, v, t, 11000);
+      const chord = (t, fs, dur, v) => { fs.forEach((f, i) => { tone(f, f, dur, 'sawtooth', v, t + i * 0.008); tone(f * 1.007, f * 1.007, dur * 0.9, 'p25', v * 0.55, t + i * 0.008); }); tone(66, 28, 0.7, 'sine', 0.8, t); noise(Math.min(2.2, dur + 0.6), 0.24, t, 9000, 1800); };
+      const bass = (t, f) => tone(f, f, B * 0.42, 'sawtooth', 0.11, t);
+      kick(at(0), 0.4); hat(at(0.5)); kick(at(1), 0.5); for (let i = 0; i < 6; i++) snare(at(1) + i * B / 6, 0.06 + i * 0.045);   // the pick-up: a roll into ...
+      chord(at(2), [82.4, 123.5, 164.8, 246.9, 329.6], 0.75, 0.09);   // ... the home team's hit (E)
+      for (let k = 2; k < 8; k++) { kick(at(k)); if (k % 2) snare(at(k)); hat(at(k + 0.5)); bass(at(k), k < 6 ? 41.2 : 55); bass(at(k + 0.5), k < 6 ? 82.4 : 110); }
+      snare(at(5.75), 0.22); chord(at(6), [110, 164.8, 220, 329.6, 440], 0.75, 0.09);   // the away team's hit (A)
+      snare(at(7.5), 0.2); snare(at(7.75), 0.28); kick(at(8), 0.8); chord(at(8), [123.5, 185, 246.9, 311.1, 370, 493.9], 1.9, 0.075);   // the last chord (B), into the fade
+    },
     'gong': () => { tone(110, 100, 1.0, 'triangle', 0.5); tone(165, 150, 0.9, 'sine', 0.25); tone(220, 200, 0.8, 'sine', 0.15); },
     'Claws': () => { noise(0.18, 0.4, 0, 9000, 3000, 3); tone(3200, 5200, 0.14, 'p125', 0.2); tone(2400, 4200, 0.2, 'p125', 0.12, 0.03); },
     'Break Tackle': () => { tone(300, 900, 0.14, 'p25', 0.28); tone(500, 1400, 0.18, 'p25', 0.25, 0.12); },
@@ -390,7 +402,6 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
     'Mighty Blow': () => { tone(70, 35, 0.4, 'sawtooth', 0.5); noise(0.3, 0.6, 0, 1800, 150); },
     'Regeneration': () => { arp(['C5', 'E5', 'G5', 'C6', 'E6', 'G5', 'C6', 'E6'], 0.055, 'p25', 0.22, 0.14); },
     'Thick Skull': () => { tone(240, 90, 0.16, 'triangle', 0.5); tone(480, 200, 0.06, 'square', 0.2); },
-    'swoosh': () => { noise(0.34, 0.5, 0, 500, 6500, 1.2); noise(0.2, 0.22, 0.1, 7000, 1500); },   // the match intro: a team's name flying in
     'bosh': () => { noise(0.4, 0.9, 0, 3200, 110); tone(150, 42, 0.45, 'sawtooth', 0.42); tone(72, 32, 0.7, 'sine', 0.75); tone(900, 450, 0.1, 'square', 0.1); },   // ... and VS slamming down
     'boom': () => { noise(1.1, 1.0, 0, 1800, 60); noise(0.25, 0.7, 0, 7000, 900); tone(95, 24, 0.9, 'sawtooth', 0.5); tone(55, 20, 1.2, 'sine', 0.7); },
     'fuse': () => { noise(0.7, 0.18, 0, 9000, 5000, 2); },
@@ -3017,9 +3028,10 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
             // backdrop of the replay close-ups, darkened, with camera flashes in the crowd), quick cuts with a white flash between:
             // the three side by side, a quick close-up of one, a pan along the line, the camera tilting up one from her feet to her head,
             // and the pyramid - never two close-ups in a row. Each shot is [name, bars] of the pitch's music, which plays sped up to fit
-            // (MUSIC.show); without music, at 150 bpm. (v6.53: 11 bars, ~18 s; the top-half and second wide shots were cut.)
-            const ZOOM = 1.22, RES = 4, SHOTS = [['wide', 2], ['close', 1], ['pan', 2], ['tilt', 2]];
-            const PARTS = [['breakdown', 2], ['drive', 3], ['stab', 4], ['chorus', 2]];
+            // (MUSIC.show); without music, at 150 bpm. The pyramid holds for 3 bars, the camera closing in, and fades to black over the last.
+            // (v6.57: 9 bars, ~14 s, one-bar shots with short flashes; v6.53 cut the top-half and second wide shots.)
+            const ZOOM = 1.22, RES = 4, SHOTS = [['wide', 1], ['close', 1], ['pan', 1], ['tilt', 1]], PYR = 3, FLASH = 110;
+            const PARTS = [['breakdown', 2], ['drive', 2], ['stab', 2], ['chorus', 3]];
             // where each one's face is in her sprite (for the big close-up)
             const FACE_AT = {human:[16,7],highelf:[16,7],orc:[16,8],ogre:[16,8],dwarf:[17,12],woodelf:[16,7],skaven:[16,8],lizardmen:[17,7],darkelf:[16,7],goblin:[16,11],undead:[17,7],norse:[16,8],amazon:[16,7],halfling:[16,12],nurgle:[15,8],vampire:[16,7],blackorc:[16,7],bretonnian:[17,8],khorne:[16,6],snotling:[16,16],chaosdwarf:[17,14],tombkings:[16,7],gnome:[16,12],necromantic:[16,7],imperial:[16,7],elvenunion:[16,7],nightgoblin:[16,11],chaoschosen:[16,7],renegades:[16,6]};
             let BAR = 1600, SEC, T_WALK, T_CUT, T_DANCE, T_CLIMB, T_END, CUTS;
@@ -3027,7 +3039,7 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 BAR = 240000 / bpm; SEC = 2 * BAR;
                 T_CUT = SEC; T_WALK = T_CUT - 500;
                 CUTS = [T_CUT]; SHOTS.forEach(([, b]) => CUTS.push(CUTS[CUTS.length - 1] + b * BAR));   // when each shot starts, then the pyramid
-                T_DANCE = CUTS[CUTS.length - 1]; T_CLIMB = T_DANCE + 800; T_END = T_DANCE + SEC;
+                T_DANCE = CUTS[CUTS.length - 1]; T_CLIMB = T_DANCE + 800; T_END = T_DANCE + PYR * BAR;
             }
             timing(150);
             let el = null, run = null;
@@ -3065,7 +3077,7 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 const mid = by + ROW * 0.5, wide = z => ({ z, e: cx * (1 - z), f: L.FOOT * (1 - z) });
                 if (t < T_CUT) return wide(1);
                 if (t >= T_DANCE) {   // the pyramid: the camera slowly closing in on it as it goes up
-                    const k = Math.min(1, (t - T_DANCE) / (T_END - T_DANCE)), sm = k * k * (3 - 2 * k), hgt = L.FOOT - L.pyr[2][1] + 4;
+                    const k = Math.min(1, (t - T_DANCE) / (T_END - BAR - T_DANCE)), sm = k * k * (3 - 2 * k), hgt = L.FOOT - L.pyr[2][1] + 4;
                     const z = ZOOM + (Math.min(1.45, (ROW - 3) / hgt) - ZOOM) * sm, fy = L.FOOT - hgt / 2 + 2;
                     const f0 = L.FOOT * (1 - ZOOM), f1 = by + ROW / 2 - fy * z;   // from the ground-anchored view to one centred on the pyramid
                     return { z, e: cx * (1 - z), f: f0 + (f1 - f0) * sm + (L.FOOT * (1 - z) - L.FOOT * (1 - ZOOM)) * (1 - sm) };
@@ -3155,9 +3167,9 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                     spots.forEach(([x, y]) => { const g = c.createLinearGradient(0, 0, 0, y + 20); g.addColorStop(0, 'rgba(255,240,200,0)'); g.addColorStop(1, 'rgba(255,240,200,.10)'); c.fillStyle = g; c.beginPath(); c.moveTo(x - 3, -2); c.lineTo(x + 3, -2); c.lineTo(x + 16, y + 18); c.lineTo(x - 16, y + 18); c.closePath(); c.fill(); });
                     c.restore();
                 }
-                const black = t >= T_WALK && t < T_CUT ? cl((t - T_WALK) / (T_CUT - T_WALK)) : t >= T_CUT && t < T_CUT + 300 ? 1 - (t - T_CUT) / 300 : 0;
+                const black = t >= T_WALK && t < T_CUT ? cl((t - T_WALK) / (T_CUT - T_WALK)) : t >= T_CUT && t < T_CUT + 300 ? 1 - (t - T_CUT) / 300 : cl((t - (T_END - BAR)) / BAR);   // (and the fade-out on the pyramid)
                 if (black > 0) { c.fillStyle = 'rgba(0,0,0,' + black.toFixed(3) + ')'; c.fillRect(0, 0, LW, LH); }
-                const white = Math.max(...CUTS.slice(1).map(tc => t >= tc && t < tc + 160 ? 0.85 * (1 - (t - tc) / 160) : 0));   // a white flash on each cut
+                const white = Math.max(...CUTS.slice(1).map(tc => t >= tc && t < tc + FLASH ? 0.85 * (1 - (t - tc) / FLASH) : 0));   // a white flash on each cut
                 if (white > 0) { c.fillStyle = 'rgba(255,255,255,' + white.toFixed(3) + ')'; c.fillRect(0, 0, LW, LH); }
             }
             function frame() {

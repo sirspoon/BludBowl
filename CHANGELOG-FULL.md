@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.57 (13 Dec 2026)
+- **Half-time show down to ~14 s** (the owner's ask: snappier cuts, a longer pyramid that fades out). Walk-on 2 bars, then the
+  wide, close-up, pan and tilt shots one bar each with shorter white flashes (110 ms), and the pyramid held for 3 bars: the
+  camera closes in over the first two and the picture fades to black over the last. 9 bars in all (was 11 in v6.53, 16 before).
+  Music parts: breakdown 2, drive 2, stab 2, chorus 3.
+
 ## v6.56 (13 Dec 2026)
 - **Match intro reworked** (VSINTRO; prototyped in `tools/cheerleaders/intro.js` + `build-intro-demo.js`, demo
   https://claude.ai/artifact/GDkWuvDJwoNxHjCk2kTaiJ): ~7 s, a tap skips it. The pitch's stadium (the replay backdrop) with 7 of each
