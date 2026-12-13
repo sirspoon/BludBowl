@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.64 (13 Dec 2026)
+- Settings tidied the same way: all the rows in one dark see-through frame instead of separate slabs over the background.
+
 ## v6.63 (13 Dec 2026)
 - Exhibition setup tidied: the options sit in a dark see-through frame as neat rows (label on the left, choice on the right), with quieter drop-downs.
 

@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.64 (13 Dec 2026)
+- **Tidier Settings (menu colours).** The owner liked the framed exhibition setup and asked for the same on other busy screens. The
+  Settings rows were separate slabs with the red/blue background showing between them; they now join into one dark see-through
+  frame (split-colour top edge, thin dividers, slight blur). The other pages (Teams, Leagues, Tournaments, Online, Rulesets, Help,
+  Team Builder) already sit on a plain dark background and were left as they are. Classic is unchanged.
+
 ## v6.63 (13 Dec 2026)
 - **Tidier exhibition setup (menu colours).** The owner found the Exhibition Match screen busy with the new colours. The options are now
   wrapped in `#ex-box` and, with menu colours on, sit in a dark see-through frame (split-colour top edge, slight blur): Game, Pitch,
