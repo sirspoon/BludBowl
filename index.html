@@ -1374,6 +1374,24 @@ ol.ci-steps li::marker { content: none; }
 [data-skin=rivals] :is(#btn-builder, #btn-trules) { background: var(--ink); color: #fff; border: 0; }
 [data-skin=rivals] :is(#btn-play, #btn-start-match) { border: 0 !important; border-radius: 0 !important; clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); padding: 6px 48px !important; box-shadow: none !important; color: #fff !important; animation: none;
   background: linear-gradient(180deg, rgba(255,255,255,.25), transparent 45%), linear-gradient(105deg, var(--red) 0 50%, var(--blue) 50%) !important; font-family: var(--bc); font-style: italic; font-weight: 900; font-size: 32px; letter-spacing: .03em; }
+/* the exhibition setup: the options in a dark see-through frame, set out as tidy rows (label left, choice right) */
+[data-skin=rivals] #ex-box { max-width: 520px; background: rgba(6,8,14,.72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border-top: 5px solid; border-image: var(--split) 1;
+  padding: 4px 14px 6px; margin-bottom: 16px; box-shadow: 0 12px 30px rgba(0,0,0,.5); pointer-events: auto; }
+[data-skin=rivals] #ex-box > div.pointer-events-auto:not(.items-start) { width: 100%; justify-content: space-between; flex-wrap: nowrap; margin: 0 !important; padding: 9px 2px; border-bottom: 1px solid rgba(255,255,255,.1); }
+[data-skin=rivals] #ex-box > div.items-start { margin: 0 !important; padding: 12px 0 14px; border-bottom: 1px solid rgba(255,255,255,.1); gap: 10px; }
+[data-skin=rivals] #ex-box > div.pointer-events-auto:not(.items-start) > .fs-wrap { flex: 0 1 230px; }
+[data-skin=rivals] #ex-box > div:not(.items-start) label.text-amber-300 { color: #aeb4cc; font-size: 15px; letter-spacing: .1em; }
+[data-skin=rivals] #ex-box #wx-pitch-tip:not(.hidden) { display: none; }
+[data-skin=rivals] #ex-box .fs-btn { border-width: 1px !important; border-color: rgba(255,255,255,.22) !important; background: #161a29 !important; font-size: 15px !important; }
+[data-skin=rivals] #ex-box :is(#sel-team0, #sel-team1) + .fs-btn { border: 0 !important; font-size: 18px !important; }
+[data-skin=rivals] #ex-box #sel-team0 + .fs-btn { background: var(--red) !important; } [data-skin=rivals] #ex-box #sel-team1 + .fs-btn { background: var(--blue) !important; }
+[data-skin=rivals] #ex-box .ai-toggle { border-width: 1px; border-color: rgba(255,255,255,.5); }
+[data-skin=rivals] #ex-box :is(#desc-team0, #desc-team1) { color: #8f95ad; font-size: 11px; margin-top: 6px; }
+[data-skin=rivals] #ex-box #team-panel-vs, [data-skin=rivals] #ex-box .items-start > .fantasy-font { font-size: 26px; margin-top: 18px; -webkit-text-stroke: 0; text-shadow: none; color: #fff; }
+[data-skin=rivals] #ex-box :is(#train-opt, #career-opt) { width: 100%; margin: 0 !important; padding: 10px 2px; font-weight: 600; color: #c3c8de; }
+[data-skin=rivals] #ex-box :is(#train-opt, #career-opt) input { width: 18px; height: 18px; accent-color: var(--blue); flex: none; }
+[data-skin=rivals] #team-panel > .mb-5:has(#btn-builder) { gap: 10px; }
+[data-skin=rivals] :is(#btn-builder, #btn-trules) { background: rgba(6,8,14,.72); font-size: 12px; padding: 5px 12px; }
 /* in a match: the panels, the End Turn button and the pop-ups */
 [data-skin=rivals] .panel-glass { background: rgba(12,15,26,.92); border: 0; border-radius: 0; border-top: 4px solid; border-image: var(--split) 1; }
 [data-skin=rivals] #top-bar-row-match h1 { color: #fff; font-family: var(--bc); font-style: italic; font-weight: 900; }
@@ -1456,7 +1474,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.62</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.63</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -1542,6 +1560,7 @@ ol.ci-steps li::marker { content: none; }
         <div id="team-panel" class="hidden flex-col items-center w-full px-3">
         <button type="button" class="mm-back mm-back-top" data-go="menu">← Menu</button>
         <h2 id="ex-title" class="fantasy-font text-xl md:text-2xl text-slate-300 uppercase tracking-widest mb-4">Exhibition Match</h2>
+        <div id="ex-box" class="w-full flex flex-col items-center">
         <div class="flex items-center justify-center gap-2 mb-4 -mt-1 pointer-events-auto">
             <label for="sel-fmt" class="text-amber-300 font-bold uppercase tracking-widest text-[10px]">Game</label>
             <select id="sel-fmt" class="bg-slate-900 text-slate-200 border border-amber-700/70 rounded-lg px-2 py-1 font-bold text-xs">
@@ -1604,6 +1623,7 @@ ol.ci-steps li::marker { content: none; }
         <label id="career-opt" class="mb-3 -mt-2 flex items-center gap-2 text-[11px] font-bold text-slate-300 pointer-events-auto cursor-pointer" style="display:none">
             <input id="chk-career" type="checkbox" class="accent-amber-500"> <span>Count for saved teams' careers (SPP, winnings, injuries)</span>
         </label>
+        </div>
         <div class="mb-5 flex flex-wrap justify-center gap-2"><button id="btn-builder" type="button" class="text-[12px] font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 border border-amber-700/70 hover:border-amber-500 bg-slate-900/70 rounded-lg px-4 py-1.5">Team Builder: create &amp; edit your teams</button><button id="btn-trules" type="button" class="text-[12px] font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 border border-amber-700/70 hover:border-amber-500 bg-slate-900/70 rounded-lg px-4 py-1.5">Tournament rules</button></div>
         <button id="btn-start-match" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Start Match

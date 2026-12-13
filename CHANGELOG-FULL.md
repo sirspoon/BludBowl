@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.63 (13 Dec 2026)
+- **Tidier exhibition setup (menu colours).** The owner found the Exhibition Match screen busy with the new colours. The options are now
+  wrapped in `#ex-box` and, with menu colours on, sit in a dark see-through frame (split-colour top edge, slight blur): Game, Pitch,
+  Weather and Inducements as rows with the label on the left and the choice on the right, thin dividers, quieter drop-downs (thin
+  border, smaller text), the two race slabs in the team colours, dimmer roster lines, Training as a plain row, and smaller Team
+  Builder / Tournament Rules buttons. The Classic look is unchanged.
+
 ## v6.62 (13 Dec 2026)
 - **Skill pop-ups on the guest's screen.** In a two-device game the skill pop-ups (the Dodge / Catch / Pass / Sure Hands / Sure Feet
   re-roll ones from v6.47-6.48, and every other `skillPop`: Block, Leader, Sidestep...) only showed on the host's screen; the guest

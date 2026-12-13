@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.63 (13 Dec 2026)
+- Exhibition setup tidied: the options sit in a dark see-through frame as neat rows (label on the left, choice on the right), with quieter drop-downs.
+
 ## v6.62 (13 Dec 2026)
 - Two-device games: the skill pop-ups (Dodge, Sure Hands, Block and the rest) now show on the joining player's screen too.
 
