@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.71 (13 Dec 2026)
+- Fixed matches often not saving with sound on (the dice sounds held the save up).
+
 ## v6.70 (13 Dec 2026)
 - Saving a match copes with a full browser storage, and Save & exit says why if a match can't be saved.
 

@@ -1599,7 +1599,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.70</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.71</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -2327,12 +2327,13 @@ ol.ci-steps li::marker { content: none; }
                 window.setInterval = (f, ms, ...a) => add(f, ms, a, Math.max(1, +ms || 0));
                 window.clearInterval = id => { live.delete(id); rCI(id); };
                 return { sim: true, get speed() { return k; }, pending: () => [...live.values()].filter(e => e.every == null).length,
-                    clearTimeouts() { live.forEach((e, id) => { if (e.every == null) live.delete(id); }); }, real: rNow, align() {}, set() {} };
+                    clearTimeouts() { live.forEach((e, id) => { if (e.every == null) live.delete(id); }); }, bg: (f, ms) => window.setTimeout(f, ms), real: rNow, align() {}, set() {} };
             }
             return {
                 sim: false,
                 get speed() { return k; },
                 pending: () => pend.size,
+                bg: (f, ms) => rST(f, Math.max(0, +ms || 0) / k),   // a timer that isn't the match's own (sound housekeeping): not counted in pending()
                 clearTimeouts() { pend.forEach(id => rCT(id)); pend.clear(); },
                 real: rNow,
                 align(t) { v0 = +t; r0 = rNow(); },   // a guest device keeps its clock with the host's   // drop everything a finished match still had pending
@@ -13707,8 +13708,9 @@ ol.ci-steps li::marker { content: none; }
   const dNote = e => { dlog.push(e); if (dlog.length > 400) dlog.splice(0, 100); };
   function dGroup(vol = 1, life = 6000) {
     const g = ctx.createGain(); g.gain.value = vol; g.connect(filt);
-    const G = { g, live: true, stop() { if (!G.live) return; G.live = false; const n = ctx.currentTime; try { g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(0, n + .004); } catch (e) {} setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 80); dNote({ kind: 'stop', at: dNow() }); } };
-    if (life) setTimeout(() => { if (G.live) { G.live = false; try { g.disconnect(); } catch (e) {} } }, life);   // (a landing is over well within this)
+    const G = { g, live: true, stop() { if (!G.live) return; G.live = false; const n = ctx.currentTime; try { g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(0, n + .004); } catch (e) {} CLOCK.bg(() => { try { g.disconnect(); } catch (e) {} }, 80); dNote({ kind: 'stop', at: dNow() }); } };
+    // (a landing is over well within this; CLOCK.bg: the dice sound tidying up mustn't hold up saving the match for 6 s after every roll)
+    if (life) CLOCK.bg(() => { if (G.live) { G.live = false; try { g.disconnect(); } catch (e) {} } }, life);
     return G;
   }
   // one die's landing (o: at = touchdown, real-time ms; hop / end = ms after touchdown to the hop's landing / the dice at rest;

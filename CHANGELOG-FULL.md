@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.71 (13 Dec 2026)
+- **The real cause of "couldn't be saved" (v6.70's message said "something is still playing out (1)").** Every dice sound set a
+  6-second tidy-up timer (`dGroup`'s `life`), and the save waits until no match timer is pending, so with sound on a match
+  could only save after 6 quiet seconds without a roll: often never, playing at a normal pace. Sound tidy-ups now use `CLOCK.bg`,
+  a timer `CLOCK.pending()` doesn't count. (Headless tests had no sound, so they never saw it.)
+
 ## v6.70 (13 Dec 2026)
 - **Save & exit said "Nothing is saved yet" in a match well past its first turn** (owner, Humans v Orcs exhibition on his phone,
   turn 2, a league match also saved). Not reproduced here (matches save after every action in tests), so: if the browser's storage

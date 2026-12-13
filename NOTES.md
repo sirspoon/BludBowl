@@ -478,7 +478,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
 
 ## Recently done (newest first)
 - 13 Dec, v6.68: three exhibition saves (oldest replaced; `SAVE.ensureSlot`, `state.saveSlot`) and a Save & exit menu
-  (Save and exit / Exit without saving / Keep playing). v6.69: the Continue match card is a swipeable carousel. v6.70: owner saw "Nothing is saved yet" at turn 2 (not reproduced); the exit question now gives the reason - follow up when he reports it. Check: `tools/ui-tests/saves.js`.
+  (Save and exit / Exit without saving / Keep playing). v6.69: the Continue match card is a swipeable carousel. v6.70-6.71: "Nothing is saved yet" mid-match was the dice sound's 6 s tidy-up timer counting in CLOCK.pending() (fixed: CLOCK.bg for timers that aren't the match's). Headless tests have no sound: test saving with audio on (`--autoplay-policy=no-user-gesture-required`). Check: `tools/ui-tests/saves.js`.
 - 13 Dec, v6.62: two real online games (two tabs through the lobby + NET link) to check v6.46-6.60. Everything worked on both
   screens except skill pop-ups on the guest (fixed). Check: `tools/ui-tests/net-live.js`. The two small things seen (host's camera
   sliding during the guest's rolls; Use Team Re-roll showing on the guest while dice tumble) fixed in v6.65.
