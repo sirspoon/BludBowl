@@ -1599,7 +1599,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.72</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.73</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -26512,15 +26512,29 @@ ol.ci-steps li::marker { content: none; }
             const P = state.movePlan, p = P && getPlayerById(P.pid); if (!p || !planOf(p)) return;
             const c = (x, y) => [x * ts + ts / 2, y * ts + ts / 2];
             ctx.save();
-            paintArrow(ctx, [c(p.x, p.y)].concat(P.steps.map(st => c(st.x, st.y))), '#f1f5f9', { w: 0.2, gap0: 0.38, gap1: 0.22 });
+            // a jump is drawn as a hop: the route arcs up over the fallen player (and the whole route goes over the players, so it isn't hidden under him)
+            const pts = [c(p.x, p.y)], tops = []; let hop = false;
+            P.steps.forEach(st => {
+                const [ax, ay] = pts[pts.length - 1], [bx, by] = c(st.x, st.y);
+                if (st.j) {
+                    hop = true;
+                    const L = Math.hypot(bx - ax, by - ay) || 1; let nx = (ay - by) / L, ny = (bx - ax) / L; if (ny > 0) { nx = -nx; ny = -ny; }
+                    const mx = (ax + bx) / 2 + nx * ts * 0.85, my = (ay + by) / 2 + ny * ts * 0.85;
+                    for (let k = 1; k < 10; k++) { const t = k / 10, u = 1 - t; pts.push([u * u * ax + 2 * u * t * mx + t * t * bx, u * u * ay + 2 * u * t * my + t * t * by]); if (k === 5) tops.push(pts[pts.length - 1]); }
+                }
+                pts.push([bx, by]);
+            });
+            const route = () => paintArrow(ctx, pts, '#f1f5f9', { w: 0.2, gap0: 0.38, gap1: 0.22 });
+            if (hop) markLabel(() => { ctx.save(); route(); tops.forEach(([x, y]) => paintBadge(ctx, x, y, ts * 0.17, 'J', '#a3e635')); ctx.restore(); }); else route();   // (J on top of the hop)
             const drag = planDrag && planDrag.over;
             P.steps.forEach((st, i) => {
                 const [cx, cy] = c(st.x, st.y), last = i === P.steps.length - 1, via = P.vias.some(v => v.x === st.x && v.y === st.y);
                 if (via) { ctx.strokeStyle = MARK_INK; ctx.lineWidth = ts * 0.12; ctx.beginPath(); ctx.arc(cx, cy, ts * 0.27, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = ts * 0.06; ctx.stroke(); }
-                if (st.d || st.r) paintBadge(ctx, cx, cy, ts * 0.17, st.d ? 'D' : 'R', st.d ? '#facc15' : '#fb923c');
+                if (!st.j && (st.d || st.r)) paintBadge(ctx, cx, cy, ts * 0.17, st.d ? 'D' : 'R', st.d ? '#facc15' : '#fb923c');
                 if (last) {
-                    const txt = `${P.prob}%`; ctx.font = `bold ${ts * 0.26}px Inter`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                    ctx.lineWidth = 4; ctx.strokeStyle = '#0f172a'; ctx.strokeText(txt, cx, cy - ts * 0.42); ctx.fillStyle = P.prob >= 100 ? '#e0f2fe' : P.prob > 50 ? '#fde68a' : '#fca5a5'; ctx.fillText(txt, cx, cy - ts * 0.42);
+                    const txt = `${P.prob}%`, odds = () => { ctx.save(); ctx.font = `bold ${ts * 0.26}px Inter`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.lineWidth = 4; ctx.strokeStyle = '#0f172a'; ctx.strokeText(txt, cx, cy - ts * 0.42); ctx.fillStyle = P.prob >= 100 ? '#e0f2fe' : P.prob > 50 ? '#fde68a' : '#fca5a5'; ctx.fillText(txt, cx, cy - ts * 0.42); ctx.restore(); };
+                    if (hop) markLabel(odds); else odds();
                 }
             });
             if (drag) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.setLineDash([4, 3]); ctx.strokeRect(drag.x * ts + 3, drag.y * ts + 3, ts - 6, ts - 6); ctx.setLineDash([]); }
@@ -26576,7 +26590,7 @@ ol.ci-steps li::marker { content: none; }
             const r = planRoute(p, dest, vias, jump);
             if (!r) return false;
             const oppTeam = 1 - p.team; let used = 0;
-            const steps = r.path.map(st => { used += st.jump ? 2 : 1; return { x: st.x, y: st.y, d: !!st.jump || getTackleZones(st.prevX, st.prevY, oppTeam) > 0, r: used > p.remainingMA }; });
+            const steps = r.path.map(st => { used += st.jump ? 2 : 1; return { x: st.x, y: st.y, j: !!st.jump, d: !st.jump && getTackleZones(st.prevX, st.prevY, oppTeam) > 0, r: used > p.remainingMA }; });
             state.movePlan = { pid: p.id, ox: p.x, oy: p.y, dest: { x: dest.x, y: dest.y }, vias: vias.map(v => ({ x: v.x, y: v.y })), jump, path: r.path, steps, prob: Math.round(r.prob * 100), cost: r.cost };
             if (!planHinted) { planHinted = true; log(`  Tap the square again to move there. Drag the route's dots to change the way they go.`, 'text-slate-400'); }
             return true;
@@ -26951,6 +26965,16 @@ ol.ci-steps li::marker { content: none; }
             if (p && p.team === state.activeTeam && !p.hasActed && !p.isStunned) { 
                 if ([MODES.ACTION_MOVE, MODES.ACTION_BLITZ, MODES.ACTION_FOUL, MODES.ACTION_PASS, MODES.ACTION_HANDOFF, MODES.ACTION_SECURE_BALL, MODES.ACTION_TTM].includes(state.mode)) {
                     state.moves = state.jumpArmed ? getValidMoves(p, { jump: 'only' }) : getValidMoves(p);
+                    if (state.jumpArmed) {   // (armed: leave out squares the jump doesn't help with: it takes them further away, or a plain walk is both safer and shorter)
+                        const d = (a, m) => Math.max(Math.abs(a.x - m.x), Math.abs(a.y - m.y));
+                        const walk = new Map(getValidMoves(p, { noJump: true }).map(m => [m.x + ',' + m.y, m]));
+                        const keep = state.moves.filter(m => {
+                            const j = m.path.find(st => st.jump), w = walk.get(m.x + ',' + m.y);
+                            if (w && w.prob > m.prob && w.cost < m.cost) return false;
+                            return !j || d(j, m) < d({ x: j.prevX, y: j.prevY }, m);
+                        });
+                        if (keep.length) state.moves = keep;
+                    }
                     // (a person's: is there a jump within reach, for the Jump / Leap button)
                     let ai = false; try { ai = AI.isAI(p.team); } catch (e) {}
                     state.jumpCan = state.jumpArmed ? state.moves.length > 0 : !ai && getValidMoves(p, { jump: 'only' }).length > 0;

@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.73 (13 Dec 2026)
+- **Jumping over a prone player didn't show properly when planning a move (owner).** The planned route drew the jump as a
+  straight arrow under the fallen player's sprite, so it disappeared behind him, and marked the jump with a yellow D (as if it
+  were a dodge). Now a jump in the route arcs up over the fallen player, the route is drawn over the players, and the hop
+  carries a green J badge (the odds label on top too). With the Jump button pressed, the squares offered no longer include ones
+  the jump doesn't help with (jumping over and walking back, or where a plain walk is both safer and shorter), which filled
+  the pitch with 33% squares behind the player. Check: `tools/ui-tests/leap-route.js`.
+
 ## v6.72 (13 Dec 2026)
 - **Matches still not saving (owner, after v6.71).** The other always-pending timer: with online friends, the friends' presence
   connection (PeerJS) keeps a 5-second heartbeat timer going all the time, and `CLOCK` counted it as the match still playing out,

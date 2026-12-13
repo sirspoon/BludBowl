@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.73 (13 Dec 2026)
+- Jumping over a fallen player shows clearly when planning a move: the route hops over him with a J, and the Jump button only offers squares the jump helps with.
+
 ## v6.72 (13 Dec 2026)
 - Fixed matches not saving for players with online friends (the friends' connection held the save up).
 
