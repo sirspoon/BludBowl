@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.67 (13 Dec 2026)
+- New in-match look with menu colours: a scoreboard with each team on a slab in its colour and a white score box, charcoal panels instead of navy, the unit panel header and match log stripes in team colours, slanted action buttons, a sweeping turn banner, and line icons on the top-bar buttons.
+- The saved-match card on the main menu is a slim strip now.
+
 ## v6.66 (13 Dec 2026)
 - Every screen from the main menu is now a full-screen page (Settings, Exhibition, Help and I Like to Watch were windows over the menu), with its Back button and title fixed at the top while it scrolls.
 - Shorter main menu: just the names; the BludBowl title and the version stay put while only the menu scrolls, and on a phone on its side it's two columns.

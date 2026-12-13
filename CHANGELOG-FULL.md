@@ -2,6 +2,19 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.67 (13 Dec 2026)
+- **In-match look (menu colours).** Signed off from the demo (https://claude.ai/artifact/FudMpoAGJAQMBwaCwEBvAR): the owner found the
+  match screen still dark blue. Now: each team's name, turn and re-rolls on a slanted slab in its colour (the side not playing fades),
+  a white score box between; neutral charcoal panels and top-bar buttons; the unit panel header in the selected player's team colour
+  (`--u`, set in `updateUI`); each match-log line has a stripe in the colour of the team whose turn it was (`log` tags lines with
+  `data-tm`); action buttons and End Turn as slanted slabs (End Turn in the playing team's colour, `--tm` set in `updateTopBar`);
+  the turn banner is a slanted two-tone slab that sweeps in and out.
+- **Top-bar icons.** Rosters, Settings, Save & exit and Full screen show line icons (CSS masks) instead of emoji; Full screen
+  switches to the "leave" icon in full screen (`#fullscreen-icon[data-on]`); ? in the condensed font.
+- **Slimmer saved-match card.** The "Continue match" card on the main menu was a big white block (its heading was white on white):
+  now a slim dark strip, match details on the left and small Resume / Export / Discard buttons on the right (below them on a
+  narrow phone).
+
 ## v6.66 (13 Dec 2026)
 - **Menu screens harmonised (menu colours).** The owner wanted every screen from the main menu to look like its own full screen,
   not some as windows over the menu. Settings and the Exhibition setup now hide the big title and show a page header (`.mp-head`:

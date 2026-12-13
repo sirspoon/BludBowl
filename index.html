@@ -1441,6 +1441,19 @@ ol.ci-steps li::marker { content: none; }
   [data-skin=rivals] #start-screen[data-panel=menu] .mm-btn { padding-top: 5px; padding-bottom: 5px; }
   [data-skin=rivals] #start-screen[data-panel=menu] .mm-btn .mm-t { font-size: 21px; } }
 [data-skin=rivals] #start-screen[data-panel=menu] #main-menu { flex: 0 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 6px; }
+/* the saved-match card on the main menu: one slim dark strip (match on the left, buttons on the right; buttons below on a narrow phone) */
+[data-skin=rivals] #save-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 6px 14px 7px 12px; clip-path: none; color: #fff;
+  background: linear-gradient(180deg, var(--red) 0 50%, var(--blue) 50%) left / 5px 100% no-repeat, rgba(6,8,14,.82); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+[data-skin=rivals] #save-card.hidden { display: none; }
+[data-skin=rivals] #save-card .sv-head { grid-column: 1 / -1; font-family: Inter, system-ui, sans-serif; font-style: normal; font-weight: 700; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #aeb4cc; }
+[data-skin=rivals] #save-card .sv-info { font-size: 12px; line-height: 1.3; color: #d5d8e6; min-width: 0; margin: 0; }
+[data-skin=rivals] #save-card .sv-info b { color: #fff; font-size: 13px; }
+[data-skin=rivals] #save-card .sv-info :is(.sv-dim, span) { font-size: 11px; }
+[data-skin=rivals] #save-card .sv-btns { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0; }
+[data-skin=rivals] #save-card .sv-btn { font-size: 13px; padding: 3px 10px; background: #262c40; }
+[data-skin=rivals] #save-card .sv-btn.sv-go { background: var(--blue); } [data-skin=rivals] #save-card .sv-btn.sv-bad { background: transparent; color: #ff8a8a; }
+[data-skin=rivals] #save-card .sv-btn:disabled { opacity: .45; }
+@media (max-width: 520px) { [data-skin=rivals] #save-card { grid-template-columns: 1fr; } [data-skin=rivals] #save-card .sv-btns { margin-top: 4px; } }
 /* in a match: the panels, the End Turn button and the pop-ups */
 [data-skin=rivals] .panel-glass { background: rgba(12,15,26,.92); border: 0; border-radius: 0; border-top: 4px solid; border-image: var(--split) 1; }
 [data-skin=rivals] #top-bar-row-match h1 { color: #fff; font-family: var(--bc); font-style: italic; font-weight: 900; }
@@ -1515,6 +1528,55 @@ ol.ci-steps li::marker { content: none; }
 [data-skin=rivals] #btn-lineup-confirm { transform: skewX(-10deg); border-radius: 2px; margin: 12px 10px 2px; font-family: var(--bc); font-style: italic; font-weight: 900; font-size: 22px; letter-spacing: .04em;
   background: linear-gradient(180deg, rgba(255,255,255,.22), transparent 45%), linear-gradient(105deg, var(--red) 0 50%, var(--blue) 50%); }
 [data-skin=rivals] #btn-lineup-confirm:disabled { background: #262c40; }
+/* in a match (menu colours, v6.67): scoreboard slabs in the team colours, charcoal panels, the unit panel and log lines in team colours, slanted
+   action buttons, the turn banner as a sweeping slab; --u (unit panel) and --tm (End Turn) are set by updateUI and updateTopBar, log lines carry data-tm */
+[data-skin=rivals] { --char: #1b1c20; --char2: #26272c; --char3: #34353b; }
+/* 2. neutral charcoal instead of navy */
+[data-skin=rivals] #ui-layer .panel-glass { background: rgba(22,23,27,.94); }
+[data-skin=rivals] #ui-layer :is(.bg-slate-800, .bg-slate-800\/80, .bg-slate-900, .bg-slate-900\/50) { background: var(--char2) !important; }
+[data-skin=rivals] #ui-layer .bg-slate-950 { background: #111214 !important; }
+[data-skin=rivals] #ui-layer :is(.border-slate-600, .border-slate-700, .border-slate-700\/80, .border-slate-800\/50) { border-color: #3a3b41 !important; }
+[data-skin=rivals] #top-bar-row-actions button:not(#btn-end-turn):not(#btn-simspeed):not(#btn-aifast) { background: var(--char3); border: 0; color: #e5e5e5; border-radius: 0; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); padding-left: 10px; padding-right: 10px; }
+/* 1. scoreboard: each side on a slab in its colour, white score box between */
+[data-skin=rivals] #top-bar-row-match { gap: 4px !important; font-family: var(--bc); font-size: 14px !important; letter-spacing: .02em; }
+[data-skin=rivals] :is(#ui-human-turn, #ui-orc-turn) { color: #fff !important; padding: 3px 14px; clip-path: var(--slab); font-style: italic; font-weight: 800; text-transform: uppercase; transition: opacity .3s, filter .3s; }
+[data-skin=rivals] #ui-human-turn { background: var(--red); } [data-skin=rivals] #ui-orc-turn { background: var(--blue); }
+[data-skin=rivals] :is(#ui-human-turn, #ui-orc-turn).opacity-50 { opacity: .55; filter: saturate(.6); }
+[data-skin=rivals] :is(#ui-human-turn, #ui-orc-turn) .text-amber-400 { color: #fff !important; opacity: .85; font-size: 12px; }
+[data-skin=rivals] #top-bar-row-match > div:has(#score-human) { background: #fff !important; border: 0 !important; border-radius: 0 !important; color: var(--ink) !important; font-size: 17px !important; font-weight: 900; font-style: italic; padding: 0 10px !important; clip-path: var(--slab); }
+[data-skin=rivals] #top-bar-row-match > div:has(#score-human) span { color: var(--ink) !important; }
+[data-skin=rivals] #top-bar-row-match > div:has(#half-indicator), [data-skin=rivals] #weather-badge { background: var(--char3) !important; border: 0 !important; border-radius: 0 !important; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); padding-left: 8px !important; padding-right: 8px !important; }
+[data-skin=rivals] #btn-end-turn { background: var(--tm, var(--red)) !important; clip-path: var(--slab); transform: none; border-radius: 0; padding: 4px 18px; font-size: 14px; }
+/* 3. unit panel header in the selected player's colour; log lines with a team stripe */
+[data-skin=rivals] #panel-unit-container > div:first-child { background: var(--u, var(--char3)) !important; border: 0 !important; padding-top: 3px; padding-bottom: 3px; }
+[data-skin=rivals] #panel-unit-container > div:first-child h2, [data-skin=rivals] #panel-log-container h3 { color: #fff !important; font-family: var(--bc); font-style: italic; font-size: 13px !important; letter-spacing: .06em; }
+[data-skin=rivals] #panel-log-container > div:nth-child(2) { background: var(--char3) !important; border: 0 !important; }
+[data-skin=rivals] #stats-panel > div:first-child span:first-child { color: #fff !important; font-family: var(--bc); font-style: italic; font-size: 15px; }
+[data-skin=rivals] #message-log > div { border: 0 !important; border-left: 3px solid #55565c !important; padding: 2px 0 2px 6px !important; margin: 0 0 3px !important; background: rgba(255,255,255,.03); }
+[data-skin=rivals] #message-log > div[data-tm="0"] { border-left-color: var(--red) !important; } [data-skin=rivals] #message-log > div[data-tm="1"] { border-left-color: var(--blue) !important; }
+[data-skin=rivals] #message-log > div > span.font-mono { opacity: .7 !important; font-family: var(--bc) !important; font-weight: 800; font-size: 11px; }
+/* 4. action buttons as slabs, the turn banner as a two-colour sweep */
+[data-skin=rivals] #action-toolbar { gap: 5px; padding: 6px 8px; }
+[data-skin=rivals] #action-toolbar > button { transform: none; border: 0 !important; border-radius: 0; clip-path: var(--slab); padding: 6px 0; font-style: italic; font-size: 15px !important; letter-spacing: .04em; box-shadow: inset 0 3px 0 rgba(255,255,255,.22); }
+[data-skin=rivals] #turn-banner .tb-strip { border: 0; padding: 12px 16px 10px; width: 112%; margin-left: -6%;
+  background: linear-gradient(180deg, rgba(255,255,255,.18), transparent 45%), linear-gradient(105deg, transparent 0 4%, var(--tb-edge) 4% 70%, var(--ink) 70% 71.5%, color-mix(in srgb, var(--tb-edge) 62%, #000) 71.5% 96%, transparent 96%);
+  animation: tbSweep 1.9s cubic-bezier(.2,.8,.2,1) forwards; box-shadow: none; }
+[data-skin=rivals] #turn-banner .tb-title { font-family: var(--bc); font-style: italic; font-weight: 900; color: #fff; letter-spacing: .02em; text-shadow: 0 4px 0 rgba(0,0,0,.35); }
+[data-skin=rivals] #turn-banner .tb-sub { color: #fff; opacity: .9; font-family: var(--bc); font-size: 15px; font-weight: 800; }
+@keyframes tbSweep { 0% { transform: translateX(-110%) skewX(-12deg); } 14% { transform: translateX(3%) skewX(-12deg); } 20% { transform: translateX(0) skewX(-12deg); } 80% { transform: translateX(0) skewX(-12deg); opacity: 1; } 100% { transform: translateX(110%) skewX(-12deg); opacity: 0; } }
+[data-skin=rivals] #turn-banner .tb-strip > * { transform: skewX(12deg); }
+/* the top-bar buttons: line icons instead of emoji */
+[data-skin=rivals] #top-bar-row-actions :is(#btn-gsettings, #btn-help, #btn-saveexit, #btn-fullscreen, #btn-rosters) { min-width: 32px; height: 26px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-family: var(--bc); font-style: italic; font-weight: 800; font-size: 13px; text-transform: uppercase; }
+[data-skin=rivals] :is(#btn-gsettings, #btn-saveexit) { font-size: 0 !important; }
+[data-skin=rivals] #btn-help { font-size: 17px !important; font-weight: 900 !important; }
+[data-skin=rivals] :is(#btn-gsettings, #btn-saveexit)::before, [data-skin=rivals] #btn-rosters > span:first-child::before, [data-skin=rivals] #fullscreen-icon::before {
+  content: ''; display: block; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+[data-skin=rivals] #btn-rosters > span:first-child, [data-skin=rivals] #fullscreen-icon { font-size: 0; }
+[data-skin=rivals] #btn-rosters { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5%22/%3E%3C/svg%3E"); }
+[data-skin=rivals] #btn-gsettings { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3Cpath d=%22M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z%22/%3E%3C/svg%3E"); }
+[data-skin=rivals] #btn-saveexit { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9%22/%3E%3C/svg%3E"); }
+[data-skin=rivals] #fullscreen-icon { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3%22/%3E%3C/svg%3E"); } [data-skin=rivals] #fullscreen-icon[data-on="1"] { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M16 21v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3%22/%3E%3C/svg%3E"); }
+[data-skin=rivals] #top-bar-row-actions :is(#btn-simspeed, #btn-aifast) { border-radius: 0; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); border: 0; background: #3a2e12; font-family: var(--bc); font-style: italic; font-size: 13px; }
 </style>
 </head>
 <body class="w-screen h-screen relative text-slate-200">
@@ -1523,7 +1585,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.66</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.67</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -8173,7 +8235,7 @@ ol.ci-steps li::marker { content: none; }
         function log(msg, color='text-slate-300') {
             const el = document.getElementById('message-log');
             const turnNum = state.turn[state.activeTeam] > 0 ? state.turn[state.activeTeam] : '-';
-            el.insertAdjacentHTML('beforeend', `<div class="${color} border-b border-slate-800/50 pb-1 mb-1 leading-tight"><span class="opacity-50 font-mono text-[9px] mr-1">[T${turnNum}]</span>${msg}</div>`);
+            el.insertAdjacentHTML('beforeend', `<div class="${color} border-b border-slate-800/50 pb-1 mb-1 leading-tight" data-tm="${state.activeTeam}"><span class="opacity-50 font-mono text-[9px] mr-1">[T${turnNum}]</span>${msg}</div>`);
             el.scrollTop = el.scrollHeight;
         }
 
@@ -8231,7 +8293,7 @@ ol.ci-steps li::marker { content: none; }
             fsDiag.changes++;
             const d = document, isFs = !!(d.fullscreenElement || d.webkitFullscreenElement || d.mozFullScreenElement || d.msFullscreenElement);
             const icon = document.getElementById('fullscreen-icon');
-            if (icon) icon.textContent = isFs ? '✕' : '⛶';
+            if (icon) { icon.textContent = isFs ? '✕' : '⛶'; icon.dataset.on = isFs ? '1' : ''; }
             document.querySelectorAll('.fsc-btn').forEach(b => { b.textContent = isFs ? '✕' : '⛶'; b.title = isFs ? 'Leave full screen' : 'Full screen'; b.setAttribute('aria-label', b.title); });
         }
         document.addEventListener('click', e => { const b = e.target.closest('[data-fs]'); if (!b) return; e.stopPropagation(); toggleFullscreen(true); }, true);
@@ -8634,6 +8696,7 @@ ol.ci-steps li::marker { content: none; }
             document.getElementById('orc-rr').textContent = state.rr[TEAMS.ORC];
             document.getElementById('half-indicator').textContent = state.half === 3 ? 'ET' : state.half;
             
+            document.getElementById('btn-end-turn').style.setProperty('--tm', state.activeTeam === 1 ? 'var(--blue)' : 'var(--red)');
             if(state.activeTeam === TEAMS.HUMAN) {
                 document.getElementById('ui-human-turn').classList.replace('text-blue-700', 'text-blue-400');
                 document.getElementById('ui-human-turn').classList.remove('opacity-50');
@@ -26804,6 +26867,7 @@ ol.ci-steps li::marker { content: none; }
             
             document.getElementById('foul-indicator').classList.toggle('hidden', !state.foulUsed);
 
+            document.getElementById('panel-unit-container').style.setProperty('--u', !p ? '' : p.team === 1 ? 'var(--blue)' : 'var(--red)');   // (menu colours: the header in the player's team colour)
             if(!p) { stats.innerHTML = `<div class="text-[10px] text-slate-500 text-center italic">Select any player to inspect</div>`; tb.classList.add('hidden'); return; }
 
             const r = ROSTERS[p.team];
