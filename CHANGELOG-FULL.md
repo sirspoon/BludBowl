@@ -2,6 +2,16 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.65 (13 Dec 2026)
+- **Two devices: the host's camera stays put for the guest's rolls.** A roll window glides the camera so the rolling player sits
+  above it (`camFocus`), and on the host it did that for the guest's players too, so the host's view slid off (towards the stands
+  near the edge of the pitch) while the guest was playing, and the guest's own view, which needed it, didn't move. Now the host
+  sends `{ t: 'camf' }` (`NET.camf`) for the guest's players and the guest's screen glides instead.
+- **Two devices: no Use Team Re-roll while the block dice tumble on the guest's screen.** The guest repaints the block window's
+  "who chooses" heading (`paintDiceChooser`), which reset the card's classes and dropped `dfx-busy`, the class that hides the
+  re-roll and skill buttons while the dice roll. It now keeps the `dfx-` classes.
+- `tools/ui-tests/net-live.js` checks both.
+
 ## v6.64 (13 Dec 2026)
 - **Tidier Settings (menu colours).** The owner liked the framed exhibition setup and asked for the same on other busy screens. The
   Settings rows were separate slabs with the red/blue background showing between them; they now join into one dark see-through

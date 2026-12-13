@@ -86,6 +86,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await clickEl(G, '#btn-undo-action', 1500);
   const back = await ev(H, id => { const p = getPlayerById(id); return [p.x, p.y, p.actionTaken]; }, st.id);
   check(back[0] === st.x && back[1] === st.y && !back[2], "v6.51: the guest's Undo puts the player back on the host", back);
+  // 4b. a roll for one of the guest's players near the edge of the screen: the guest's view glides to keep them in sight above the
+  // roll window, and the host's view stays where it was (v6.65: it glided too, off towards the stands). The scene is set by moving
+  // both views so the player sits near the right-hand edge; the roll's camera call is the game's own (camFocus), on the host.
+  await clickEl(G, '#btn-cancel-action', 800);
+  const edge = async p => ev(p, id => { const q = getPlayerById(id), z = state.camera.zoom * CFG.tileSize; state.camera.x = innerWidth * 0.92 - (q.x + 0.5) * z; return [state.camera.x, state.camera.y]; }, st.id);
+  const orig = [await ev(H, () => ({ ...state.camera })), await ev(G, () => ({ ...state.camera }))];
+  const camH0 = await edge(H), camG0 = await edge(G);
+  await ev(H, id => camFocus(getPlayerById(id), 'modal-roll'), st.id);
+  await sleep(1200);
+  const camH1 = await ev(H, () => [state.camera.x, state.camera.y]), camG1 = await ev(G, () => [state.camera.x, state.camera.y]);
+  const moved = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) > 20;
+  check(!moved(camH0, camH1), "v6.65: the host's view stays put when the guest's player rolls", [camH0, camH1].map(c => c.map(Math.round)));
+  check(moved(camG0, camG1), "v6.65: the guest's view brings their rolling player into sight", [camG0, camG1].map(c => c.map(Math.round)));
+  for (const [p, c] of [[H, orig[0]], [G, orig[1]]]) await ev(p, c => Object.assign(state.camera, c), c);   // (back as they were)
+  for (let i = 0; i < 6 && await ev(H, () => state.mode !== MODES.IDLE); i++) await clickEl(G, '#btn-cancel-action, #btn-end-action', 800);
   // 5. a guest block: dice roll on both, red glow on the dice that would knock the guest's own player down
   const blk = await ev(H, () => {   // a clean 1-die block in open space: Orc Lineman v Human Lineman
     const a = state.players.find(p => p.team === 1 && p.x >= 0 && /Lineman/.test(p.type)), d = state.players.find(p => p.team === 0 && p.x >= 0 && /Lineman/.test(p.type));
@@ -103,6 +118,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   if (tagAt) { await G.mouse.click(tagAt[0], tagAt[1]); await sleep(400); check(await ev(G, () => !!document.getElementById('skill-tip')), "v6.47: tapping a skill in the guest's block window opens its description", tagAt[2]); await G.mouse.click(1050, 650); await sleep(300); }
   const tray = await ev(G, () => { const e = document.querySelector('#modal-dice #dice-container'); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
   await G.mouse.click(tray[0], tray[1]); await sleep(300);
+  const trr = await ev(G, () => { const b = document.getElementById('btn-combat-trr'); return !!b && !!b.offsetParent && getComputedStyle(b).visibility !== 'hidden'; });
+  check(!trr, "v6.65: the guest's block window hides Use Team Re-roll while the dice tumble (as the host's does)");
   await shot(G, '04-dice-rolling-guest'); await shot(H, '04-dice-rolling-host');
   await sleep(1800);
   const dfx = await heard(() => HEARD.filter(m => m.t === 'dfx').map(m => m.op));
@@ -123,6 +140,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await ev(H, () => skillPop('Sure Hands'));
   check(await until(G, () => [...document.querySelectorAll('.skill-pop')].some(e => /Sure Hands/.test(e.textContent)), 2000), "skill pop-ups (Sure Hands, Dodge...) show on the guest's screen");
   await shot(G, '06-skillpop-guest');
+  for (let i = 0; i < 6 && await ev(H, () => state.mode !== MODES.IDLE && state.activeTeam === 1); i++) await clickEl(G, '#btn-cancel-action, #btn-end-action', 800);
   // (a block can end the guest's turn: the host ends theirs, so it's the guest's again)
   for (let i = 0; i < 30 && !(await ev(H, () => state.activeTeam === 1 && state.mode === MODES.IDLE)); i++) {
     if (await ev(H, () => state.activeTeam === 0 && state.mode === MODES.IDLE)) await clickEl(H, '#btn-end-turn', 1500); else await nudge();

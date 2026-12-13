@@ -1481,7 +1481,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.64</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.65</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -17441,6 +17441,7 @@ ol.ci-steps li::marker { content: none; }
         let camGlide = 0;
         function camFocus(p, modalId) {
             if (!p || p.x < 0 || p.x >= CFG.cols) return;
+            try { if (NET.isRemote(p.team)) { NET.camf(p.id, modalId); return; } } catch (e) {}   // (two devices: the other player's roll moves their view, not the host's)
             requestAnimationFrame(() => {
                 const card = document.querySelector('#' + modalId + ' > div'), W = window.innerWidth, H = window.innerHeight;
                 const freeH = Math.max(120, (card && card.offsetHeight ? card.getBoundingClientRect().top : H) - 8);
@@ -29940,6 +29941,7 @@ ol.ci-steps li::marker { content: none; }
         function paintDiceChooser(chooser, danger) {
             const c = document.getElementById('dice-container'), sub = document.getElementById('dice-subtitle'), card = document.getElementById('dice-modal-card');
             if (!c || !sub || !card || !ROSTERS[chooser]) return;
+            const keep = [...card.classList].filter(k => /^dfx-/.test(k));   // (the rolling dice's own: buttons hidden while they tumble; a guest repaints this mid-roll)
             if (danger) {
                 c.className = 'flex flex-wrap justify-center gap-3 p-3 rounded-lg w-full dice-danger-glow border-2 border-red-500';
                 sub.className = 'text-[11px] font-bold uppercase px-3 py-1 rounded mb-4 bg-red-900 text-red-200 border border-red-500 animate-pulse';
@@ -29951,6 +29953,7 @@ ol.ci-steps li::marker { content: none; }
                 sub.textContent = `${ROSTERS[chooser].name.toUpperCase()} CHOOSES`;
                 card.className = 'bg-slate-900 border border-slate-700 rounded-xl p-5 max-w-[400px] w-full shadow-2xl flex flex-col items-center';
             }
+            keep.forEach(k => card.classList.add(k));
         }
         // ---------- Two devices: a match between two people, each on their own phone or computer ----------
         // The host's device plays the real match (every rule and every dice roll). The guest's device draws what the host sends
@@ -30703,6 +30706,7 @@ ol.ci-steps li::marker { content: none; }
                 if (m.t === 'dfx') { try { ownDice(m); } catch (e) { console.error('net dice', e); } return; }
                 if (m.t === 'log') { applyLog(m); return; }
                 if (m.t === 'replay') { try { REPLAY.show(m.r, myTeam()); } catch (e) {} return; }
+                if (m.t === 'camf') { setTimeout(() => { try { const p = getPlayerById(m.id); if (p && /^modal-[a-z-]+$/.test(m.m)) camFocus(p, m.m); } catch (e) {} }, 250); return; }   // (after the panel has come across)
                 if (m.t === 'pop') { try { skillPop(String(m.name || ''), m.sub == null ? undefined : String(m.sub), true); } catch (e) {} return; }
                 if (m.t === 'vsi') { try { VSINTRO.show(null, { quiet: true }); } catch (e) {} return; }
                 if (m.t === 'show') { try { (m.k === 'ft' ? FULLTIME : CHEER).show(null, { quiet: true, bpm: m.bpm, seed: m.seed }); } catch (e) {} return; }
@@ -31299,6 +31303,7 @@ ol.ci-steps li::marker { content: none; }
                 guestShop: () => role === 'guest' && shopping,
                 replay: r => { if (role === 'host' && live && link) link.send({ t: 'replay', r }); },
                 vsi: () => { if (role === 'host' && live && link) link.send({ t: 'vsi' }); },
+                camf: (id, m) => { if (role === 'host' && live && link) link.send({ t: 'camf', id, m }); },   // the guest's player is rolling: their screen brings them into view
                 pop: (name, sub) => { if (role === 'host' && live && link) link.send({ t: 'pop', name, sub }); },   // a skill pop-up: the guest's screen shows it too
                 show: d => { if (role === 'host' && live && link) link.send(Object.assign({ t: 'show' }, d)); },   // the half-time show / full-time celebrations: the guest's screen plays them too   // the match intro: the guest's screen plays it too
                 sendForm: sq => { if (link) link.send({ t: 'in', k: 'form', sq }); },
