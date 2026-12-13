@@ -171,7 +171,7 @@
                 const at = (ms, f) => run.timers.push(setTimeout(f, ms));
                 [[T_L0, 0], [T_L1, 1]].forEach(([tl, team]) => {
                     at(tl - SLIDE, () => { ns[team].style.transform = 'translateX(0)'; });   // the banner sweeps in ...
-                    at(tl, () => { try { sfx('crowdBig'); sfx(team ? 'introStab2' : 'introStab'); if (team) sfx('ching'); } catch (e) {} flash(0.35); });   // ... and lands as the lights come up: the crowd roars (the away team: a metallic ching too)
+                    at(tl, () => { try { sfx('crowdBig'); } catch (e) {} flash(0.35); });   // ... and lands as the lights come up, on the music's big hit: the crowd roars
                 });
                 at(T_VS, () => {   // VS slams down, the screen shaking
                     try { sfx('bosh'); } catch (e) {}
@@ -181,8 +181,7 @@
                         el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,4px)', offset: 0.2 }, { transform: 'translate(5px,-3px)', offset: 0.4 }, { transform: 'translate(-3px,2px)', offset: 0.6 }, { transform: 'translate(0,0)' }], { duration: 300, delay: 160 });
                     } catch (e) {}
                 });
-                try { sfx('introRoll'); } catch (e) {}   // the music: a drum roll building in the dark, a brass stab as each team lands, a big chord to finish
-                at(T_L1 + 1100, () => { try { sfx('introEnd'); } catch (e) {} });
+                try { sfx('introMusic'); } catch (e) {}   // the music: 100 bpm, a beat every 600 ms from 100 ms in, so each team's lights, VS and the last chord land on a beat
                 at(T_FADE - 900, () => { try { sfx('applause'); } catch (e) {} });
                 at(T_FADE, () => { const k = el.querySelector('.vs-k'); k.style.transition = `opacity ${T_END - T_FADE - 100}ms ease-in`; k.style.opacity = '1'; });   // the lights go down slowly, to black
                 draw(0);

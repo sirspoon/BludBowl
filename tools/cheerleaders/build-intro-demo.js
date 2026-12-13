@@ -19,17 +19,26 @@ parts.push('        let clashBg = { key: \'\', cv: null };\n        const PITCH 
 let cheer = cut('        const CHEER_SPR = {', '        // ---------- The match intro');
 cheer = cheer.replace('return { grids, squad, sprite,', 'return { FACE_AT, grids, squad, sprite,');
 parts.push(cheer);
-// the new sound (goes into SFX in index.html with the intro): a blade-like ching, ringing inharmonic partials over a bright scrape
+// the new sound (goes into SFX in index.html with the intro): the intro music
 const MUS = [
-  "    'introRoll': () => { let w = 0, gap = 0.11; while (w < 1.25) { const v = 0.05 + 0.3 * (w / 1.25) ** 2; noise(0.07, v, w, 5200, 1500); w += gap; gap = Math.max(0.045, gap * 0.93); } tone(41, 61.7, 1.3, 'sawtooth', 0.08, 0, 1.1); noise(1.3, 0.1, 0, 300, 6000); },   // the match intro: a snare roll and a rising drone in the dark\n",
-  "    'introStab': () => { [82.4, 123.5, 164.8, 246.9, 329.6].forEach(f => { tone(f, f, 0.7, 'sawtooth', 0.09); tone(f * 1.006, f * 1.006, 0.6, 'p25', 0.05); }); tone(70, 30, 0.6, 'sine', 0.7); noise(0.5, 0.3, 0, 9000, 800); },   // a brass stab as the home team lands (E)\n",
-  "    'introStab2': () => { [110, 164.8, 220, 329.6, 440].forEach(f => { tone(f, f, 0.7, 'sawtooth', 0.09); tone(f * 1.006, f * 1.006, 0.6, 'p25', 0.05); }); tone(70, 30, 0.6, 'sine', 0.7); noise(0.5, 0.3, 0, 9000, 800); },   // ... and the away team (A)\n",
-  "    'introEnd': () => { [123.5, 185, 246.9, 311.1, 370, 493.9].forEach((f, i) => { tone(f, f, 1.9, 'sawtooth', 0.075, i * 0.03); tone(f * 1.007, f * 1.007, 1.9, 'p25', 0.04, i * 0.03); }); tone(62, 28, 1.1, 'sine', 0.8); noise(2.2, 0.22, 0, 8000, 2500); },   // the last big chord (B major), a cymbal ringing out\n",
+  // the match intro's music: 9 beats at 100 bpm from 0.1 s - a pick-up in the dark, a big hit on beat 2 (the home team lit), drums
+  // driving on, beat 4 under VS, a higher hit on beat 6 (the away team), a last chord on beat 8 ringing into the fade
+  "    'introMusic': () => { const B = 0.6, d0 = 0.1, at = k => d0 + k * B;\n" +
+  "      const kick = (t, v = 0.7) => { tone(120, 38, 0.28, 'sine', v, t); noise(0.02, v * 0.3, t, 3000); };\n" +
+  "      const snare = (t, v = 0.32) => { noise(0.16, v, t, 5000, 1400); tone(200, 150, 0.09, 'triangle', v * 0.6, t); };\n" +
+  "      const hat = (t, v = 0.05) => noise(0.03, v, t, 11000);\n" +
+  "      const chord = (t, fs, dur, v) => { fs.forEach((f, i) => { tone(f, f, dur, 'sawtooth', v, t + i * 0.008); tone(f * 1.007, f * 1.007, dur * 0.9, 'p25', v * 0.55, t + i * 0.008); }); tone(66, 28, 0.7, 'sine', 0.8, t); noise(Math.min(2.2, dur + 0.6), 0.24, t, 9000, 1800); };\n" +
+  "      const bass = (t, f) => tone(f, f, B * 0.42, 'sawtooth', 0.11, t);\n" +
+  "      kick(at(0), 0.4); hat(at(0.5)); kick(at(1), 0.5); for (let i = 0; i < 6; i++) snare(at(1) + i * B / 6, 0.06 + i * 0.045);   // the pick-up: a roll into ...\n" +
+  "      chord(at(2), [82.4, 123.5, 164.8, 246.9, 329.6], 0.75, 0.09);   // ... the home team's hit (E)\n" +
+  "      for (let k = 2; k < 8; k++) { kick(at(k)); if (k % 2) snare(at(k)); hat(at(k + 0.5)); bass(at(k), k < 6 ? 41.2 : 55); bass(at(k + 0.5), k < 6 ? 82.4 : 110); }\n" +
+  "      snare(at(5.75), 0.22); chord(at(6), [110, 164.8, 220, 329.6, 440], 0.75, 0.09);   // the away team's hit (A)\n" +
+  "      snare(at(7.5), 0.2); snare(at(7.75), 0.28); kick(at(8), 0.8); chord(at(8), [123.5, 185, 246.9, 311.1, 370, 493.9], 1.9, 0.075);   // the last chord (B), into the fade\n" +
+  "    },\n",
 ].join('');
-const CHING = MUS + "    'ching': () => { noise(0.16, 0.18, 0, 2500, 9000); noise(0.05, 0.35, 0.12, 12000); [[1760, 1.6, 0.2], [2794, 1.2, 0.13], [4186, 0.9, 0.09], [5920, 0.6, 0.06], [8370, 0.35, 0.04]].forEach(([f, d, v]) => tone(f, f * 0.995, d, 'sine', v, 0.12, 0.002)); },   // the match intro: the away name landing\n";
+const CHING = MUS;
 for (let i = 0; i < parts.length; i++) if (parts[i].includes("    'gong': () =>")) parts[i] = parts[i].replace("    'gong': () =>", CHING + "    'gong': () =>");
-if (!parts.some(p => p.includes("'introStab2'"))) throw new Error('intro music not added');
-if (!parts.some(p => p.includes("'ching'"))) throw new Error('ching not added');
+if (!parts.some(p => p.includes("'introMusic'"))) throw new Error('intro music not added');
 parts.push(fs.readFileSync(path.join(dir, 'intro.js'), 'utf8'));
 
 const kits = ht.find(l => l.startsWith('const KITS ='));
