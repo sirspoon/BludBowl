@@ -480,8 +480,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
 - **Match intro (v6.56, 13 Dec).** Lit-up VSINTRO with banners and `introMusic`, also in two-device play; signed off from the demo
   (tools/cheerleaders/intro.js + build-intro-demo.js). Check: tools/ui-tests/match-intro.js.
 - v6.55: painted target squares (block/pass/hand-off with range tabs, Hit and Run, spell blast). Checks: player-marks fixed (test bug);
-  chain-block and leap-route are timing-flaky (pass on re-run); replays.js still fails: its staged Troll throw doesn't appear in
-  `REC.debug().now()` frames (the inducements screen and the old `MODES.SELECT` wait are fixed) - needs reworking.
+  chain-block and leap-route are timing-flaky (pass on re-run); replays.js fixed 13 Dec (it pressed Start Match every second, which
+  restarted the match, so the throw was staged before kick-off; now presses it once and waits for team 0's first turn). Passes.
 - v6.54: Human second kit (`AWAY_KIT.human`, also used by Humans (classic)) is now red with white lettering, not white/blue.
 - v6.57: half-time show 9 bars (~14 s): one-bar shots, 3-bar pyramid fading to black. v6.53: cut from 16 to 11 bars (~18 s; shots wide 2 / close 1 / pan 2 / tilt 2 bars, `SHOTS` [name, bars]); music
   ~8 dB louder (it measured ~10 dB under the effects); Music / Effects volume sliders in Settings (0-150%). Demo page refreshed by
