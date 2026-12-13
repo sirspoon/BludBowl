@@ -1667,3 +1667,14 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
 - Several sessions can push to `main`: pull and rebase first, and take the next free version number.
 
 RESULT (13 Dec 01:18), Blitz-choice look-ahead (nn/look/lookmatch3.js, 400 Human mirror matches v plain brain x): look side won 192, drew 84, lost 124, score share .585; touchdowns 544-437, +0.268 +- 0.080 a match (home +0.35, away +0.19). 13.4 Blitz choices a match: own 50%, alt 34%, later 16%; when it switched, ev2 claimed +0.049 value. CLEAR WIN (about 3.3 se) - unlike the turn-style look-ahead, which was level. Next: same v drefsante (needs the look-ahead hooked into the BotBowl evaluate.py run); maybe a random-switch control and more choice points (carrier end square, go for the score).
+
+13 Dec, Blitz look-ahead v drefsante (owner: "Test v drefsante"). In BotBowl the bridge plays: nn/look/look_bridge.js (bridge-server.js + the
+look-ahead) runs a second jsdom copy of the game (test clock; its "let the browser in" channel goes through setImmediate and holds still
+between play-outs - Node's MessageChannel drained the test clock's self-posts for ever and the bridge never read another question). At
+brain x's first Blitz of a turn: own + 3 alternatives + Blitz-later, 5 play-outs each (BludBowl's rules and dice, to the opponent's first
+decision), ev2 picks (margin 0.01); then the position is re-loaded and re-seeded, so with LOOK_OFF=1 the games replay v6.40's k_x7cc1n
+exactly (3 of 4 seeds identical; look/site3 = v6.45 + debugX hooks + BRIDGE_FORCE in the bridge's turn()). nn/evaluate.py: BB_BRIDGE_SERVER
+picks another bridge script, BB_GAME_LIMIT / BB_STALL the limits. ~2 s a play-out, ~1 min a Blitz choice, ~17 min a game on 12 workers.
+Run (from nn/, ev2 server up): BB_BRIDGE_SERVER=look/look_bridge.js LOOK_LOG=look/look4/look1.choices.jsonl BB_BRIDGE_TIMEOUT=900
+BB_GAME_LIMIT=3600 BB_STALL=3600 python look/dbg/k_seq.py x7look1 '{"brain":"x"}' --html look/site3/index.html --pair k_x7cc1n --seed 930000
+(sequential, blocks of 125 games, ~3 h each; stop it any time and run the same command again - finished games are kept).
