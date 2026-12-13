@@ -25914,7 +25914,7 @@ ol.ci-steps li::marker { content: none; }
             const quietMarks = CLOCK.speed >= 16;   // a fast computer match: the move and target squares would only flicker
             if(!quietMarks && [MODES.ACTION_MOVE, MODES.ACTION_BLITZ, MODES.ACTION_FOUL, MODES.ACTION_PASS, MODES.ACTION_HANDOFF, MODES.ACTION_SECURE_BALL, MODES.ACTION_TTM, MODES.ON_THE_BALL].includes(state.mode)) {
                 const PL = (() => { const P = state.movePlan, pp = P && getPlayerById(P.pid); return pp && planOf(pp) ? P : null; })();   // (a route on show: the other squares step back)
-                if (state.moves.length) MSQ.draw(ctx, state.moves, ts, PL);   // (Painted tiles, Zones or Classic: see MSQ)
+                if (state.moves.length && !MSQ.walking()) MSQ.draw(ctx, state.moves, ts, PL);   // (Painted tiles, Zones or Classic: see MSQ; hidden while a player walks a route)
             }
             try { drawPlan(ts); } catch (e) {}
             if (state.mode === MODES.HIT_RUN && state.hitRun) state.hitRun.squares.forEach(s => paintSquare(ctx, s.x, s.y, '#38bdf8', { a: 0.4 }));
@@ -26505,7 +26505,7 @@ ol.ci-steps li::marker { content: none; }
         }
         // ---- the movement squares (Settings > Movement squares): Painted tiles (default), Zones or Classic, at a strength of 40-100% ----
         // The odds set the colour (sure squares blue, then yellow through to red); the numbers only show along a picked route (drawPlan).
-        // Rush squares are striped, the squares a jump lands in carry a J, a shimmer sweeps across every 4 s, and the squares pop in round the player.
+        // Rush squares are striped, the squares a jump lands in carry a J, a shimmer sweeps across every 4 s; while a player walks a route they're hidden until the move is over.
         const MSQ = (() => {
             let style = 'tiles', opa = 1;
             try { const s = localStorage.getItem('bb-msq'); if (s === 'zone' || s === 'classic' || s === 'tiles') style = s; const a = +localStorage.getItem('bb-msq-a'); if (a >= 40 && a <= 100) opa = a / 100; } catch (e) {}
@@ -26522,7 +26522,7 @@ ol.ci-steps li::marker { content: none; }
                 c.fillStyle = INK; rr(c, cx - w / 2, cy - h / 2, w, h, h / 2); c.fill(); c.lineWidth = ts * .03; c.strokeStyle = col; c.stroke();
                 c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, cx, cy + ts * .01); c.restore();
             }
-            const pop = (m, now, from) => { const d = Math.max(Math.abs(m.x - from.x), Math.abs(m.y - from.y)), a = (now - popT - d * 38) / 230; if (a <= 0) return 0; if (a >= 1) return 1; return 1 + 1.7 * Math.pow(a - 1, 3) + 0.7 * Math.pow(a - 1, 2); };
+            const pop = () => 1;   // (v6.75, the owner: the squares just appear - no growing out from the player)
             function tiles(c, moves, ts, now, from) {
                 const sweep = ((now / 1000) % 4) / 4 * (CFG.cols + CFG.rows + 8) - 4;
                 moves.forEach(m => {
@@ -26550,7 +26550,7 @@ ol.ci-steps li::marker { content: none; }
                 state.players.forEach(p => { if (p.x < 0 || p.y < 0 || p.x >= CFG.cols || p.y >= CFG.rows || p.isReserve || p.isKO || p.isCasualty || grp.has(key(p.x, p.y))) return;
                     const n = [0, 0, 0, 0]; [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a, b]) => { const k = grp.get(key(p.x + a, p.y + b)); if (k != null) n[k]++; });
                     const most = Math.max(...n); if (most >= 4) grp.set(key(p.x, p.y), n.indexOf(most)); });
-                const fade = Math.min(1, (now - popT) / 300), lw = ts * .06, sweep = ((now / 1000) % 4) / 4 * (CFG.cols + CFG.rows + 8) - 4;
+                const fade = 1, lw = ts * .06, sweep = ((now / 1000) % 4) / 4 * (CFG.cols + CFG.rows + 8) - 4;
                 c.save();
                 grp.forEach((k, s) => { const [x, y] = s.split(',').map(Number), X = x * ts, Y = y * ts; c.globalAlpha = fade * (k ? .24 : .15); c.fillStyle = BC[k]; c.fillRect(X, Y, ts, ts);
                     if (rush.has(s)) { c.save(); c.beginPath(); c.rect(X, Y, ts, ts); c.clip(); c.globalAlpha = fade * .5; c.strokeStyle = BC[k]; c.lineWidth = ts * .06; for (let q = -ts; q < ts * 2; q += ts / 4) { c.beginPath(); c.moveTo(X + q, Y + ts); c.lineTo(X + q + ts, Y); c.stroke(); } c.restore(); }
@@ -26579,6 +26579,11 @@ ol.ci-steps li::marker { content: none; }
             }
             return {
                 get style() { return style; }, get opa() { return opa; }, RISK, chip,
+                // a player part-way along a route (rolls on the way included): the squares wait until the move is over, not redrawn at each step
+                walking() { const pd = state.pathData; if (!pd || pd.done || pd.pid == null || pd.pid !== state.selectedId) return false;
+                    if (!state.pendingRoll && Date.now() - (pd.t || 0) > 1500) return false;   // (a move that stopped some other way: show them again)
+                    if ((pd.drive || 0) !== (state.driveId || 0) || pd.team !== state.activeTeam || pd.turn !== state.turn[state.activeTeam]) return false;
+                    const p = getPlayerById(pd.pid); return !!p && !p.isDown && pd.stepIndex < pd.path.length; },
                 set(s) { style = s; try { localStorage.setItem('bb-msq', s); } catch (e) {} },
                 setOpa(a) { opa = Math.max(.4, Math.min(1, a)); try { localStorage.setItem('bb-msq-a', String(Math.round(opa * 100))); } catch (e) {} },
                 // c: the pitch's context (camera transform set); PL: a route on show (the other squares step back, less so the fainter they are)
