@@ -1326,7 +1326,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.57</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.58</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -20853,7 +20853,7 @@ ol.ci-steps li::marker { content: none; }
             const enabled = () => { try { return localStorage.getItem('bb-cheer-show') !== '0'; } catch (e) { return true; } };
             const setEnabled = on => { try { localStorage.setItem('bb-cheer-show', on ? '1' : '0'); } catch (e) {} };
             // only in a match being watched at normal speed: never in ?simtest, sped-up or MAX play, replays or two-device play
-            const canShow = () => { if (!enabled()) return false; try { return DICEFX.live(); } catch (e) { return false; } };
+            const canShow = () => { if (!enabled()) return false; try { return DICEFX.diceLive(); } catch (e) { return false; } };   // (two-device play too, v6.58: the host's starts the guest's)
 
             // the show: both squads walk on from their own side, dance a routine, then each forms a pyramid, the top one shaking
             // her pompoms. About 12 seconds; a tap (or Skip, or Esc) ends it.
@@ -21013,7 +21013,7 @@ ol.ci-steps li::marker { content: none; }
                 const t = performance.now() - run.t0;
                 // the crowd: a roar as the lights come on, cheers on each cut, and a huge one for the pyramid and at the end
                 [[T_CUT, 'crowdBig']].concat(CUTS.slice(1, -1).map(c => [c, 'crowdYeah']), [[T_CLIMB, 'crowdHuge'], [T_END - BAR, 'crowdHuge'], [T_END - BAR, 'applause']]).forEach(([at, k], j) => {
-                    if (t >= at && !run.said[j]) { run.said[j] = true; try { sfx(k); } catch (e) {} }
+                    if (t >= at && !run.said[j]) { run.said[j] = true; if (!run.quiet) try { sfx(k); } catch (e) {} }   // (the guest in a two-device match hears the host's)
                 });
                 if (t >= T_END) return finish();
                 draw(t);
@@ -21028,13 +21028,17 @@ ol.ci-steps li::marker { content: none; }
                 setTimeout(() => { if (!run) el.style.display = 'none'; }, 350);
                 if (r.done) r.done();
             }
-            function show(done) {
+            // opts (a two-device guest, started by the host's NET message): quiet (the host's sounds come through), bpm (the host's tempo,
+            // when this device has no music playing to fit)
+            function show(done, opts = {}) {
                 if (!canShow()) { if (done) done(); return; }
                 if (!el) build();
+                if (run) finish();
                 size();   // (before the layout: it picks side by side or one above the other)
                 let m = null; try { m = MUSIC.show(PARTS); } catch (e) {}
-                timing(m ? m.bpm : 150);
-                run = { t0: performance.now() + (m ? m.delay : 0), done, L: [layout(0), layout(1)], said: [], flash: [[], []] };
+                timing(m ? m.bpm : opts.bpm || 150);
+                if (!opts.quiet) try { NET.show({ k: 'ht', bpm: m ? m.bpm : 150 }); } catch (e) {}
+                run = { t0: performance.now() + (m ? m.delay : 0), done, L: [layout(0), layout(1)], said: [], flash: [[], []], quiet: !!opts.quiet };
                 el.style.display = 'flex'; void el.offsetWidth; el.style.opacity = '1';
                 draw(0);
                 run.raf = requestAnimationFrame(frame);
@@ -21324,7 +21328,7 @@ ol.ci-steps li::marker { content: none; }
                 const tm = T(), cues = run.win >= 0
                     ? [[SEC, 'crowdSing'], [2 * SEC, 'crowdBoo'], [tm.pyr + 800, 'crowdHuge'], [tm.end - BAR, 'applause'], [tm.end - BAR, 'crowdYeah']]
                     : [[300, 'applause'], [SEC, 'crowdClap'], [tm.pyr + 800, 'crowdYeah'], [tm.end - BAR, 'applause']];
-                cues.forEach(([at, k], j) => { if (t >= at && !run.said[j]) { run.said[j] = true; try { sfx(k); } catch (e) {} } });
+                cues.forEach(([at, k], j) => { if (t >= at && !run.said[j]) { run.said[j] = true; if (!run.quiet) try { sfx(k); } catch (e) {} } });
                 if (t >= tm.end) return finish();
                 draw(t, dt);
                 run.raf = requestAnimationFrame(frame);
@@ -21343,11 +21347,13 @@ ol.ci-steps li::marker { content: none; }
                 const s = state.score; if (s[0] !== s[1]) return s[0] > s[1] ? 0 : 1;
                 return state.penalties && state.penalties.w != null ? state.penalties.w : -1;
             }
-            // opts (for the demo page): ref true/false to have the referee or not, foul true for a stamper whatever the team
+            // opts (for the demo page): ref true/false to have the referee or not, foul true for a stamper whatever the team. A two-device
+            // guest's (from the host's NET message): seed (the host's dice for the referee and stampers, so both screens match), bpm, quiet
             function show(done, opts = {}) {
                 let ok = false; try { ok = CHEER.canShow(); } catch (e) {}
                 if (!ok) { if (done) done(); return; }
                 if (!el) build();
+                if (run) finish();
                 size();
                 const win = winner();
                 const h = el.querySelector('.ft-h'), s = el.querySelector('.ft-s');
@@ -21355,8 +21361,13 @@ ol.ci-steps li::marker { content: none; }
                 else { h.textContent = "It's a draw!"; h.style.color = '#fde68a'; h.style.textShadow = '0 3px 0 #7c2d12'; }
                 s.textContent = `${ROSTERS[0].name} ${state.score[0]} – ${state.score[1]} ${ROSTERS[1].name}` + (state.penalties ? ` (${state.penalties.s[0]}–${state.penalties.s[1]} on penalties)` : '');
                 let m = null; try { m = MUSIC.show(PARTS[win >= 0 ? 'win' : 'draw']); } catch (e) {}
-                BAR = 240000 / (m ? m.bpm : 150); SEC = 2 * BAR;
-                run = Object.assign(setup(win, opts), { t0: performance.now() + (m ? m.delay : 0), done });
+                BAR = 240000 / (m ? m.bpm : opts.bpm || 150); SEC = 2 * BAR;
+                const seed = opts.seed != null ? opts.seed : Math.floor(Math.random() * 1e9);
+                if (!opts.quiet) try { NET.show({ k: 'ft', bpm: m ? m.bpm : 150, seed }); } catch (e) {}
+                const rnd = Math.random; let x = seed >>> 0 || 1;
+                Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };   // (seeded while it's cast)
+                let R; try { R = setup(win, opts); } finally { Math.random = rnd; }
+                run = Object.assign(R, { t0: performance.now() + (m ? m.delay : 0), done, quiet: !!opts.quiet });
                 el.style.display = 'flex'; void el.offsetWidth; el.style.opacity = '1';
                 draw(0, 0);
                 run.raf = requestAnimationFrame(frame);
@@ -30526,6 +30537,7 @@ ol.ci-steps li::marker { content: none; }
                 if (m.t === 'log') { applyLog(m); return; }
                 if (m.t === 'replay') { try { REPLAY.show(m.r, myTeam()); } catch (e) {} return; }
                 if (m.t === 'vsi') { try { VSINTRO.show(null, { quiet: true }); } catch (e) {} return; }
+                if (m.t === 'show') { try { (m.k === 'ft' ? FULLTIME : CHEER).show(null, { quiet: true, bpm: m.bpm, seed: m.seed }); } catch (e) {} return; }
                 if (m.t === 'sfx') { try { p0(m.k, m.d, m.sz); } catch (e) {} return; }
                 if (m.t === 'end') { live = false; forgetRejoin(); if (!postOpen && !($('net-end') && $('net-end').dataset.kind === 'post' && !$('net-end').classList.contains('hidden'))) showEnd(league ? "The host has finished the match. The league result and both teams' post-match are on the host's device." : 'The host has finished the match.'); }
             }
@@ -31118,7 +31130,8 @@ ol.ci-steps li::marker { content: none; }
                 },
                 guestShop: () => role === 'guest' && shopping,
                 replay: r => { if (role === 'host' && live && link) link.send({ t: 'replay', r }); },
-                vsi: () => { if (role === 'host' && live && link) link.send({ t: 'vsi' }); },   // the match intro: the guest's screen plays it too
+                vsi: () => { if (role === 'host' && live && link) link.send({ t: 'vsi' }); },
+                show: d => { if (role === 'host' && live && link) link.send(Object.assign({ t: 'show' }, d)); },   // the half-time show / full-time celebrations: the guest's screen plays them too   // the match intro: the guest's screen plays it too
                 sendForm: sq => { if (link) link.send({ t: 'in', k: 'form', sq }); },
                 sendSquad: (id, on) => { if (link) link.send({ t: 'in', k: 'squad', id, on }); },
                 lineupDone: () => { guestSaid = true; if (link) link.send({ t: 'in', k: 'ready', name: 'lineup' }); lineupView(); },

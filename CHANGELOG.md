@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.58 (13 Dec 2026)
+- Two-device games get the half-time show and the full-time celebrations too.
+
 ## v6.57 (13 Dec 2026)
 - The half-time show is down to about 14 seconds: quick one-bar cuts, then a longer pyramid that fades to black.
 

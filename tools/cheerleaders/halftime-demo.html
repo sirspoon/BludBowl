@@ -11,7 +11,7 @@ input[type=color]{width:44px;height:36px;border:none;background:none;padding:0}
 button.go{font:700 17px system-ui,sans-serif;padding:12px 26px;border-radius:999px;border:none;background:#fde68a;color:#422006;cursor:pointer}
 </style></head><body>
 <h1>Match intro and half-time show</h1>
-<p>Sound on: the pitch's music and the crowd play along. This is the show in v6.57 of the game. Pick two teams and their colours, then press Play. In a match it starts after the HALF TIME notice.</p>
+<p>Sound on: the pitch's music and the crowd play along. This is the show in v6.58 of the game. Pick two teams and their colours, then press Play. In a match it starts after the HALF TIME notice.</p>
 <div class="row">
  <label>Home team<select id="t0"><option value="amazon">Amazons</option><option value="blackorc">Black Orcs</option><option value="bretonnian">Bretonnians</option><option value="chaoschosen">Chaos Chosen (Beastwoman)</option><option value="chaosdwarf">Chaos Dwarfs</option><option value="darkelf">Dark Elves</option><option value="dwarf">Dwarfs</option><option value="elvenunion">Elven Union</option><option value="gnome">Gnomes</option><option value="goblin">Goblins</option><option value="halfling">Halflings</option><option value="highelf">High Elves</option><option value="human">Humans</option><option value="imperial">Imperial Nobility</option><option value="khorne">Khorne</option><option value="lizardmen">Lizardmen (Skink)</option><option value="necromantic">Necromantic (Ghoul)</option><option value="nightgoblin">Night Goblins</option><option value="norse">Norse</option><option value="nurgle">Nurgle</option><option value="ogre">Ogre (Your Mum)</option><option value="oldworld">Old World Alliance</option><option value="orc">Orcs</option><option value="renegades">Renegades</option><option value="skaven">Skaven</option><option value="snotling">Snotlings</option><option value="tombkings">Tomb Kings</option><option value="undead">Undead (Skeleton)</option><option value="underworld">Underworld Denizens</option><option value="vampire">Vampires</option><option value="woodelf">Wood Elves</option></select></label><input type="color" id="k0" aria-label="Home kit"><input type="color" id="r0" aria-label="Home trim">
 </div>
@@ -23,7 +23,7 @@ button.go{font:700 17px system-ui,sans-serif;padding:12px 26px;border-radius:999
 <script>
 const KITS = {"human": ["#2563eb", "#ffffff"], "highelf": ["#1e3a8a", "#ffffff"], "orc": ["#059669", "#ffffff"], "ogre": ["#e8c872", "#7a2318"], "dwarf": ["#2563eb", "#ffffff"], "woodelf": ["#166534", "#facc15"], "skaven": ["#9bd23a", "#2b1d14"], "lizardmen": ["#f08a2c", "#0b4f49"], "darkelf": ["#2e1065", "#c084fc"], "goblin": ["#4b1d6b", "#b6f04a"], "undead": ["#27272a", "#e5e7eb"], "norse": ["#b91c1c", "#ffffff"], "amazon": ["#0f766e", "#facc15"], "halfling": ["#15803d", "#fde68a"], "nurgle": ["#65a30d", "#713f12"], "vampire": ["#7f1d1d", "#111827"], "blackorc": ["#d97706", "#111827"], "bretonnian": ["#1d4ed8", "#facc15"], "khorne": ["#18181b", "#ca8a04"], "snotling": ["#7c3aed", "#facc15"], "chaosdwarf": ["#7f1d1d", "#d4a017"], "tombkings": ["#1e3a8a", "#facc15"], "gnome": ["#b91c1c", "#ffffff"], "necromantic": ["#4c1d95", "#a3e635"], "imperial": ["#7c1d3a", "#facc15"], "elvenunion": ["#0e7490", "#f8fafc"], "nightgoblin": ["#4c1d95", "#facc15"], "chaoschosen": ["#18181b", "#dc2626"], "oldworld": ["#1d4ed8", "#dc2626"], "underworld": ["#4d7c0f", "#7c3aed"], "renegades": ["#18181b", "#ec4899"]};
 const ROSTERS = [{ key: 'human' }, { key: 'orc' }];
-const DICEFX = { live: () => true };
+const DICEFX = { live: () => true, diceLive: () => true };
 const hexRgb = h => { const n = parseInt(String(h).replace('#', '').padEnd(6, '0').slice(0, 6), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 function teamStyle(team) { return { fill: document.getElementById('k' + team).value, text: document.getElementById('r' + team).value }; }
         const SPRITE_FIXED = { o: '#1b1d2a', s: '#f1d3b5', S: '#d9b08f', h: '#f3e2a0', H: '#d8c178', m: '#cfd6e2', M: '#9aa6b8', g: '#e8c15a', G: '#b8892f',
@@ -3017,7 +3017,7 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
             const enabled = () => { try { return localStorage.getItem('bb-cheer-show') !== '0'; } catch (e) { return true; } };
             const setEnabled = on => { try { localStorage.setItem('bb-cheer-show', on ? '1' : '0'); } catch (e) {} };
             // only in a match being watched at normal speed: never in ?simtest, sped-up or MAX play, replays or two-device play
-            const canShow = () => { if (!enabled()) return false; try { return DICEFX.live(); } catch (e) { return false; } };
+            const canShow = () => { if (!enabled()) return false; try { return DICEFX.diceLive(); } catch (e) { return false; } };   // (two-device play too, v6.58: the host's starts the guest's)
 
             // the show: both squads walk on from their own side, dance a routine, then each forms a pyramid, the top one shaking
             // her pompoms. About 12 seconds; a tap (or Skip, or Esc) ends it.
@@ -3177,7 +3177,7 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 const t = performance.now() - run.t0;
                 // the crowd: a roar as the lights come on, cheers on each cut, and a huge one for the pyramid and at the end
                 [[T_CUT, 'crowdBig']].concat(CUTS.slice(1, -1).map(c => [c, 'crowdYeah']), [[T_CLIMB, 'crowdHuge'], [T_END - BAR, 'crowdHuge'], [T_END - BAR, 'applause']]).forEach(([at, k], j) => {
-                    if (t >= at && !run.said[j]) { run.said[j] = true; try { sfx(k); } catch (e) {} }
+                    if (t >= at && !run.said[j]) { run.said[j] = true; if (!run.quiet) try { sfx(k); } catch (e) {} }   // (the guest in a two-device match hears the host's)
                 });
                 if (t >= T_END) return finish();
                 draw(t);
@@ -3192,13 +3192,17 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 setTimeout(() => { if (!run) el.style.display = 'none'; }, 350);
                 if (r.done) r.done();
             }
-            function show(done) {
+            // opts (a two-device guest, started by the host's NET message): quiet (the host's sounds come through), bpm (the host's tempo,
+            // when this device has no music playing to fit)
+            function show(done, opts = {}) {
                 if (!canShow()) { if (done) done(); return; }
                 if (!el) build();
+                if (run) finish();
                 size();   // (before the layout: it picks side by side or one above the other)
                 let m = null; try { m = MUSIC.show(PARTS); } catch (e) {}
-                timing(m ? m.bpm : 150);
-                run = { t0: performance.now() + (m ? m.delay : 0), done, L: [layout(0), layout(1)], said: [], flash: [[], []] };
+                timing(m ? m.bpm : opts.bpm || 150);
+                if (!opts.quiet) try { NET.show({ k: 'ht', bpm: m ? m.bpm : 150 }); } catch (e) {}
+                run = { t0: performance.now() + (m ? m.delay : 0), done, L: [layout(0), layout(1)], said: [], flash: [[], []], quiet: !!opts.quiet };
                 el.style.display = 'flex'; void el.offsetWidth; el.style.opacity = '1';
                 draw(0);
                 run.raf = requestAnimationFrame(frame);
@@ -3488,7 +3492,7 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 const tm = T(), cues = run.win >= 0
                     ? [[SEC, 'crowdSing'], [2 * SEC, 'crowdBoo'], [tm.pyr + 800, 'crowdHuge'], [tm.end - BAR, 'applause'], [tm.end - BAR, 'crowdYeah']]
                     : [[300, 'applause'], [SEC, 'crowdClap'], [tm.pyr + 800, 'crowdYeah'], [tm.end - BAR, 'applause']];
-                cues.forEach(([at, k], j) => { if (t >= at && !run.said[j]) { run.said[j] = true; try { sfx(k); } catch (e) {} } });
+                cues.forEach(([at, k], j) => { if (t >= at && !run.said[j]) { run.said[j] = true; if (!run.quiet) try { sfx(k); } catch (e) {} } });
                 if (t >= tm.end) return finish();
                 draw(t, dt);
                 run.raf = requestAnimationFrame(frame);
@@ -3507,11 +3511,13 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 const s = state.score; if (s[0] !== s[1]) return s[0] > s[1] ? 0 : 1;
                 return state.penalties && state.penalties.w != null ? state.penalties.w : -1;
             }
-            // opts (for the demo page): ref true/false to have the referee or not, foul true for a stamper whatever the team
+            // opts (for the demo page): ref true/false to have the referee or not, foul true for a stamper whatever the team. A two-device
+            // guest's (from the host's NET message): seed (the host's dice for the referee and stampers, so both screens match), bpm, quiet
             function show(done, opts = {}) {
                 let ok = false; try { ok = CHEER.canShow(); } catch (e) {}
                 if (!ok) { if (done) done(); return; }
                 if (!el) build();
+                if (run) finish();
                 size();
                 const win = winner();
                 const h = el.querySelector('.ft-h'), s = el.querySelector('.ft-s');
@@ -3519,8 +3525,13 @@ function teamStyle(team) { return { fill: document.getElementById('k' + team).va
                 else { h.textContent = "It's a draw!"; h.style.color = '#fde68a'; h.style.textShadow = '0 3px 0 #7c2d12'; }
                 s.textContent = `${ROSTERS[0].name} ${state.score[0]} – ${state.score[1]} ${ROSTERS[1].name}` + (state.penalties ? ` (${state.penalties.s[0]}–${state.penalties.s[1]} on penalties)` : '');
                 let m = null; try { m = MUSIC.show(PARTS[win >= 0 ? 'win' : 'draw']); } catch (e) {}
-                BAR = 240000 / (m ? m.bpm : 150); SEC = 2 * BAR;
-                run = Object.assign(setup(win, opts), { t0: performance.now() + (m ? m.delay : 0), done });
+                BAR = 240000 / (m ? m.bpm : opts.bpm || 150); SEC = 2 * BAR;
+                const seed = opts.seed != null ? opts.seed : Math.floor(Math.random() * 1e9);
+                if (!opts.quiet) try { NET.show({ k: 'ft', bpm: m ? m.bpm : 150, seed }); } catch (e) {}
+                const rnd = Math.random; let x = seed >>> 0 || 1;
+                Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };   // (seeded while it's cast)
+                let R; try { R = setup(win, opts); } finally { Math.random = rnd; }
+                run = Object.assign(R, { t0: performance.now() + (m ? m.delay : 0), done, quiet: !!opts.quiet });
                 el.style.display = 'flex'; void el.offsetWidth; el.style.opacity = '1';
                 draw(0, 0);
                 run.raf = requestAnimationFrame(frame);

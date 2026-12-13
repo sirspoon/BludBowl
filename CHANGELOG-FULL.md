@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.58 (13 Dec 2026)
+- **The half-time show and the full-time celebrations in two-device games.** They were left out of online play; now the host's
+  show sends a NET 'show' message and the guest's screen plays it too (silently: the host's sounds come along, as for the match
+  intro), using the guest's own Cheerleader shows setting. The full-time one is sent with a seed so both screens get the same
+  referee and stampers. Each player can skip their own. Check: `node tools/ui-tests/net-shows.js`.
+
 ## v6.57 (13 Dec 2026)
 - **Half-time show down to ~14 s** (the owner's ask: snappier cuts, a longer pyramid that fades out). Walk-on 2 bars, then the
   wide, close-up, pan and tilt shots one bar each with shorter white flashes (110 ms), and the pyramid held for 3 bars: the

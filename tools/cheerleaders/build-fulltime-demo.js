@@ -53,7 +53,7 @@ button.go{font:700 17px system-ui,sans-serif;padding:12px 26px;border-radius:999
 <script>
 ${kits}
 const ROSTERS = [{ key: 'human' }, { key: 'orc' }];
-const DICEFX = { live: () => true };
+const DICEFX = { live: () => true, diceLive: () => true };
 const CLOCK = { sim: false };
 const hexRgb = h => { const n = parseInt(String(h).replace('#', '').padEnd(6, '0').slice(0, 6), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 function teamStyle(team) { return { fill: document.getElementById('k' + team).value, text: document.getElementById('r' + team).value }; }
