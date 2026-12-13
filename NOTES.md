@@ -1659,3 +1659,5 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   appear for league or tournament teams.
 - "What's new" (CHANGELOG.md) is rolled up into one entry at each major version (v4.00, v5.00, v6.00); CHANGELOG-FULL.md keeps all.
 - Several sessions can push to `main`: pull and rebase first, and take the next free version number.
+
+RESULT (13 Dec 01:18), Blitz-choice look-ahead (nn/look/lookmatch3.js, 400 Human mirror matches v plain brain x): look side won 192, drew 84, lost 124, score share .585; touchdowns 544-437, +0.268 +- 0.080 a match (home +0.35, away +0.19). 13.4 Blitz choices a match: own 50%, alt 34%, later 16%; when it switched, ev2 claimed +0.049 value. CLEAR WIN (about 3.3 se) - unlike the turn-style look-ahead, which was level. Next: same v drefsante (needs the look-ahead hooked into the BotBowl evaluate.py run); maybe a random-switch control and more choice points (carrier end square, go for the score).
