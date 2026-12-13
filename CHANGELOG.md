@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.82 (13 Dec 2026)
+- Fixed: roll and re-roll pop-ups ran off the bottom with the phone on its side; they now fit, with the buttons always in view.
+
 ## v6.81 (13 Dec 2026)
 - Fixed: Continue match was missing from the main menu with the phone on its side.
 

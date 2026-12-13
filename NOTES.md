@@ -477,6 +477,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 13 Dec, v6.82: roll/re-roll/question pop-ups fit landscape phones (two-column re-roll window, capped zoom, pinned buttons;
+  `tools/ui-tests/roll-fit.js`). Note: `dice.js` has one stale check (in-match Settings expects 14 rows, now 19).
 - 13 Dec, v6.73: jump over a fallen player in a planned route now arcs over him with a green J, drawn over the players (it went
   under his sprite with a D before); the Jump button leaves out squares the jump doesn't help with. Leap and Pogo checked too
   (odds, routes, arc). v6.74: the owner picked Painted tiles + Zones (setting, Classic kept) + a Square strength slider, now live (`MSQ`). Demo

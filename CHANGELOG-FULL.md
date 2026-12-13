@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.82 (13 Dec 2026)
+- **Roll pop-ups fit a phone on its side** (owner). The failed-roll re-roll window (e.g. a fumbled Throw Team-mate, with the
+  fumble explained and a Loner note) was taller than a landscape phone, so Use Reroll / Accept Failure were off the bottom. On
+  short landscape screens (560px or less) it now goes into two columns (what happened on the left; the question, die and buttons
+  on the right), the roll windows' text size is capped (125%, 110% under 380px) like the block window's, and in the Roll Dice,
+  re-roll and Yes/No windows the buttons stay pinned to the bottom if the window still has to scroll. Questions with several
+  options show them in two columns. Portrait and bigger screens unchanged. Check: `tools/ui-tests/roll-fit.js`.
+
 ## v6.81 (13 Dec 2026)
 - **Continue match missing from the main menu on a phone on its side** (owner). In the two-column landscape menu (a grid), the
   carousel's `overflow: hidden` let its grid row shrink to nothing, so the card was squashed out of sight. It now uses

@@ -700,6 +700,23 @@
         .roll-sheet p, .roll-sheet #trr-meaning-box, .roll-sheet .bg-slate-950\/80 { margin-bottom: 6px !important; }
         .roll-sheet .bg-slate-950\/80 { padding: 6px 10px !important; }
         .roll-sheet #roll-text br { display: none; } .roll-sheet #roll-desc { margin-right: 4px; } .roll-sheet #roll-odds { margin-left: 4px; }
+        /* short landscape screens (phones on their side): the re-roll window goes into two columns (what happened | dice and buttons),
+           its size is capped like the block window's, and in every roll window the buttons stay pinned to the bottom if it still has to scroll */
+        @media (max-height: 560px) and (orientation: landscape) {
+            .roll-sheet { --rz: min(var(--ui), 1.25); }
+            .roll-sheet > div { zoom: var(--rz); max-height: calc((var(--app-h, 100dvh) - 12px) / var(--rz)); padding-top: 8px !important; padding-bottom: 8px !important; }
+            .roll-sheet { padding-bottom: max(4px, env(safe-area-inset-bottom)) !important; }
+            :is(#modal-roll, #modal-team-reroll) > div > div:has(> #btn-roll-confirm, > #btn-trr-yes), #choice-yesno { position: sticky; bottom: -8px; z-index: 2; margin-bottom: -8px; padding: 6px 0 8px; background: inherit; }
+            #modal-team-reroll > div { display: grid !important; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 14px; align-items: start; max-width: min(760px, 100%) !important; }
+            #modal-team-reroll > div > * { grid-column: 2; }
+            #modal-team-reroll > div > h2 { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+            #modal-team-reroll > div > div:first-of-type { grid-column: 1; grid-row: 2; }
+            #trr-meaning-box { grid-column: 1 !important; grid-row: 3 / span 4; margin-bottom: 0 !important; }
+            #modal-team-reroll > div > p { grid-row: 2; align-self: end; margin-bottom: 2px !important; }
+            #trr-dfx { margin: 0 0 2px; }
+            #modal-choice.roll-sheet #choice-options:not(.hidden) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-height: 380px) and (orientation: landscape) { .roll-sheet { --rz: min(var(--ui), 1.1); } }
         /* drop-down menus drawn by the game (phones otherwise show their own system list) */
         .fs-wrap { position: relative; display: block; min-width: 0; }
         .fs-wrap > select { display: none !important; }
@@ -1603,7 +1620,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.81</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.82</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
