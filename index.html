@@ -10,7 +10,7 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700;900&family=Inter:wght@400;600;700&family=Press+Start+2P&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700;900&family=Inter:wght@400;600;700&family=Barlow+Condensed:ital,wght@0,800;1,800;1,900&family=Press+Start+2P&display=swap">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -1318,6 +1318,74 @@ ol.ci-steps li::marker { content: none; }
 #whats-new .wn-body p { margin: 6px 0; color: #94a3b8; }
 #whats-new .wn-body a { color: #fbbf24; }
 #whats-new .wn-body b { color: #f8fafc; }
+/* ---- menu colours (SKIN): the two sides' colours on slanted slabs; data-skin="rivals" on <html>, colours in --sk-* (Settings > Menu colours) ---- */
+[data-skin=rivals] { --red: var(--sk-a, #d61f2f); --red2: var(--sk-a2, #8c0d18); --redL: var(--sk-aL, #e0303f); --blue: var(--sk-b, #1f55d6); --blue2: var(--sk-b2, #0b2a80); --blueL: var(--sk-bL, #2a63e8);
+  --ink: #0c0f1a; --slab: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); --split: linear-gradient(90deg, var(--red) 50%, var(--blue) 50%); --bc: 'Barlow Condensed', 'Teko', sans-serif; }
+[data-skin=rivals] #start-screen { background:
+  radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(0,0,0,.55) 100%),
+  linear-gradient(105deg, transparent calc(50% - 3px), rgba(255,255,255,.9) calc(50% - 3px) calc(50% + 3px), transparent calc(50% + 3px)),
+  repeating-linear-gradient(105deg, rgba(255,255,255,.05) 0 2px, transparent 2px 16px),
+  linear-gradient(105deg, var(--redL) 0%, var(--red2) 49%, var(--blue2) 51%, var(--blueL) 100%) fixed !important; }
+[data-skin=rivals] .doom-title { background: none; -webkit-text-fill-color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill;
+  text-shadow: -7px 5px 0 var(--red), 7px 5px 0 var(--blue), 0 14px 16px rgba(0,0,0,.6); filter: none; transform: scaleY(1.3) skewX(-8deg); }
+[data-skin=rivals] #by-sirspoon { color: #fff !important; }
+[data-skin=rivals] #fan-note { color: rgba(255,255,255,.6); }
+[data-skin=rivals] #main-menu { gap: 8px; }
+[data-skin=rivals] .mm-btn { --c: var(--red); border: 0; border-radius: 0; clip-path: var(--slab); padding: 10px 30px 10px 26px; color: #fff; box-shadow: none;
+  background: linear-gradient(105deg, transparent 0 calc(100% - 64px), var(--c) calc(100% - 64px) calc(100% - 48px), transparent calc(100% - 48px) calc(100% - 40px), var(--c) calc(100% - 40px)),
+              linear-gradient(180deg, rgba(255,255,255,.12), transparent 40%), #10131f; }
+[data-skin=rivals] .mm-btn:nth-of-type(even) { --c: var(--blue); }
+[data-skin=rivals] .mm-btn:hover:not(:disabled) { transform: translateX(5px); background-color: #1a1f33; }
+[data-skin=rivals] .mm-btn .mm-t { font-family: var(--bc); font-style: italic; font-weight: 800; font-size: 27px; letter-spacing: .01em; }
+[data-skin=rivals] .mm-btn .mm-s { color: #c3c8de; padding-right: 50px; }
+[data-skin=rivals] .mm-btn.mm-hero, [data-skin=rivals] .mm-btn.mm-hero:hover { background: linear-gradient(180deg, rgba(255,255,255,.22), transparent 45%), linear-gradient(105deg, var(--red) 0 50%, var(--blue) 50%); }
+[data-skin=rivals] .mm-btn.mm-hero .mm-s { color: #fff; padding-right: 0; }
+[data-skin=rivals] .sv-card { background: #fff; color: var(--ink); border: 0; border-radius: 0; clip-path: var(--slab); padding: 12px 24px; box-shadow: none; }
+[data-skin=rivals] .sv-card .sv-head { color: var(--red); } [data-skin=rivals] .sv-card .sv-dim { color: #4b5068; }
+[data-skin=rivals] :is(.sv-ask-card, #game-settings .gs-card, #whats-new .wn-card) { background: #10131f; border: 0; border-radius: 0; border-top: 8px solid; border-image: var(--split) 1; box-shadow: 0 18px 40px rgba(0,0,0,.6); }
+[data-skin=rivals] #game-settings .gs-head { background: #10131f; }
+[data-skin=rivals] :is(.sv-head, #game-settings h2, #whats-new h2) { font-family: var(--bc); font-style: italic; font-weight: 800; color: #fff; font-size: 26px; }
+[data-skin=rivals] :is(.sv-btn, .mm-back, .fsc-btn, .st-tog, .st-sel, #team-panel .fs-btn, #btn-builder, #btn-trules, #btn-end-turn, #btn-roll-cancel, #btn-roll-confirm, #action-toolbar > button, #gs-close) {
+  transform: skewX(-10deg); border-radius: 2px; font-family: var(--bc); font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+[data-skin=rivals] .sv-btn { background: var(--ink); color: #fff; border: 0; font-size: 15px; padding: 5px 14px; }
+[data-skin=rivals] .sv-btn.sv-go { background: var(--blue); } [data-skin=rivals] .sv-btn.sv-bad { background: transparent; color: #ff8a8a; box-shadow: inset 0 0 0 2px currentColor; }
+[data-skin=rivals] .sv-card .sv-btn.sv-bad { color: var(--red); }
+[data-skin=rivals] .sv-ask-card .sv-btn:not(.sv-go):not(.sv-bad) { background: #262c40; }
+[data-skin=rivals] .sv-import { color: #fff; }
+[data-skin=rivals] .mm-back { background: #fff; color: var(--ink); border: 0; font-size: 14px; }
+[data-skin=rivals] .fsc-btn { background: var(--ink); color: #fff; border: 0; }
+[data-skin=rivals] #app-version { background: #fff; color: var(--ink); border: 0; border-radius: 2px; transform: skewX(-10deg); }
+[data-skin=rivals] .st-row { background: linear-gradient(180deg, rgba(255,255,255,.08), transparent 45%), #10131f; border: 0; border-radius: 0; clip-path: var(--slab); padding: 10px 26px; color: #fff; }
+[data-skin=rivals] #game-settings .st-row { clip-path: none; background: #181c2c; }
+[data-skin=rivals] .st-row small { color: #b6bbd2; }
+[data-skin=rivals] .st-tog { background: transparent; color: #c3c8de; border: 2px solid rgba(255,255,255,.35); font-size: 14px; }
+[data-skin=rivals] .st-tog.on { background: #fff; color: var(--ink); border-color: #fff; }
+[data-skin=rivals] :is(.st-sel, #team-panel .fs-btn) { background: var(--ink) !important; color: #fff !important; border: 2px solid rgba(255,255,255,.4) !important; font-size: 14px !important; }
+[data-skin=rivals] #sel-team0 + .fs-btn { background: var(--red) !important; border-color: #fff !important; }
+[data-skin=rivals] #sel-team1 + .fs-btn { background: var(--blue) !important; border-color: #fff !important; }
+[data-skin=rivals] .st-range input { accent-color: #fff; } [data-skin=rivals] .st-range output { color: #fff; }
+[data-skin=rivals] .ai-toggle { border: 2px solid #fff; border-radius: 2px; transform: skewX(-10deg); }
+[data-skin=rivals] .ai-toggle button { background: var(--ink); color: #b6bbd2; font-family: var(--bc); font-size: 13px; font-weight: 800; text-transform: uppercase; }
+[data-skin=rivals] .ai-toggle button.on { background: #fff; color: var(--ink); }
+[data-skin=rivals] :is(#settings-panel > h2, #ex-title) { font-family: var(--bc); font-style: italic; font-weight: 900; color: #fff; font-size: 34px; letter-spacing: .02em; text-shadow: -3px 2px 0 var(--red), 3px 2px 0 var(--blue); }
+[data-skin=rivals] #team-panel .fantasy-font.shrink-0 { font-family: var(--bc); font-style: italic; font-weight: 900; font-size: 38px; color: #fff; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); }
+[data-skin=rivals] #team-panel label.text-amber-300 { color: #fff; font-family: var(--bc); font-size: 13px; }
+[data-skin=rivals] :is(#desc-team0, #desc-team1, #sevens-note, #train-opt, #career-opt) { color: #e7e9f3; }
+[data-skin=rivals] :is(#btn-builder, #btn-trules) { background: var(--ink); color: #fff; border: 0; }
+[data-skin=rivals] :is(#btn-play, #btn-start-match) { border: 0 !important; border-radius: 0 !important; clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); padding: 6px 48px !important; box-shadow: none !important; color: #fff !important; animation: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.25), transparent 45%), linear-gradient(105deg, var(--red) 0 50%, var(--blue) 50%) !important; font-family: var(--bc); font-style: italic; font-weight: 900; font-size: 32px; letter-spacing: .03em; }
+/* in a match: the panels, the End Turn button and the pop-ups */
+[data-skin=rivals] .panel-glass { background: rgba(12,15,26,.92); border: 0; border-radius: 0; border-top: 4px solid; border-image: var(--split) 1; }
+[data-skin=rivals] #top-bar-row-match h1 { color: #fff; font-family: var(--bc); font-style: italic; font-weight: 900; }
+[data-skin=rivals] #btn-end-turn { background: var(--red); border: 0; color: #fff; }
+[data-skin=rivals] #panel-unit-container > div:first-child { background: transparent; }
+[data-skin=rivals] #action-toolbar { background: transparent; }
+[data-skin=rivals] #action-toolbar > button { font-size: 13px !important; box-shadow: inset 0 2px 0 rgba(255,255,255,.25); }
+[data-skin=rivals] #modal-roll > div { background: #10131f; border: 0; border-radius: 0; border-top: 8px solid; border-image: var(--split) 1; }
+[data-skin=rivals] #roll-title { font-family: var(--bc); font-style: italic; font-weight: 900; color: #fff; }
+[data-skin=rivals] #btn-roll-confirm { background: var(--blue); font-size: 15px; } [data-skin=rivals] #btn-roll-cancel { background: #262c40; font-size: 15px; }
+#st-skin-own.hidden, #st-skin-team-row.hidden { display: none; } .st-row > .fs-wrap:has(#st-skin) { flex: none; min-width: 150px; }
+#st-skin-own .st-cols { display: flex; gap: 8px; } #st-skin-own input { width: 46px; height: 34px; padding: 0; border: 2px solid #475569; border-radius: 6px; background: none; cursor: pointer; }
 </style>
 </head>
 <body class="w-screen h-screen relative text-slate-200">
@@ -1326,7 +1394,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.58</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.59</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -1375,6 +1443,10 @@ ol.ci-steps li::marker { content: none; }
             <div class="st-row"><span>Music</span><button type="button" class="st-tog" id="st-music"></button></div>
             <div class="st-row"><span>Music volume</span><span class="st-range"><input type="range" id="st-music-vol" min="0" max="150" step="5" aria-label="Music volume"><output id="st-music-vol-o" for="st-music-vol"></output></span></div>
             <div class="st-row"><span>Text size</span><button type="button" class="st-tog" id="st-text"></button></div>
+            <div class="st-row"><span>Menu colours<small>the two sides' colours on the menus and pop-ups. Random: a different pair each time the game opens</small></span><select id="st-skin" class="st-sel" aria-label="Menu colours">
+                <option value="random">Random</option><option value="redblue">Red v Blue</option><option value="greenpurple">Green v Purple</option><option value="orangeteal">Orange v Teal</option><option value="goldblack">Gold v Black</option><option value="maroonsky">Maroon v Sky</option><option value="custom">My own colours</option><option value="classic">Classic (the old look)</option></select></div>
+            <div class="st-row hidden" id="st-skin-own"><span>My colours<small>Team 1's side, then Team 2's</small></span><span class="st-cols"><input type="color" id="st-skin-a" aria-label="Team 1 side colour"><input type="color" id="st-skin-b" aria-label="Team 2 side colour"></span></div>
+            <div class="st-row" id="st-skin-team-row"><span>Team colours in a match<small>during a match the menus, panels and pop-ups take the two teams' own colours</small></span><button type="button" class="st-tog" id="st-skin-team"></button></div>
             <div class="st-row"><span>Pitch</span><select id="st-pitch" class="st-sel">
                 <option value="home">Home Team</option><option value="random">Random</option><option value="blades">Grass</option><option value="worn">Muddy Grass</option><option value="flagstone">Mossy Flagstones</option><option value="jungle">Jungle Temple</option><option value="graveyard">Graveyard</option><option value="elven">High Elven</option><option value="brimstone">Brimstone</option><option value="woodland">Woodland</option><option value="blackark">Black Ark</option><option value="shanty">Orc Shantytown</option><option value="dwarfhold">Dwarf Hold</option><option value="wastes">Ogre Wastes</option><option value="plague">Plague Garden</option><option value="bretonnia">Bretonnian Castle</option><option value="ziggurat">Ziggurat</option><option value="altdorf">Altdorf</option><option value="fjord">Frozen Fjord</option><option value="moot">Mootland Green</option><option value="khemri">Khemri</option><option value="warpstone">Warped Flagstones</option><option value="chaos">Chaos Wastes</option></select></div>
             <div class="st-row"><span>Computer coach<small>Experimental: the newest AI, still being tuned (on Humans v Humans so far). Classic: the AI as it was before v5.43<span id="st-brain-dref" class="hidden">. drefsante: the Bot Bowl V winner, from the AI server running on this computer</span></small></span><button type="button" class="st-tog" id="st-brain"></button></div>
@@ -38156,8 +38228,46 @@ ol.ci-steps li::marker { content: none; }
                 else if (go === 'online') ONLINE.open();
                 else showPanel(go);
             });
+            // Menu colours (SKIN): which pair of colours the slanted-slab menus use, and whether a match swaps in the two teams' own
+            const SKIN = (function () {
+                const PAIRS = { redblue: ['#d61f2f', '#1f55d6'], greenpurple: ['#1f9d4a', '#7a3fd1'], orangeteal: ['#ea6a17', '#0f9a9a'], goldblack: ['#c9940f', '#565d68'], maroonsky: ['#8a1538', '#2b8fd6'] };
+                const S = { pair: 'random', a: '#d61f2f', b: '#1f55d6', team: true };
+                try { Object.assign(S, JSON.parse(localStorage.getItem('bb-menu-skin') || '{}')); } catch (e) {}
+                const keys = Object.keys(PAIRS), luck = keys[Math.floor(Math.random() * keys.length)];   // Random: one pair for this visit
+                const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), hex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+                const mix = (h, t, f) => { const a = rgb(h), b = rgb(t); return hex(a.map((v, i) => v + (b[i] - v) * f)); };
+                const lum = h => { const c = rgb(h); return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; };
+                const usable = h => { h = /^#[0-9a-f]{6}$/i.test(h || '') ? h : '#64748b'; for (let i = 0; i < 12 && lum(h) > 0.5; i++) h = mix(h, '#000000', 0.15); return h; };   // white lettering must stay readable on a light kit
+                const ss = document.getElementById('start-screen');
+                function paint() {
+                    const R = document.documentElement;
+                    if (S.pair === 'classic') { delete R.dataset.skin; return; }
+                    R.dataset.skin = 'rivals';
+                    let [a, b] = S.pair === 'custom' ? [S.a, S.b] : PAIRS[S.pair === 'random' ? luck : S.pair] || PAIRS.redblue;
+                    if (S.team && ss && ss.style.display === 'none') {
+                        if (state.players && state.players.length) { try { a = teamStyle(0).fill; b = teamStyle(1).fill; } catch (e) {} }
+                        else { clearTimeout(paint.t); paint.t = setTimeout(paint, 600); }   // (the teams are still being set up)
+                    }
+                    a = usable(a); b = usable(b);
+                    [['a', a], ['b', b]].forEach(([k, c]) => { R.style.setProperty('--sk-' + k, c); R.style.setProperty('--sk-' + k + '2', mix(c, '#000000', 0.45)); R.style.setProperty('--sk-' + k + 'L', mix(c, '#ffffff', 0.1)); });
+                }
+                if (ss) new MutationObserver(paint).observe(ss, { attributes: true, attributeFilter: ['style'] });   // (a match starts or ends)
+                paint();
+                return { S, paint, set(k, v) { S[k] = v; try { localStorage.setItem('bb-menu-skin', JSON.stringify(S)); } catch (e) {} paint(); } };
+            })();
+            const paintSkin = () => {
+                document.getElementById('st-skin').value = SKIN.S.pair;
+                document.getElementById('st-skin-own').classList.toggle('hidden', SKIN.S.pair !== 'custom');
+                document.getElementById('st-skin-team-row').classList.toggle('hidden', SKIN.S.pair === 'classic');
+                document.getElementById('st-skin-a').value = SKIN.S.a; document.getElementById('st-skin-b').value = SKIN.S.b;
+                const t = document.getElementById('st-skin-team'); t.textContent = SKIN.S.team ? 'On' : 'Off'; t.classList.toggle('on', !!SKIN.S.team);
+            };
+            document.getElementById('st-skin').addEventListener('change', e => { SKIN.set('pair', e.target.value); paintSkin(); });
+            ['a', 'b'].forEach(k => document.getElementById('st-skin-' + k).addEventListener('input', e => SKIN.set(k, e.target.value)));
+            document.getElementById('st-skin-team').addEventListener('click', () => { SKIN.set('team', !SKIN.S.team); paintSkin(); });
             // Settings: the same switches as the in-match buttons, in one place
             const paintSettings = () => {
+                paintSkin();
                 const on = (id, v, a, b) => { const el = document.getElementById(id); el.textContent = v ? a : b; el.classList.toggle('on', !!v); };
                 on('st-sound', !SFX.isMuted(), 'On', 'Off');
                 on('st-music', MUSIC.isEnabled(), 'On', 'Off');

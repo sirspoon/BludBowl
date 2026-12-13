@@ -2,6 +2,17 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.59 (13 Dec 2026)
+- **Menu colours (the "Red v Blue" theme, the owner's pick from the menu-theme prototypes).** The title screen, main menu,
+  Settings, Exhibition set-up, save pop-ups, What's new and the in-match panels, End Turn button and roll dialog are restyled:
+  a background split diagonally between two colours, slanted dark slabs with kit stripes for the menu items, italic Barlow
+  Condensed lettering, Team 1's race picker in the first colour and Team 2's in the second. Settings > Menu colours: Random
+  (the default: one of the five pairs picked when the game opens, kept until it's closed), Red v Blue, Green v Purple,
+  Orange v Teal, Gold v Black, Maroon v Sky, My own colours (two colour pickers) or Classic (the old look). Settings > Team
+  colours in a match (on by default): during a match the colours follow the two teams' kits (light kits are darkened so white
+  lettering stays readable). Saved in `bb-menu-skin` (so it's in backups). Code: `SKIN` next to the Settings code, CSS under
+  "menu colours (SKIN)"; the theme only overrides the game's own classes. Prototype: project files menu-themes/.
+
 ## v6.58 (13 Dec 2026)
 - **The half-time show and the full-time celebrations in two-device games.** They were left out of online play; now the host's
   show sends a NET 'show' message and the guest's screen plays it too (silently: the host's sounds come along, as for the match

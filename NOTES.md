@@ -477,6 +477,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- **Menu colours (v6.59, 13 Dec).** The owner picked "Red v Blue" from five menu-theme prototypes (demo:
+  https://claude.ai/artifact/EoEr3n3kp5Xv8R9eosYtbn; other themes there: Leather Trim, Face Mask, Pitch & Chalk, Painted,
+  Matchday Programme). In the game: `SKIN` (Settings > Menu colours: Random default, five pairs, own pair, Classic; Team colours
+  in a match). Random must stay fixed while the game is open (owner's ask). Covered so far: title, main menu, Settings,
+  Exhibition, save pop-ups, What's new, in-match top bar/unit panel/End Turn/roll dialog. Not yet: Team Builder, League/Cup/Online
+  hubs, Rulesets, the block dialog and other in-match pop-ups (they keep the old look); a later job could extend it.
 - **Match intro (v6.56, 13 Dec).** Lit-up VSINTRO with banners and `introMusic`, also in two-device play; signed off from the demo
   (tools/cheerleaders/intro.js + build-intro-demo.js). Check: tools/ui-tests/match-intro.js.
 - v6.55: painted target squares (block/pass/hand-off with range tabs, Hit and Run, spell blast). Checks: player-marks fixed (test bug);
