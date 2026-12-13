@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.72 (13 Dec 2026)
+- **Matches still not saving (owner, after v6.71).** The other always-pending timer: with online friends, the friends' presence
+  connection (PeerJS) keeps a 5-second heartbeat timer going all the time, and `CLOCK` counted it as the match still playing out,
+  so the match never saved. `CLOCK.pending()` now only counts timers under 4 seconds (the match's own waits are all shorter;
+  longer ones are housekeeping). Check: `tools/ui-tests/saves.js`.
+
 ## v6.71 (13 Dec 2026)
 - **The real cause of "couldn't be saved" (v6.70's message said "something is still playing out (1)").** Every dice sound set a
   6-second tidy-up timer (`dGroup`'s `life`), and the save waits until no match timer is pending, so with sound on a match

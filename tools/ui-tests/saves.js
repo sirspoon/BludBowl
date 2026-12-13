@@ -20,6 +20,8 @@ const pick = (page, label) => page.evaluate(l => { const b = [...document.queryS
 (async () => {
   const browser = await chromium.launch();
   const { page, errors } = await openGame(browser, { viewport: { width: 412, height: 860 }, });
+  // a library's heartbeat (PeerJS keeps a 5 s timer going whenever there are online friends) mustn't count as the match playing out
+  check(await page.evaluate(() => { const n = CLOCK.pending(); (function hb() { window.__hb = setTimeout(hb, 5000); })(); const ok = CLOCK.pending() === n; clearTimeout(window.__hb); return ok; }), 'a 5 s heartbeat timer is not counted as the match playing out');
   // a save from before v6.68 (the old single slot): made by saving a match, then moving it to the old key
   check(await startAndSave(page, 'orc', 'human'), 'match 1 saved');
   await page.evaluate(() => { const k = Object.keys(localStorage).find(k => k.startsWith('bb-match-save:ex:')); const d = JSON.parse(localStorage.getItem(k)); delete d.state.saveSlot; d.at -= 60000; localStorage.setItem('bb-match-save', JSON.stringify(d)); localStorage.removeItem(k); state.live = false; backToMenu(); });
