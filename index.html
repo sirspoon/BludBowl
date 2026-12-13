@@ -1463,6 +1463,9 @@ ol.ci-steps li::marker { content: none; }
 [data-skin=rivals] #action-toolbar > button { font-size: 13px !important; box-shadow: inset 0 2px 0 rgba(255,255,255,.25); }
 [data-skin=rivals] #modal-roll > div { background: #10131f; border: 0; border-radius: 0; border-top: 8px solid; border-image: var(--split) 1; }
 [data-skin=rivals] #roll-title { font-family: var(--bc); font-style: italic; font-weight: 900; color: #fff; }
+#choice-options .cx-drop { background: #991b1b; } #choice-options .cx-stay { background: #334155; }
+[data-skin=rivals] #choice-options button { transform: skewX(-10deg); border-radius: 2px; font-size: 13px; background: var(--blue); } [data-skin=rivals] #choice-options button.cx-save { background: #fff; color: var(--ink); }
+[data-skin=rivals] #choice-options .cx-drop { background: #262c40; color: #ff9a9a; } [data-skin=rivals] #choice-options .cx-stay { background: #262c40; }
 [data-skin=rivals] #btn-roll-confirm { background: var(--blue); font-size: 15px; } [data-skin=rivals] #btn-roll-cancel { background: #262c40; font-size: 15px; }
 /* menu colours (SKIN), the other screens: full-screen pages get the split colours fading to ink at the top, slanted tabs and buttons */
 [data-skin=rivals] :is(#team-builder, #match-summary, #post-game, #teams-hub, #league-hub, #cup-hub, #online-hub, #otour-hub, #trules, #net-league) {
@@ -1585,7 +1588,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.67</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.68</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -8840,15 +8843,24 @@ ol.ci-steps li::marker { content: none; }
 
         // ---------- Saving a match in progress ----------
         // The match is saved in this browser whenever it is at a quiet moment (nothing rolling, moving or waiting for an answer):
-        // at the start of every turn, after every player's action, and when the app goes into the background. One slot.
+        // at the start of every turn, after every player's action, and when the app goes into the background.
         const SAVE = (function () {
-            // Matches in progress: one exhibition match (KEY), and one for each league fixture and tournament tie (KEY + ':lg:...' /
-            // ':cup:...'), so a league or tournament match can wait while something else is played. KEYN: a hosted two-device match.
-            const KEY = 'bb-match-save', KEYN = 'bb-net-save', V = 1, BUILD = 'bb201';
-            let last = '', busy = false, sel = null;   // sel: the saved match the main-menu card shows
+            // Matches in progress: up to EXMAX exhibition (and career) matches (KEY + ':ex:...', each match's slot in state.saveSlot; the
+            // oldest goes when a fourth starts; KEY alone is one saved before v6.68), and one for each league fixture and tournament tie
+            // (KEY + ':lg:...' / ':cup:...'), so a league or tournament match can wait while something else is played. KEYN: a hosted two-device match.
+            const KEY = 'bb-match-save', KEYN = 'bb-net-save', V = 1, BUILD = 'bb201', EXMAX = 3;
+            let last = '', busy = false, sel = null, orig = null;   // sel: the saved match the main-menu card shows; orig: the save as it was when picked up
             const slotOf = (lg, cp) => lg && lg.lid != null ? 'lg:' + lg.lid + ':' + lg.key : cp && cp.cid != null ? 'cup:' + cp.cid + ':' + cp.key : '';
             const keyOf = slot => slot ? KEY + ':' + slot : KEY;
-            const curSlot = () => slotOf(state.league, state.cup);
+            const isEx = sl => sl === '' || sl.startsWith('ex:');
+            const curSlot = () => slotOf(state.league, state.cup) || (state.saveSlot != null ? state.saveSlot : 'ex:none');   // ('ex:none': not saved yet)
+            // an exhibition match's own slot, given when it is first saved (the oldest exhibition save makes room)
+            function ensureSlot() {
+                if (slotOf(state.league, state.cup) || state.saveSlot != null) return;
+                state.saveSlot = 'ex:' + Date.now().toString(36);
+                makeRoom(state.saveSlot);
+            }
+            function makeRoom(keep) { const L = list().filter(x => isEx(x.slot) && x.slot !== keep); while (L.length >= EXMAX) { try { localStorage.removeItem(L.pop().key); } catch (e) { break; } } }
             const parse = txt => { try { const d = JSON.parse(txt || 'null'); return d && d.v === V ? d : d ? { old: true } : null; } catch (e) { return null; } };
             const readKey = k => { try { return parse(localStorage.getItem(k)); } catch (e) { return null; } };
             // every saved match on this device, newest first: [{ slot, key, d }]
@@ -8859,7 +8871,7 @@ ol.ci-steps li::marker { content: none; }
             }
             const read = slot => readKey(keyOf(slot == null ? (sel != null ? sel : '') : slot));
             const has = (slot = '') => { try { return !!localStorage.getItem(keyOf(slot)); } catch (e) { return false; } };
-            const clear = (slot = curSlot()) => { try { localStorage.removeItem(keyOf(slot)); } catch (e) {} if (slot === curSlot()) last = ''; if (sel === slot) sel = null; paintCard(); };
+            const clear = (slot = curSlot()) => { try { localStorage.removeItem(keyOf(slot)); } catch (e) {} if (slot === curSlot()) last = ''; if (sel === slot) sel = null; if (orig && orig.slot === slot) orig = null; paintCard(); };
             // a league or tournament match whose fixture has been played (or has gone) since it was saved
             function stale(d) {
                 const st = d && d.state; if (!st) return false;
@@ -8919,6 +8931,7 @@ ol.ci-steps li::marker { content: none; }
             }
             function save(force) {
                 if (busy || NET.guest() || !quiet()) return false;   // (the guest's device never keeps the match: the host has it)
+                if (!NET.hosting()) ensureSlot();
                 const key = NET.hosting() ? KEYN : keyOf(curSlot());
                 const g = sig(); if (!force && g === last) return false;
                 let txt = '';
@@ -8952,6 +8965,8 @@ ol.ci-steps li::marker { content: none; }
                     pl.forEach(p => { delete p.squashT; p.isFading = false; p.fadeStartTime = 0; p.foulAnim = null; });
                     state.players = pl;
                     Object.assign(state, { mode: MODES.IDLE, selectedId: null, pendingRoll: null, choice: null, live: true });
+                    if (!d.net && !slotOf(state.league, state.cup) && state.saveSlot == null) state.saveSlot = '';   // (saved before v6.68: the old slot)
+                    if (!d.net) { const k = keyOf(curSlot()); try { orig = { slot: curSlot(), txt: localStorage.getItem(k) }; } catch (e) { orig = null; } }
                     MATCH.load(decode(d.match, new Map()));
                     AI.set(0, d.ai[0]); AI.set(1, d.ai[1]); AI.start();
                     COACH.reset();   // (a training match carries on with its coach: a fresh card)
@@ -9020,7 +9035,8 @@ ol.ci-steps li::marker { content: none; }
                         const d = JSON.parse(r.result);
                         if (!d || !d.state || !d.rosters) throw new Error('not a match');
                         if (d.v !== V) { note("That match file is from a different version of the game and can't be restored."); return; }
-                        const sl = slotOf(d.state.league, d.state.cup);
+                        let sl = slotOf(d.state.league, d.state.cup);
+                        if (!sl) { if (!d.state.saveSlot) d.state.saveSlot = 'ex:' + Date.now().toString(36); sl = d.state.saveSlot; if (!has(sl)) makeRoom(sl); }
                         localStorage.setItem(keyOf(sl), JSON.stringify(d)); sel = sl; paintCard(); note('Match loaded: tap Resume to carry on.');
                     } catch (e) { note("That file isn't a BludBowl match save."); }
                 };
@@ -9048,15 +9064,19 @@ ol.ci-steps li::marker { content: none; }
                 if (d && !d.old && stale(d)) { note('That fixture has a result now, so this saved match can only be discarded.'); return; }
                 resume(d);
             }
-            // the in-match "save and exit" button
+            // the in-match "save and exit" button: save and exit, or exit without saving (the match goes back to how it was when picked up, or is dropped)
             function exitAsk() {
                 if (!state.live || state.isGameOver) return;
                 if (NET.on()) { askChoice('LEAVE MATCH', "Leave this two-device match and go back to the main menu? It isn't saved, and it ends on the other device too.", 'Leave match', 'Keep playing', () => { state.live = false; backToMenu(); }, null); return; }
-                const saved = save(true) || has();
-                askChoice('SAVE & EXIT', saved
-                    ? `Your match is saved${quiet() ? '' : ' as it was at the end of the last action'}. Go back to the main menu? Carry on any time with Continue Match${curSlot() ? ', or by playing this fixture again' : ''}.`
-                    : "Nothing is saved yet: the match saves from the first turn. Go back to the main menu anyway?", 'Exit to menu', 'Keep playing',
-                    () => { state.live = false; backToMenu(); }, null);
+                const saved = save(true) || has(curSlot()), out = () => { state.live = false; backToMenu(); };
+                if (!saved) { askChoice('EXIT MATCH', "Nothing is saved yet: the match saves from the first turn. Go back to the main menu anyway?", 'Exit to menu', 'Keep playing', out, null); return; }
+                const back = orig && orig.slot === curSlot() && orig.txt;
+                askOptions('EXIT MATCH', `Save and exit keeps the match${quiet() ? '' : ' as it was at the end of the last action'}: carry on any time with Continue match${curSlot().startsWith('ex:') || curSlot() === '' ? '' : ', or by playing this fixture again'}. `
+                    + (back ? 'Exit without saving puts it back to how it was when you picked it up.' : 'Exit without saving throws this match away.'), [
+                    { label: 'Save and exit', fn: out },
+                    { label: 'Exit without saving', fn: () => { const sl = curSlot(); if (back) { try { localStorage.setItem(keyOf(sl), back); } catch (e) {} orig = null; } else clear(sl); out(); } },
+                    { label: 'Keep playing', fn: null }]);
+                const o = document.getElementById('choice-options'); if (o) { o.children[0].classList.add('cx-save'); o.children[1].classList.add('cx-drop'); o.children[2].classList.add('cx-stay'); }
             }
             const readNet = () => { try { const d = JSON.parse(localStorage.getItem(KEYN) || 'null'); return d && d.v === V && d.net ? d : null; } catch (e) { return null; } };
             const clearNet = () => { try { localStorage.removeItem(KEYN); } catch (e) {} };
@@ -9065,6 +9085,7 @@ ol.ci-steps li::marker { content: none; }
             // report, so the match stays saved, marked finished, until then (if the game closes on the summary, it can be picked up there)
             function keepFinished() {
                 if (NET.on()) return false;
+                ensureSlot();
                 try { const d = snapshot(); d.over = true; try { localStorage.setItem(keyOf(curSlot()), JSON.stringify(d)); } catch (e) { d.log = ''; localStorage.setItem(keyOf(curSlot()), JSON.stringify(d)); } last = sig(); paintCard(); return true; }
                 catch (e) { console.error('final save failed', e); return false; }
             }
@@ -9085,7 +9106,7 @@ ol.ci-steps li::marker { content: none; }
             // what a set of saved data holds, in words
             function summary(d) {
                 const f = (k, f2) => { const x = J(d[k]); return x ? len(x[f2] || x) : 0; };
-                const teams = f('bb-custom-teams', 'teams'), lg = f('bb-leagues', 'leagues'), cp = f('bb-cups', 'cups'), m = J(d['bb-match-save']);
+                const teams = f('bb-custom-teams', 'teams'), lg = f('bb-leagues', 'leagues'), cp = f('bb-cups', 'cups'), m = J(d[Object.keys(d).find(k => k.startsWith('bb-match-save')) || '']);
                 const parts = [pl(teams, 'team'), pl(lg, 'league'), pl(cp, 'tournament')];
                 if (m && m.card) parts.push(`a match in progress (${m.card.t[0]} v ${m.card.t[1]})`);
                 return parts.join(', ');
@@ -38591,7 +38612,7 @@ ol.ci-steps li::marker { content: none; }
             // start a match between two teams (race keys or 'custom:<id>'); opts.career records it for saved teams, opts.league is a league fixture
             window.launchMatch = (k0, k1, opts = {}) => {
                 { const slot = SAVE.slotOf(opts.league, opts.cup);   // (an exhibition, or this fixture or tie: other saved matches wait)
-                  if (!opts.replaceOk && SAVE.has(slot)) { SAVE.confirmReplace(() => window.launchMatch(k0, k1, Object.assign({}, opts, { replaceOk: true })), slot); return; } }
+                  if (slot && !opts.replaceOk && SAVE.has(slot)) { SAVE.confirmReplace(() => window.launchMatch(k0, k1, Object.assign({}, opts, { replaceOk: true })), slot); return; } }
                 // from here until the coin toss the title screen is just black
                 const ss = document.getElementById('start-screen');
                 ss.style.display = ''; ss.style.transition = 'none'; ss.style.background = '#000';

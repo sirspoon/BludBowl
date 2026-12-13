@@ -2,6 +2,16 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.68 (13 Dec 2026)
+- **Three exhibition saves.** Exhibition (and career) matches each get their own save slot (`bb-match-save:ex:<id>`, the match's
+  slot kept in `state.saveSlot`), up to three; when a fourth match saves for the first time the oldest of the three is replaced.
+  Starting a new exhibition no longer asks "replace the match in progress?". A save from before v6.68 (the old single slot) still
+  resumes and counts as one of the three. The main-menu card's ‹ 1 of 3 › arrows pick between them. League and tournament
+  fixtures keep one save each, as before.
+- **Save & exit menu.** The in-match Save & exit button opens a small menu: Save and exit, Exit without saving, or Keep playing.
+  Exit without saving puts a resumed match back to how it was when it was picked up, and throws away a new one.
+  Check: `tools/ui-tests/saves.js` (`lib.js` now takes `TW_CSS=` too).
+
 ## v6.67 (13 Dec 2026)
 - **In-match look (menu colours).** Signed off from the demo (https://claude.ai/artifact/FudMpoAGJAQMBwaCwEBvAR): the owner found the
   match screen still dark blue. Now: each team's name, turn and re-rolls on a slanted slab in its colour (the side not playing fades),

@@ -1,0 +1,81 @@
+// Saved matches (v6.68): up to three exhibition saves (a fourth replaces the oldest), a save from before v6.68 still resumes,
+// and the in-match Save & exit button opens a menu: Save and exit / Exit without saving (back to how it was when picked up) / Keep playing.
+const { chromium, OUT, check, done, openGame } = require('./lib');
+const exKeys = page => page.evaluate(() => Object.keys(localStorage).filter(k => k === 'bb-match-save' || k.startsWith('bb-match-save:ex:')).sort());
+// start an exhibition match (computer v computer), get to the first turn, pause the computer and save
+async function startAndSave(page, a, b) {
+  await page.evaluate(([a, b]) => { localStorage.setItem('bb-replays', '0'); AI.set(0, true); AI.set(1, true); window.launchMatch(a, b, {}); }, [a, b]);
+  // (the set-up isn't what's tested: once the match is at it, skip to turn 1)
+  for (let i = 0; i < 150; i++) { await page.waitForTimeout(100); if (await page.evaluate(() => state.live && state.mode === MODES.SETUP)) break; }
+  await page.evaluate(() => { CLOCK.clearTimeouts(); Object.assign(state, { mode: MODES.IDLE, live: true, turn: [1, 0], activeTeam: 0, isResolvingKickoff: false, kickEvent: null, charge: null }); });
+  await page.evaluate(() => { CLOCK.set(1); AI.setPaused(true); });
+  for (let i = 0; i < 100; i++) {
+    const ok = await page.evaluate(() => { ['modal-choice', 'modal-dice', 'modal-roll', 'modal-team-reroll', 'modal-announce', 'modal-lineup'].forEach(id => document.getElementById(id).classList.add('hidden')); try { return state.live && SAVE.save(true); } catch (e) { return false; } });
+    if (ok) return true;
+    await page.waitForTimeout(100);
+  }
+  return false;
+}
+const pick = (page, label) => page.evaluate(l => { const b = [...document.querySelectorAll('#choice-options button')].find(x => x.textContent === l); if (!b) return 'missing'; b.click(); return 'ok'; }, label);
+(async () => {
+  const browser = await chromium.launch();
+  const { page, errors } = await openGame(browser, { viewport: { width: 412, height: 860 }, });
+  // a save from before v6.68 (the old single slot): made by saving a match, then moving it to the old key
+  check(await startAndSave(page, 'orc', 'human'), 'match 1 saved');
+  await page.evaluate(() => { const k = Object.keys(localStorage).find(k => k.startsWith('bb-match-save:ex:')); const d = JSON.parse(localStorage.getItem(k)); delete d.state.saveSlot; d.at -= 60000; localStorage.setItem('bb-match-save', JSON.stringify(d)); localStorage.removeItem(k); state.live = false; backToMenu(); });
+  check(await startAndSave(page, 'elf', 'dwarf'), 'match 2 saved (no "replace it?" question)');
+  await page.evaluate(() => { state.live = false; backToMenu(); });
+  await page.waitForTimeout(50);
+  check(await startAndSave(page, 'skaven', 'goblin'), 'match 3 saved');
+  await page.evaluate(() => { state.live = false; backToMenu(); });
+  check((await exKeys(page)).length === 3, 'three exhibition saves', await exKeys(page));
+  await page.waitForTimeout(50);
+  check(await startAndSave(page, 'nurgle', 'undead'), 'match 4 saved');
+  await page.evaluate(() => { state.live = false; backToMenu(); });
+  const k4 = await exKeys(page);
+  check(k4.length === 3 && !k4.includes('bb-match-save'), 'a fourth replaces the oldest (the pre-v6.68 save)', k4);
+  // the main-menu card steps through them
+  const card = await page.evaluate(() => { SAVE.paintCard(); return document.querySelector('#save-card .sv-count').textContent; });
+  check(card === '1 of 3', 'menu card shows 1 of 3', card);
+  await page.evaluate(() => { document.getElementById('start-screen').style.display = ''; document.getElementById('main-menu').classList.remove('hidden'); });
+  await page.screenshot({ path: OUT + '/saves-card.png' });
+  // resume the oldest, play on, exit without saving: its save is as it was before
+  const before = await page.evaluate(() => { SAVE.step(-1); const L = SAVE.list(); const x = L[L.length - 1]; return { key: x.key, txt: localStorage.getItem(x.key) }; });
+  await page.evaluate(() => SAVE.resumeFromMenu());
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { AI.setPaused(true); state.score[0] += 3; });
+  for (let i = 0; i < 100; i++) { if (await page.evaluate(() => { CLOCK.clearTimeouts(); ['modal-choice', 'modal-announce', 'modal-lineup', 'turn-banner'].forEach(id => document.getElementById(id).classList.add('hidden')); return SAVE.save(true); })) break; await page.waitForTimeout(100); }
+  check(await page.evaluate(k => localStorage.getItem(k), before.key) !== before.txt, 'playing on changes the save');
+  let shown = false;
+  for (let i = 0; i < 200 && !shown; i++) { shown = await page.evaluate(() => { if (!SAVE.quiet()) return false; SAVE.exitAsk(); return !!document.querySelector('#choice-options button'); }); if (!shown) await page.waitForTimeout(50); }
+  check(shown, 'Save & exit opens the menu');
+  const labels = await page.evaluate(() => [...document.querySelectorAll('#choice-options button')].map(b => b.textContent));
+  check(labels.join('|') === 'Save and exit|Exit without saving|Keep playing', 'menu options', labels);
+  await page.screenshot({ path: OUT + '/saves-exit-menu.png' });
+  check(await pick(page, 'Exit without saving') === 'ok', 'Exit without saving');
+  await page.waitForTimeout(300);
+  check(await page.evaluate(k => localStorage.getItem(k), before.key) === before.txt, 'the save is back to how it was when picked up');
+  check(await page.evaluate(() => !state.live), 'back at the menu');
+  // a new match, exit without saving: dropped; keep playing; save and exit: kept
+  check(await startAndSave(page, 'orc', 'human'), 'match 5 saved');
+  const k5 = (await exKeys(page)).length;
+  shown = false;
+  for (let i = 0; i < 200 && !shown; i++) { shown = await page.evaluate(() => { if (!SAVE.quiet()) return false; SAVE.exitAsk(); return !!document.querySelector('#choice-options button'); }); if (!shown) await page.waitForTimeout(50); }
+  await pick(page, 'Keep playing');
+  check(await page.evaluate(() => state.live), 'Keep playing stays in the match');
+  shown = false;
+  for (let i = 0; i < 200 && !shown; i++) { shown = await page.evaluate(() => { if (!SAVE.quiet()) return false; SAVE.exitAsk(); return !!document.querySelector('#choice-options button'); }); if (!shown) await page.waitForTimeout(50); }
+  const slot = await page.evaluate(() => state.saveSlot);
+  await pick(page, 'Exit without saving');
+  await page.waitForTimeout(300);
+  check(await page.evaluate(s => !localStorage.getItem('bb-match-save:' + s), slot) && (await exKeys(page)).length === k5 - 1, 'a new match exited without saving is dropped', await exKeys(page));
+  check(await startAndSave(page, 'orc', 'human'), 'match 6 saved');
+  shown = false;
+  for (let i = 0; i < 200 && !shown; i++) { shown = await page.evaluate(() => { if (!SAVE.quiet()) return false; SAVE.exitAsk(); return !!document.querySelector('#choice-options button'); }); if (!shown) await page.waitForTimeout(50); }
+  const slot6 = await page.evaluate(() => state.saveSlot);
+  await pick(page, 'Save and exit');
+  await page.waitForTimeout(300);
+  check(await page.evaluate(s => !!localStorage.getItem('bb-match-save:' + s) && !state.live, slot6), 'Save and exit keeps it');
+  check(!errors.length, 'no page errors', errors);
+  await done(browser);
+})();

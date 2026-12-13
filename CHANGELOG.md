@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.68 (13 Dec 2026)
+- Up to three exhibition matches stay saved (the oldest makes way for a new one); pick between them with the arrows on the main menu's Continue match card.
+- Save & exit in a match now asks: Save and exit, Exit without saving, or Keep playing.
+
 ## v6.67 (13 Dec 2026)
 - New in-match look with menu colours: a scoreboard with each team on a slab in its colour and a white score box, charcoal panels instead of navy, the unit panel header and match log stripes in team colours, slanted action buttons, a sweeping turn banner, and line icons on the top-bar buttons.
 - The saved-match card on the main menu is a slim strip now.
