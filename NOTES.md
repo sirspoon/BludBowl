@@ -478,7 +478,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
 
 ## Recently done (newest first)
 - 13 Dec, v6.68: three exhibition saves (oldest replaced; `SAVE.ensureSlot`, `state.saveSlot`) and a Save & exit menu
-  (Save and exit / Exit without saving / Keep playing). Check: `tools/ui-tests/saves.js`.
+  (Save and exit / Exit without saving / Keep playing). v6.69: the Continue match card is a swipeable carousel. Check: `tools/ui-tests/saves.js`.
 - 13 Dec, v6.62: two real online games (two tabs through the lobby + NET link) to check v6.46-6.60. Everything worked on both
   screens except skill pop-ups on the guest (fixed). Check: `tools/ui-tests/net-live.js`. The two small things seen (host's camera
   sliding during the guest's rolls; Use Team Re-roll showing on the guest while dice tumble) fixed in v6.65.

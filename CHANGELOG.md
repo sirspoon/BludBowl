@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.69 (13 Dec 2026)
+- Saved matches on the main menu are a carousel: swipe between them, with the ones either side peeking out and fading.
+
 ## v6.68 (13 Dec 2026)
 - Up to three exhibition matches stay saved (the oldest makes way for a new one); pick between them with the arrows on the main menu's Continue match card.
 - Save & exit in a match now asks: Save and exit, Exit without saving, or Keep playing.

@@ -39,6 +39,20 @@ const pick = (page, label) => page.evaluate(l => { const b = [...document.queryS
   check(card === '1 of 3', 'menu card shows 1 of 3', card);
   await page.evaluate(() => { document.getElementById('start-screen').style.display = ''; document.getElementById('main-menu').classList.remove('hidden'); });
   await page.screenshot({ path: OUT + '/saves-card.png' });
+  // a carousel: the matches either side peek out; a swipe left turns to the next, without pressing the button it ends on
+  check(await page.evaluate(() => document.getElementById('sv-car').classList.contains('multi') && [...document.querySelectorAll('.sv-ghost')].every(g => g.offsetWidth > 0 && /–/.test(g.textContent))), 'carousel shows the matches either side');
+  const first = await page.evaluate(() => document.querySelector('#save-card .sv-info b').textContent);
+  const bx = await page.evaluate(() => { const r = document.querySelector('#save-card [data-sv="export"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  await page.mouse.move(bx.x + 120, bx.y); await page.mouse.down();
+  for (let k = 1; k <= 8; k++) { await page.mouse.move(bx.x + 120 - k * 20, bx.y); await page.waitForTimeout(16); }
+  await page.screenshot({ path: OUT + '/saves-swipe.png' });
+  await page.mouse.move(bx.x, bx.y); await page.mouse.up();
+  await page.waitForTimeout(600);
+  const now = await page.evaluate(() => [document.querySelector('#save-card .sv-info b').textContent, document.querySelector('#save-card .sv-count').textContent, document.getElementById('save-card').style.transform]);
+  check(now[0] !== first && now[1] === '2 of 3' && !now[2], 'swipe left turns to the next match', now);
+  check(await page.evaluate(() => !state.live), 'the swipe did not press a button');
+  await page.evaluate(() => SAVE.spin(-1)); await page.waitForTimeout(600);
+  check(await page.evaluate(() => document.querySelector('#save-card .sv-count').textContent) === '1 of 3', 'the ‹ arrow turns back');
   // resume the oldest, play on, exit without saving: its save is as it was before
   const before = await page.evaluate(() => { SAVE.step(-1); const L = SAVE.list(); const x = L[L.length - 1]; return { key: x.key, txt: localStorage.getItem(x.key) }; });
   await page.evaluate(() => SAVE.resumeFromMenu());

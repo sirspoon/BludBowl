@@ -2,6 +2,11 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.69 (13 Dec 2026)
+- **Saved matches carousel.** With more than one saved match, the main menu's Continue match card is a carousel (`#sv-car`): the
+  matches either side peek out at the edges, smaller and fading; swipe the card (it follows the finger and fades as it goes) or tap
+  the ‹ › arrows to turn it, round and round (`SAVE.spin`). A swipe that ends on a button doesn't press it. Check: `tools/ui-tests/saves.js`.
+
 ## v6.68 (13 Dec 2026)
 - **Three exhibition saves.** Exhibition (and career) matches each get their own save slot (`bb-match-save:ex:<id>`, the match's
   slot kept in `state.saveSlot`), up to three; when a fourth match saves for the first time the oldest of the three is replaced.
