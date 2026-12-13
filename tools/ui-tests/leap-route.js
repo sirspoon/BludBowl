@@ -14,13 +14,13 @@ const { chromium, OUT, check, done, openGame } = require('./lib');
       ok = await page.evaluate(() => { const b = document.getElementById('btn-lineup-confirm'); if (b && b.offsetParent) b.click(); const m = document.getElementById('modal-announce'); if (m && !m.classList.contains('hidden')) m.click(); const f = document.getElementById('form-slots'); return state.mode === MODES.SETUP && !!f && !f.classList.contains('hidden') && !(m && !m.classList.contains('hidden')); });
     }
     await page.waitForTimeout(800);
-    // a mover at (5,7), a fallen orc at (8,7): the square beyond him is (9,7); walking round is safe, so the plain route goes round
+    // a mover at (7,7) next to a fallen orc at (8,7) (v6.80: the Jump button only jumps from where they stand): the square beyond him is (9,7); walking round is safe, so the plain route goes round
     const r = await page.evaluate(() => {
       AI.set(1, false);
       const m = document.getElementById('modal-announce'); if (m) m.classList.add('hidden');
       state.players.forEach(p => { if (!p.isReserve) { p.x = -50; p.y = -50; } });
       const mv = state.players.find(p => p.team === 0 && !p.isReserve), orc = state.players.find(p => p.team === 1 && !p.isReserve);
-      mv.x = 6; mv.y = 7; mv.hasActed = false; mv.remainingMA = mv.ma; mv.rushes = 2; mv.actionTaken = 'move'; mv.isDown = false;
+      mv.x = 7; mv.y = 7; mv.hasActed = false; mv.remainingMA = mv.ma; mv.rushes = 2; mv.actionTaken = 'move'; mv.isDown = false;
       orc.x = 8; orc.y = 7; orc.isDown = true;
       state.ball.carrierId = null; state.ball.x = 20; state.ball.y = 2;
       state.activeTeam = 0; state.selectedId = mv.id; state.mode = MODES.ACTION_MOVE; state.jumpArmed = false; state.movePlan = null;
@@ -40,8 +40,8 @@ const { chromium, OUT, check, done, openGame } = require('./lib');
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${OUT}/leap-route-${name}-plan.png` });
     check(!r.plainJumps && r.plainProb === 100, `${name}: the plain route to the square beyond walks round (safe)`, r);
-    check(r.btn && /Jump over fallen player/.test(r.label), `${name}: the Jump button shows two squares from the fallen player`, r);
-    check(r.armed && r.jumpMove && r.allJump && r.nMoves > 1, `${name}: armed, every square offered is reached with a jump (not just one jump away)`, r);
+    check(r.btn && /Jump over fallen player/.test(r.label), `${name}: the Jump button shows next to the fallen player`, r);
+    check(r.armed && r.jumpMove && r.allJump && r.nMoves === 3, `${name}: armed, just the three squares beyond him, one jump from where they stand`, r);
     check(r.plan && r.plan.includes('J9,7'), `${name}: the route shown after the first tap jumps over him`, r);
     check(!r.notLanding.length && r.jStep, `${name}: armed, the squares offered are where one jump lands (v6.78); the route's jump step is a J, not a D`, r.notLanding);
     // the second tap: it goes (roll the jump if the dice ask)

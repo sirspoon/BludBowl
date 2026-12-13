@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.80 (13 Dec 2026)
+- The Jump button is now just one jump from where the player stands: no walking before or after it in the same route.
+
 ## v6.79 (13 Dec 2026)
 - Jumps (and Leap / Pogo) land only in the three squares on the far side of the square jumped over; a diagonal jump could also land beside the player.
 

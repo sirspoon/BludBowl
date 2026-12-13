@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.80 (13 Dec 2026)
+- **Jump button: one jump, nothing else (owner).** Armed, it offered every square a jump could land in by the safest way there, which
+  could mean dodging round first and jumping back to a square next to the player. Now it offers only the squares one jump from where the
+  player stands lands in (`getValidMoves` `jumpDirect`), the route is just that jump, and the button only shows when such a jump exists.
+  To jump from somewhere else, move there first. (A plain move's own routes still use a jump when that's the safest way.)
+
 ## v6.79 (13 Dec 2026)
 - **Jump landing squares (owner: "you can only jump to the opposing three squares").** `jumpSquares` allowed any empty square two away
   that touched the square jumped over, so a diagonal jump had five landings, two of them off to the side (level with the player), and
