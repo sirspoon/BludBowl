@@ -477,6 +477,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- 13 Dec, v6.73: jump over a fallen player in a planned route now arcs over him with a green J, drawn over the players (it went
+  under his sprite with a D before); the Jump button leaves out squares the jump doesn't help with. Leap and Pogo checked too
+  (odds, routes, arc). Movement-square restyle: prototype only, awaiting the owner's pick - demo
+  https://claude.ai/artifact/HMMyf5Q7EeJ6VVQwaC35CE (Current, Painted tiles, Zone outline, Studs, Team glow, Odds heat; source in
+  project files move-squares/). Not in the game yet. Open question: Very Long Legs gives +1 to every jump even with nobody
+  marking (BB2020 wording was "reduce negative modifiers by 1, to a minimum of -1"); left as is.
 - 13 Dec, v6.68: three exhibition saves (oldest replaced; `SAVE.ensureSlot`, `state.saveSlot`) and a Save & exit menu
   (Save and exit / Exit without saving / Keep playing). v6.69: the Continue match card is a swipeable carousel. v6.70-6.71: "Nothing is saved yet" mid-match was the dice sound's 6 s tidy-up timer counting in CLOCK.pending() (fixed: CLOCK.bg for timers that aren't the match's); v6.72: also PeerJS's 5 s presence heartbeat (anyone with online friends) - CLOCK.pending() now ignores timers of 4 s+. Headless tests have no sound: test saving with audio on (`--autoplay-policy=no-user-gesture-required`). Check: `tools/ui-tests/saves.js`.
 - 13 Dec, v6.62: two real online games (two tabs through the lobby + NET link) to check v6.46-6.60. Everything worked on both
