@@ -2,6 +2,16 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.66 (13 Dec 2026)
+- **Menu screens harmonised (menu colours).** The owner wanted every screen from the main menu to look like its own full screen,
+  not some as windows over the menu. Settings and the Exhibition setup now hide the big title and show a page header (`.mp-head`:
+  ← Menu + title) like Teams/Leagues/Online...; Help and I Like to Watch fill the screen instead of a card (Help's ✕ shows as
+  "← Back", I Like to Watch gets a ← Menu button, `#frep-back`). Every page's header (`.pg-head`, `.mp-head`, Help's top bar) is
+  sticky: it stays at the top while the page scrolls. `showPanel` marks `#start-screen` with `data-panel`.
+- **Shorter main menu.** The descriptions under each button are gone; the title stays at the top and the version and fan notice at
+  the bottom, only the buttons scroll. The title shrinks on wide, short screens, and a phone on its side shows the menu in two columns.
+- Classic keeps its old layout.
+
 ## v6.65 (13 Dec 2026)
 - **Two devices: the host's camera stays put for the guest's rolls.** A roll window glides the camera so the rolling player sits
   above it (`camFocus`), and on the host it did that for the guest's players too, so the host's view slid off (towards the stands

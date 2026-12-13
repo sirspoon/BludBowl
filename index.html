@@ -1367,7 +1367,7 @@ ol.ci-steps li::marker { content: none; }
 [data-skin=rivals] .ai-toggle { border: 2px solid #fff; border-radius: 2px; transform: skewX(-10deg); }
 [data-skin=rivals] .ai-toggle button { background: var(--ink); color: #b6bbd2; font-family: var(--bc); font-size: 13px; font-weight: 800; text-transform: uppercase; }
 [data-skin=rivals] .ai-toggle button.on { background: #fff; color: var(--ink); }
-[data-skin=rivals] :is(#settings-panel > h2, #ex-title) { font-family: var(--bc); font-style: italic; font-weight: 900; color: #fff; font-size: 34px; letter-spacing: .02em; text-shadow: -3px 2px 0 var(--red), 3px 2px 0 var(--blue); }
+[data-skin=rivals] :is(#settings-panel > .mp-head > h2, #ex-title) { font-family: var(--bc); font-style: italic; font-weight: 900; color: #fff; font-size: 34px; letter-spacing: .02em; text-shadow: -3px 2px 0 var(--red), 3px 2px 0 var(--blue); }
 [data-skin=rivals] #team-panel .fantasy-font.shrink-0 { font-family: var(--bc); font-style: italic; font-weight: 900; font-size: 38px; color: #fff; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); }
 [data-skin=rivals] #team-panel label.text-amber-300 { color: #fff; font-family: var(--bc); font-size: 13px; }
 [data-skin=rivals] :is(#desc-team0, #desc-team1, #sevens-note, #train-opt, #career-opt) { color: #e7e9f3; }
@@ -1394,11 +1394,53 @@ ol.ci-steps li::marker { content: none; }
 [data-skin=rivals] :is(#btn-builder, #btn-trules) { background: rgba(6,8,14,.72); font-size: 12px; padding: 5px 12px; }
 /* Settings: the rows joined into one dark see-through frame (like the exhibition setup) instead of separate slabs on the background */
 [data-skin=rivals] #settings-panel { gap: 0; }
-[data-skin=rivals] #settings-panel > h2 { margin-bottom: 12px; }
+[data-skin=rivals] #settings-panel > .mp-head > h2 { margin-bottom: 12px; }
 [data-skin=rivals] #settings-panel > .st-row { clip-path: none; background: rgba(6,8,14,.72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); padding: 10px 16px; border-bottom: 1px solid rgba(255,255,255,.1); }
-[data-skin=rivals] #settings-panel > h2 + .st-row { background: var(--split) top / 100% 5px no-repeat, rgba(6,8,14,.72); padding-top: 15px; }
+[data-skin=rivals] #settings-panel > .mp-head + .st-row { background: var(--split) top / 100% 5px no-repeat, rgba(6,8,14,.72); padding-top: 15px; }
 [data-skin=rivals] #settings-panel > .st-row:not(.hidden):has(+ :not(.st-row)), [data-skin=rivals] #settings-panel > .st-row:last-of-type { border-bottom: 0; box-shadow: 0 12px 30px rgba(0,0,0,.5); margin-bottom: 14px; }
 [data-skin=rivals] #settings-panel .st-row > span:first-child { font-weight: 600; }
+/* every screen from the main menu is a full-screen page: a header (Back + title) that stays at the top while the page scrolls */
+.mp-only { display: none; } [data-skin=rivals] .mp-only { display: inline-block; }
+.mp-head { display: contents; }
+[data-skin=rivals] :is(.pg-head, .mp-head, #coach-intro .ci-help > .ci-top) { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 12px;
+  background: rgba(12,15,26,.9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-bottom: 3px solid; border-image: var(--split) 1; box-shadow: 0 6px 14px rgba(0,0,0,.35); }
+[data-skin=rivals] :is(#teams-hub, #league-hub, #cup-hub, #ex-ind, #online-hub, #otour-hub, #trules) .pg-wrap { padding-top: 0; }
+[data-skin=rivals] :is(#teams-hub, #league-hub, #cup-hub, #ex-ind, #online-hub, #otour-hub, #trules, #post-game) .pg-head { margin: 0 -16px; padding: 10px 16px; }
+[data-skin=rivals] .mp-head { width: 100vw; margin: 0 0 14px calc(50% - 50vw); padding: 10px max(16px, calc(50vw - 260px)); box-sizing: border-box; }
+[data-skin=rivals] .mp-head h2 { margin: 0 !important; font-size: 28px !important; line-height: 1; text-align: left; }
+[data-skin=rivals] .mp-head .mm-back { margin: 0; flex: none; }
+[data-skin=rivals] #start-screen:is([data-panel=settings], [data-panel=exhibition]) { padding-top: 0; overflow-x: hidden;
+  background: linear-gradient(180deg, rgba(12,15,26,.5) 0, #0c0f1a 300px) top / 100% 300px no-repeat, linear-gradient(105deg, var(--red2) 50%, var(--blue2) 50%) top / 100% 300px no-repeat, #0c0f1a !important; }
+[data-skin=rivals] #start-screen:is([data-panel=settings], [data-panel=exhibition]) > :is(.doom-title, #by-sirspoon) { display: none; }
+[data-skin=rivals] #start-screen:is([data-panel=settings], [data-panel=exhibition]) > .fsc-corner { position: fixed; top: 9px; z-index: 40; }
+[data-skin=rivals] #start-screen[data-panel=settings] .mp-head > .mm-back + h2 { flex: 1; }
+[data-skin=rivals] #settings-panel > .mp-head + .st-row { margin-top: 4px; }
+/* Help and I Like to Watch: full screen too, instead of a window over the menu */
+[data-skin=rivals] #coach-intro:has(> .ci-help) { padding: 0; background: #0c0f1a; }
+[data-skin=rivals] #coach-intro .ci-card.ci-help { width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0; padding: 0 16px 20px; box-shadow: none;
+  background: linear-gradient(180deg, rgba(12,15,26,.5) 0, #0c0f1a 300px) top / 100% 300px no-repeat, linear-gradient(105deg, var(--red2) 50%, var(--blue2) 50%) top / 100% 300px no-repeat, #0c0f1a; }
+[data-skin=rivals] #coach-intro .ci-help > .ci-top { margin: 0 -16px; padding: 10px 16px; justify-content: flex-start; }
+[data-skin=rivals] #coach-intro .ci-help > :not(.ci-top) { max-width: 760px; width: 100%; margin-left: auto; margin-right: auto; }
+[data-skin=rivals] #coach-intro .ci-help .ci-x { order: -1; width: auto; height: auto; font-size: 0; background: #fff; border: 0; border-radius: 2px; transform: skewX(-10deg); padding: 5px 14px; }
+[data-skin=rivals] #coach-intro .ci-help .ci-x::after { content: '← Back'; font: italic 800 14px var(--bc); color: var(--ink); text-transform: uppercase; letter-spacing: .03em; }
+[data-skin=rivals] #frep-ask { padding: 0; background: #0c0f1a; }
+[data-skin=rivals] #frep-ask .sv-ask-card { width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0; padding: 0 16px 20px; box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(12,15,26,.5) 0, #0c0f1a 300px) top / 100% 300px no-repeat, linear-gradient(105deg, var(--red2) 50%, var(--blue2) 50%) top / 100% 300px no-repeat, #0c0f1a; }
+[data-skin=rivals] #frep-ask .sv-ask-card > .mp-head { width: auto; margin: 0 -16px 10px; padding: 10px 16px; }
+[data-skin=rivals] #frep-ask .sv-ask-card > :not(.mp-head) { max-width: 760px; margin-left: auto; margin-right: auto; }
+[data-skin=rivals] #frep-ask .mp-head .sv-head { margin: 0; font-size: 28px; line-height: 1; }
+/* the main menu: just the names (no descriptions); the title stays at the top and the version and notice at the bottom, only the menu scrolls */
+[data-skin=rivals] .mm-btn .mm-s { display: none; }
+[data-skin=rivals] .mm-btn { padding-top: 9px; padding-bottom: 9px; }
+[data-skin=rivals] #start-screen[data-panel=menu] { overflow: hidden; }
+[data-skin=rivals] #start-screen[data-panel=menu] .doom-title { font-size: clamp(3.5rem, min(16vw, 14vh), 12.5rem); }   /* (smaller on a wide, short screen, so more of the menu shows) */
+@media (max-height: 520px) { [data-skin=rivals] #start-screen[data-panel=menu] .doom-title { margin-top: 4px !important; } [data-skin=rivals] #start-screen[data-panel=menu] #by-sirspoon { margin-bottom: 12px; } [data-skin=rivals] #start-screen[data-panel=menu] #fan-note { margin-top: 6px; } }
+@media (max-height: 520px) and (orientation: landscape) {   /* a phone on its side: the menu in two columns, so it all fits */
+  [data-skin=rivals] #start-screen[data-panel=menu] #main-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; width: min(760px, 100%); align-content: start; }
+  [data-skin=rivals] #start-screen[data-panel=menu] #main-menu > :not(.mm-btn) { grid-column: 1 / -1; }
+  [data-skin=rivals] #start-screen[data-panel=menu] .mm-btn { padding-top: 5px; padding-bottom: 5px; }
+  [data-skin=rivals] #start-screen[data-panel=menu] .mm-btn .mm-t { font-size: 21px; } }
+[data-skin=rivals] #start-screen[data-panel=menu] #main-menu { flex: 0 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 6px; }
 /* in a match: the panels, the End Turn button and the pop-ups */
 [data-skin=rivals] .panel-glass { background: rgba(12,15,26,.92); border: 0; border-radius: 0; border-top: 4px solid; border-image: var(--split) 1; }
 [data-skin=rivals] #top-bar-row-match h1 { color: #fff; font-family: var(--bc); font-style: italic; font-weight: 900; }
@@ -1481,7 +1523,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.65</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.66</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -1517,7 +1559,7 @@ ol.ci-steps li::marker { content: none; }
         <div id="save-ask" class="sv-ask hidden" role="dialog" aria-modal="true"><div class="sv-ask-card"><div class="sv-head">Match in progress</div><p class="sv-ask-text"></p>
             <div class="sv-btns"><button type="button" class="sv-btn sv-go" data-ask="resume">Resume it</button><button type="button" class="sv-btn sv-bad" data-ask="go">Start new match</button><button type="button" class="sv-btn" data-ask="back">Cancel</button></div></div></div>
         <div id="frep-ask" class="sv-ask hidden" role="dialog" aria-modal="true" aria-labelledby="frep-h"><div class="sv-ask-card">
-            <div class="sv-head" id="frep-h">I Like to Watch</div>
+            <div class="mp-head"><button type="button" class="mm-back mp-only" id="frep-back">← Menu</button><div class="sv-head" id="frep-h">I Like to Watch</div></div>
             <p class="sv-ask-text">Watch a match again on the pitch here: one of yours from <b>My matches</b> below (saved at full time, or a match file someone sent you), or any match from fumbbl.com: type its match number (or paste the match page's address).</p>
             <input id="frep-id" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="e.g. 4749985" aria-label="FUMBBL match number"
                 style="width:100%;box-sizing:border-box;background:#020617;color:#e2e8f0;border:2px solid #475569;border-radius:10px;padding:8px 10px;font-size:16px;margin-bottom:8px">
@@ -1531,7 +1573,7 @@ ol.ci-steps li::marker { content: none; }
             </div>
         </div></div>
         <section id="settings-panel" class="hidden" aria-label="Settings">
-            <h2 class="fantasy-font text-xl md:text-2xl text-slate-300 uppercase tracking-widest mb-3 text-center">Settings</h2>
+            <header class="mp-head"><button type="button" class="mm-back mp-only" data-go="menu">← Menu</button><h2 class="fantasy-font text-xl md:text-2xl text-slate-300 uppercase tracking-widest mb-3 text-center">Settings</h2></header>
             <div class="st-row"><span>Sound effects</span><button type="button" class="st-tog" id="st-sound"></button></div>
             <div class="st-row"><span>Effects volume</span><span class="st-range"><input type="range" id="st-sfx-vol" min="0" max="150" step="5" aria-label="Effects volume"><output id="st-sfx-vol-o" for="st-sfx-vol"></output></span></div>
             <div class="st-row"><span>Music</span><button type="button" class="st-tog" id="st-music"></button></div>
@@ -1565,8 +1607,8 @@ ol.ci-steps li::marker { content: none; }
             <button type="button" class="mm-back" data-go="menu">← Back</button>
         </section>
         <div id="team-panel" class="hidden flex-col items-center w-full px-3">
-        <button type="button" class="mm-back mm-back-top" data-go="menu">← Menu</button>
-        <h2 id="ex-title" class="fantasy-font text-xl md:text-2xl text-slate-300 uppercase tracking-widest mb-4">Exhibition Match</h2>
+        <header class="mp-head"><button type="button" class="mm-back mm-back-top" data-go="menu">← Menu</button>
+        <h2 id="ex-title" class="fantasy-font text-xl md:text-2xl text-slate-300 uppercase tracking-widest mb-4">Exhibition Match</h2></header>
         <div id="ex-box" class="w-full flex flex-col items-center">
         <div class="flex items-center justify-center gap-2 mb-4 -mt-1 pointer-events-auto">
             <label for="sel-fmt" class="text-amber-300 font-bold uppercase tracking-widest text-[10px]">Game</label>
@@ -29102,6 +29144,7 @@ ol.ci-steps li::marker { content: none; }
                   sel.addEventListener('change', () => { featRace = sel.value; paintFeat(); }); }
                 $('frep-refresh').addEventListener('click', () => { featTab = 'recent'; pool = null; showFeat(true); });
                 $('frep-cancel').addEventListener('click', () => ask.classList.add('hidden'));
+                $('frep-back').addEventListener('click', () => ask.classList.add('hidden'));
                 loadFrom = async what => {
                     go.disabled = true;
                     try { const d = await fetchReplay(what, t => say(t)); say('Starting…'); ask.classList.add('hidden'); start(d); }
@@ -38262,7 +38305,7 @@ ol.ci-steps li::marker { content: none; }
                 tp.classList.toggle('hidden', which !== 'exhibition'); tp.classList.toggle('flex', which === 'exhibition');
                 if (which === 'exhibition') { fillPickers(); refreshPick(); aiPaints.forEach(f => f()); }
                 if (which === 'settings') { paintSettings(); BACKUP.paint(); AIX.drefProbe(() => { if (!document.getElementById('settings-panel').classList.contains('hidden')) paintSettings(); }); }
-                const ss = document.getElementById('start-screen'); if (ss) ss.scrollTop = 0;
+                const ss = document.getElementById('start-screen'); if (ss) { ss.scrollTop = 0; ss.dataset.panel = which; }   // (menu colours: settings and exhibition then look like the other full-screen pages)
                 const ver = document.getElementById('app-version'); if (ver) ver.classList.toggle('hidden', which === 'settings' || which === 'exhibition');
                 const fan = document.getElementById('fan-note'); if (fan) fan.classList.toggle('hidden', which === 'settings' || which === 'exhibition');   // (it would sit on top of the longer screens' buttons)
             };

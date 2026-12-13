@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.66 (13 Dec 2026)
+- Every screen from the main menu is now a full-screen page (Settings, Exhibition, Help and I Like to Watch were windows over the menu), with its Back button and title fixed at the top while it scrolls.
+- Shorter main menu: just the names; the BludBowl title and the version stay put while only the menu scrolls, and on a phone on its side it's two columns.
+
 ## v6.65 (13 Dec 2026)
 - Two-device games: the host's view no longer slides away while the other player is rolling dice (their own screen brings their player into view instead), and the other player no longer sees Use Team Re-roll while the block dice are still rolling.
 

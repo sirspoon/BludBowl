@@ -487,6 +487,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   Exhibition, save pop-ups, What's new, in-match top bar/unit panel/End Turn/roll dialog. v6.60 extended it to every other screen and pop-up
   (pages, hubs, Team Builder, Help, modals, drop-downs). New screens should get `[data-skin=rivals]` rules too.
   v6.63/6.64: Exhibition options wrapped in `#ex-box` and Settings rows joined (a dark see-through framed card of label/choice rows; owner found the screen busy).
+  v6.66: all main-menu screens are full pages with a sticky header (.mp-head/.pg-head), menu without descriptions, only the buttons scroll.
   In progress: in-match restyle demo (scoreboard top bar, charcoal panels, team-coloured unit panel/log, slanted actions + turn banner).
 - **Match intro (v6.56, 13 Dec).** Lit-up VSINTRO with banners and `introMusic`, also in two-device play; signed off from the demo
   (tools/cheerleaders/intro.js + build-intro-demo.js). Check: tools/ui-tests/match-intro.js.
