@@ -2,6 +2,17 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.74 (13 Dec 2026)
+- **Livelier movement squares (owner: the old ones looked drab next to the Painted arrows; picked from the prototype).** Settings >
+  Movement squares: **Painted tiles** (default: rounded tiles with a dark outline and coloured rim, like the push markers), **Zones**
+  (no tiles: the squares grouped into areas by their odds, the sure walk one blue shape, then 67%+ yellow, 40%+ orange and red, one
+  painted border where an area meets a riskier one) or **Classic** (the old flat squares, numbers and all). In both new looks the
+  colour shows the odds (blue sure, light yellow 83%+ through to red under 34%), the numbers only show along a picked route (a chip on
+  each square where the odds drop, plus the final odds), every square that needs a Rush is striped, the squares a jump lands in carry
+  a J, a shimmer sweeps across every 4 s and the squares pop in round the player when one is picked. **Square strength** (40-100%)
+  fades them; the dip while a route is shown tapers off with it (half at 100%, none at 40%). Both settings are in the in-match
+  Settings sheet too. Code: `MSQ` (drawn on a layer of its own over the pitch).
+
 ## v6.73 (13 Dec 2026)
 - **Jumping over a prone player didn't show properly when planning a move (owner).** The planned route drew the jump as a
   straight arrow under the fallen player's sprite, so it disappeared behind him, and marked the jump with a yellow D (as if it
