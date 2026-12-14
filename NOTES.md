@@ -1707,3 +1707,13 @@ recorder's fault: it described those boards with last turn's set-aside players (
 So no sign that ev2 misreads drefsante: fine-tuning it on drefsante games is unlikely to rescue the Blitz look-ahead - not done.
 The level result has another cause (play-outs in BludBowl's rules v BotBowl's game, plans carried out differently in BotBowl, or the
 mirror gain partly exploiting brain x's own replies). Output: look/look4/drefcheck.txt.
+14 Dec, carrier end-square look-ahead v drefsante (owner: "let's look at the carrier end square"). look_bridge.js LOOK_WHAT=carrier:
+when brain x's answer moves our ball carrier (not into the end zone), its end square and the next 3 by carrierScore (at least 2 apart,
+not where he stands; site3 debugX carrierCands / carrierPlan) are played out 5 times each, ev2 picks (margin 0.01). ~2 such choices a
+game, 2-3 min a game. Bridge reworked the same day: it now answers exactly as the plain bridge first and only then hands the position
+(SAVE.snapshot) to the play-out copy, which finds the alternatives (PREP) - before, the look's own asks in the playing copy used its dice
+and cleared its set-aside list at most questions of the Blitz test (no more refused plans than v6.40's, so that result stands). Also:
+the play-out copy is renewed every 200 play-outs (LOOK_RECYCLE; the Blitz test's one slow worker). FOUND: games v drefsante don't repeat
+exactly - plain v6.40 differs from its own stored run in 6 of 12 games on the same seeds (12 workers; 1 in 4 on 4), so drefsante's
+moves depend on timing; pairing by seed only takes out part of the luck. Run: as the Blitz test with LOOK_WHAT=carrier,
+LOOK_LOG=look/look4/look2.choices.jsonl, k_seq.py x7look2 ... --pair k_x7cc1n --seed 930000 (log look/look4/k_seq_look2.log).
