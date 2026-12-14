@@ -1717,3 +1717,7 @@ the play-out copy is renewed every 200 play-outs (LOOK_RECYCLE; the Blitz test's
 exactly - plain v6.40 differs from its own stored run in 6 of 12 games on the same seeds (12 workers; 1 in 4 on 4), so drefsante's
 moves depend on timing; pairing by seed only takes out part of the luck. Run: as the Blitz test with LOOK_WHAT=carrier,
 LOOK_LOG=look/look4/look2.choices.jsonl, k_seq.py x7look2 ... --pair k_x7cc1n --seed 930000 (log look/look4/k_seq_look2.log).
+RESULT (14 Dec 10:30), carrier end-square look-ahead v drefsante (k_x7look2): NO GAIN after 375 games - won 130 drew 86 lost 159,
+touchdowns 414-461, .461; paired -0.023 +- 0.027 (125: +0.020, 250: -0.030). 781 choices (2.1 a game), switched 34%, ev2 claimed +0.039
+when it switched. So both look-aheads are level-to-worse v drefsante (Blitz -0.014 +- 0.038), though the Blitz one won the mirror
+(+0.085) - ev2's play-outs stop at drefsante's first decision, so its idea of what happens next is learned from BludBowl v BludBowl.
