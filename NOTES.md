@@ -477,6 +477,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- **v6.83: watch a match live from an FFB server (I Like to Watch > Live now; `FLIVE`, `FREP.live`).** Stage 1 of the owner's
+  "play FUMBBL games in our app" idea (research write-up: Claude Doc "Playing FUMBBL matches in BludBowl"). Watching only; built and
+  tested on our own FFB server in standalone mode with two robot coaches (`tools/ffb-test/`, README there). FUMBBL's own server waits
+  for its admins' OK (a draft note to them is in the doc; the owner hasn't sent it yet). Open: FUMBBL's wss address (22224 in 2019,
+  unconfirmed), whether their API gives a web page a login key (Get a key is untested). Next stage: playing (setup, turns, dialogs)
+  against the test server; the robots in tools/ffb-test show the commands needed.
 - 13 Dec, v6.82: roll/re-roll/question pop-ups fit landscape phones (two-column re-roll window, capped zoom, pinned buttons;
   `tools/ui-tests/roll-fit.js`). Note: `dice.js` has one stale check (in-match Settings expects 14 rows, now 19).
 - 13 Dec, v6.73: jump over a fallen player in a planned route now arcs over him with a green J, drawn over the players (it went

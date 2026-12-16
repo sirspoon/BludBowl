@@ -2,6 +2,16 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.83 (16 Dec 2026)
+- **Watch a match live (I Like to Watch > Live now)** (owner: "is there any way to wire our app up such that we can log in and
+  play fumbbl games with it?"; stage 1, watching only). BludBowl can now join a match on an FFB server, the open-source game
+  server FUMBBL runs, as a spectator: it logs in with a coach name and login key, gets the match so far, then plays every update
+  on our pitch as it arrives (from the start of the current turn, catching up at 4x when well behind; a LIVE button jumps to
+  now; chat shows in the match log; it reconnects if the connection drops). Live now also lists FUMBBL's current matches (its
+  public list) and has an untested "Get a key from FUMBBL" for the coach's own OAuth app. FUMBBL's own server waits for its
+  admins' agreement, so this is built and tested on our own copy of the server with two robot coaches playing:
+  `tools/ffb-test/` (setup, robots, `watch-test.js`). The FFB messages are unpacked with LZString, loaded from cdnjs on first use.
+
 ## v6.82 (13 Dec 2026)
 - **Roll pop-ups fit a phone on its side** (owner). The failed-roll re-roll window (e.g. a fumbled Throw Team-mate, with the
   fumble explained and a Loner note) was taller than a landscape phone, so Use Reroll / Accept Failure were off the bottom. On

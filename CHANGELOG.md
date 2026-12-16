@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.83 (16 Dec 2026)
+- New: I Like to Watch > Live now watches a match while it's played on an FFB game server (tested on our own; FUMBBL's waits for their OK).
+
 ## v6.82 (13 Dec 2026)
 - Fixed: roll and re-roll pop-ups ran off the bottom with the phone on its side; they now fit, with the buttons always in view.
 

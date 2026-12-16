@@ -787,9 +787,20 @@
         #frep-bar button:active { background: #334155; }
         #frep-pp { background: #065f46 !important; border-color: #10b981 !important; }
         #frep-range { width: 100%; accent-color: #f59e0b; }
+        #frep-bar #frep-live { display: block; width: 100%; min-height: 26px; margin: 0 0 4px; font-size: 12px; color: #fecaca; background: #450a0a; border-color: #b91c1c; }
+        #frep-bar #frep-live.hidden { display: none; }
+        #frep-bar #frep-live.ended { color: #fde68a; background: #1f2937; border-color: #475569; }
+        #frep-list .fl-form { display: grid; gap: 6px; margin: 2px 0 10px; }
+        #frep-list .fl-form label { font-size: 12px; color: #94a3b8; display: grid; gap: 2px; }
+        #frep-list .fl-form input[type=text], #frep-list .fl-form input[type=password] { width: 100%; box-sizing: border-box; background: #020617; color: #e2e8f0; border: 1px solid #475569; border-radius: 8px; padding: 6px 8px; font-size: 16px; }
+        #frep-list .fl-form .fl-chk { display: flex; gap: 6px; align-items: center; }
+        #frep-list .fl-form details { font-size: 12px; color: #94a3b8; }
+        #frep-list .fl-form details summary { cursor: pointer; color: #cbd5e1; }
+        #frep-list .fl-form details > div { display: grid; gap: 6px; margin-top: 6px; }
+        #frep-list .fl-h { font-weight: 800; font-size: 13px; color: #fcd34d; margin: 8px 2px 0; }
         #frep-bar .fs-wrap { display: block; width: 100%; }
         #frep-ask .sv-ask-card { max-height: calc(100dvh - 32px); overflow-y: auto; }
-        #frep-ask .fr-tabs { display: flex; gap: 6px; margin: 6px 0; }
+        #frep-ask .fr-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
         #frep-ask .fr-tabs button { flex: 1 1 auto; padding: 6px 8px; border-radius: 9px; border: 1px solid #475569; background: #1e293b; color: #cbd5e1; font-weight: 700; font-size: 13px; }
         #frep-ask .fr-tabs button.on { background: #065f46; border-color: #10b981; color: #fff; }
         #frep-ask .fr-tabs #frep-refresh { flex: 0 0 auto; }
@@ -1620,7 +1631,7 @@ ol.ci-steps li::marker { content: none; }
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.82</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.83</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -1666,7 +1677,7 @@ ol.ci-steps li::marker { content: none; }
             <div class="sv-btns"><button type="button" class="sv-btn sv-go" id="frep-go">▶ Watch</button><label class="sv-btn" style="cursor:pointer">Open a file…<input type="file" id="frep-file" accept=".gz,.json,application/gzip,application/json" class="hidden"></label><button type="button" class="sv-btn" id="frep-cancel">Cancel</button></div>
             <div class="fr-feat">
                 <div class="sv-head" style="margin-top:14px">Pick a match</div>
-                <div class="fr-tabs" role="tablist"><button type="button" data-ft="recent" class="on" role="tab">Recent top games</button><button type="button" data-ft="picks" role="tab">Our picks</button><button type="button" data-ft="mine" role="tab">My matches</button><button type="button" id="frep-refresh" title="Look again" aria-label="Look again">↻</button></div>
+                <div class="fr-tabs" role="tablist"><button type="button" data-ft="recent" class="on" role="tab">Recent top games</button><button type="button" data-ft="picks" role="tab">Our picks</button><button type="button" data-ft="mine" role="tab">My matches</button><button type="button" data-ft="live" role="tab">Live now</button><button type="button" id="frep-refresh" title="Look again" aria-label="Look again">↻</button></div>
                 <select id="frep-race" aria-label="Team"><option value="">Any team</option></select>
                 <div id="frep-list" role="list"></div>
             </div>
@@ -1966,6 +1977,7 @@ ol.ci-steps li::marker { content: none; }
     </div></div>
     <div id="frep-dice" class="hidden" aria-live="polite"><div class="fd-who"></div><div class="fd-row"></div><div class="fd-res"></div></div>
     <div id="frep-bar" class="hidden" role="toolbar" aria-label="Replay controls">
+        <button type="button" id="frep-live" class="hidden" title="Catch up with the match">● LIVE</button>
         <select id="frep-where" aria-label="Go to a turn"></select>
         <div class="frep-row">
             <button type="button" id="frep-prevturn" title="Back a turn" aria-label="Back a turn">⏮</button>
@@ -28441,6 +28453,7 @@ ol.ci-steps li::marker { content: none; }
             const norm = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
             const words = s => String(s || '').toLowerCase().split(/[^a-z]+/).filter(w => w.length > 1);
             let on = false, D = null, at = 0, playing = false, timer = null, speed = 1, byFid = new Map();
+            let lv = null;   // watching live (FLIVE): { data, wait (caught up, waiting for the next move), ended, endTxt, onLeave }
 
             // ---- getting the replay ----
             async function gunzipText(buf) {
@@ -29194,24 +29207,25 @@ ol.ci-steps li::marker { content: none; }
                 const hit = (F.fx || []).some(e => e.t === 'block') ? 850 : (F.fx || []).some(e => e.t === 'boom' || (e.t === 'hurt' && e.inj >= 5)) ? 350 : 0;
                 return Math.max(winMs + 120, (Math.max(quiet ? 220 : base, fly) + hit + actStart + (F.start ? 900 : 0) + (F.lines.some(l => l[2] === 'td') ? 1800 : 0) + (F.lines.some(l => l[2] === 'big') ? 500 : 0)) / speed);
             }
-            function stop() { playing = false; clearTimeout(timer); timer = null; clearWindows(); paintBar(); }
+            function stop() { playing = false; clearTimeout(timer); timer = null; if (lv) lv.wait = false; clearWindows(); paintBar(); }
             function tick() {
                 if (!playing) return;
                 if (at >= D.frames.length - 1) {
-                    stop(); log('— End of the replay —', 'text-amber-400 font-bold');
+                    if (lv && !lv.ended) { playing = false; clearTimeout(timer); timer = null; lv.wait = true; paintBar(); return; }   // (live: caught up, until the next move comes in)
+                    stop(); log(lv ? '— End of the live feed —' : '— End of the replay —', 'text-amber-400 font-bold');
                     const F = D.frames[at]; try { announce('FULL TIME', `Final Score: ${teamOf(0)} ${F.score[0]} - ${F.score[1]} ${teamOf(1)}`, 'bg-black/90', null, 5000); } catch (e) {}
                     return;
                 }
                 at++; show(at, true);
-                const F = D.frames[at];
+                const F = D.frames[at], behind = lv ? D.frames.length - 1 - at : 0;   // (live and well behind: catch up at 4x, no close-ups)
                 // a pass, thrown team-mate or bomb: the game's close-up replay (when Replays is on and the speed is 2x or less), then on
-                if (F.replay && speed <= 2 && REPLAY.enabled() && (F.replay.kind !== 'kick' || REPLAY.kickEnabled())) {
+                if (F.replay && speed <= 2 && behind <= 12 && REPLAY.enabled() && (F.replay.kind !== 'kick' || REPLAY.kickEnabled())) {
                     later(() => { try { PASSFX.play(F.replay, F.replay.kind === 'kick' ? 1 - F.replay.team : F.replay.team, () => { if (playing) { clearTimeout(timer); timer = setTimeout(tick, 250); } }); } catch (e) { if (playing) timer = setTimeout(tick, 250); } }, winMs + 250);
                     return;
                 }
-                timer = setTimeout(tick, delay(F));
+                timer = setTimeout(tick, delay(F) / (behind > 12 ? 4 : 1));
             }
-            function play() { if (!D) return; if (at >= D.frames.length - 1) at = 0; playing = true; paintBar(); clearTimeout(timer); timer = setTimeout(tick, 150); }
+            function play() { if (!D) return; if (at >= D.frames.length - 1) { if (lv) { lv.wait = true; paintBar(); return; } at = 0; } playing = true; paintBar(); clearTimeout(timer); timer = setTimeout(tick, 150); }
             function jump(i) { if (!D) return; at = Math.max(0, Math.min(D.frames.length - 1, i)); try { state.ballAnimation.active = false; } catch (e) {} { const t = $('frep-dice'); if (t) t.classList.add('hidden'); const c = $('frep-askcard'); if (c) c.classList.add('hidden'); askT.forEach(clearTimeout); }
                 show(at, false); logTurn(at); try { focusFrame(D.frames[at]); } catch (e) {} }
             function stepTurn(dir) {
@@ -29226,12 +29240,34 @@ ol.ci-steps li::marker { content: none; }
                 $('frep-speed').textContent = (speed === 0.5 ? '½' : speed) + '×';
                 { const w = $('frep-where'); let s = -1; D.turns.forEach(f => { if (f <= at) s = f; }); if (document.activeElement !== w) w.value = String(s); }
                 const r = $('frep-range'); r.max = String(D.frames.length - 1); if (document.activeElement !== r) r.value = String(at);
+                const lb = $('frep-live');
+                if (lb) { lb.classList.toggle('hidden', !lv); if (lv) { const behind = D.frames.length - 1 - at; lb.classList.toggle('ended', !!lv.ended);
+                    lb.textContent = lv.ended ? (lv.endTxt || 'The live feed has ended') : behind > 2 ? `● LIVE · ${behind} steps behind: tap to catch up` : '● LIVE'; } }
             }
+            function fillTurns() {   // the turn picker: every turn of the match, to jump straight to
+                const w = $('frep-where'); w.innerHTML = '';
+                const o0 = document.createElement('option'); o0.value = '-1'; o0.textContent = 'Kick-off'; w.appendChild(o0);
+                D.turns.forEach(f => { const F = D.frames[f], o = document.createElement('option'); o.value = String(f); o.textContent = `Half ${F.half} · turn ${F.turn[F.side]} · ${plain(D.teams[F.side].name)}`; w.appendChild(o); });
+            }
+            // ---- watching live (FLIVE feeds it): the match so far is a replay that keeps growing; each new message re-reads it
+            // (a whole match takes ~20 ms) and playback carries on from where it is ----
+            function livePush(cmds) {
+                if (!lv || !on) return;
+                const arr = lv.data.gameLog.commandArray; (cmds || []).forEach(c => arr.push(c));
+                let nd; try { nd = parse(lv.data); } catch (e) { console.error('FREP live', e); return; }
+                if (nd.roster.length !== D.roster.length) { D = nd; buildMatch(); fillTurns(); jump(Math.max(0, D.frames.length - 1)); lv.wait = true; paintBar(); return; }   // (a player joined: start again from now)
+                const nT = D.turns.length; D = nd; if (D.turns.length !== nT) fillTurns();
+                if (lv.wait && at < D.frames.length - 1) { lv.wait = false; playing = true; clearTimeout(timer); timer = setTimeout(tick, 60); }
+                paintBar();
+            }
+            function liveEnd(txt) { if (!lv) return; lv.ended = true; lv.endTxt = txt || ''; if (lv.wait) { lv.wait = false; log('— End of the live feed —', 'text-amber-400 font-bold'); } paintBar(); }
 
             // ---- opening and leaving ----
-            function start(data) {
+            function start(data, opts) {
+                opts = opts || {};
                 D = parse(data);
-                if (!D.frames.length) throw new Error('That replay has nothing in it.');
+                if (!D.frames.length && !opts.live) throw new Error('That replay has nothing in it.');
+                lv = opts.live ? { data, wait: false, ended: false, endTxt: '', onLeave: opts.onLeave } : null;
                 on = true; at = 0;
                 const ss = $('start-screen'); if (ss) ss.style.display = 'none';
                 document.body.classList.add('frep-on');
@@ -29239,19 +29275,17 @@ ol.ci-steps li::marker { content: none; }
                 { const cur = $('pitch-curtain'); if (cur) { cur.classList.remove('opacity-100'); cur.classList.add('opacity-0'); } }   // (the game lifts it at the kick-off)
                 const msg = $('message-log'); if (msg) msg.innerHTML = '';
                 const tm = t => `${esc(t.name)} (${esc(t.rosterName)}, ${esc(t.coach)})`;
-                log(`${D.own ? 'BludBowl' : 'FUMBBL'} match: ${tm(D.teams[0])} v ${tm(D.teams[1])}`, 'text-amber-300 font-bold');
+                log(`${lv ? 'Live' : D.own ? 'BludBowl' : 'FUMBBL'} match: ${tm(D.teams[0])} v ${tm(D.teams[1])}`, 'text-amber-300 font-bold');
                 if (D.own && D.own.partial) log('&nbsp;&nbsp;(recorded from part-way through: the match was resumed from a save)', 'text-slate-400');
                 D.teams.forEach(t => { if (!t.race) log(`&nbsp;&nbsp;${esc(t.rosterName)}: not a team BludBowl has, so its players are shown as plain tokens.`, 'text-slate-400'); });
                 log('&nbsp;&nbsp;Tap a player to see their card.', 'text-slate-400');
-                {   // the turn picker: every turn of the match, to jump straight to
-                    const w = $('frep-where'); w.innerHTML = '';
-                    const o0 = document.createElement('option'); o0.value = '-1'; o0.textContent = 'Kick-off'; w.appendChild(o0);
-                    D.turns.forEach(f => { const F = D.frames[f], o = document.createElement('option'); o.value = String(f); o.textContent = `Half ${F.half} · turn ${F.turn[F.side]} · ${plain(D.teams[F.side].name)}`; w.appendChild(o); });
-                }
+                fillTurns();
                 $('frep-bar').classList.remove('hidden');
                 // start at the first kick-off set-up, not the empty pitch
                 const first = D.frames.findIndex(F => F.pos.some((v, j) => j % 2 === 0 && v >= 0 && v < CFG.cols));
-                jump(Math.max(0, first)); startFrameLoop(); play();
+                if (lv) { log('&nbsp;&nbsp;Watching live: it starts from this turn and keeps up with the match. Scroll back with the turn picker.', 'text-slate-400'); jump(D.turns.length ? D.turns[D.turns.length - 1] : Math.max(0, first)); }   // (live: from the start of this turn)
+                else jump(Math.max(0, first));
+                startFrameLoop(); play();
                 try { MUSIC.matchStart(); } catch (e) {}   // the match music (if it's on), its mood following the replay
                 try { WAKE.sync(); } catch (e) {}   // (and keep the screen on while it plays)
             }
@@ -29315,7 +29349,7 @@ ol.ci-steps li::marker { content: none; }
                 actorMark(c, ts, p, F.tgt >= 0 ? state.players[F.tgt] : null);
             }
             function leave() {   // back to the main menu (as after a match), not the title screen
-                stop(); try { MUSIC.matchEnd(); } catch (e) {}
+                stop(); if (lv && lv.onLeave) { try { lv.onLeave(); } catch (e) {} } try { MUSIC.matchEnd(); } catch (e) {}
                 try { sessionStorage.setItem('bb-to-menu', '1'); } catch (e) {}
                 location.reload();
             }
@@ -29367,10 +29401,12 @@ ol.ci-steps li::marker { content: none; }
             function paintFeat(msg) {
                 const box = $('frep-list'); if (!box) return;
                 document.querySelectorAll('#frep-ask [data-ft]').forEach(b => b.classList.toggle('on', b.dataset.ft === featTab));
+                { const rs = $('frep-race'); if (rs) rs.style.display = featTab === 'live' ? 'none' : ''; }
                 box.innerHTML = '';
                 const note = t => { const p = document.createElement('p'); p.className = 'fr-msg'; p.textContent = t; box.appendChild(p); };
                 if (msg) { note(msg); return; }
                 if (featTab === 'mine') { paintMine(box, note); return; }
+                if (featTab === 'live') { FLIVE.paint(box); return; }
                 const keyOf = n => raceKey(n);
                 let list = featTab === 'picks' ? PICKS.slice() : (pool || []).slice().sort((a, b) => interest(b) - interest(a));
                 if (featRace) list = list.filter(it => it.races.some(n => keyOf(n) === featRace));
@@ -29431,7 +29467,7 @@ ol.ci-steps li::marker { content: none; }
                 });
             }
             async function showFeat(force) {
-                if (featTab === 'picks' || featTab === 'mine') { paintFeat(); return; }
+                if (featTab === 'picks' || featTab === 'mine' || featTab === 'live') { paintFeat(); return; }
                 if (pool && !force) { paintFeat(); return; }
                 if (poolBusy) return;
                 const mine = m => { if (featTab === 'recent') paintFeat(m); };   // (only while its tab is showing)
@@ -29474,13 +29510,226 @@ ol.ci-steps li::marker { content: none; }
                 $('frep-nextturn').addEventListener('click', () => { const was = playing; stop(); stepTurn(1); if (was) play(); });
                 $('frep-speed').addEventListener('click', () => { speed = speed >= 8 ? 0.5 : speed * 2; paintBar(); });
                 $('frep-exit').addEventListener('click', leave);
+                $('frep-live').addEventListener('click', () => { if (!lv || lv.ended || !D.frames.length) return; stop(); jump(D.frames.length - 1); lv.wait = true; paintBar(); });
                 $('frep-where').addEventListener('change', e => { const v = +e.target.value, was = playing; stop(); jump(v < 0 ? 0 : v); e.target.blur(); if (was) play(); });
                 const r = $('frep-range');
                 r.addEventListener('input', () => { const v = +r.value, was = playing; stop(); jump(v); if (was) play(); });
             }
             // (tests) the players a replay would put on the pitch, with FUMBBL's position name beside ours
             function debugBuild(d) { const keep = D; D = d; try { buildMatch(); return state.players.map((p, i) => ({ team: p.team, type: p.type, star: p.star, ffb: d.roster[i].pos })); } finally { D = keep; } }
-            return { wire, on: () => on, parse, start, tap, overlay, mark, debugBuild, raceOf: raceKey, debug: () => ({ D, at, show: (i, a) => { at = i; show(i, a); } }) };
+            const live = { start: (d, o) => start(d, Object.assign({}, o, { live: true })), push: livePush, end: liveEnd,
+                game: g => { if (lv) { lv.data.game = g; livePush([]); } }, say: (h, cls) => { try { log(h, cls || 'text-slate-400'); } catch (e) {} } };
+            return { wire, on: () => on, parse, start, live, tap, overlay, mark, debugBuild, raceOf: raceKey, debug: () => ({ D, at, show: (i, a) => { at = i; show(i, a); } }) };
+        })();
+
+        // ---------- FLIVE: watching a match while it's played, from an FFB server: FUMBBL's own (once its admins agree) or a
+        // test copy of the server (FFB is open source: github.com/christerk/ffb). The page talks FFB's own messages over a
+        // websocket (JSON, squeezed with LZString both ways), joins as a spectator, asks for the match so far, and then feeds
+        // every update to I Like to Watch (FREP.live), which plays it on our pitch. Watching only: it never sends a move ----------
+        const FLIVE = (() => {
+            const KEY = 'bb-flive', PROTO = '3.6.1';   // (PROTO: the FFB version this was written against, Dec 2026)
+            const LZ_SRC = ['https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js', 'https://unpkg.com/lz-string@1.5.0/libs/lz-string.min.js'];
+            const $ = id => document.getElementById(id);
+            let loading = null, ws = null, pingT = null, S = null;
+            function lib() {
+                if (window.LZString) return Promise.resolve(window.LZString);
+                if (loading) return loading;
+                loading = new Promise((ok, bad) => {
+                    let i = 0;
+                    const next = () => {
+                        if (i >= LZ_SRC.length) { loading = null; bad(new Error('offline')); return; }
+                        const s = document.createElement('script'); s.src = LZ_SRC[i++]; s.async = true;
+                        s.onload = () => (window.LZString ? ok(window.LZString) : next()); s.onerror = () => { s.remove(); next(); };
+                        document.head.appendChild(s);
+                    };
+                    next();
+                });
+                return loading;
+            }
+            const cfg = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
+            const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+            const ver = () => { const b = $('app-version'); return b ? b.textContent.trim() : ''; };
+            const note = (t, bad) => {   // before the match is on the pitch: under the form; after: in the match log
+                if (S && S.started) { FREP.live.say(esc(t), bad ? 'text-red-300' : 'text-slate-400'); return; }
+                const n = $('frep-note'); if (n) { n.textContent = t; n.style.color = bad ? '#fca5a5' : '#94a3b8'; }
+            };
+            function send(o) { if (ws && ws.readyState === 1) ws.send(window.LZString.compressToUTF16(JSON.stringify(o))); }
+            function decode(data) {   // (FFB sends its squeezed text as bytes; a server without squeezing sends plain JSON)
+                const t = typeof data === 'string' ? data : new TextDecoder().decode(data);
+                let s = null; try { s = window.LZString.decompressFromUTF16(t); } catch (e) {}
+                for (const x of [s, t]) { if (!x) continue; try { const j = JSON.parse(x); if (j && j.netCommandId) return j; } catch (e) {} }
+                return null;
+            }
+            // ---- the connection ----
+            async function watch(o) {
+                close();
+                if (!o.server || !/^wss?:\/\//i.test(o.server)) { note('Type the server address first (it starts wss://).', true); return; }
+                if (!o.coach || !o.game) { note('Type your coach name and the match number.', true); return; }
+                note('Getting ready…');
+                try { await lib(); } catch (e) { note("Couldn't load the part that unpacks FFB's messages: check the connection.", true); return; }
+                S = { o, game: null, cmds: new Map(), pushed: 0, started: false, asked: false, tries: 0, closed: false, fatal: false };
+                connect();
+            }
+            function connect() {
+                const s = S; let sock;
+                try { sock = new WebSocket(s.o.server); } catch (e) { note("That server address doesn't work (" + (e && e.message || 'bad address') + ').', true); return; }
+                ws = sock; sock.binaryType = 'arraybuffer';
+                const t0 = setTimeout(() => { if (sock.readyState !== 1) { note("The server didn't answer.", true); try { sock.close(); } catch (e) {} } }, 12000);
+                sock.onopen = () => {
+                    clearTimeout(t0); if (!s.started) note('Connected. Logging in…');
+                    const id = /^\d+$/.test(String(s.o.game).trim()) ? +s.o.game : 0;
+                    send({ netCommandId: 'clientRequestVersion' });
+                    send({ netCommandId: 'clientJoin', clientMode: 'spectator', coach: s.o.coach, password: s.o.key || '', gameId: id, gameName: id ? '' : String(s.o.game).trim(),
+                        teamId: '', teamName: '', protocolVersion: PROTO, clientName: 'BludBowl', clientVersion: ver() });
+                    clearInterval(pingT); pingT = setInterval(() => send({ netCommandId: 'clientPing', timestamp: Date.now() }), 5000);   // (FFB drops a quiet socket after 10 s)
+                };
+                sock.onmessage = ev => { if (ws !== sock || s !== S) return; const c = decode(ev.data); if (c) { try { handle(c); } catch (e) { console.error('FLIVE', e); } } };
+                sock.onclose = () => { clearTimeout(t0); if (ws !== sock) return; clearInterval(pingT); ws = null; if (s === S) lost(); };
+            }
+            function lost() {
+                const s = S; if (!s || s.closed || s.fatal) return;
+                if (!s.started) { note('The server closed the connection.', true); return; }
+                if (++s.tries > 5) { FREP.live.end('Lost the connection to the match'); return; }
+                note('Lost the connection. Trying again…', true);
+                setTimeout(() => { if (S === s && !s.closed) { s.asked = false; s.again = true; connect(); } }, 1500 * s.tries);
+            }
+            const add = c => { const n = +c.commandNr || 0; if (!n || S.cmds.has(n)) return false; S.cmds.set(n, c); return true; };
+            const ends = c => ((c.modelChangeList && c.modelChangeList.modelChangeArray) || []).some(m => m.modelChangeId === 'gameSetFinished' && m.modelChangeValue);
+            function flush() {   // every command not yet played, in order (after the match so far arrives, or after reconnecting)
+                const list = [...S.cmds.values()].filter(c => c.commandNr > S.pushed).sort((a, b) => a.commandNr - b.commandNr);
+                if (list.length) { S.pushed = list[list.length - 1].commandNr; FREP.live.push(list); }
+                S.again = false; S.tries = 0;
+                if (list.some(ends)) done();
+            }
+            function done() { if (!S || S.closed) return; FREP.live.end('Full time: the match is over'); close(); }
+            function handle(c) {
+                const s = S;
+                switch (c.netCommandId) {
+                    case 'serverStatus':
+                        s.fatal = true; note('The server said: ' + (c.message || c.serverStatus || 'no') + (/password/i.test(c.serverStatus || '') ? ' (check the coach name and login key).' : ''), true);
+                        try { ws && ws.close(); } catch (e) {}
+                        break;
+                    case 'serverJoin':
+                        if (c.clientMode === 'spectator' && c.coach === s.o.coach && !s.game) note(s.started ? 'Back in.' : 'Logged in. Waiting for the match to start…');
+                        break;
+                    case 'serverGameState':
+                        s.game = c.game;
+                        if (!s.asked) {   // the match so far: FFB sends it as a replay of every command (0 = up to now)
+                            s.asked = true; send({ netCommandId: 'clientReplay', gameId: 0, replayToCommandNr: 0, coach: s.o.coach });
+                            clearTimeout(s.repT); s.repT = setTimeout(() => { if (S === s) (s.started ? flush() : begin()); }, 12000);
+                            if (!s.started) note('Fetching the match so far…');
+                        }
+                        if (s.started) FREP.live.game(c.game);
+                        break;
+                    case 'serverReplay':
+                        (c.commandArray || []).forEach(add);
+                        if (c.lastCommand) { clearTimeout(s.repT); s.started ? flush() : begin(); }
+                        break;
+                    case 'serverModelSync': case 'serverAddPlayer': case 'serverRemovePlayer':
+                        if (!s.game) {   // (joined before kick-off: FFB only sends a spectator the match once it has started, so come back in)
+                            if (!s.rejoin && ((c.modelChangeList && c.modelChangeList.modelChangeArray) || []).some(m => m.modelChangeId === 'gameSetStarted' && m.modelChangeValue)) {
+                                s.rejoin = true; note('The match is starting…'); const w = ws; ws = null; clearInterval(pingT); try { w.close(); } catch (e) {}
+                                setTimeout(() => { if (S === s && !s.closed) connect(); }, 800);
+                            }
+                            break;
+                        }
+                        if (add(c) && s.started && !s.again && c.commandNr > s.pushed) { s.pushed = c.commandNr; FREP.live.push([c]); if (ends(c)) done(); }
+                        break;
+                    case 'serverTalk':
+                        if (s.started && Array.isArray(c.talks)) c.talks.forEach(t => FREP.live.say('💬 ' + esc(c.coach ? c.coach + ': ' : '') + esc(t), 'text-sky-200'));
+                        break;
+                }
+            }
+            function begin() {
+                const s = S; if (!s || s.started || !s.game) return;
+                const all = [...s.cmds.values()].sort((a, b) => a.commandNr - b.commandNr);
+                s.pushed = all.length ? all[all.length - 1].commandNr : 0;
+                if (!all.length) all.push(seed(s.game));   // (no replay came: start from where everyone is now)
+                s.started = true;
+                const ask = $('frep-ask'); if (ask) ask.classList.add('hidden');
+                try { FREP.live.start({ game: s.game, gameLog: { commandArray: all } }, { onLeave: close }); }
+                catch (e) { console.error(e); s.started = false; note("Couldn't show that match (" + (e && e.message || 'error') + ').', true); close(); return; }
+                if (all.some(ends)) done();
+            }
+            function seed(g) {   // the pitch as it stands, as one update, for when the match so far isn't available
+                const mc = [], ch = (id, key, v) => mc.push({ modelChangeId: id, modelChangeKey: key, modelChangeValue: v }), f = g.fieldModel || {};
+                (f.playerDataArray || []).forEach(d => { if (d.playerCoordinate) ch('fieldModelSetPlayerCoordinate', d.playerId, d.playerCoordinate); if (d.playerState != null) ch('fieldModelSetPlayerState', d.playerId, d.playerState); });
+                if (f.ballCoordinate) ch('fieldModelSetBallCoordinate', null, f.ballCoordinate); ch('fieldModelSetBallInPlay', null, !!f.ballInPlay);
+                if (f.weather) ch('fieldModelSetWeather', null, f.weather);
+                const r = g.gameResult || {}; ch('teamResultSetScore', 'home', (r.teamResultHome || {}).score || 0); ch('teamResultSetScore', 'away', (r.teamResultAway || {}).score || 0);
+                ch('gameSetHalf', null, g.half || 1); ch('gameSetHomePlaying', null, !!g.homePlaying);
+                [['home', g.turnDataHome], ['away', g.turnDataAway]].forEach(([k, t]) => { if (t) { ch('turnDataSetTurnNr', k, t.turnNr || 0); ch('turnDataSetReRolls', k, t.reRolls || 0); } });
+                return { netCommandId: 'serverModelSync', commandNr: 0, modelChangeList: { modelChangeArray: mc }, reportList: { reports: [] } };
+            }
+            function close() {
+                if (S) { S.closed = true; clearTimeout(S.repT); }
+                clearInterval(pingT); pingT = null;
+                const w = ws; ws = null;
+                if (w) { try { if (w.readyState === 1) w.send(window.LZString.compressToUTF16(JSON.stringify({ netCommandId: 'clientCloseSession' }))); } catch (e) {} try { w.close(); } catch (e) {} }
+            }
+            // ---- a login key from FUMBBL: the coach's own OAuth app (made at fumbbl.com/p/oauth) asks for one, the way Christer's
+            // HTML5 client did. Untested until FUMBBL agrees; pasting a key also works ----
+            async function fumbblKey(id, secret) {
+                const r = await fetch('https://fumbbl.com/api/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: id, client_secret: secret }).toString() });
+                if (!r.ok) throw new Error('FUMBBL said no (' + r.status + ')');
+                const b = await r.json(); if (!b || !b.access_token) throw new Error('no access token came back');
+                const r2 = await fetch('https://fumbbl.com/api/auth/getToken', { method: 'POST', headers: { accept: 'application/json', Authorization: 'Bearer ' + b.access_token } });
+                if (!r2.ok) throw new Error('FUMBBL said no (' + r2.status + ')');
+                const t = await r2.text(); let v = t; try { v = JSON.parse(t); } catch (e) {}
+                if (v && typeof v === 'object') v = v.token || v.auth || Object.values(v).find(x => typeof x === 'string');
+                if (!v || typeof v !== 'string') throw new Error('no key came back');
+                return v.trim();
+            }
+            // ---- the Live now tab of I Like to Watch ----
+            function paint(box) {
+                const c = cfg(); box.innerHTML = '';
+                const el = (tag, props, kids) => { const e = document.createElement(tag); Object.assign(e, props || {}); (kids || []).forEach(k => e.appendChild(k)); return e; };
+                const field = (label, id, val, type, ph) => { const i = el('input', { id, type: type || 'text', value: val || '', placeholder: ph || '', autocomplete: 'off', spellcheck: false });
+                    return [el('label', {}, [document.createTextNode(label), i]), i]; };
+                const p = el('p', { className: 'fr-msg', textContent: 'Watch a match while it is being played. The game server needs a login, even to watch. ' +
+                    "Watching FUMBBL's own matches waits for FUMBBL's say-so; until then this works with a test copy of their server." });
+                const [lS, iS] = field('Server', 'fl-server', c.server, 'text', 'wss://…/command');
+                const [lC, iC] = field('Coach name', 'fl-coach', c.coach);
+                const [lK, iK] = field('Login key', 'fl-key', c.key, 'password', 'from FUMBBL, or the test server');
+                const [lG, iG] = field('Match number (or name)', 'fl-game', c.game, 'text', 'e.g. 1974573');
+                const rem = el('input', { type: 'checkbox', checked: c.remember !== false, id: 'fl-rem' });
+                const remL = el('label', { className: 'fl-chk' }, [rem, document.createTextNode('Remember these on this device')]);
+                const go = el('button', { type: 'button', className: 'sv-btn sv-go', textContent: '▶ Watch live', id: 'fl-go' });
+                const [lI, iI] = field('OAuth client id', 'fl-oid', c.oid);
+                const [lX, iX] = field('OAuth client secret', 'fl-osec', c.remember !== false ? c.osec : '', 'password');
+                const getK = el('button', { type: 'button', className: 'sv-btn', textContent: 'Get a login key from FUMBBL' });
+                const det = el('details', {}, [el('summary', { textContent: 'Get a key from FUMBBL' }), el('div', {}, [
+                    el('span', { textContent: 'Make an OAuth app for your account at fumbbl.com/p/oauth, then put its id and secret here. They stay on this device.' }), lI, lX, getK])]);
+                const form = el('div', { className: 'fl-form' }, [p, lS, lC, lK, lG, remL, go, det]);
+                box.appendChild(form);
+                const read = () => ({ server: iS.value.trim(), coach: iC.value.trim(), key: iK.value.trim(), game: iG.value.trim(), oid: iI.value.trim(), osec: iX.value.trim(), remember: rem.checked });
+                const keep = () => { const v = read(); try { localStorage.setItem(KEY, JSON.stringify(v.remember ? v : { server: v.server, coach: v.coach, game: v.game, oid: v.oid, remember: false })); } catch (e) {} return v; };
+                go.addEventListener('click', () => { const v = keep(); watch(v); });
+                [iS, iC, iK, iG].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go.click(); }));
+                getK.addEventListener('click', async () => {
+                    const v = read(); if (!v.oid || !v.osec) { note('Type the OAuth id and secret first.', true); return; }
+                    note('Asking FUMBBL for a key…');
+                    try { iK.value = await fumbblKey(v.oid, v.osec); keep(); note('Got a key.'); }
+                    catch (e) { console.error(e); note("FUMBBL wouldn't give this page a key (" + (e && e.message || 'blocked') + '). Paste one instead.', true); }
+                });
+                // what's on at FUMBBL now (its public list): tap one to fill in its number
+                const h = el('div', { className: 'fl-h', textContent: 'On FUMBBL now' }), list = el('div', { role: 'list' }), msg = el('p', { className: 'fr-msg', textContent: 'Looking…' });
+                box.append(h, msg, list);
+                fetch('https://fumbbl.com/api/match/current').then(r => r.ok ? r.json() : Promise.reject(new Error(String(r.status)))).then(ms => {
+                    if (!box.isConnected) return;
+                    msg.textContent = Array.isArray(ms) && ms.length ? 'Tap one to fill in its number.' : 'Nothing on right now.';
+                    (Array.isArray(ms) ? ms : []).slice(0, 30).forEach(m => {
+                        const T = m.teams || [], t = i => T[i] || {};
+                        const b = el('button', { type: 'button', className: 'fr-row' }); b.setAttribute('role', 'listitem');
+                        b.append(el('div', { className: 'fr-t', textContent: `${t(0).race || '?'} ${t(0).score || 0}–${t(1).score || 0} ${t(1).race || '?'}` }),
+                            el('div', { className: 'fr-s', textContent: `${t(0).coach || '?'} v ${t(1).coach || '?'} · ${m.half ? 'half ' + m.half + ', turn ' + m.turn : 'starting'} · ${m.division || ''}` }));
+                        b.addEventListener('click', () => { iG.value = String(m.id); keep(); note('Match ' + m.id + ' filled in.'); });
+                        list.appendChild(b);
+                    });
+                }).catch(e => { if (box.isConnected) msg.textContent = "Couldn't reach FUMBBL just now."; });
+            }
+            return { paint, watch, close, debug: () => ({ S, ws, seed }) };
         })();
 
         // ---------- My matches: each match is quietly recorded as it's played, in the same form as a FUMBBL replay (the subset
