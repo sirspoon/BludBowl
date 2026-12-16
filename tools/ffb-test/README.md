@@ -1,4 +1,4 @@
-# Test FFB server (watching FUMBBL-style matches live)
+# Test FFB server (watching and playing FUMBBL-style matches)
 
 BludBowl can watch a match while it's being played on an FFB server, the open-source game server FUMBBL runs
 ([christerk/ffb](https://github.com/christerk/ffb), MIT): **I Like to Watch > Live now** (`FLIVE` in index.html, which feeds
@@ -12,6 +12,7 @@ apt-get install -y mariadb-server            # MariaDB (FFB wants <=10.4 but 10.
 tools/ffb-test/setup.sh /tmp/ffb             # clones and builds FFB, sets up the database, starts the server on :22227
 (cd tools/ffb-test && npm i ws lz-string)    # for the robots and the test
 node tools/ffb-test/watch-test.js            # robots play; BludBowl (phone size) joins as a spectator and must keep up
+SECS=420 node tools/ffb-test/play-test.js    # BludBowl coaches Kalimar's Humans v a robot (BattleLore's Orcs)
 ```
 To watch by hand: `tools/ffb-test/pair.sh m1 600` (robots play match "m1" for 10 minutes; its id lands in `/tmp/m1.id`), then
 in BludBowl's Live now: server `ws://127.0.0.1:22227/command`, coach `bludbowl`, key `test`, match number = that id.
@@ -29,3 +30,23 @@ A page served over https (GitHub Pages) can only use `wss://`, so for `ws://` op
 - Standalone logins: the `ffb_coaches` table; the key is compared as plain text (the sample coaches' keys are MD5s, as in
   pair.sh). On FUMBBL the key would be a token from FUMBBL's API (Live now > Get a key from FUMBBL; untested).
 - The away coach is sent the match mirrored (their team as "home"); spectators get it as the home coach sees it.
+
+## Playing (stage 2, v6.85)
+Live now > "Play a match (test servers only)": coach name, login key, a match name (both coaches type the same one) and your
+team id (sample teams: `teamHumanKalimar` for coach Kalimar, `teamOrcBattleLore` for BattleLore; keys as in pair.sh). Refused for
+fumbbl.com addresses. To play a robot by hand: `node tools/ffb-test/robot.js BattleLore 77acbde639f9676910987a94227d1192 <match> teamOrcBattleLore`.
+- FLIVE joins with `clientMode: 'player'` and the team id; FFB sends `serverGameState` once both coaches are in. FLIVE keeps its own
+  copy of the match (`S.cur`, every model change applied: `P.apply`) and works out what you can do from it (`P.think`), while the
+  pitch is still drawn by `FREP.live` (it jumps to now when it's your move). The panel `#fp` replaces the replay controls.
+- Your team is always "home" (left): the server mirrors the match for the away coach.
+- Dialogs answered: startGame, inducements (none bought), coinChoice, receiveChoice, playerChoice (Charge!, Solid Defence...),
+  reRollProperties, blockRollProperties (minus dice: the attacker may only re-roll, the defender picks), followupChoice, skillUse,
+  useApothecary, gameConcession; anything else shows "can't answer yet".
+- Turn modes: setup (tap a player then a square, Auto set-up), kickoff, touchback and interception (these two belong to the side
+  whose turn it *isn't*), regular/blitz (tap a player, pick an action, tap a square for a route then again to go, tap an opponent
+  to block/foul, a team-mate to hand off/pass), anything else gets a Done (= end turn).
+- Push squares: `fieldModelAddPushbackSquare` with `homeChoice`; `clientPushback` names the player pushed, the one the arrow
+  comes from (not always the defender). Defender id comes in the model change's *key*.
+- Not yet: inducements, leaping, special actions (Stab, Chainsaw, bombs, Throw Team-mate...), passing range checks, wizards, and
+  plenty of rarer dialogs. The server trusts most client input (it accepted a touchback onto the wrong player from the robot),
+  which is another reason to stay on test servers.

@@ -26,11 +26,15 @@ function apply(m) {
   else if (k === 'turnDataSetTurnNr' && key === 'home') { if (v !== g.turnDataHome.turnNr) acted = false; g.turnDataHome.turnNr = v; }
 }
 function think() {
-  if (!g || busy) return;
+  if (!g) return;
+  if (!g.homePlaying) {   // (the receiving team's touchback: FFB's dialog names nobody)
+    if (g.turnMode === 'touchback' && g.dialogParameter) { const me = mine(), p = P().find(d => me.has(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 0xff) === 1);
+      if (p && endKey !== 'tb' + g.dialogParameter.dialogId + JSON.stringify(p.playerCoordinate)) { endKey = 'tb' + g.dialogParameter.dialogId + JSON.stringify(p.playerCoordinate); send({ netCommandId: 'clientTouchback', ballCoordinate: p.playerCoordinate }); } }
+  }
   const d = g.dialogParameter;
   if (!d) lastDialog = null;
   if (d && JSON.stringify(d) !== lastDialog) {
-    const id = d.dialogId, owner = d.teamId || d.choosingTeamId;
+    const id = d.dialogId, owner = d.teamId || d.choosingTeamId || (d.playerId ? (mine().has(d.playerId) ? g.teamHome.teamId : 'them') : null);
     if (id !== 'startGame' && (owner ? owner !== g.teamHome.teamId : !g.homePlaying)) return;
     lastDialog = JSON.stringify(d);
     say('dialog', id, JSON.stringify(d).slice(0, 160));
@@ -38,16 +42,22 @@ function think() {
     if (id === 'coinChoice') return send({ netCommandId: 'clientCoinChoice', choiceHeads: true });
     if (id === 'receiveChoice') return send({ netCommandId: 'clientReceiveChoice', choiceReceive: true });
     if (id === 'reRoll' || id === 'reRollProperties') return send({ netCommandId: 'clientUseReRoll', reRolledAction: d.reRolledAction, reRollSource: null });
+    if (id === 'blockRollProperties' || id === 'blockRoll') return ((d.nrOfDice || 0) > 0 || !g.homePlaying) ? send({ netCommandId: 'clientBlockChoice', diceIndex: Math.max(0, ((d.nrOfDice || 0) > 0 ? [6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6]).map(f => d.blockRoll.indexOf(f)).find(i => i >= 0)) }) : send({ netCommandId: 'clientUseReRoll', reRolledAction: 'Block', reRollSource: null });
+    if (id === 'followup' || id === 'followupChoice') return send({ netCommandId: 'clientFollowupChoice', choiceFollowup: false });
     if (id === 'skillUse') return send({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: false, playerId: d.playerId });
     if (id === 'followupChoice') return send({ netCommandId: 'clientFollowupChoice', choiceFollowup: false });
     if (id === 'useApothecary') return send({ netCommandId: 'clientUseApothecary', playerId: d.playerId, apothecaryUsed: false });
-    if (id === 'playerChoice') return send({ netCommandId: 'clientPlayerChoice', playerChoiceMode: d.playerChoiceMode, playerIds: [] });
+    if (id === 'playerChoice') return send({ netCommandId: 'clientPlayerChoice', playerChoiceMode: d.playerChoiceMode, playerIds: (d.playerIds || []).slice(0, d.minSelects || 0) });
     if (id === 'pettyCash') return send({ netCommandId: 'clientPettyCash', pettyCash: 0 });
     if (/buy/i.test(id)) return send({ netCommandId: 'clientBuyInducements', teamId: d.teamId || g.teamHome.teamId, inducementSet: { inducementArray: [] }, starPlayerPositionIds: [], mercenaryPositionIds: [], mercenarySkills: [], staffPositionIds: [], availableGold: 0 });
     if (/information|okay|kickoffReturn|journeymen/i.test(id)) return send({ netCommandId: 'clientConfirm' });
     return;
   }
-  if (!g.homePlaying) return;
+  if (busy) return;
+  if (!g.homePlaying) {   // (the side whose turn it isn't: the receiving team's touchback, an interception)
+    if (g.turnMode === 'interception' && endKey !== 'ic' + JSON.stringify(g.fieldModel.ballCoordinate)) endKey = 'ic' + JSON.stringify(g.fieldModel.ballCoordinate), send({ netCommandId: 'clientInterceptorChoice', interceptorId: null, skill: null });
+    return;
+  }
   const tm = g.turnMode;
   if (tm === 'setup' && !setupDone) {
     const ids = g.teamHome.playerArray.map(p => p.playerId).filter(id => { const x = P().find(d => d.playerId === id); return x && (x.playerState & 0xff) === 9; }).slice(0, 11);
@@ -59,8 +69,6 @@ function think() {
   }
   if (tm !== 'setup') setupDone = false;
   if (tm === 'kickoff') { busy = true; return setTimeout(() => { busy = false; send({ netCommandId: 'clientKickoff', ballCoordinate: [18, 7] }); }, 300); }
-  if (tm === 'touchback') { const me = mine(), p = P().find(d => me.has(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 0xff) === 1);
-    return send({ netCommandId: 'clientTouchback', ballCoordinate: p ? p.playerCoordinate : [6, 7] }); }
   if (!['regular', 'blitz', 'setup', 'kickoff', 'touchback', 'betweenTurns', 'startGame', 'endGame'].includes(tm) && endKey !== tm + ':' + JSON.stringify(g.fieldModel.ballCoordinate)) {
     endKey = tm + ':' + JSON.stringify(g.fieldModel.ballCoordinate); busy = true;   // (quick snap, perfect defence, ... : leave it as it is)
     return setTimeout(() => { busy = false; send({ netCommandId: 'clientEndTurn', turnMode: tm, playersAtCoordinates: null }); }, 500);

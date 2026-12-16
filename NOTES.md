@@ -477,6 +477,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- **v6.85: play a match on an FFB server (Live now > Play a match; `FLIVE` player mode, its `P` module).** Stage 2 of the
+  owner's FUMBBL idea. Test servers only (fumbbl.com refused until the admins agree; the note to them is in the write-up, not sent).
+  Whole matches v a robot run in `tools/ffb-test/play-test.js`; protocol notes and what's missing in `tools/ffb-test/README.md`.
+  Next ideas: our own AI as the other coach on the test server (a proper opponent), inducements, leaps and special actions.
 - **v6.84: menus fit more screens** (a player reported "some issues on the menu", no details). Checked every main-menu screen at
   20+ sizes. Fixed: main menu's last buttons below the fold on laptops / 1024x768 / 360x640 (two columns now for landscape up to
   820px tall, slimmer buttons on short portrait phones); header full-screen button pinned top-right (`.pg-head > .fsc-btn`);

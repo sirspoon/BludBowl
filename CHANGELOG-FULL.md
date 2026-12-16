@@ -2,6 +2,18 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.85 (16 Dec 2026)
+- **Play a match on an FFB server (Live now > Play a match, test servers only)** (owner: "Stage 2"). BludBowl can now coach a
+  team in a match run by an FFB server, not just watch: it joins as a coach with a team, the server runs the match and our pitch
+  shows it (FREP.live), and a panel under the pitch offers what you can do now: the pre-match answers (inducements: none yet;
+  coin toss; kick or receive), set-up (tap a player then a square, or Auto set-up), the kick-off, Charge!/Solid Defence picks,
+  touchback, and in your turns: tap a player, pick Move / Block / Blitz / Hand-off / Pass / Foul, tap squares for a route (rushes
+  and dodges marked) and again to go, tap an opponent to block. Block dice (the defender picks when they're stronger), push
+  squares, follow-up, re-rolls (team, Pro, Brilliant Coaching...), skill and apothecary questions, interceptions, concede, a turn
+  clock. Your team is always on the left. FUMBBL's own server is refused until its admins agree. Tested by playing whole matches
+  against a robot coach on our own server: `tools/ffb-test/play-test.js` (phone size, real taps on the pitch). Not yet: buying
+  inducements, leaps, special actions (Stab, bombs, Throw Team-mate...), and rarer server questions.
+
 ## v6.84 (16 Dec 2026)
 - **Menus fit more screens** (a player reported "some issues on the menu"; checked every menu screen at 20+ sizes, phones,
   tablets and laptops, portrait and landscape). The main menu's last buttons (Help, Settings, sometimes I Like to Watch) were

@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.85 (16 Dec 2026)
+- New: play a match on an FFB test server against another coach (Live now > Play a match): set-up, kick-off, moves, blocks, pushes, re-rolls.
+
 ## v6.84 (16 Dec 2026)
 - The main menu fits laptops, tablets and small phones (two columns on wide, short screens); page headers tidier on phones.
 
