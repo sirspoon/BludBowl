@@ -477,6 +477,11 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- **v6.84: menus fit more screens** (a player reported "some issues on the menu", no details). Checked every main-menu screen at
+  20+ sizes. Fixed: main menu's last buttons below the fold on laptops / 1024x768 / 360x640 (two columns now for landscape up to
+  820px tall, slimmer buttons on short portrait phones); header full-screen button pinned top-right (`.pg-head > .fsc-btn`);
+  Classic title cut off on the menu. `tools/ui-tests/menu-fit.js`. Not checked: Android's own system text size (can't emulate here),
+  in-match menus. If the player reports more, ask for device + screenshot.
 - **v6.83: watch a match live from an FFB server (I Like to Watch > Live now; `FLIVE`, `FREP.live`).** Stage 1 of the owner's
   "play FUMBBL games in our app" idea (research write-up: Claude Doc "Playing FUMBBL matches in BludBowl"). Watching only; built and
   tested on our own FFB server in standalone mode with two robot coaches (`tools/ffb-test/`, README there). FUMBBL's own server waits

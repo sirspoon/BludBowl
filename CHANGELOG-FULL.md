@@ -2,6 +2,17 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.84 (16 Dec 2026)
+- **Menus fit more screens** (a player reported "some issues on the menu"; checked every menu screen at 20+ sizes, phones,
+  tablets and laptops, portrait and landscape). The main menu's last buttons (Help, Settings, sometimes I Like to Watch) were
+  below the bottom edge on most laptops (e.g. 1366x768 or 1536x864 screens, once the browser's bars are taken off), on
+  1024x768 tablets and on small phones (360x640), with nothing to show the menu scrolled. Now a landscape screen up to 820
+  pixels tall shows the menu in two columns (as phones on their side already did), and a small phone gets slimmer buttons, so
+  all ten are on screen. The full-screen button in the Leagues, Tournaments and Teams headers no longer drops onto a line of
+  its own on a phone (it stays in the top-right corner) or sits between the title and the buttons on a computer. With the
+  Classic menu colours the top of the BludBowl title was cut off on the menu; it's whole now. New check:
+  `tools/ui-tests/menu-fit.js`.
+
 ## v6.83 (16 Dec 2026)
 - **Watch a match live (I Like to Watch > Live now)** (owner: "is there any way to wire our app up such that we can log in and
   play fumbbl games with it?"; stage 1, watching only). BludBowl can now join a match on an FFB server, the open-source game

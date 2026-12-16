@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.84 (16 Dec 2026)
+- The main menu fits laptops, tablets and small phones (two columns on wide, short screens); page headers tidier on phones.
+
 ## v6.83 (16 Dec 2026)
 - New: I Like to Watch > Live now watches a match while it's played on an FFB game server (tested on our own; FUMBBL's waits for their OK).
 
