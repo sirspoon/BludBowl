@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.95 (17 Dec 2026)
+- Vertical pitch: rain and snow fall down the screen; rising numbers, the computer's pointer, route odds and thrown rubbish go the right way too.
+
 ## v6.94 (17 Dec 2026)
 - Vertical pitch: foul stomps, thrown team-mates and the ball's arc now go up the screen, not sideways.
 

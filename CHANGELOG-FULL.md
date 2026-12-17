@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.95 (17 Dec 2026)
+- **Vertical pitch: a sweep for anything else going sideways** (owner: "have a quick check for anything else like that ... does snow
+  and rain etc fall downwards"). Fixed: weather (rain, snow, warp motes and puddle ripples are drawn in a turned frame, so they fall
+  down the screen), the numbers that float up from players, the pointer over the player the computer (or a replay) is moving,
+  the success odds over a planned route's last square, rubbish thrown from the stands and the dust it kicks up. Checked the rest
+  of the pitch drawing: squares, arrows, badges, players, cheerleaders, medics, the ball and replays were already right.
+
 ## v6.94 (17 Dec 2026)
 - **Vertical pitch: hops and arcs go up the screen** (owner: the foul stomp "looks a bit off.. it's more sideways"). The fouler's
   jump on and stomps, a thrown team-mate's flight arc, a pass or kick's arc, the kick-off ball hovering over its landing square and

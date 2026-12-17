@@ -1658,7 +1658,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.94</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.95</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -15612,7 +15612,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             state.floaters = (state.floaters || []).filter(f => now - f.t0 < 1800);
             state.floaters.forEach(f => {
                 const p = getPlayerById(f.id), x = p && p.x >= 0 ? p.x : f.x, y = p && p.x >= 0 ? p.y : f.y;
-                const k = (now - f.t0) / 1800, px = x * ts + ts / 2, py = y * ts - ts * 0.1 - k * ts * 0.7;
+                const k = (now - f.t0) / 1800, { x: px, y: py } = VIEW.up(x * ts + ts / 2, y * ts + ts / 2, ts * 0.6 + k * ts * 0.7);   // (rising up the screen, either way round)
                 ctx.save(); ctx.globalAlpha = k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25;
                 ctx.font = `800 ${Math.round(ts * 0.3)}px Inter, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.lineWidth = 4; ctx.strokeStyle = '#1b1d2a'; ctx.strokeText(f.text, px, py); ctx.fillStyle = '#fde047'; ctx.fillText(f.text, px, py);
@@ -17512,9 +17512,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             const dp = drawPos(p), cx = (dp.x + 0.5) * ts, cy = (dp.y + 0.5) * ts, k = 0.5 + 0.5 * Math.sin(t / 210);
             c.save();
             if (!spriteFor(p)) { c.strokeStyle = `rgba(250,204,21,${0.55 + 0.45 * k})`; c.lineWidth = ts * 0.08; c.beginPath(); c.arc(cx, cy, ts * (0.53 + 0.05 * k), 0, Math.PI * 2); c.stroke(); }   // (sprites: their base glows instead, markGlow)
+            // the pointer above them (vertical pitch: drawn turned about the player, so it still hangs above them and points down)
+            c.save(); if (VIEW.vert) { c.translate(cx, cy); c.rotate(Math.PI / 2); c.translate(-cx, -cy); }
             const by = cy - ts * (0.98 + 0.12 * k);
             c.fillStyle = '#facc15'; c.strokeStyle = '#1b1d2a'; c.lineWidth = ts * 0.05;
             c.beginPath(); c.moveTo(cx - ts * 0.22, by - ts * 0.2); c.lineTo(cx + ts * 0.22, by - ts * 0.2); c.lineTo(cx, by + ts * 0.08); c.closePath(); c.fill(); c.stroke();
+            c.restore();
             if (q && q !== p && !q.isReserve && q.x >= 0) {
                 const dq = drawPos(q), tx = (dq.x + 0.5) * ts, ty = (dq.y + 0.5) * ts, f = 0.5 + 0.5 * Math.sin(t / 140);
                 if (!spriteFor(q)) paintSquare(c, dq.x, dq.y, '#ef4444', { a: 0.04 + 0.08 * f, grow: f * 0.8 });
@@ -23712,8 +23715,15 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 dens = ext ? 0.35 : 1;
                 const v = ext && ext.view, pad = ts; G.v = v ? { x0: v.x - R.x - pad, y0: v.y - R.y - pad, x1: v.x + v.w - R.x + pad, y1: v.y + v.h - R.y + pad } : null;   // (particles off screen aren't drawn)
                 ctx.save(); ctx.translate(R.x, R.y); ctx.beginPath(); ctx.rect(0, 0, R.w, R.h); ctx.clip();   // keep it on the pitch (or in the stadium)
-                if (prev && m < 1) layer(prev, ctx, R.w, R.h, ts, now, dt, a * (1 - m), still, G);
-                layer(cur, ctx, R.w, R.h, ts, now, dt, a * m, still, G);
+                // pitch vertical (VIEW.vert): the weather is drawn in the box turned a quarter, so it falls (and drifts) down the screen.
+                // G.map takes a point of the box into that turned frame (the puddles' ripples, the on-screen part)
+                let BW = R.w, BH = R.h; G.map = (x, y) => [x, y]; G.rot = 0;
+                if (VIEW.vert) {
+                    ctx.transform(0, 1, -1, 0, R.w, 0); BW = R.h; BH = R.w; G.map = (x, y) => [y, R.w - x]; G.rot = Math.PI / 2;
+                    if (G.v) { const o = G.v; G.v = { x0: o.y0, x1: o.y1, y0: R.w - o.x1, y1: R.w - o.x0 }; }
+                }
+                if (prev && m < 1) layer(prev, ctx, BW, BH, ts, now, dt, a * (1 - m), still, G);
+                layer(cur, ctx, BW, BH, ts, now, dt, a * m, still, G);
                 ctx.restore();
             }
 
@@ -23770,7 +23780,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         pud.forEach((p, i) => {                        // a ripple now and then in each puddle
                             const k = ((t * 0.7 + i * 0.37) % 1);
                             ctx.globalAlpha = a * (1 - k) * 0.5; ctx.strokeStyle = 'rgba(210,230,250,1)'; ctx.lineWidth = 1;
-                            ctx.beginPath(); ctx.ellipse(G.x + (p.x + Math.sin(i * 7) * p.rx * .3) * G.sx, G.y + p.y * G.sy, p.rx * .5 * k * G.sx, p.ry * .5 * k * G.sy, 0, 0, 7); ctx.stroke();
+                            const [ex, ey] = G.map(G.x + (p.x + Math.sin(i * 7) * p.rx * .3) * G.sx, G.y + p.y * G.sy); ctx.beginPath(); ctx.ellipse(ex, ey, p.rx * .5 * k * G.sx, p.ry * .5 * k * G.sy, G.rot, 0, 7); ctx.stroke();
                         });
                         if (parts.key !== key || parts.W !== W) spawn(key, W, H, ts, Math.round(W * H / (ts * ts) * 0.6));
                         ctx.strokeStyle = 'rgba(200,220,240,1)'; ctx.lineWidth = Math.max(1, ts * 0.025);
@@ -25780,11 +25790,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const beat = a.crowd && ((t > a.fIn && t < a.fBeat) || (a.cl ? t > a.fBeat + F_LATE * 0.45 && t < a.fBeat + F_LATE * 0.75 : t > F_BEAT + F_LATE * 0.6 && t < F_BEAT + F_LATE * 0.85)), shake = beat ? Math.sin(t / 25) * ts * 0.06 : 0;
                     if (t < lift) lying(c, a.p, a.px, a.py, 0.85, shake);
                     // dust and rubbish
-                    a.dust.forEach(q => { const k = (t - q.t) / 500; if (k < 0 || k > 1) return; c.fillStyle = `rgba(190,170,130,${(0.55 * (1 - k)).toFixed(3)})`; c.beginPath(); c.arc(q.x, q.y - k * ts * 0.3, ts * q.s * (0.6 + k), 0, 7); c.fill(); });
+                    a.dust.forEach(q => { const k = (t - q.t) / 500; if (k < 0 || k > 1) return; c.fillStyle = `rgba(190,170,130,${(0.55 * (1 - k)).toFixed(3)})`; { const u = VIEW.up(q.x, q.y, k * ts * 0.3); c.beginPath(); c.arc(u.x, u.y, ts * q.s * (0.6 + k), 0, 7); } c.fill(); });
                     a.junk.forEach(q => {
                         const k = (t - q.t) / 450; if (k < 0) return;
                         if (k > 1) { if (k < 2.2 && q.kind === 2) { c.fillStyle = `rgba(200,30,30,${(0.7 * (2.2 - k) / 1.2).toFixed(2)})`; c.beginPath(); c.ellipse(q.to[0], q.to[1], ts * 0.13, ts * 0.08, 0, 0, 7); c.fill(); } return; }   // (a tomato's splat)
-                        const x = lerp(q.from[0], q.to[0], k), y = lerp(q.from[1], q.to[1], k) - Math.sin(k * Math.PI) * ts * 1.6;
+                        const { x, y } = VIEW.up(lerp(q.from[0], q.to[0], k), lerp(q.from[1], q.to[1], k), Math.sin(k * Math.PI) * ts * 1.6);   // (arcing up the screen)
                         c.save(); c.translate(x, y); c.rotate(q.spin + k * 9); c.scale(1.6, 1.6);
                         if (q.kind === 0) { c.fillStyle = '#2f7d32'; c.fillRect(-ts * 0.05, -ts * 0.12, ts * 0.1, ts * 0.24); c.fillRect(-ts * 0.025, -ts * 0.18, ts * 0.05, ts * 0.07); }   // a bottle
                         else if (q.kind === 1) { c.fillStyle = '#efe6d0'; c.fillRect(-ts * 0.12, -ts * 0.025, ts * 0.24, ts * 0.05); [-1, 1].forEach(sd => { c.beginPath(); c.arc(sd * ts * 0.12, 0, ts * 0.045, 0, 7); c.fill(); }); }   // a bone
@@ -26761,7 +26771,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 if (!st.j && (st.d || st.r)) paintBadge(ctx, cx, cy, ts * 0.17, st.d ? 'D' : 'R', st.d ? '#facc15' : '#fb923c');
                 if (last) {
                     const txt = `${P.prob}%`, odds = () => { ctx.save(); ctx.font = `bold ${ts * 0.26}px Inter`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                        ctx.lineWidth = 4; ctx.strokeStyle = '#0f172a'; ctx.strokeText(txt, cx, cy - ts * 0.42); ctx.fillStyle = P.prob >= 100 ? '#e0f2fe' : P.prob > 50 ? '#fde68a' : '#fca5a5'; ctx.fillText(txt, cx, cy - ts * 0.42); ctx.restore(); };
+                        const u = VIEW.up(cx, cy, ts * 0.42); ctx.lineWidth = 4; ctx.strokeStyle = '#0f172a'; ctx.strokeText(txt, u.x, u.y); ctx.fillStyle = P.prob >= 100 ? '#e0f2fe' : P.prob > 50 ? '#fde68a' : '#fca5a5'; ctx.fillText(txt, u.x, u.y); ctx.restore(); };
                     if (hop) markLabel(odds); else odds();
                 }
             });
