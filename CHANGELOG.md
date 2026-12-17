@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.92 (17 Dec 2026)
+- Pitch direction choices renamed Horizontal, Vertical and Auto.
+
 ## v6.91 (17 Dec 2026)
 - Pitch up and down: PUSH / FOLLOW UP squares, cheerleaders, medics, fans and the stand banners now all sit and read the right way. Pitch direction is a simple tap-to-change button.
 

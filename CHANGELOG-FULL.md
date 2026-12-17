@@ -2,6 +2,9 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.92 (17 Dec 2026)
+- Settings > Pitch direction: the choices are now called Horizontal, Vertical and Auto (were Across, Up & down, Auto; owner's ask).
+
 ## v6.91 (17 Dec 2026)
 - **Pitch up and down, polish** (owner: "adjust the few small things and also the cheerleaders - they're a bit offset"; "the
   squares look a bit odd"; "remove a bunch of the text ... make it so the options are more visible").
