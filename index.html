@@ -837,6 +837,7 @@
         /* a coach's decision in a FUMBBL replay: the game's question card, answered by itself (nothing to tap) */
         body.frep-on #modal-roll, body.frep-on #modal-team-reroll, body.frep-on #modal-choice, body.frep-on #modal-dice { pointer-events: none !important; }
         body.frep-on #dice-tap-hint { display: none; }
+        body.fp-on #modal-dice { pointer-events: auto !important; } body.fp-on #dice-tap-hint { display: block; }   /* (playing an FFB match: your block dice are picked in the block window) */
         body.frep-on #frep-bar { z-index: 35; }   /* (the game's windows - a roll sheet sits at the bottom on a phone - come above the controls) */
         body.frep-on .fx-pick { background: #059669 !important; color: #fff !important; outline: 3px solid #6ee7b7; outline-offset: 1px; transform: scale(1.05); }
         body.frep-on .fx-off { opacity: .35; }
@@ -1656,7 +1657,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.86</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.87</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -13760,7 +13761,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
   const DLAND = [[0, 1], [.038, .41], [.058, .42], [.144, .88], [.192, .66], [.227, .7], [.247, .66], [.307, .51], [.333, .28], [.363, .41],
     [.475, .37], [.599, .3], [.666, .18], [.694, .25], [.714, .22], [.746, .31], [.778, .25], [.8, .18]];
   const DHOP = 3, DEARLY = .3;
-  const dSim = () => /[?&]simtest\b/.test(location.search) || !!window.BB_SIMTEST || (document.body && (document.body.classList.contains('sim-max') || document.body.classList.contains('frep-on')));
+  const dSim = () => /[?&]simtest\b/.test(location.search) || !!window.BB_SIMTEST || (document.body && (document.body.classList.contains('sim-max') || (document.body.classList.contains('frep-on') && !document.body.classList.contains('fp-on'))));   // (an FFB match being played: the dice sound)
   const dOk = () => !muted && !dSim() && !(CLOCK.speed > 1) && ensure();
   // dNow() (ms) -> ctx time, worked out once per sound: from the output timestamp where the browser gives one (it allows
   // for the output latency, so the sound is heard on the frame), else from currentTime less the output latency
@@ -29698,6 +29699,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 return { netCommandId: 'serverModelSync', commandNr: 0, modelChangeList: { modelChangeArray: mc }, reportList: { reports: [] } };
             }
             function close() {
+                try { P.bwClose(); } catch (e) {}
                 if (S) { S.closed = true; clearTimeout(S.repT); }
                 { const f = $('fp'); if (f) f.remove(); document.body.classList.remove('fp-on'); }
                 clearInterval(pingT); pingT = null;
@@ -29807,6 +29809,56 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     show(`${title}: pick ${min === max ? max : min ? min + ' to ' + max : 'up to ' + max} (tap to choose)`, ids.map(pid => [(pick.ids.has(pid) ? '✓ ' : '') + nameOf(pid), () => { pick.ids.has(pid) ? pick.ids.delete(pid) : pick.ids.size < max && pick.ids.add(pid); redo(); }])
                         .concat([['Done', () => done([...pick.ids]), pick.ids.size < min, 'fp-go']]));
                 };
+                // ---- the game's own block window (#modal-dice) for the server's block dice: they tumble and land with the dice
+                // sounds (DICEFX, when Animated dice > block dice is on), a tap on a die picks it, the re-rolls sit underneath ----
+                const BW = { key: '', T: null, faces: null, open: false };
+                function bwClose() {
+                    if (!BW.open) return; BW.open = false; BW.key = ''; BW.faces = null;
+                    try { if (BW.T) DICEFX.stop(BW.T); } catch (e) {} BW.T = null;
+                    const m = $('modal-dice'); if (m) m.classList.add('hidden');
+                    const x = $('fpb-btns'); if (x) x.remove();
+                    const cw = $('clash-wrap'); if (cw) cw.style.display = '';
+                    const hint = $('dice-tap-hint'); if (hint) hint.textContent = 'Tap a die to select';
+                }
+                function bwShow(d, choose, rr) {   // rr: [[label, fn]] re-roll buttons; choose: this coach picks the die
+                    const m = $('modal-dice'), c = $('dice-container'), sub = $('dice-subtitle'), card = $('dice-modal-card'); if (!m || !c || !sub || !card) return;
+                    const roll = (d.blockRoll || []).slice(), g = G(), atk = (g.actingPlayer || {}).playerId, def = g.defenderId;
+                    const key = JSON.stringify(roll) + '|' + d.nrOfDice + '|' + choose + '|' + rr.map(b => b[0]).join();
+                    if (BW.open && key === BW.key) return;
+                    const fresh = !BW.open || !BW.faces || BW.faces.length !== roll.length, changed = BW.faces && BW.faces.length === roll.length ? roll.map((f, i) => i).filter(i => roll[i] !== BW.faces[i]) : null;
+                    const reroll = BW.open && JSON.stringify(roll) !== JSON.stringify(BW.faces || []);
+                    BW.open = true; BW.key = key;
+                    ['btn-combat-trr', 'btn-combat-keep', 'btn-combat-brawler', 'btn-combat-pro', 'btn-combat-savage', 'btn-combat-vet'].forEach(id => { const b = $(id); if (b) b.classList.add('hidden'); });
+                    const cw = $('clash-wrap'); if (cw) cw.style.display = 'none';
+                    const n = Math.abs(d.nrOfDice || roll.length);
+                    sub.textContent = `${atk ? nameOf(atk) : 'Block'}${def ? ' v ' + nameOf(def) : ''} · ${n} ${n === 1 ? 'die' : 'dice'}${choose ? ': you pick' : ': they pick'}`;
+                    sub.className = 'text-[11px] font-bold uppercase px-3 py-1 rounded mb-3 transition-colors ' + (choose ? 'bg-emerald-700 text-white' : 'bg-red-800 text-white');
+                    const hint = $('dice-tap-hint'); if (hint) hint.textContent = choose ? 'Tap a die to pick it' : 'The other coach picks the die' + (rr.length ? ': re-roll first?' : '');
+                    let col = null; try { col = DICEFX.colFor(g.homePlaying ? 0 : 1); } catch (e) {}
+                    const anim = (() => { try { return DICEFX.S.block(); } catch (e) { return false; } })();
+                    const pickDie = (T, i) => { if (T.state === 'rolling') { DICEFX.finish(T); return; } if (!choose || i < 0) return; bwClose(); cmd({ netCommandId: 'clientBlockChoice', diceIndex: i }); };
+                    const wire = T => {   // (the tray takes the taps: the die under the finger, by where it is)
+                        T.box.style.cursor = choose ? 'pointer' : 'default';
+                        T.box.onclick = e => { e.stopPropagation(); const i = T.dice.findIndex(dd => { const r = dd.slot.getBoundingClientRect(); return e.clientX >= r.left - 6 && e.clientX <= r.right + 6; }); pickDie(T, i); };
+                        T.dice.forEach((dd, i) => { dd.slot.tabIndex = choose ? 0 : -1; dd.slot.setAttribute('role', choose ? 'button' : 'img'); dd.slot.setAttribute('aria-label', FACE[roll[i]] || '?');
+                            dd.slot.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickDie(T, i); } }; }); };
+                    m.classList.remove('hidden');   // (first: the tray centres the dice by its width)
+                    let T = BW.T;
+                    const needTray = fresh || !T || T.state === 'gone' || !c.contains(T.box);
+                    if (needTray) { try { if (T) DICEFX.stop(T); } catch (e) {} c.classList.add('dfx-on'); T = DICEFX.tray(c, { n: roll.length, kind: 'block', col, size: 62, gap: 12, height: 62, faces: fresh ? null : BW.faces }); BW.T = T; }
+                    wire(T);
+                    if (anim && (fresh || reroll)) {
+                        if (fresh) DICEFX.tumble(T, null, .5);
+                        setTimeout(() => { if (BW.T === T && T.state !== 'gone') DICEFX.settle(T, roll, fresh ? null : (changed && changed.length ? changed : null), () => {}); }, fresh ? 260 : 0);
+                    } else if (fresh || reroll) { T.dice.forEach((dd, i) => { dd.v = roll[i]; }); DICEFX.settle(T, roll, null, () => {}); DICEFX.finish(T, true); }
+                    BW.faces = roll;
+                    let box = $('fpb-btns'); if (!box) { box = document.createElement('div'); box.id = 'fpb-btns'; box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%;margin-top:10px'; card.appendChild(box); }
+                    box.innerHTML = '';
+                    rr.forEach(([label, fn, cls]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+                        b.className = 'flex-1 font-bold uppercase text-xs py-2 px-2 rounded shadow ' + (cls || 'bg-yellow-600 hover:bg-yellow-500 text-slate-900');
+                        b.onclick = () => { try { fn(); } catch (e) { console.error('FPLAY', e); } }; box.appendChild(b); });
+                    m.classList.remove('hidden');
+                }
                 function ask(d) {
                     const id = d.dialogId;
                     switch (id) {
@@ -29840,7 +29892,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             const props = d.reRollProperties || [].concat(d.teamReRollOption ? ['TRR'] : [], d.proReRollOption ? ['PRO'] : []);
                             props.forEach(p => { const s = SRC[p]; if (s) b.push([s[0], () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: 'Block', reRollSource: s[1] })]); });
                             if (!choose) b.push(['No re-roll', () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: 'Block', reRollSource: null }), false, 'fp-go']);   // (the other coach picks the die)
-                            show(`Block dice: ${roll.map(f => FACE[f] || '?').join(' · ')}${choose ? ' — pick one' : ' — the other coach picks. Re-roll?'}`, b); return true; }
+                            show(`Block dice: ${roll.map(f => FACE[f] || '?').join(' · ')}${choose ? ' — pick one' : ' — the other coach picks. Re-roll?'}`, b);
+                            bwShow(d, choose, b.filter(x => !FACE.includes(x[0])).map(x => [x[0], () => { x[1](); }, x[0] === 'No re-roll' ? 'bg-slate-600 hover:bg-slate-500 text-white' : null])); return true; }
                         case 'followupChoice': yesNo('Follow up?', () => cmd({ netCommandId: 'clientFollowupChoice', choiceFollowup: true }), () => cmd({ netCommandId: 'clientFollowupChoice', choiceFollowup: false }), 'Follow up', 'Stay'); return true;
                         case 'skillUse': yesNo(`${nameOf(d.playerId)}: use ${d.skill}?`, () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: true, playerId: d.playerId }), () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: false, playerId: d.playerId }), 'Use it'); return true;
                         case 'kickSkill': yesNo(`${nameOf(d.playerId)} has Kick: halve how far the ball scatters?`, () => cmd({ netCommandId: 'clientUseSkill', skill: 'Kick', skillUsed: true, playerId: d.playerId }), () => cmd({ netCommandId: 'clientUseSkill', skill: 'Kick', skillUsed: false, playerId: d.playerId }), 'Use Kick'); return true;
@@ -29991,6 +30044,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const g = G(); if (!g || !S || !S.started) return;
                     if (g.finished) { show('Full time.', [leaveBtn]); return; }
                     const d = g.dialogParameter;
+                    if (!(d && /^blockRoll/.test(d.dialogId) && forMe(d))) bwClose();
                     if ((d && forMe(d)) || (!d && g.homePlaying)) FREP.live.catchUp();   // (our move: show the pitch as it is now)
                     if (d && forMe(d) && ask(d)) return;
                     if (d && !forMe(d) && !SHOW_ONLY[d.dialogId]) { show('Waiting for the other coach…', [leaveBtn]); return; }
@@ -30134,7 +30188,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     } catch (e) {}
                 }
                 function clock(ms) { const el = $('fp-clock'); if (!el || !(ms >= 0)) return; const t = Math.floor(ms / 1000); el.textContent = '⏱ ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
-                return { apply, think, tap, draw, clock, reset: () => { sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; } };
+                return { apply, think, tap, draw, clock, bwClose, reset: () => { bwClose(); sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; } };
             })();
             // ---- a login key from FUMBBL: the coach's own OAuth app (made at fumbbl.com/p/oauth) asks for one, the way Christer's
             // HTML5 client did. Untested until FUMBBL agrees; pasting a key also works ----

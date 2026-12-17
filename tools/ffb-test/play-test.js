@@ -13,6 +13,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   await ctx.route('https://cdnjs.cloudflare.com/ajax/libs/lz-string/**', r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(require.resolve('lz-string/libs/lz-string.min.js'), 'utf8') }));
   page.on('console', m => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 300)); });
   await page.waitForTimeout(3000);
+  await page.evaluate(() => localStorage.setItem('bb-dice-anim-block', '1'));   // (the rolling block dice, as a person gets them)
   await page.evaluate(g => { document.getElementById('frep-ask').classList.remove('hidden');
     FLIVE.watch({ server: 'ws://127.0.0.1:22227/command', coach: 'Kalimar', key: 'f14bcf4b9ce4dd76dcc324a034dcabb6', game: g[0], team: g[1] }); }, [game, TEAM]);
   await page.waitForTimeout(1500);
@@ -41,7 +42,14 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
       const buy = (await page.evaluate(() => [...document.querySelectorAll('#fp-btns button')].map(b => b.textContent))).find(x => /^Buy/.test(x)); if (buy) await press(buy); }
     else if (/\(tap to choose\)/.test(m)) { if (st.btns.includes('-Done')) { const b = st.btns.find(x => !x.startsWith('✓') && x !== '-Done' && x !== 'Done'); if (b) await press(b.replace(/^-/, '')); } else await press('Done'); }
     else if (/Re-roll\?/.test(m)) await press(st.btns.includes('Team re-roll') ? 'Team re-roll' : 'No re-roll');
-    else if (/^Block dice/.test(m) && /pick one/.test(m)) { const best = ['POW!', 'Stumble', 'Push', 'Both Down', 'Skull'].find(f => st.btns.includes(f)); if (best) { await press(best); stats.dice++; } }
+    else if (/^Block dice/.test(m) && /pick one/.test(m)) {   // (picked in the block window: a real tap on the die, once it has landed)
+      const i = await page.evaluate(() => { const r = FLIVE.debug().S.cur.dialogParameter.blockRoll || []; return r.indexOf(Math.max(...r)); });
+      if (!stats.dice) { const t = Date.now(); while (Date.now() - t < 1500) { const r = await page.evaluate(() => { const m = document.querySelector('#dice-container .dfx-tray'); return !!m; }); if (r) break; await page.waitForTimeout(30); } await page.waitForTimeout(150); await page.screenshot({ path: OUT + '/fumbbl-block-rolling.png' }); }
+      await page.waitForTimeout(1100); if (!stats.dice) await page.screenshot({ path: OUT + '/fumbbl-block-landed.png' });
+      const win = await page.evaluate(() => { const m = document.getElementById('modal-dice'); return !!m && !m.classList.contains('hidden') && document.querySelectorAll('#dice-container .dfx-slot').length; });
+      if (win) { const r = await page.locator('#dice-container .dfx-slot').nth(i).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); stats.bwin = (stats.bwin || 0) + 1; }
+      else { const best = ['POW!', 'Stumble', 'Push', 'Both Down', 'Skull'].find(f => st.btns.includes(f)); if (best) await press(best); }
+      stats.dice++; }
     else if (/^Interception/.test(m)) await press('No interception');
     else if (/^Pick a position|^Raise the dead|^Hire /.test(m)) await press(st.btns[0]);
     else if (/^Argue the call|^Use a bribe/.test(m)) { const b = st.btns.find(x => /^(Argue|Bribe) for/.test(x)); await press(b || 'No'); stats.argue = (stats.argue || 0) + 1; }
@@ -106,6 +114,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   check(stats.moves > 0, 'moved players', stats.moves);
   check(stats.real > 0, 'taps on the pitch itself work', stats);
   if (TEAM !== 'teamHumanKalimar') check(stats.bombs + stats.ttm + stats.special + stats.jumps > 0, 'tried special actions', stats);
+  check(!stats.dice || stats.bwin === stats.dice, 'block dice picked in the block window', stats);
   check(!errors.length, 'no page errors', errors);
   bot.kill();
   await done(b);

@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.87 (17 Dec 2026)
+- FFB test-server matches: your block dice roll in the game's own block window, with the dice sounds; tap a die to pick it.
+
 ## v6.86 (17 Dec 2026)
 - FFB test-server matches: buy inducements and Star Players, jump, throw bombs and team-mates, Stab / Chainsaw / Vomit / Breathe Fire, Gaze, Hail Mary, punts, and the rarer kick-off and server questions.
 

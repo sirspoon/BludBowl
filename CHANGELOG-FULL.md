@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.87 (17 Dec 2026)
+- **FFB test-server play: the block window** (owner: "The dice rolls for blocking we have look great and more importantly sound
+  great"). When the server asks you about block dice, the game's own block window (`#modal-dice`) opens: the dice tumble and land
+  in your team's dice colours with the dice sounds (as set in Animated dice), a re-roll re-rolls only the dice that changed, and
+  you pick by tapping a die (the panel's buttons still work too). When the other coach picks, it says so and offers your re-rolls.
+  The dice sounds were muted in the replay viewer, which FFB matches use: they play now while you're coaching one. Checked in
+  matches against the robot (`tools/ffb-test/play-test.js` picks every block die in the window with a real tap).
+
 ## v6.86 (17 Dec 2026)
 - **FFB test-server play: the missing actions** (owner: "Could we add the missing actions first"). The play panel (`FLIVE`'s `P`)
   now covers:
