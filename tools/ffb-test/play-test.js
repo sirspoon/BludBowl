@@ -13,7 +13,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   await ctx.route('https://cdnjs.cloudflare.com/ajax/libs/lz-string/**', r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(require.resolve('lz-string/libs/lz-string.min.js'), 'utf8') }));
   page.on('console', m => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 300)); });
   await page.waitForTimeout(3000);
-  await page.evaluate(() => { localStorage.setItem('bb-dice-anim-block', '1'); localStorage.setItem('bb-dice-anim-other', '1'); });
+  await page.evaluate(() => { localStorage.setItem('bb-dice-anim-block', '1'); localStorage.setItem('bb-dice-anim-other', '1'); localStorage.setItem('bb-dice-anim-arm', '1'); });
   await page.evaluate(() => { window.__rw = { open: 0, dice: 0 }; const m = document.getElementById('modal-roll'); new MutationObserver(() => { if (!m.classList.contains('hidden')) { window.__rw.open++; setTimeout(() => { if (document.querySelector('#roll-dfx .dfx-tray')) window.__rw.dice++; }, 100); } }).observe(m, { attributes: true, attributeFilter: ['class'] }); });   // (the rolling block dice, as a person gets them)
   await page.evaluate(g => { document.getElementById('frep-ask').classList.remove('hidden');
     FLIVE.watch({ server: 'ws://127.0.0.1:22227/command', coach: 'Kalimar', key: 'f14bcf4b9ce4dd76dcc324a034dcabb6', game: g[0], team: g[1] }); }, [game, TEAM]);
@@ -24,8 +24,8 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   let last = '', moved = 0, turnKey = '';
   // a tap on a pitch square the way a finger would (on the canvas), unless the panel or the log covers it there
   const tapSq = async sq => { const pt = await page.evaluate(([x, y]) => { const cv = document.getElementById('gameCanvas'), r = cv.getBoundingClientRect(), z = state.camera.zoom, ts = CFG.tileSize;
-      const cx = r.left + state.camera.x + (x + 0.5) * ts * z, cy = r.top + state.camera.y + (y + 0.5) * ts * z; return { cx, cy, ok: document.elementFromPoint(cx, cy) === cv }; }, sq);
-    if (pt.ok) { await page.mouse.click(pt.cx, pt.cy); stats.real++; } else { await page.evaluate(q => FLIVE.tap(...q), sq); stats.covered++; } };
+      const cx = r.left + state.camera.x + (x + 0.5) * ts * z, cy = r.top + state.camera.y + (y + 0.5) * ts * z; const top = document.elementFromPoint(cx, cy); return { cx, cy, ok: top === cv, by: top ? (top.id || top.className || top.tagName) + '<' + ((top.closest('[id]') || {}).id || '') : '' }; }, sq);
+    if (pt.ok) { await page.mouse.click(pt.cx, pt.cy); stats.real++; } else { await page.evaluate(q => FLIVE.tap(...q), sq); stats.covered++; (stats.coveredBy = stats.coveredBy || []).push(String(pt.by).slice(0, 40)); } };
   const t0 = Date.now();
   while (Date.now() - t0 < SECS * 1000) {
     await page.waitForTimeout(700);
@@ -49,7 +49,8 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
       if (!stats.dice) { const t = Date.now(); while (Date.now() - t < 1500) { const r = await page.evaluate(() => { const m = document.querySelector('#dice-container .dfx-tray'); return !!m; }); if (r) break; await page.waitForTimeout(30); } await page.waitForTimeout(150); await page.screenshot({ path: OUT + '/fumbbl-block-rolling.png' }); }
       await page.waitForTimeout(1100); if (!stats.dice) await page.screenshot({ path: OUT + '/fumbbl-block-landed.png' });
       const win = await page.evaluate(() => { const m = document.getElementById('modal-dice'); return !!m && !m.classList.contains('hidden') && document.querySelectorAll('#dice-container .dfx-slot').length; });
-      if (win) { const r = await page.locator('#dice-container .dfx-slot').nth(i).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); stats.bwin = (stats.bwin || 0) + 1; }
+      if (win) { const r = await page.locator('#dice-container .dfx-slot').nth(i).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); stats.bwin = (stats.bwin || 0) + 1;
+        await page.waitForTimeout(500); if (await page.evaluate(() => { const c = document.getElementById('clash-wrap'), m = document.getElementById('modal-dice'); return !m.classList.contains('hidden') && c && c.style.display !== 'none'; })) { stats.clash = (stats.clash || 0) + 1; if (stats.clash === 1) await page.screenshot({ path: OUT + '/fumbbl-clash.png' }); } }
       else { const best = ['POW!', 'Stumble', 'Push', 'Both Down', 'Skull'].find(f => st.btns.includes(f)); if (best) await press(best); }
       stats.dice++; }
     else if (/^Interception/.test(m)) await press('No interception');
@@ -118,6 +119,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   check(stats.real > 0, 'taps on the pitch itself work', stats);
   if (TEAM !== 'teamHumanKalimar') check(stats.bombs + stats.ttm + stats.special + stats.jumps > 0, 'tried special actions', stats);
   check(!stats.dice || stats.bwin === stats.dice, 'block dice picked in the block window', stats);
+  check(!stats.bwin || stats.clash > 0, 'the block animation plays after your pick', stats);
   check(!errors.length, 'no page errors', errors);
   bot.kill();
   await done(b);

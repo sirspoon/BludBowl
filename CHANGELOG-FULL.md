@@ -2,6 +2,18 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.89 (17 Dec 2026)
+- **FFB test-server play: dice as in our own matches, and the block animation** (owner: "match it with the ones shown in a normal
+  game ... Also if we could get the block animation in there too").
+  - Roll windows (with rolling dice) only for the rolls our own matches give one: dodge, rush, pick-up, catch, pass and bomb,
+    interception, landing, Throw Team-mate, leap / jump, Jump Up, stand up, chainsaw, Always Hungry. Really Stupid, Bone Head,
+    Dauntless, Bloodlust, Regeneration and the like go in the log only, as in our matches. Armour and injury dice show in the
+    strip at the top when Settings > Animated dice > armour/injury is on (it's off by default, as in our matches).
+  - Your block window now has the clash picture with both players' cards, and after you tap a die the block animation plays
+    before the window closes; the pitch holds the block (push, knock-down, turnover notice) until it has. Only you see it: the
+    other coach's client is unaffected, and it adds about a second and a half.
+  - Checked in Goblin and Human matches against the robot (`play-test.js`: every pick is a real tap, the clash is checked).
+
 ## v6.88 (17 Dec 2026)
 - **FFB test-server play: rolling dice for the other rolls, close-ups not skipped** (owner, 17 Dec). While you coach an FFB match,
   the viewer's roll window (dodge, rush, catch, pick-up, Really Stupid, chainsaw...) rolls the die in the rolling team's dice

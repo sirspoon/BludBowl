@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.89 (17 Dec 2026)
+- FFB test-server matches: the same rolls get rolling dice as in our own matches, the block animation plays after you pick a die, and the armour/injury dice show when that setting is on.
+
 ## v6.88 (17 Dec 2026)
 - FFB test-server matches: dodges, rushes, catches and other rolls tumble in the roll window with the dice sounds; pass close-ups finish before your move.
 
