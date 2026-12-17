@@ -837,6 +837,7 @@
         /* a coach's decision in a FUMBBL replay: the game's question card, answered by itself (nothing to tap) */
         body.frep-on #modal-roll, body.frep-on #modal-team-reroll, body.frep-on #modal-choice, body.frep-on #modal-dice { pointer-events: none !important; }
         body.frep-on #dice-tap-hint { display: none; }
+        body.fp-on #modal-roll { z-index: 47; }   /* (the roll window's dice over the play panel for their two seconds; taps still go through to it) */
         body.fp-on #modal-dice { pointer-events: auto !important; } body.fp-on #dice-tap-hint { display: block; }   /* (playing an FFB match: your block dice are picked in the block window) */
         body.frep-on #frep-bar { z-index: 35; }   /* (the game's windows - a roll sheet sits at the bottom on a phone - come above the controls) */
         body.frep-on .fx-pick { background: #059669 !important; color: #fff !important; outline: 3px solid #6ee7b7; outline-offset: 1px; transform: scale(1.05); }
@@ -1657,7 +1658,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.87</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.88</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -29025,7 +29026,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             const WINDOWS = ['modal-roll', 'modal-team-reroll', 'modal-choice', 'modal-dice', 'modal-announce'];
             function clearWindows() {
                 winT.forEach(clearTimeout); winT = []; winMs = 0;
-                WINDOWS.forEach(id => { const m = $(id); if (m) m.classList.add('hidden'); });
+                WINDOWS.forEach(id => { const m = $(id); if (m && !(id === 'modal-dice' && document.body.classList.contains('fp-bw'))) m.classList.add('hidden'); });   // (fp-bw: your own block dice are up, in an FFB match)
                 document.querySelectorAll('.fx-pick, .fx-off, .fx-ok, .fx-bad').forEach(b => b.classList.remove('fx-pick', 'fx-off', 'fx-ok', 'fx-bad'));
                 const cb = $('btn-roll-confirm'); if (cb) cb.textContent = 'Roll Dice';
             }
@@ -29033,9 +29034,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             const pct = min => Math.round(Math.max(1, Math.min(5, 7 - min)) / 6 * 100);
             const nameOf = j => { const f = D.roster[j]; return f ? `${plain(f.pos)} #${f.nr}` : 'A player'; };
             const teamOf = side => plain(D.teams[side] ? D.teams[side].name : '');
+            let rollT = null;   // (the dice rolling in an FFB match's roll window)
             function rollWin(e) {
                 if (speed > 2 || e.min == null || e.roll == null) return null;
-                const T1 = 700 / speed, T2 = 500 / speed, type = ROLL_TITLE[e.k] || String(e.name || 'ROLL').toUpperCase();
+                const dice = (() => { try { return document.body.classList.contains('fp-on') && DICEFX.S.other(); } catch (er) { return false; } })();   // (coaching an FFB match: the rolling dice)
+                const T1 = (dice ? 1250 : 700) / speed, T2 = (dice ? 800 : 500) / speed, type = ROLL_TITLE[e.k] || String(e.name || 'ROLL').toUpperCase();
                 return { ms: T1 + T2, open: () => {
                     $('roll-title').textContent = `${type} REQUIRED!`;
                     $('roll-desc').textContent = nameOf(e.p) + (e.mods ? ` (${e.mods})` : '');
@@ -29043,8 +29046,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     $('break-tackle-container').classList.add('hidden'); $('btn-roll-cancel').classList.add('hidden'); try { DICEFX.clearBox($('roll-dfx')); } catch (er) {}
                     const cb = $('btn-roll-confirm'); cb.textContent = 'Roll Dice'; cb.classList.remove('fx-ok', 'fx-bad', 'hidden');
                     $('modal-roll').classList.remove('hidden');
+                    if (dice && e.roll >= 1 && e.roll <= 6) { let col = null; try { const pl = state.players[e.p]; col = DICEFX.colFor(pl ? pl.team : state.activeTeam); } catch (er) {}
+                        try { const host = $('roll-dfx'); host.classList.remove('hidden'); host.onclick = null;   // (the tray alone: rollIn's "tap anywhere to put it away" would eat a tap on the pitch)
+                            const T = DICEFX.tray(host, { n: 1, kind: 'd6', col, size: 46, gap: 14, height: 64 }); rollT = T; DICEFX.tumble(T, null, .5);
+                            setTimeout(() => { if (rollT === T && T.state !== 'gone') DICEFX.settle(T, [e.roll], null, () => {}); }, 260); } catch (er) {} }
                     later(() => { cb.textContent = `Rolled ${e.roll} ${e.ok ? '✓' : '✗'}`; cb.classList.add(e.ok ? 'fx-ok' : 'fx-bad'); sfxRoll(e.ok, type); }, T1);
-                }, close: () => { $('modal-roll').classList.add('hidden'); $('btn-roll-cancel').classList.remove('hidden'); } };
+                }, close: () => { $('modal-roll').classList.add('hidden'); $('btn-roll-cancel').classList.remove('hidden'); if (rollT) { try { DICEFX.stop(rollT); DICEFX.clearBox($('roll-dfx')); } catch (er) {} rollT = null; } } };
             }
             function pickWin(id, yes, no, choice, T) {   // highlight the coach's answer part-way through
                 later(() => { const y = $(yes), n = $(no); (choice === 0 ? y : n).classList.add('fx-pick'); (choice === 0 ? n : y).classList.add('fx-off'); sfx('menuClick'); }, T * 0.55);
@@ -29088,7 +29095,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             }
             function blockWin(e) {
                 const a = state.players[e.a], d = state.players[e.d];
-                if (speed > 2 || !a || !d || !e.dice || !e.dice.length || a.isReserve || d.isReserve) return null;
+                if (document.body.classList.contains('fp-bw') || speed > 2 || !a || !d || !e.dice || !e.dice.length || a.isReserve || d.isReserve) return null;
                 const T1 = Math.max(450, 1000 / speed);
                 return { ms: T1 + 1450, open: () => {
                     const chooser = e.nr < 0 ? d.team : a.team;
@@ -29546,7 +29553,10 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             function debugBuild(d) { const keep = D; D = d; try { buildMatch(); return state.players.map((p, i) => ({ team: p.team, type: p.type, star: p.star, ffb: d.roster[i].pos })); } finally { D = keep; } }
             const live = { start: (d, o) => start(d, Object.assign({}, o, { live: true })), push: livePush, end: liveEnd,
                 game: g => { if (lv) { lv.data.game = g; livePush([]); } }, leave: () => leave(),
-                catchUp: () => { if (lv && D && D.frames.length && at < D.frames.length - 2) { stop(); jump(D.frames.length - 1); lv.wait = true; paintBar(); } }, say: (h, cls) => { try { log(h, cls || 'text-slate-400'); } catch (e) {} } };
+                catchUp: function cu() {
+                    if (!(lv && D && D.frames.length && at < D.frames.length - 2)) return;
+                    try { if (PASSFX.busy()) { clearTimeout(lv.cuT); lv.cuT = setTimeout(cu, 400); return; } } catch (e) {}   // (a close-up playing: let it finish first)
+                    stop(); jump(D.frames.length - 1); lv.wait = true; paintBar(); }, say: (h, cls) => { try { log(h, cls || 'text-slate-400'); } catch (e) {} } };
             return { wire, on: () => on, parse, start, live, tap, overlay, mark, debugBuild, raceOf: raceKey, debug: () => ({ D, at, show: (i, a) => { at = i; show(i, a); } }) };
         })();
 
@@ -29813,7 +29823,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 // sounds (DICEFX, when Animated dice > block dice is on), a tap on a die picks it, the re-rolls sit underneath ----
                 const BW = { key: '', T: null, faces: null, open: false };
                 function bwClose() {
-                    if (!BW.open) return; BW.open = false; BW.key = ''; BW.faces = null;
+                    if (!BW.open) return; BW.open = false; BW.key = ''; BW.faces = null; document.body.classList.remove('fp-bw');
                     try { if (BW.T) DICEFX.stop(BW.T); } catch (e) {} BW.T = null;
                     const m = $('modal-dice'); if (m) m.classList.add('hidden');
                     const x = $('fpb-btns'); if (x) x.remove();
@@ -29827,7 +29837,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (BW.open && key === BW.key) return;
                     const fresh = !BW.open || !BW.faces || BW.faces.length !== roll.length, changed = BW.faces && BW.faces.length === roll.length ? roll.map((f, i) => i).filter(i => roll[i] !== BW.faces[i]) : null;
                     const reroll = BW.open && JSON.stringify(roll) !== JSON.stringify(BW.faces || []);
-                    BW.open = true; BW.key = key;
+                    BW.open = true; BW.key = key; document.body.classList.add('fp-bw');
                     ['btn-combat-trr', 'btn-combat-keep', 'btn-combat-brawler', 'btn-combat-pro', 'btn-combat-savage', 'btn-combat-vet'].forEach(id => { const b = $(id); if (b) b.classList.add('hidden'); });
                     const cw = $('clash-wrap'); if (cw) cw.style.display = 'none';
                     const n = Math.abs(d.nrOfDice || roll.length);

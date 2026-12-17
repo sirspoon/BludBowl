@@ -479,7 +479,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
 ## Recently done (newest first)
 - **v6.87: FFB matches: your block dice in the game's block window** (`P.bwShow` / `bwClose` in FLIVE; `body.fp-on` turns the
   window's taps and the dice sound back on inside the replay viewer). The clash picture stays hidden there (it needs the game's own
-  players). Still to do from the owner's 17 Dec asks: animated dice for the other rolls, pass close-ups not skipped on your move.
+  players). v6.88 did the rest of his 17 Dec asks: rolling dice in FREP's roll windows while coaching (`rollWin`, `body.fp-on`),
+  `FREP.live.catchUp` waits for a playing close-up, `body.fp-bw` keeps FREP from clearing your block window.
 - **v6.86: FFB test-server play covers the missing actions** (inducements, Star Players, jumps, special actions, bombs, Throw
   Team-mate, passes to a square, Hail Mary, rarer turn modes and dialogs). `TEAM=teamGoblinKalimar node tools/ffb-test/play-test.js`.
   Not exercised live yet: Stab (the Dark Elf assassins never got next to anyone), Vomit / Breathe Fire / Gaze / Punt (no test team

@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.88 (17 Dec 2026)
+- **FFB test-server play: rolling dice for the other rolls, close-ups not skipped** (owner, 17 Dec). While you coach an FFB match,
+  the viewer's roll window (dodge, rush, catch, pick-up, Really Stupid, chainsaw...) rolls the die in the rolling team's dice
+  colours with the dice sounds (Animated dice > other rolls), held a little longer so it lands before the window goes; it sits
+  above the play panel for those two seconds, and taps still go through to the panel. When it becomes your move, a pass /
+  bomb / thrown team-mate close-up that's playing finishes before the pitch jumps to now. The viewer no longer clears your own
+  block window while frames come in. Checked in Goblin matches against the robot (`play-test.js` counts the roll windows).
+
 ## v6.87 (17 Dec 2026)
 - **FFB test-server play: the block window** (owner: "The dice rolls for blocking we have look great and more importantly sound
   great"). When the server asks you about block dice, the game's own block window (`#modal-dice`) opens: the dice tumble and land

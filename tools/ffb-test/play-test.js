@@ -13,7 +13,8 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   await ctx.route('https://cdnjs.cloudflare.com/ajax/libs/lz-string/**', r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(require.resolve('lz-string/libs/lz-string.min.js'), 'utf8') }));
   page.on('console', m => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 300)); });
   await page.waitForTimeout(3000);
-  await page.evaluate(() => localStorage.setItem('bb-dice-anim-block', '1'));   // (the rolling block dice, as a person gets them)
+  await page.evaluate(() => { localStorage.setItem('bb-dice-anim-block', '1'); localStorage.setItem('bb-dice-anim-other', '1'); });
+  await page.evaluate(() => { window.__rw = { open: 0, dice: 0 }; const m = document.getElementById('modal-roll'); new MutationObserver(() => { if (!m.classList.contains('hidden')) { window.__rw.open++; setTimeout(() => { if (document.querySelector('#roll-dfx .dfx-tray')) window.__rw.dice++; }, 100); } }).observe(m, { attributes: true, attributeFilter: ['class'] }); });   // (the rolling block dice, as a person gets them)
   await page.evaluate(g => { document.getElementById('frep-ask').classList.remove('hidden');
     FLIVE.watch({ server: 'ws://127.0.0.1:22227/command', coach: 'Kalimar', key: 'f14bcf4b9ce4dd76dcc324a034dcabb6', game: g[0], team: g[1] }); }, [game, TEAM]);
   await page.waitForTimeout(1500);
@@ -33,6 +34,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
         tm: g && g.turnMode, hp: g && g.homePlaying, turn: g && g.turnDataHome && g.turnDataHome.turnNr, fin: g && g.finished, score: g && g.gameResult ? [g.gameResult.teamResultHome.score, g.gameResult.teamResultAway.score] : null }; });
     if (st.msg !== last) { console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${st.tm} ${st.hp ? 'US' : 'them'} | ${st.msg} | ${st.btns.join(' / ')}`); last = st.msg; }
     if (st.fin) break;
+    if (await page.evaluate(() => !!document.querySelector('#modal-roll:not(.hidden) #roll-dfx .dfx-tray'))) { stats.rollDice = (stats.rollDice || 0) + 1; if (stats.rollDice === 1) await page.screenshot({ path: OUT + '/fumbbl-roll-dice.png' }); }
     const press = async label => { const ok = await page.evaluate(l => { const b = [...document.querySelectorAll('#fp-btns button')].find(b => !b.disabled && b.textContent.replace(/^✓ /, '') === l); if (b) b.click(); return !!b; }, label); return ok; };
     const m = st.msg || '';
     seen.add(m.split(':')[0]);
@@ -107,6 +109,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
     else if (/OK$/.test(st.btns.join())) await press('OK');
   }
   const fin = await page.evaluate(() => { const g = FLIVE.debug().S.cur; return { dlg: JSON.stringify(g.dialogParameter), pbs: JSON.stringify(g.fieldModel.pushbackSquareArray), tm: g.turnMode, half: g.half, turn: g.turnDataHome.turnNr, onPitch: state.players.filter(p => p.x >= 0).length, log: document.getElementById('message-log').innerText.slice(-400) }; });
+  stats.rollWin = await page.evaluate(() => window.__rw); const fr = await page.evaluate(() => { const D = FREP.debug().D; return D ? JSON.stringify(D.frames.flatMap(f => (f.fx || []).filter(e => e.t === 'roll')).slice(0, 4)) : -1; }); console.log('frames with rolls', fr);
   console.log(stats, fin);
   await page.screenshot({ path: OUT + '/fumbbl-play.png' });
   check(stats.setup > 0, 'set up the team');

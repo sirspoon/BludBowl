@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.88 (17 Dec 2026)
+- FFB test-server matches: dodges, rushes, catches and other rolls tumble in the roll window with the dice sounds; pass close-ups finish before your move.
+
 ## v6.87 (17 Dec 2026)
 - FFB test-server matches: your block dice roll in the game's own block window, with the dice sounds; tap a die to pick it.
 
