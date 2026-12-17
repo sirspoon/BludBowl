@@ -477,6 +477,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- **v6.90: Pitch direction (Across / Up and down / Auto) in Settings, and half time no longer says the teams swap ends.** `VIEW` in
+  index.html; check `tools/ui-tests/pitch-vert.js`. Not turned: the stands' banners, medics/fans in the carry-off scenes, replay
+  close-ups and the FFB viewer's own layout (they keep the across view). Untested on a real phone yet.
 - **17 Dec: BludBowl's AI coaches on the FFB test server** (`tools/ffb-test/ai-coach.js`, no game change: it runs `AI.bridge`
   through `tools/bridge-server.js` and translates FFB's model, dialogs and turn modes). Beat the robot 4-0 and BludBowl's own play
   screen (`OPP=ai node tools/ffb-test/play-test.js`) 3-0 and 4-0; ~22-40 ms an AI question, a match ~5-9 min at the test's pace.

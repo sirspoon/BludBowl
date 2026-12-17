@@ -46,6 +46,9 @@ https://sirspoon.github.io/BludBowl/ (served from `main`).
   A team stores `t.rules`; tournaments (`CUP`, online `OTOUR`) store `cp.rules`, check entries with `CUP.unfit`, and draft
   computer teams with `draftRules`. `TB.rulesCheck(t)` lists every limit and OK/OVER (used by the roster PDF).
 - `ROSTER_PDF`: the roster sheet (jsPDF loaded from cdnjs on first use). `KEYWORDS`: each position's BB2025 keywords.
+- `VIEW`: pitch direction (Settings > Pitch direction, `bb-pitch-vert`). Up and down turns the canvas with CSS; camera code works
+  in a logical frame (`VIEW.W()/H()`, `VIEW.box` for real-screen margins, `VIEW.out` for DOM over the pitch); canvas events are
+  converted before handlers see them; players and pitch text are counter-rotated to stay upright.
 - `FANCY_SELECT`: the game's styled drop-down; it enhances every `<select>` automatically (a MutationObserver), with option
   groups as headings and a disabled option's " – reason" shown underneath.
 - `setupSkillTips`: skill-tag descriptions (touch: open on tap only; closing doesn't block scrolling).

@@ -1658,7 +1658,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.89</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.90</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -1722,6 +1722,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             <div class="st-row" id="st-skin-team-row"><span>Team colours in a match<small>during a match the menus, panels and pop-ups take the two teams' own colours</small></span><button type="button" class="st-tog" id="st-skin-team"></button></div>
             <div class="st-row"><span>Pitch</span><select id="st-pitch" class="st-sel">
                 <option value="home">Home Team</option><option value="random">Random</option><option value="blades">Grass</option><option value="worn">Muddy Grass</option><option value="flagstone">Mossy Flagstones</option><option value="jungle">Jungle Temple</option><option value="graveyard">Graveyard</option><option value="elven">High Elven</option><option value="brimstone">Brimstone</option><option value="woodland">Woodland</option><option value="blackark">Black Ark</option><option value="shanty">Orc Shantytown</option><option value="dwarfhold">Dwarf Hold</option><option value="wastes">Ogre Wastes</option><option value="plague">Plague Garden</option><option value="bretonnia">Bretonnian Castle</option><option value="ziggurat">Ziggurat</option><option value="altdorf">Altdorf</option><option value="fjord">Frozen Fjord</option><option value="moot">Mootland Green</option><option value="khemri">Khemri</option><option value="warpstone">Warped Flagstones</option><option value="chaos">Chaos Wastes</option></select></div>
+            <div class="st-row"><span>Pitch direction<small>Across: end zones left and right. Up and down: end zones at the top and bottom, which suits a phone held upright. Auto: up and down whenever the screen is taller than it is wide</small></span><select id="st-pvert" class="st-sel" aria-label="Pitch direction"><option value="">Across</option><option value="1">Up and down</option><option value="auto">Auto</option></select></div>
             <div class="st-row"><span>Computer coach<small>Experimental: the newest AI, still being tuned (on Humans v Humans so far). Classic: the AI as it was before v5.43<span id="st-brain-dref" class="hidden">. drefsante: the Bot Bowl V winner, from the AI server running on this computer</span></small></span><button type="button" class="st-tog" id="st-brain"></button></div>
             <div class="st-row"><span>Keep my last matches<small>Every finished match is kept in I Like to Watch &gt; My matches; the newest three stay (a fourth replaces the oldest) unless you press Keep on one</small></span><button type="button" class="st-tog" id="st-autokeep"></button></div>
             <div class="st-row"><span>Moving<small>Tap twice: the first tap shows the route (drag its dots to change it), the second moves</small></span><button type="button" class="st-tog" id="st-move"></button></div>
@@ -2407,6 +2408,55 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         })();
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
+        // ---- Pitch orientation (Settings > Pitch, localStorage bb-pitch-vert: '' across, '1' up and down, 'auto' up and down on a
+        // portrait screen). Up and down, the canvas is turned a quarter left with CSS (team 1's end zone at the top), so all the pitch
+        // drawing and camera code keeps working in its own "logical" screen: VIEW.W() x VIEW.H() (the real screen's height x width).
+        // Pointer events on the canvas are turned into that frame before any handler sees them, VIEW.out() turns a logical point back
+        // into a real one (for things placed over the pitch), and players and pitch text are drawn turned back upright. ----
+        const VIEW = (() => {
+            let pref = ''; try { pref = localStorage.getItem('bb-pitch-vert') || ''; } catch (e) {}
+            const V = {
+                get pref() { return pref; },
+                set(v) { pref = v === '1' || v === 'auto' ? v : ''; try { localStorage.setItem('bb-pitch-vert', pref); } catch (e) {} },
+                vert: false,   // (set by resizeCanvas from pref and the screen's shape)
+                want: () => pref === '1' || (pref === 'auto' && window.innerHeight > window.innerWidth),
+                W: () => V.vert ? window.innerHeight : window.innerWidth,
+                H: () => V.vert ? window.innerWidth : window.innerHeight,
+                // a logical point (canvas coordinates) on the real screen, and back
+                out(lx, ly) { if (!V.vert) return { x: lx, y: ly }; return { x: ly, y: window.innerHeight - lx }; },
+                in(cx, cy) { if (!V.vert) return { x: cx, y: cy }; return { x: window.innerHeight - cy, y: cx }; },
+                // a real screen box (left, right, top, bottom) as a logical one
+                box(L, R, T, B) { if (!V.vert) return { L, R, T, B }; const H = window.innerHeight; return { L: H - B, R: H - T, T: L, B: R }; },
+                // the keyboard's pan (real screen pixels) as a camera move
+                pan(dx, dy) { return V.vert ? { x: -dy, y: dx } : { x: dx, y: dy }; },
+                busy: () => false   // (a drag of the view or of a route dot is going on: set where those live)
+            };
+            // the canvas's events in the logical frame (and a drag that wanders off the canvas, so its steps stay in one frame)
+            const conv = t => { const q = V.in(t.clientX, t.clientY); return { clientX: q.x, clientY: q.y, pageX: q.x, pageY: q.y, identifier: t.identifier, target: t.target }; };
+            const fix = e => {
+                if (!V.vert || e._vw) return;
+                const onCv = e.target === canvas, dragging = /^(mousemove|mouseup)$/.test(e.type) && V.busy();
+                if (!onCv && !dragging) return;
+                try {
+                    Object.defineProperty(e, '_vw', { value: true });
+                    if (e.touches) { const tl = t => Array.from(t || [], conv); const a = tl(e.touches), b = tl(e.changedTouches), c = tl(e.targetTouches);
+                        Object.defineProperty(e, 'touches', { value: a }); Object.defineProperty(e, 'changedTouches', { value: b }); Object.defineProperty(e, 'targetTouches', { value: c }); }
+                    if (e.clientX != null) { const q = V.in(e.clientX, e.clientY); ['clientX', 'pageX', 'x', 'offsetX'].forEach(k => Object.defineProperty(e, k, { value: q.x })); ['clientY', 'pageY', 'y', 'offsetY'].forEach(k => Object.defineProperty(e, k, { value: q.y })); }
+                } catch (er) {}
+            };
+            ['mousedown', 'mousemove', 'mouseup', 'click', 'dblclick', 'contextmenu', 'wheel', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'pointerdown', 'pointermove', 'pointerup']
+                .forEach(t => window.addEventListener(t, fix, { capture: true, passive: true }));
+            // text on the pitch reads upright: text that would come out along the pitch is turned a quarter right about its anchor
+            ['fillText', 'strokeText'].forEach(fn => {
+                const orig = ctx[fn].bind(ctx);
+                ctx[fn] = (t, x, y, w) => {
+                    if (!V.vert) return w === undefined ? orig(t, x, y) : orig(t, x, y, w);
+                    const m = ctx.getTransform(); if (Math.abs(m.b) > Math.abs(m.a) * 0.2) return w === undefined ? orig(t, x, y) : orig(t, x, y, w);   // (already turned)
+                    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 2); if (w === undefined) orig(t, 0, 0); else orig(t, 0, 0, w); ctx.restore();
+                };
+            });
+            return V;
+        })();
         
         const CFG = { cols: 26, rows: 15, tileSize: 44 };
         // The shape of the pitch for the game being played: Blood Bowl (26 x 15, 11 a side, 8 turns) or Sevens (20 x 11, 7 a side,
@@ -10452,7 +10502,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const box = el => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width && r.height ? r : null; };
                 const cv = document.querySelector('canvas'), cr = box(cv);
                 const z = state.camera.zoom || 1, ts = CFG.tileSize, W = window.innerWidth, H = window.innerHeight;
-                const at = q => ({ left: cr.left + state.camera.x + q.x * ts * z, top: cr.top + state.camera.y + q.y * ts * z, width: ts * z, height: ts * z });
+                const at = q => { const a = VIEW.out(state.camera.x + (q.x + (VIEW.vert ? 1 : 0)) * ts * z, state.camera.y + q.y * ts * z); return { left: cr.left + a.x, top: cr.top + a.y, width: ts * z, height: ts * z }; };
                 // one of your players, on screen and as far from the middle as possible, so the card can sit clear of them
                 const mine = cr ? state.players.filter(q => !AI.isAI(q.team) && q.team === state.activeTeam && !q.isDown && q.x >= 0 && q.x < CFG.cols && !q.isReserve)
                     .map(q => ({ q, r: at(q) })).filter(o => o.r.left > 8 && o.r.top > 60 && o.r.left + o.r.width < W - 8 && o.r.top + o.r.height < H - 8) : [];
@@ -10658,8 +10708,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
 
             document.getElementById('status-count').innerHTML = `Pitch: <span class="${val.countOk ? 'text-green-400 font-bold' : 'text-red-400 font-bold'}">${val.onPitch}/${val.required}</span>`;
             losEl.innerHTML = `LOS: <span class="${val.losCount >= val.minLOS ? 'text-green-400 font-bold' : 'text-red-400 font-bold'}">${val.losCount}/${val.minLOS}</span>`;
-            topEl.innerHTML = `Top: <span class="${val.topWideCount <= 2 ? 'text-green-400 font-bold' : 'text-red-400 font-bold'}">${val.topWideCount}/2</span>`;
-            botEl.innerHTML = `Bot: <span class="${val.botWideCount <= 2 ? 'text-green-400 font-bold' : 'text-red-400 font-bold'}">${val.botWideCount}/2</span>`;
+            topEl.innerHTML = `${VIEW.vert ? 'Left' : 'Top'}: <span class="${val.topWideCount <= 2 ? 'text-green-400 font-bold' : 'text-red-400 font-bold'}">${val.topWideCount}/2</span>`;
+            botEl.innerHTML = `${VIEW.vert ? 'Right' : 'Bot'}: <span class="${val.botWideCount <= 2 ? 'text-green-400 font-bold' : 'text-red-400 font-bold'}">${val.botWideCount}/2</span>`;
 
             if (val.valid) {
                 confirmBtn.disabled = false;
@@ -10672,8 +10722,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 if (!val.countOk) errs.push(`Field ${val.required} players (${val.onPitch} on the pitch)`);
                 if (!val.allInHalf) errs.push("All players must be in your half");
                 if (val.losCount < val.minLOS) errs.push(`Need ${val.minLOS} on Line of Scrimmage`);
-                if (val.topWideCount > 2) errs.push("Max 2 in Top Wide Zone");
-                if (val.botWideCount > 2) errs.push("Max 2 in Bottom Wide Zone");
+                if (val.topWideCount > 2) errs.push(`Max 2 in ${VIEW.vert ? "Left" : "Top"} Wide Zone`);
+                if (val.botWideCount > 2) errs.push(`Max 2 in ${VIEW.vert ? "Right" : "Bottom"} Wide Zone`);
                 if (!val.captainOk) errs.push(`Field your Team Captain (${val.captain.name || val.captain.type})`);
                 confirmBtn.title = errs.join('; ');
             }
@@ -12772,7 +12822,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 state.mascotRR = null; halfInducements();
                 updateTopBar();
                 sfx('gong'); sfx('whistle2', 300); sfx('applause', 600);
-                announce("HALF TIME", "Teams swap sides! Processing Reserves and KO recoveries...", "bg-blue-900/90", () => {
+                announce("HALF TIME", "Both teams stay at their ends. Processing Reserves and KO recoveries...", "bg-blue-900/90", () => {
                     let h2ReceivingTeam = state.initialKickingTeam;
                     CHEER.show(() => resetPitch(h2ReceivingTeam));   // the cheerleaders' half-time show first (when it's on and the match is watched live)
                 });
@@ -17730,9 +17780,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const freeH = Math.max(120, (card && card.offsetHeight ? card.getBoundingClientRect().top : H) - 8);
                 const z = state.camera.zoom, ts = CFG.tileSize;
                 const sx = state.camera.x + (p.x + 0.5) * ts * z, sy = state.camera.y + (p.y + 0.5) * ts * z;
-                const mx = W * 0.2, my = freeH * 0.2;
-                if (sx > mx && sx < W - mx && sy > my && sy < freeH - my) return;
-                const tx = W / 2 - (p.x + 0.5) * ts * z, ty = freeH / 2 - (p.y + 0.5) * ts * z;
+                const b = VIEW.box(W * 0.2, W * 0.8, freeH * 0.2, freeH * 0.8);   // (the real screen above the roll window, in the pitch's frame)
+                if (sx > b.L && sx < b.R && sy > b.T && sy < b.B) return;
+                const tx = (b.L + b.R) / 2 - (p.x + 0.5) * ts * z, ty = (b.T + b.B) / 2 - (p.y + 0.5) * ts * z;
                 const fx = state.camera.x, fy = state.camera.y, t0 = performance.now(), id = ++camGlide;
                 const step = () => {   // (the game clock, not the frame's real-time stamp: they drift apart once a turn has been sped up)
                     if (id !== camGlide || state.drag.active) return;
@@ -23557,8 +23607,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.translate(x + w/2, y + h/2);
-            ctx.rotate(direction === 'left' ? Math.PI/2 : -Math.PI/2);
-            ctx.fillText(text, 0, 0);
+            ctx.rotate(VIEW.vert || direction === 'left' ? Math.PI/2 : -Math.PI/2);   // (up and down: across the end zone, upright)
+            ctx.fillText(text, 0, 0, VIEW.vert ? h * 0.9 : undefined);
             ctx.restore();
         }
 
@@ -25531,7 +25581,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     list.forEach((p, i) => {
                         const q = at(i), s = q.c / ts * (lying ? 0.8 : 0.92);
                         hits.push({ p, x: q.x - q.cw / 2, y: q.y - q.c / 2, w: q.cw, h: q.c });
-                        c.save(); c.translate(q.x, q.y + q.c * 0.02); c.scale(s, s);
+                        c.save(); c.translate(q.x, q.y + q.c * 0.02); if (VIEW.vert) c.rotate(Math.PI / 2); c.scale(s, s);   // (up and down: upright on the screen)
                         if (k === 'cas') c.globalAlpha = 0.72;
                         if (picked === p.id) { c.strokeStyle = '#facc15'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, ts * 0.33, ts * 0.36, ts * 0.13, 0, 0, Math.PI * 2); c.stroke(); }
                         const was = [p.isDown, p.isStunned]; p.isDown = k !== 'res'; p.isStunned = false;   // (the knocked out and the hurt lie down, the reserves stand)
@@ -25609,7 +25659,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         let pose, hop = 0;
                         if (jump) { const ph = (now / 230 + i * 0.67) % 2; pose = ph < 1 ? 2 : 0; if (ph < 1) hop = Math.sin(ph * Math.PI) * ts * 0.3; }
                         else { const k = Math.floor(now / CL_BEAT + t * 4) % CL_ROUTINE.length; pose = CL_ROUTINE[k]; if (pose === 2) hop = Math.sin((now % CL_BEAT) / CL_BEAT * Math.PI) * ts * 0.16; }
-                        const [x, y] = clSpot(t, i); clDraw(c, race, pose, kit, i === 1, x, y, hop);
+                        const [x, y] = clSpot(t, i);
+                        if (VIEW.vert) { c.save(); c.translate(x, y); c.rotate(Math.PI / 2); clDraw(c, race, pose, kit, i === 1, 0, 0, hop); c.restore(); }   // (up and down: upright on the screen)
+                        else clDraw(c, race, pose, kit, i === 1, x, y, hop);
                     });
                 });
             }
@@ -25802,7 +25854,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             // keep the view near the pitch: zoomed in, it can't leave the pitch plus the dugouts (and a little more); zoomed out so far
             // that the view is bigger than that, the whole of it stays on screen. Runs each frame before drawing (drags, pinches, glides)
             function clampCam() {
-                const ts = T(), z = state.camera.zoom, vw = window.innerWidth / z, vh = window.innerHeight / z;
+                const ts = T(), z = state.camera.zoom, vw = VIEW.W() / z, vh = VIEW.H() / z;
                 const x0 = -(END + 8) * ts, x1 = (CFG.cols + END + 8) * ts, y0 = -(SIDE + GAP + DH + 1.4) * ts, y1 = (CFG.rows + SIDE + GAP + DH + 2.4) * ts;
                 const lim = (v, size, a, b) => size <= b - a ? Math.min(b - size, Math.max(a, v)) : Math.min(a, Math.max(b - size, v));
                 const vx = -state.camera.x / z, vy = -state.camera.y / z, nx = lim(vx, vw, x0, x1), ny = lim(vy, vh, y0, y1);
@@ -26073,7 +26125,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
 
             markNow();   // (who is acting / targeted: their bases glow, markGlow)
             // back to front: a player lower on the screen is nearer the viewer and drawn over the one behind (a foul's stomp on top of all)
-            const depth = new Map(state.players.map(q => [q, drawPos(q).y]));
+            const depth = new Map(state.players.map(q => [q, VIEW.vert ? -drawPos(q).x : drawPos(q).y]));   // (up and down: lower on the screen is a smaller x)
             [...state.players].sort((a, b) => (a.foulAnim ? 1 : 0) - (b.foulAnim ? 1 : 0) || depth.get(a) - depth.get(b)).forEach(p => {
                 if(p.isCasualty || p.isEjected || p.isReserve) return;
                 if (p.x < 0 || p.x >= CFG.cols || p.y < 0 || p.y >= CFG.rows) return;
@@ -26097,6 +26149,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 ctx.globalAlpha = fadeAlpha;
                 const dp = drawPos(p);
                 ctx.translate(dp.x*ts + ts/2, dp.y*ts + ts/2);
+                if (VIEW.vert) ctx.rotate(Math.PI / 2);   // (up and down: the player stands upright on the screen)
                 const sqDt = p.squashT ? performance.now() - p.squashT : -1;   // (a time from another session would be negative: ignore it)
                 if (sqDt >= 0 && sqDt < 160) { const k = 1 - sqDt / 160; ctx.translate(0, ts * 0.3); ctx.scale(1 + 0.18 * k, 1 - 0.25 * k); ctx.translate(0, -ts * 0.3); }
                 if (spriteFor(p)) {
@@ -26320,8 +26373,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         function followAction(cells, ms = 500) {
             cells = cells.filter(c => c && c.x != null && c.x >= 0 && c.x < CFG.cols && c.y >= 0 && c.y < CFG.rows);
             if (!cells.length || state.drag.active || performance.now() - camUserAt < 3000) return;
-            const W = window.innerWidth, H = window.innerHeight, ts = CFG.tileSize, cam = state.camera;
-            const L = W * 0.03, R = W * 0.97, T = H * 0.1, B = H * 0.9;   // clear of the top bar and the bottom panels
+            const W = VIEW.W(), H = VIEW.H(), ts = CFG.tileSize, cam = state.camera;
+            const { L, R, T, B } = VIEW.box(window.innerWidth * 0.03, window.innerWidth * 0.97, window.innerHeight * 0.1, window.innerHeight * 0.9);   // clear of the top bar and the bottom panels
             const xs = cells.map(c => (c.x + 0.5) * ts), ys = cells.map(c => (c.y + 0.5) * ts);
             const minX = Math.min(...xs) - ts * 0.4, maxX = Math.max(...xs) + ts * 0.4, minY = Math.min(...ys) - ts * 0.4, maxY = Math.max(...ys) + ts * 0.4;
             const seen = (wx, wy) => { const sx = cam.x + wx * cam.zoom, sy = cam.y + wy * cam.zoom; return sx >= L && sx <= R && sy >= T && sy <= B; };
@@ -26348,8 +26401,14 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         // down. Up and down: the whole pitch if it fits, otherwise its middle.
         function cameraToLOS(ms = 600) {
             if (state.drag.active || !state.players) return;
-            const W = window.innerWidth, H = window.innerHeight, ts = CFG.tileSize, cam = state.camera, z = cam.zoom;
+            const W = VIEW.W(), H = VIEW.H(), ts = CFG.tileSize, cam = state.camera, z = cam.zoom;
             const pw = CFG.cols * ts * z, ph = CFG.rows * ts * z;
+            if (VIEW.vert) {   // up and down: the half-way line across the middle of the clear part of the screen
+                const b = VIEW.box(0, window.innerWidth, 56, window.innerHeight - 70);
+                const x = (b.L + b.R) / 2 - pw / 2, y = (H - ph) / 2;
+                if (Math.abs(x - cam.x) < 2 && Math.abs(y - cam.y) < 2) return;
+                camGlideTo({ zoom: z, x, y }, ms); return;
+            }
             const x = W / 2 - pw / 2;   // (the line is the pitch's middle)
             const y = ph <= H * 0.8 ? (H - ph) / 2 + (W > H ? 10 : -30) : H / 2 - ph / 2;
             if (Math.abs(x - cam.x) < 2 && Math.abs(y - cam.y) < 2) return;
@@ -26360,9 +26419,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         function cameraFocus(cells, ms = 450) {
             cells = cells.filter(c => c && c.x >= 0 && c.y >= 0);
             if (!cells.length || state.drag.active) return;
-            const W = window.innerWidth, H = window.innerHeight, ts = CFG.tileSize, cam = state.camera;
+            const W = VIEW.W(), H = VIEW.H(), ts = CFG.tileSize, cam = state.camera;
             // usable part of the screen (the top bar and the bottom panels cover the edges)
-            const L = W * 0.08, R = W * 0.92, T = H * 0.2, B = H * 0.8;
+            const { L, R, T, B } = VIEW.box(window.innerWidth * 0.08, window.innerWidth * 0.92, window.innerHeight * 0.2, window.innerHeight * 0.8);
             const xs = cells.map(c => (c.x + 0.5) * ts), ys = cells.map(c => (c.y + 0.5) * ts);
             const minX = Math.min(...xs) - ts, maxX = Math.max(...xs) + ts, minY = Math.min(...ys) - ts, maxY = Math.max(...ys) + ts;
             const comfy = Math.min(W / (13 * ts), H / (9 * ts));        // roughly a 13 x 9 square view
@@ -26394,7 +26453,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         canvas.addEventListener('mousemove', e => {
             if (state.drag.active && Math.hypot(e.clientX - state.drag.startX, e.clientY - state.drag.startY) > 3) { starCardHide(); return; }
             const w = screenToWorld(e.clientX, e.clientY), q = getPlayer(w.gridX, w.gridY);
-            if (q && q.star && !hiddenInSetup(q)) starCardShow(q, e.clientX, e.clientY); else starCardHide();
+            if (q && q.star && !hiddenInSetup(q)) { const o = VIEW.out(e.clientX, e.clientY); starCardShow(q, o.x, o.y); } else starCardHide();
         });
         canvas.addEventListener('mouseleave', starCardHide);
         {   // ...and on a tap, for a few seconds
@@ -26404,7 +26463,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const c = e.changedTouches && e.changedTouches[0]; if (!t0 || !c || Math.hypot(c.clientX - t0.x, c.clientY - t0.y) > 8) return;
                 const w = screenToWorld(c.clientX, c.clientY), q = getPlayer(w.gridX, w.gridY);
                 clearTimeout(hideT);
-                if (q && q.star && !hiddenInSetup(q)) { starCardShow(q, c.clientX, c.clientY - 40); hideT = setTimeout(starCardHide, 4000); } else starCardHide();
+                if (q && q.star && !hiddenInSetup(q)) { const o = VIEW.out(c.clientX, c.clientY); starCardShow(q, o.x, o.y - 40); hideT = setTimeout(starCardHide, 4000); } else starCardHide();
             });
         }
         window.addEventListener('mousemove', e => {
@@ -26441,8 +26500,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 if (!held.size) { loop = 0; return; }
                 const dt = Math.min(50, now - (last || now)); last = now;
                 const v = 0.75 * dt;   // (about 750 screen pixels a second)
-                state.camera.x += ((held.has('l') ? 1 : 0) - (held.has('r') ? 1 : 0)) * v;
-                state.camera.y += ((held.has('u') ? 1 : 0) - (held.has('d') ? 1 : 0)) * v;
+                const pv = VIEW.pan(((held.has('l') ? 1 : 0) - (held.has('r') ? 1 : 0)) * v, ((held.has('u') ? 1 : 0) - (held.has('d') ? 1 : 0)) * v);
+                state.camera.x += pv.x; state.camera.y += pv.y;
                 camUserAt = performance.now();
                 loop = requestAnimationFrame(step);
             };
@@ -26467,7 +26526,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             function confirmMove() {   // a tap on the planned route's last square, as if by hand (so it goes the usual way, from either device)
                 const P = state.movePlan, p = P && getPlayerById(P.pid); if (!p || !planOf(p)) return false;
                 const r = canvas.getBoundingClientRect(), z = CFG.tileSize * state.camera.zoom;
-                const x = r.left + state.camera.x + (P.dest.x + 0.5) * z, y = r.top + state.camera.y + (P.dest.y + 0.5) * z;
+                const lq = VIEW.out(state.camera.x + (P.dest.x + 0.5) * z, state.camera.y + (P.dest.y + 0.5) * z), x = r.left + lq.x, y = r.top + lq.y;
                 state.drag.moved = false;
                 canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
                 return true;
@@ -26702,6 +26761,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         }
         // dragging a dot of the route (mouse or finger); on the other device in a two-device match, the change goes to the host
         let planDrag = null;
+        VIEW.busy = () => !!planDrag || !!(state.drag && state.drag.active);
         function planDragStart(cx, cy) {
             const P = state.movePlan, p = P && getPlayerById(P.pid); if (!p || !planOf(p)) return false;
             try { if (AI.isAI(p.team) || (NET.on() && !NET.guest() && NET.isRemote(p.team))) return false; } catch (e) {}
@@ -28988,8 +29048,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const rect = id => { const e = $(id); if (!e || getComputedStyle(e).display === 'none') return null; const r = e.getBoundingClientRect(); return r.width && r.height ? r : null; };   // (fixed panels have no offsetParent)
                 const tb = rect('top-bar-panel'), bar = rect('frep-bar'), lg = rect('panel-log-container'), dice = rect('frep-dice'), ab = rect('act-banner');
                 // (T: below the top bar, the action banner, and the dice while they show)
-                const L = 8, R = W - 8, T = Math.max(tb ? tb.bottom : 0, dice ? dice.bottom : 0, ab ? ab.bottom : 0) + 8, B = Math.min(bar ? bar.top : H, lg ? lg.top : H) - 8;
-                if (B - T < ts) return;
+                const { L, R, T, B } = VIEW.box(8, W - 8, Math.max(tb ? tb.bottom : 0, dice ? dice.bottom : 0, ab ? ab.bottom : 0) + 8, Math.min(bar ? bar.top : H, lg ? lg.top : H) - 8);   // (in the pitch's frame)
+                if (B - T < ts || R - L < ts) return;
                 const xs = cells.map(c => (c.x + 0.5) * ts), ys = cells.map(c => (c.y + 0.5) * ts);
                 const minX = Math.min(...xs) - ts * 1.1, maxX = Math.max(...xs) + ts * 1.1, minY = Math.min(...ys) - ts * 1.1, maxY = Math.max(...ys) + ts * 1.1;
                 const seen = (wx, wy) => { const sx = cam.x + wx * cam.zoom, sy = cam.y + wy * cam.zoom; return sx >= L && sx <= R && sy >= T && sy <= B; };
@@ -29125,7 +29185,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 fx.forEach(x => {
                     if (x.t === 'td') out.push(annWin('TOUCHDOWN!', `${teamOf(D.roster[x.p] ? D.roster[x.p].side : 0)} score!`, 'bg-amber-600/90', 2500));
                     else if (x.t === 'turnover') out.push(annWin('TURNOVER!', x.why, 'bg-red-900/80', 2500));
-                    else if (x.t === 'half') out.push(x.half >= 3 ? annWin('EXTRA TIME', 'Level after two halves! Sudden death: the first touchdown wins.', 'bg-red-900/90', 4000) : annWin('HALF TIME', 'Teams swap sides!', 'bg-blue-900/90', 2500));
+                    else if (x.t === 'half') out.push(x.half >= 3 ? annWin('EXTRA TIME', 'Level after two halves! Sudden death: the first touchdown wins.', 'bg-red-900/90', 4000) : annWin('HALF TIME', 'Second half coming up!', 'bg-blue-900/90', 2500));
                     else if (x.t === 'weather') { const w = WEATHER_TABLE[x.w] || null; out.push(annWin(w ? `${w.icon} ${w.name.toUpperCase()}` : x.name.toUpperCase(), w ? w.desc : '', x.w === 'perfect' ? 'bg-sky-900/90' : 'bg-indigo-900/90', 4000)); }
                     else if (x.t === 'kevent') {   // the game's own kick-off announcement: the event's name and colour, the roll and what it means
                         const ev = KICKOFF_EVENTS[x.total] || null;
@@ -30953,19 +31013,29 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
 
         function resizeCanvas() {
             const DPI = window.devicePixelRatio || 1;
-            canvas.width = window.innerWidth * DPI;
-            canvas.height = window.innerHeight * DPI;
-            canvas.style.width = window.innerWidth + 'px';
-            canvas.style.height = window.innerHeight + 'px';
+            VIEW.vert = VIEW.want();
+            const LW = VIEW.W(), LH = VIEW.H();
+            canvas.width = LW * DPI;
+            canvas.height = LH * DPI;
+            canvas.style.width = LW + 'px';
+            canvas.style.height = LH + 'px';
+            // up and down: turned a quarter left about its top-left corner, then moved down so it fills the screen again
+            canvas.style.transformOrigin = VIEW.vert ? '0 0' : '';
+            canvas.style.transform = VIEW.vert ? `translateY(${window.innerHeight}px) rotate(-90deg)` : '';
             ctx.resetTransform();
             ctx.scale(DPI, DPI);
 
-            let logicalWidth = window.innerWidth;
-            let logicalHeight = window.innerHeight;
+            let logicalWidth = LW;
+            let logicalHeight = LH;
             let tw = CFG.cols * CFG.tileSize, th = CFG.rows * CFG.tileSize;
 
             const isLandscape = logicalWidth > logicalHeight;
-            if (isLandscape) {
+            if (VIEW.vert) {   // the whole pitch, clear of the top bar (the logical right) and the panels at the bottom (the logical left)
+                const b = VIEW.box(0, window.innerWidth, 56, window.innerHeight - 70);
+                state.camera.zoom = Math.min((b.R - b.L) / tw, (b.B - b.T) / th) * 0.97;
+                state.camera.x = (b.L + b.R - tw * state.camera.zoom) / 2;
+                state.camera.y = (LH - th * state.camera.zoom) / 2;
+            } else if (isLandscape) {
                 state.camera.zoom = (logicalHeight / th) * 0.88;
                 state.camera.x = (logicalWidth - tw * state.camera.zoom) / 2;
                 state.camera.y = (logicalHeight - th * state.camera.zoom) / 2 + 10;
@@ -39579,8 +39649,10 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 document.getElementById('st-text').textContent = uiPref === 'auto' ? 'Auto' : Math.round(uiPref * 100) + '%';
                 document.getElementById('st-pitch').value = pitchPref;
                 document.getElementById('st-msq').value = MSQ.style;
+                document.getElementById('st-pvert').value = VIEW.pref;
                 { const a = Math.round(MSQ.opa * 100); document.getElementById('st-msq-a').value = a; document.getElementById('st-msq-a-o').textContent = a + '%'; }
             };
+            document.getElementById('st-pvert').addEventListener('change', e => { VIEW.set(e.target.value); try { resizeCanvas(); render(); } catch (er) {} });
             document.getElementById('st-msq').addEventListener('change', e => { MSQ.set(e.target.value); try { render(); } catch (er) {} });
             document.getElementById('st-msq-a').addEventListener('input', e => { MSQ.setOpa(+e.target.value / 100); document.getElementById('st-msq-a-o').textContent = e.target.value + '%'; });
             document.getElementById('st-sound').addEventListener('click', () => { document.getElementById('btn-sound').click(); paintSettings(); });
@@ -39618,7 +39690,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             document.getElementById('st-pitch').addEventListener('change', e => { setPitchPref(e.target.value); selPitch.value = pitchPref; });
             {   // the in-match Settings sheet (⚙ in the top bar): the rows above that are safe to change mid-match are moved into it while
                 // it's open (their buttons, handlers and paintSettings stay the same) and put back where they were when it closes
-                const LIVE = ['st-sound', 'st-sfx-vol', 'st-music', 'st-music-vol', 'st-text', 'st-move', 'st-msq', 'st-msq-a', 'st-anim', 'st-dice-block', 'st-dice-other', 'st-dice-arm', 'st-dice-dur', 'st-dice-team', 'st-cheer', 'st-replay', 'st-replay-kick', 'st-weather', 'st-stadium'];
+                const LIVE = ['st-sound', 'st-sfx-vol', 'st-music', 'st-music-vol', 'st-text', 'st-move', 'st-msq', 'st-msq-a', 'st-anim', 'st-dice-block', 'st-dice-other', 'st-dice-arm', 'st-dice-dur', 'st-dice-team', 'st-cheer', 'st-replay', 'st-replay-kick', 'st-weather', 'st-stadium', 'st-pvert'];
                 const sheet = document.getElementById('game-settings'), box = document.getElementById('gs-rows');
                 let moved = [];
                 const close = () => {

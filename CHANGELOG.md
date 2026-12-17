@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.90 (17 Dec 2026)
+- Settings > Pitch direction: play with the pitch up and down (end zones top and bottom), or Auto (up and down whenever the screen is taller than wide). Players, cheerleaders and text stay the right way up.
+- Half time no longer says the teams swap ends.
+
 ## v6.89 (17 Dec 2026)
 - FFB test-server matches: the same rolls get rolling dice as in our own matches, the block animation plays after you pick a die, and the armour/injury dice show when that setting is on.
 

@@ -2,6 +2,20 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.90 (17 Dec 2026)
+- **Pitch direction setting** (owner: "an option to the settings screen to orientate the pitch vertically", and "ensure the
+  players etc are all still the right way up"). Settings (and the in-match settings sheet) > Pitch direction: Across (as before),
+  Up and down (Team 1's end zone at the bottom, Team 2's at the top), or Auto (up and down whenever the screen is taller than it
+  is wide, so turning a phone switches it).
+  - Up and down, the pitch canvas is turned a quarter with CSS and the whole pitch is fitted on screen; taps, drags, pinches,
+    the mouse wheel, arrow-key panning and the camera's follow-the-action all work in the turned view (`VIEW` in index.html).
+  - Players, their badges and marks, the ball they carry, the dugout players and the cheerleaders are drawn upright, and pitch
+    text (end zone names, move-square numbers, floating numbers) reads the normal way. Players lower on the screen are drawn in
+    front. The set-up box says Left / Right for the wide zones. The stands' small banners still run along the stands.
+  - New check: `tools/ui-tests/pitch-vert.js` (phone portrait and Auto, landscape phone, desktop).
+- Half time: the announcement no longer says "Teams swap sides!" (they don't, and shouldn't); it now says both teams stay at
+  their ends. In replays the half-time notice says "Second half coming up!".
+
 ## v6.89 (17 Dec 2026)
 - **FFB test-server play: dice as in our own matches, and the block animation** (owner: "match it with the ones shown in a normal
   game ... Also if we could get the block animation in there too").
