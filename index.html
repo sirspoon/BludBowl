@@ -1658,7 +1658,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.90</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.91</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -1722,7 +1722,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             <div class="st-row" id="st-skin-team-row"><span>Team colours in a match<small>during a match the menus, panels and pop-ups take the two teams' own colours</small></span><button type="button" class="st-tog" id="st-skin-team"></button></div>
             <div class="st-row"><span>Pitch</span><select id="st-pitch" class="st-sel">
                 <option value="home">Home Team</option><option value="random">Random</option><option value="blades">Grass</option><option value="worn">Muddy Grass</option><option value="flagstone">Mossy Flagstones</option><option value="jungle">Jungle Temple</option><option value="graveyard">Graveyard</option><option value="elven">High Elven</option><option value="brimstone">Brimstone</option><option value="woodland">Woodland</option><option value="blackark">Black Ark</option><option value="shanty">Orc Shantytown</option><option value="dwarfhold">Dwarf Hold</option><option value="wastes">Ogre Wastes</option><option value="plague">Plague Garden</option><option value="bretonnia">Bretonnian Castle</option><option value="ziggurat">Ziggurat</option><option value="altdorf">Altdorf</option><option value="fjord">Frozen Fjord</option><option value="moot">Mootland Green</option><option value="khemri">Khemri</option><option value="warpstone">Warped Flagstones</option><option value="chaos">Chaos Wastes</option></select></div>
-            <div class="st-row"><span>Pitch direction<small>Across: end zones left and right. Up and down: end zones at the top and bottom, which suits a phone held upright. Auto: up and down whenever the screen is taller than it is wide</small></span><select id="st-pvert" class="st-sel" aria-label="Pitch direction"><option value="">Across</option><option value="1">Up and down</option><option value="auto">Auto</option></select></div>
+            <div class="st-row"><span>Pitch direction<small>tap to change: Auto turns with the phone</small></span><button type="button" class="st-tog" id="st-pvert"></button></div>
             <div class="st-row"><span>Computer coach<small>Experimental: the newest AI, still being tuned (on Humans v Humans so far). Classic: the AI as it was before v5.43<span id="st-brain-dref" class="hidden">. drefsante: the Bot Bowl V winner, from the AI server running on this computer</span></small></span><button type="button" class="st-tog" id="st-brain"></button></div>
             <div class="st-row"><span>Keep my last matches<small>Every finished match is kept in I Like to Watch &gt; My matches; the newest three stay (a fourth replaces the oldest) unless you press Keep on one</small></span><button type="button" class="st-tog" id="st-autokeep"></button></div>
             <div class="st-row"><span>Moving<small>Tap twice: the first tap shows the route (drag its dots to change it), the second moves</small></span><button type="button" class="st-tog" id="st-move"></button></div>
@@ -23919,7 +23919,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         g.fillStyle = '#f2efe7'; g.fillRect(x + 1, y + 1, w - 2, h - 2);
                         g.strokeStyle = '#c9a85a'; g.lineWidth = Math.max(1, ts * 0.035); g.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5);
                         g.fillStyle = kk ? kk.fill : '#1e3a5f'; g.font = `italic bold ${Math.round(Math.min(vert ? w : h, ts) * 0.6)}px Georgia, 'Times New Roman', serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(-Math.PI / 2); g.fillText(txt, 0, 0, (vert ? h : w) * 0.86); g.restore();
+                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.fillText(txt, 0, 0, (vert ? h : w) * 0.86); g.restore();
                     },
                     dug: { shell: '#d6d2c6', floor: ['#e4e1d8', '#d4d0c6'], speck: ['rgba(120,128,140,0.12)', 'rgba(255,255,255,0.25)'], veins: true, bench: '#c9a66b', divider: '#bdb8aa', rail: '#cbc6b8', railTrim: '#c9a85a',
                         plaque: '#1e3a5f', plaqueText: '#f3e3b0', plaqueEdge: '#c9a85a', font: "Georgia, 'Times New Roman', serif", fontStyle: 'italic bold', awning: 'silk', bannerEdge: '#c9a85a' },
@@ -23941,7 +23941,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         g.fillStyle = 'rgba(30,14,6,0.32)'; const L = vert ? h : w, S = vert ? w : h; for (let k = 2; k < L; k += 4) vert ? g.fillRect(-w / 2, -h / 2 + k, w, 1.2) : g.fillRect(-w / 2 + k, -h / 2, 1.2, h);
                         if (r() < 0.5) { g.fillStyle = 'rgba(170,100,50,0.45)'; g.fillRect(-w * 0.2, -h * 0.3, w * 0.25, h * 0.4); }   // a patch
                         g.fillStyle = kk && r() < 0.5 ? kk.fill : r() < 0.5 ? '#efe6d0' : '#c81e1e'; g.font = `bold ${Math.round(Math.min(S, ts) * 0.66)}px Impact, Teko, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                        if (vert) g.rotate(-Math.PI / 2); g.rotate((r() - 0.5) * 0.08); g.fillText(txt, 0, h * 0.03, L * 0.82); g.restore();
+                        if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.rotate((r() - 0.5) * 0.08); g.fillText(txt, 0, h * 0.03, L * 0.82); g.restore();
                     },
                     dug: { shell: '#4a3220', floor: ['#4d3d29', '#433523'], speck: ['rgba(20,12,4,0.25)', 'rgba(140,110,70,0.12)'], planksShell: true, bench: '#6b4a2a', divider: '#5a3c22', rail: '#6c3a1e', railIron: true,
                         plaque: '#2e2216', plaqueText: '#efe6d0', plaqueEdge: 'rgba(0,0,0,0)', font: 'Impact, Teko, sans-serif', awning: 'iron', bannerEdge: '#3b2a1a' },
@@ -23958,7 +23958,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         g.fillStyle = ['#7a5530', '#6b4a2a', '#84603a'][(r() * 3) | 0]; g.fillRect(x + 1, y + 1, w - 2, h - 2);
                         g.fillStyle = 'rgba(30,16,6,0.3)'; const L = vert ? h : w, S = vert ? w : h; for (let k = S / 3; k < S; k += S / 3) vert ? g.fillRect(x + k, y, 1, h) : g.fillRect(x, y + k, w, 1);   // planks
                         g.fillStyle = kk ? kk.fill : '#f3e6c8'; g.globalAlpha = 0.88; g.font = `bold ${Math.round(Math.min(S, ts) * 0.62)}px Georgia, 'Times New Roman', serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(-Math.PI / 2); g.fillText(txt, 0, 0, L * 0.86); g.restore(); g.globalAlpha = 1;
+                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.fillText(txt, 0, 0, L * 0.86); g.restore(); g.globalAlpha = 1;
                     },
                     dug: { shell: '#4a3220', floor: ['#5a4630', '#4e3c28'], speck: ['rgba(20,12,4,0.22)', 'rgba(140,110,70,0.12)'], planksShell: true, bench: '#7c5a32', divider: '#5a3c22', rail: '#5f4024', railTrim: 'rgba(255,255,255,0.08)',
                         plaque: '#3b2a1a', plaqueText: '#f3e6c8', plaqueEdge: '#8b6a3a', awning: 'canvas', bannerEdge: '#5f4024' },
@@ -23973,7 +23973,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     wall: (g, x, y, w, h) => { g.fillStyle = '#34332f'; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(0,0,0,0.45)'; const vert = h > w; for (let k = 0; k < (vert ? h : w); k += 9 + (k * 7) % 11) vert ? g.fillRect(x, y + k, w, 1.5) : g.fillRect(x + k, y, 1.5, h); },
                     board: (g, x, y, w, h, vert, kk, txt, ts, r) => {   // rotten planks lashed together (a board missing here and there), crude daubed letters, now and then a skull nailed on
                         const L = vert ? h : w, S = vert ? w : h;
-                        g.save(); g.translate(x + w / 2, y + h / 2); if (vert) g.rotate(-Math.PI / 2); g.rotate((r() - 0.5) * 0.05);
+                        g.save(); g.translate(x + w / 2, y + h / 2); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.rotate((r() - 0.5) * 0.05);
                         const n = 3; for (let i = 0; i < n; i++) { if (r() < 0.12) continue; g.fillStyle = ['#3a2a1a', '#33251a', '#45311e'][(r() * 3) | 0]; g.fillRect(-L / 2 + 1 + (r() - 0.5) * 3, -S / 2 + i * S / n, L - 2, S / n - 1); }
                         g.fillStyle = '#6b5a3a'; g.fillRect(-L / 2 + L * 0.12, -S / 2, 2, S); g.fillRect(L / 2 - L * 0.12, -S / 2, 2, S);   // rope lashings
                         g.fillStyle = r() < 0.5 ? '#b3261e' : kk && r() < 0.5 ? kk.fill : '#d9cfb4'; g.globalAlpha = 0.85; g.font = `bold ${Math.round(Math.min(S, ts) * 0.6)}px Impact, Teko, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -23996,7 +23996,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         g.fillStyle = '#b39c6c'; g.fillRect(x + 1, y + 1, w - 2, h - 2);
                         g.fillStyle = '#2f8f7a'; const L = vert ? h : w, S = vert ? w : h; for (let k = 4; k < L - 4; k += 7) { vert ? (g.fillRect(x + 2, y + k, 2, 3), g.fillRect(x + w - 4, y + k, 2, 3)) : (g.fillRect(x + k, y + 2, 3, 2), g.fillRect(x + k, y + h - 4, 3, 2)); }   // glyph borders
                         g.fillStyle = kk ? kk.fill : '#7a2e1c'; g.font = `bold ${Math.round(Math.min(S, ts) * 0.56)}px Teko, Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.06)); if (vert) g.rotate(-Math.PI / 2); g.fillText(txt, 0, 0, L * 0.8); g.restore();
+                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.06)); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.fillText(txt, 0, 0, L * 0.8); g.restore();
                     },
                     dug: { shell: '#8a7550', floor: ['#7d6a45', '#6f5d3b'], speck: ['rgba(40,28,10,0.2)', 'rgba(200,180,130,0.12)'], leaves: true, mat: true, bench: '#6b4a2a', divider: '#5a3c22', rail: '#8a7550', railTrim: '#2f8f7a',
                         plaque: '#2f5f4f', plaqueText: '#f3e3b0', plaqueEdge: '#d9b44a', awning: 'thatch', bannerEdge: '#2f8f7a' },
@@ -24018,7 +24018,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         g.fillStyle = ['#7d7f7b', '#868884', '#737571'][(r() * 3) | 0]; g.fillRect(x + 1, y + 1, w - 2, h - 2);
                         g.fillStyle = 'rgba(70,100,50,0.35)'; for (let i = 0; i < 3; i++) g.fillRect(x + r() * w * 0.9, y + r() * h * 0.8, ts * 0.25, ts * 0.12);   // moss
                         g.fillStyle = 'rgba(30,32,30,0.85)'; g.font = `bold ${Math.round(Math.min(S, ts) * 0.56)}px Georgia, 'Times New Roman', serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(-Math.PI / 2); g.fillText(txt, 0, 0, L * 0.84); g.restore();
+                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.fillText(txt, 0, 0, L * 0.84); g.restore();
                     },
                     dug: { shell: '#3a3c3a', floor: ['#4a4436', '#3f3a2e'], speck: ['rgba(0,0,0,0.25)', 'rgba(170,160,120,0.08)'], bench: '#3a2f24', divider: '#2e302e', rail: '#26282b', railTrim: '#55575a',
                         plaque: '#2a2b2e', plaqueText: '#c9d6c2', plaqueEdge: '#55575a', font: "Georgia, 'Times New Roman', serif", fontStyle: 'bold', awning: 'shroud', bannerEdge: '#1c1c1e' },
@@ -24036,7 +24036,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         g.fillStyle = '#161618'; g.fillRect(x + 1, y + 1, w - 2, h - 2); g.strokeStyle = '#b07830'; g.lineWidth = Math.max(1.2, ts * 0.04); g.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5);
                         g.fillStyle = '#d9a44a'; [[x + 5, y + 5], [x + w - 5, y + 5], [x + 5, y + h - 5], [x + w - 5, y + h - 5]].forEach(([px, py]) => { g.beginPath(); g.arc(px, py, 1.4, 0, 7); g.fill(); });
                         g.fillStyle = kk && r() < 0.35 ? kk.fill : '#c0281e'; g.font = `bold ${Math.round(Math.min(S, ts) * 0.6)}px Impact, Teko, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(-Math.PI / 2); g.fillText(txt, 0, 0, L * 0.8); g.restore();
+                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.fillText(txt, 0, 0, L * 0.8); g.restore();
                     },
                     dug: { shell: '#1d1414', floor: ['#2a201e', '#221917'], speck: ['rgba(0,0,0,0.25)', 'rgba(255,120,40,0.06)'], lavaFloor: true, bench: '#3a2a20', divider: '#141010', rail: '#1a1a1c', railTrim: '#b07830',
                         plaque: '#161618', plaqueText: '#d9a44a', plaqueEdge: '#b07830', font: 'Impact, Teko, sans-serif', awning: 'brass', bannerEdge: '#b07830' },
@@ -24052,7 +24052,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     board: (g, x, y, w, h, vert, kk, txt, ts, r) => {   // a carved wooden board with a leaf at each end
                         const L = vert ? h : w, S = vert ? w : h;
                         g.fillStyle = '#7a5530'; g.fillRect(x + 1, y + 1, w - 2, h - 2); g.fillStyle = 'rgba(40,24,10,0.3)'; vert ? g.fillRect(x + w / 2, y, 1, h) : g.fillRect(x, y + h / 2, w, 1);
-                        g.save(); g.translate(x + w / 2, y + h / 2); if (vert) g.rotate(-Math.PI / 2);
+                        g.save(); g.translate(x + w / 2, y + h / 2); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2);
                         g.fillStyle = '#4a8a3e'; [-1, 1].forEach(sd => { g.beginPath(); g.ellipse(sd * L * 0.42, 0, S * 0.32, S * 0.16, sd * 0.5, 0, 7); g.fill(); });
                         g.fillStyle = kk ? kk.fill : '#f3e6c8'; g.font = `italic bold ${Math.round(Math.min(S, ts) * 0.56)}px Georgia, 'Times New Roman', serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, S * 0.04, L * 0.7); g.restore();
                     },
@@ -24069,7 +24069,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     wall: (g, x, y, w, h) => { g.fillStyle = '#4a3a28'; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(0,0,0,0.4)'; const vert = h > w; for (let k = 0; k < (vert ? h : w); k += 7 + (k * 13) % 9) vert ? g.fillRect(x, y + k, w, 1.5) : g.fillRect(x + k, y, 1.5, h); },
                     board: (g, x, y, w, h, vert, kk, txt, ts, r) => {   // scrap planks and a bent tin sign, green paint
                         const L = vert ? h : w, S = vert ? w : h;
-                        g.save(); g.translate(x + w / 2, y + h / 2); if (vert) g.rotate(-Math.PI / 2); g.rotate((r() - 0.5) * 0.06);
+                        g.save(); g.translate(x + w / 2, y + h / 2); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.rotate((r() - 0.5) * 0.06);
                         g.fillStyle = r() < 0.5 ? '#5a4a36' : '#6a6458'; g.fillRect(-L / 2 + 1, -S / 2 + 1, L - 2, S - 2); g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(-L / 2, -1, L, 2);
                         g.fillStyle = r() < 0.6 ? '#8cff5a' : kk ? kk.fill : '#e8dfc6'; g.font = `bold ${Math.round(Math.min(S, ts) * 0.58)}px Impact, Teko, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.rotate((r() - 0.5) * 0.08); g.fillText(txt, 0, S * 0.04, L * 0.8); g.restore();
                     },
@@ -24088,7 +24088,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         const L = vert ? h : w, S = vert ? w : h;
                         g.fillStyle = '#1c1828'; g.fillRect(x + 1, y + 1, w - 2, h - 2); g.strokeStyle = '#8a8fa0'; g.lineWidth = 1; g.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5);
                         g.fillStyle = kk && r() < 0.4 ? kk.fill : '#c9c4e0'; g.font = `italic bold ${Math.round(Math.min(S, ts) * 0.56)}px Georgia, 'Times New Roman', serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(-Math.PI / 2); g.fillText(txt, 0, 0, L * 0.82); g.restore();
+                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.fillText(txt, 0, 0, L * 0.82); g.restore();
                     },
                     dug: { shell: '#1a1824', floor: ['#26222f', '#211d29'], speck: ['rgba(0,0,0,0.25)', 'rgba(190,140,255,0.04)'], planksShell: true, bench: '#2e2638', divider: '#121019', rail: '#121019', railTrim: '#8a8fa0',
                         plaque: '#121019', plaqueText: '#c9c4e0', plaqueEdge: '#8a8fa0', font: "Georgia, 'Times New Roman', serif", fontStyle: 'italic bold', awning: 'blades', bannerEdge: '#8a8fa0' },
@@ -24104,7 +24104,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     board: (g, x, y, w, h, vert, kk, txt, ts, r) => {   // carved stone, gold letters, rune knots at the ends
                         const L = vert ? h : w, S = vert ? w : h;
                         g.fillStyle = '#6a5c4e'; g.fillRect(x + 1, y + 1, w - 2, h - 2); g.strokeStyle = '#c99a3a'; g.lineWidth = Math.max(1, ts * 0.03); g.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5);
-                        g.save(); g.translate(x + w / 2, y + h / 2); if (vert) g.rotate(-Math.PI / 2);
+                        g.save(); g.translate(x + w / 2, y + h / 2); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2);
                         g.fillStyle = '#c99a3a'; [-1, 1].forEach(sd => { g.fillRect(sd * L * 0.42 - S * 0.12, -S * 0.12, S * 0.24, S * 0.24); });
                         g.fillStyle = kk && r() < 0.35 ? kk.fill : '#e6c46e'; g.font = `bold ${Math.round(Math.min(S, ts) * 0.56)}px Teko, Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, S * 0.06, L * 0.7); g.restore();
                     },
@@ -24123,7 +24123,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         const L = vert ? h : w, S = vert ? w : h; g.fillStyle = '#4a3220'; g.fillRect(x, y, w, h);
                         for (let k = S / 2; k < L; k += S * 0.85) logTop(g, vert ? x + w / 2 : x + k, vert ? y + k : y + h / 2, S);
                         const [cl, tr] = [['#aa201a', '#e2b43c'], ['#1c1a1e', '#c83224'], ['#dcaa32', '#961c18']][(r() * 3) | 0];
-                        g.save(); g.translate(x + w / 2, y + h / 2); if (vert) g.rotate(-Math.PI / 2);
+                        g.save(); g.translate(x + w / 2, y + h / 2); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2);
                         g.fillStyle = tr; g.fillRect(-L * 0.4, -S * 0.42, L * 0.8, S * 0.84); g.fillStyle = cl; g.fillRect(-L * 0.38, -S * 0.36, L * 0.76, S * 0.72);
                         g.fillStyle = cl === '#dcaa32' ? '#3a0c08' : '#efe6d0'; g.font = `bold ${Math.round(Math.min(S, ts) * 0.52)}px Impact, Teko, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, S * 0.04, L * 0.7); g.restore();
                     },
@@ -24143,7 +24143,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         g.fillStyle = ['#5a5030', '#4e462a', '#625836'][(r() * 3) | 0]; g.fillRect(x + 1, y + 1, w - 2, h - 2);
                         g.fillStyle = 'rgba(130,150,40,0.45)'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(x + r() * w, y + r() * h, ts * (0.1 + r() * 0.15), 0, 7); g.fill(); }   // mould
                         g.fillStyle = kk && r() < 0.35 ? kk.fill : '#c8d870'; g.font = `bold ${Math.round(Math.min(S, ts) * 0.56)}px Georgia, 'Times New Roman', serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(-Math.PI / 2); g.fillText(txt, 0, 0, L * 0.82); g.restore();
+                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.fillText(txt, 0, 0, L * 0.82); g.restore();
                     },
                     dug: { shell: '#3a3520', floor: ['#4a4630', '#403c28'], speck: ['rgba(0,0,0,0.25)', 'rgba(160,180,60,0.1)'], planksShell: true, cracked: true, bench: '#4a3a22', divider: '#2e2a18', rail: '#4a4228', railTrim: '#8a9a30',
                         plaque: '#2e2a18', plaqueText: '#c8d870', plaqueEdge: '#5a6a20', font: "Georgia, 'Times New Roman', serif", fontStyle: 'bold', awning: 'shroud', bannerEdge: '#2e2a18' },
@@ -24160,7 +24160,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         const L = vert ? h : w, S = vert ? w : h, f = kk && r() < 0.4 ? kk.fill : ['#1f4fa8', '#b3261e', '#1f6f3a'][(r() * 3) | 0];
                         g.fillStyle = f; g.fillRect(x + 1, y + 1, w - 2, h - 2); g.strokeStyle = '#d6aa46'; g.lineWidth = Math.max(1, ts * 0.035); g.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5);
                         g.fillStyle = '#f8f4e8'; g.font = `bold ${Math.round(Math.min(S, ts) * 0.56)}px Georgia, 'Times New Roman', serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(-Math.PI / 2); g.fillText(txt, 0, 0, L * 0.82); g.restore();
+                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.fillText(txt, 0, 0, L * 0.82); g.restore();
                     },
                     dug: { shell: '#b8b2a2', floor: ['#7a8a50', '#6e7e48'], speck: ['rgba(20,40,10,0.15)', 'rgba(255,255,255,0.05)'], bench: '#8a6a3a', divider: '#9a9484', rail: '#b8b2a2', railTrim: '#d6aa46',
                         plaque: '#1f4fa8', plaqueText: '#f8f4e8', plaqueEdge: '#d6aa46', font: "Georgia, 'Times New Roman', serif", fontStyle: 'bold', awning: 'canvas', bannerEdge: '#d6aa46' },
@@ -24177,7 +24177,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         const L = vert ? h : w, S = vert ? w : h;
                         g.fillStyle = '#1e3a6a'; g.fillRect(x + 1, y + 1, w - 2, h - 2); g.strokeStyle = '#d6aa46'; g.lineWidth = Math.max(1.2, ts * 0.04); g.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5);
                         g.fillStyle = kk && r() < 0.35 ? kk.fill : '#e6c46e'; g.font = `bold ${Math.round(Math.min(S, ts) * 0.58)}px Impact, Teko, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(-Math.PI / 2); g.fillText(txt, 0, 0, L * 0.8); g.restore();
+                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.fillText(txt, 0, 0, L * 0.8); g.restore();
                     },
                     dug: { shell: '#241a18', floor: ['#2e2220', '#281d1b'], speck: ['rgba(0,0,0,0.25)', 'rgba(255,120,40,0.05)'], lavaFloor: true, bench: '#3a2a20', divider: '#1e3a6a', rail: '#1e3a6a', railTrim: '#d6aa46',
                         plaque: '#162c52', plaqueText: '#e6c46e', plaqueEdge: '#d6aa46', font: 'Impact, Teko, sans-serif', awning: 'brass', bannerEdge: '#d6aa46' },
@@ -24194,7 +24194,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         const L = vert ? h : w, S = vert ? w : h, k2 = kk && r() < 0.5;
                         g.fillStyle = k2 ? kk.fill : (r() < 0.5 ? '#1c1c1e' : '#d6aa46'); g.fillRect(x + 1, y + 1, w - 2, h - 2);
                         g.fillStyle = k2 ? kk.text : (g.fillStyle === '#1c1c1e' ? '#d6aa46' : '#1c1c1e'); g.font = `bold ${Math.round(Math.min(S, ts) * 0.6)}px Teko, Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.06)); if (vert) g.rotate(-Math.PI / 2); g.fillText(txt, 0, 0, L * 0.84); g.restore();
+                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.06)); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.fillText(txt, 0, 0, L * 0.84); g.restore();
                     },
                     dug: { awning: 'stripes' },
                     extras: altExtras, roof: roofAltdorf, outside: '#0b0c0e'
@@ -24208,7 +24208,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     wall: (g, x, y, w, h) => { g.fillStyle = '#5a4430'; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(240,246,252,0.85)'; const vert = h > w; vert ? g.fillRect(x, y, w * 0.35, h) : g.fillRect(x, y, w, h * 0.35); },   // timber, snow on top
                     board: (g, x, y, w, h, vert, kk, txt, ts, r) => {   // a carved timber board with knotwork ends, letters burned in
                         const L = vert ? h : w, S = vert ? w : h; g.fillStyle = '#7a5a3a'; g.fillRect(x + 1, y + 1, w - 2, h - 2);
-                        g.save(); g.translate(x + w / 2, y + h / 2); if (vert) g.rotate(-Math.PI / 2);
+                        g.save(); g.translate(x + w / 2, y + h / 2); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2);
                         g.strokeStyle = '#d6aa46'; g.lineWidth = Math.max(1, S * 0.08); [-1, 1].forEach(sd => { g.beginPath(); g.arc(sd * L * 0.42, 0, S * 0.22, 0, 7); g.stroke(); g.beginPath(); g.moveTo(sd * L * 0.42 - S * 0.22, 0); g.lineTo(sd * L * 0.42 + S * 0.22, 0); g.stroke(); });
                         g.fillStyle = kk && r() < 0.4 ? kk.fill : '#2a1c10'; g.font = `bold ${Math.round(Math.min(S, ts) * 0.58)}px Impact, Teko, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, S * 0.04, L * 0.66); g.restore();
                     },
@@ -24226,7 +24226,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     board: (g, x, y, w, h, vert, kk, txt, ts, r) => {   // a painted wooden sign, bright and homely
                         const L = vert ? h : w, S = vert ? w : h; g.fillStyle = ['#f2e2b8', '#e8d4a0', '#f6ecd0'][(r() * 3) | 0]; g.fillRect(x + 1, y + 1, w - 2, h - 2); g.strokeStyle = '#7a5530'; g.lineWidth = Math.max(1.2, ts * 0.04); g.strokeRect(x + 2, y + 2, w - 4, h - 4);
                         g.fillStyle = kk && r() < 0.5 ? kk.fill : ['#b3261e', '#2a6a3a', '#2a5aa0'][(r() * 3) | 0]; g.font = `bold ${Math.round(Math.min(S, ts) * 0.56)}px Georgia, 'Times New Roman', serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(-Math.PI / 2); g.fillText(txt, 0, 0, L * 0.82); g.restore();
+                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.fillText(txt, 0, 0, L * 0.82); g.restore();
                     },
                     dug: { shell: '#6b4a2a', floor: ['#7a8a50', '#6e7e48'], speck: ['rgba(20,40,10,0.15)', 'rgba(255,255,255,0.05)'], leaves: true, bench: '#8a6a3a', divider: '#5a3c22', rail: '#6b4a2a', railTrim: '#5aa04a',
                         plaque: '#f2e2b8', plaqueText: '#3a2716', plaqueEdge: '#7a5530', font: "Georgia, 'Times New Roman', serif", fontStyle: 'bold', awning: 'canvas', bannerEdge: '#7a5530' },
@@ -24241,7 +24241,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     wall: (g, x, y, w, h) => { g.fillStyle = '#c9b07a'; g.fillRect(x, y, w, h); const vert = h > w; for (let k = 0; k < (vert ? h : w); k += 8) { g.fillStyle = (k / 8 | 0) % 2 ? '#2a5aa0' : '#d6aa46'; vert ? g.fillRect(x + w * 0.35, y + k, w * 0.3, 8) : g.fillRect(x + k, y + h * 0.35, 8, h * 0.3); } },
                     board: (g, x, y, w, h, vert, kk, txt, ts, r) => {   // a sandstone tablet, hieroglyphs either side of the words
                         const L = vert ? h : w, S = vert ? w : h; g.fillStyle = '#d9c08a'; g.fillRect(x + 1, y + 1, w - 2, h - 2);
-                        g.save(); g.translate(x + w / 2, y + h / 2); if (vert) g.rotate(-Math.PI / 2);
+                        g.save(); g.translate(x + w / 2, y + h / 2); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2);
                         g.fillStyle = '#2a5aa0'; [-1, 1].forEach(sd => { for (let q = 0; q < 3; q++) { const gx = sd * (L * 0.36 + q * S * 0.18), k = (r() * 3) | 0; if (k === 0) { g.beginPath(); g.arc(gx, -S * 0.1, S * 0.08, 0, 7); g.fill(); } else if (k === 1) g.fillRect(gx - S * 0.03, -S * 0.25, S * 0.06, S * 0.4); else { g.beginPath(); g.moveTo(gx - S * 0.08, S * 0.12); g.lineTo(gx, -S * 0.15); g.lineTo(gx + S * 0.08, S * 0.12); g.fill(); } } });
                         g.fillStyle = kk && r() < 0.35 ? kk.fill : '#7a2e1c'; g.font = `bold ${Math.round(Math.min(S, ts) * 0.54)}px Teko, Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, S * 0.06, L * 0.58); g.restore();
                     },
@@ -24260,7 +24260,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     board: (g, x, y, w, h, vert, kk, txt, ts, r) => {
                         const L = vert ? h : w, S = vert ? w : h; g.fillStyle = '#1a141e'; g.fillRect(x + 1, y + 1, w - 2, h - 2);
                         g.fillStyle = kk && r() < 0.35 ? kk.fill : (r() < 0.5 ? '#c87aff' : '#c0281e'); g.font = `bold ${Math.round(Math.min(S, ts) * 0.56)}px Impact, Teko, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(-Math.PI / 2); g.rotate((r() - 0.5) * 0.06); g.fillText(txt, 0, 0, L * 0.82); g.restore();
+                        g.save(); g.translate(x + w / 2, y + h / 2 + (vert ? 0 : h * 0.04)); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.rotate((r() - 0.5) * 0.06); g.fillText(txt, 0, 0, L * 0.82); g.restore();
                     },
                     dug: { shell: '#1a141e', floor: ['#2a1e2c', '#241a26'], speck: ['rgba(0,0,0,0.25)', 'rgba(200,120,255,0.05)'], cracked: true, bench: '#3a2c40', divider: '#140e18', rail: '#1a141e', railTrim: '#c87aff',
                         plaque: '#140e18', plaqueText: '#d8b4ff', plaqueEdge: '#5a3a70', font: 'Impact, Teko, sans-serif', awning: 'brass', bannerEdge: '#3a2c40' },
@@ -25402,7 +25402,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         if (th.board) { th.board(g, x, y, w, h, vert, kk, txt, ts, br); return; }
                         g.fillStyle = kk ? kk.fill : '#0f172a'; g.fillRect(x + 1, y + 1, w - 2, h - 2);
                         g.fillStyle = kk ? kk.text : '#fbbf24'; g.font = `bold ${Math.round(Math.min(vert ? w : h, ts) * 0.62)}px Teko, Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-                        g.save(); g.translate(cx, cy + (vert ? 0 : h * 0.06)); if (vert) g.rotate(-Math.PI / 2); g.fillText(txt, 0, 0, (vert ? h : w) * 0.9); g.restore();
+                        g.save(); g.translate(cx, cy + (vert ? 0 : h * 0.06)); if (vert) g.rotate(VIEW.vert ? Math.PI / 2 : -Math.PI / 2); g.fillText(txt, 0, 0, (vert ? h : w) * 0.9); g.restore();
                     };
                     aprons.forEach(a => {
                         const L = 3 * ts, wl = WALL * ts;
@@ -25612,7 +25612,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             // drawn under the pitch, inside drawFrame's camera transform (pitch coordinates)
             function drawBack(c) {
                 const ts = T(), K = kits(), nm = names();
-                const sk = [PITCH.style, CFG.cols, CFG.rows, ts, K[0].fill, K[0].text, K[1].fill, K[1].text, famOf(0), famOf(1)].join('|');
+                const sk = [PITCH.style, CFG.cols, CFG.rows, ts, K[0].fill, K[0].text, K[1].fill, K[1].text, famOf(0), famOf(1), VIEW.vert].join('|');
                 if (!stands || sk !== standsKey) { stands = paintStands(); standsKey = sk; const r = pitchRng(77); bobRate = fanBlocks.map(() => [450 + r() * 700, r() * 6.3]); }
                 [0, 1].forEach(t => { const dk = [sk, nm[t]].join('|'); if (!dugs[t] || dugKeys[t] !== dk) { dugs[t] = paintDugout(t); dugKeys[t] = dk; } });
                 const z = state.camera.zoom, vx = -state.camera.x / z, vy = -state.camera.y / z, vw = (canvas.width / (window.devicePixelRatio || 1)) / z, vh = (canvas.height / (window.devicePixelRatio || 1)) / z;
@@ -25642,7 +25642,10 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             // A squad away laying into a crowd-surfed player (below) isn't drawn here ----
             const CL_BEAT = 480, CL_ROUTINE = [0, 1, 0, 2, 0, 1, 0, 2, 6, 7, 6, 7, 0, 2, 0, 2];
             function clSpot(t, i) { const d = dugRect(t), ts = T(), x = t === 0 ? d.x - 0.95 - (2 - i) * 1.05 : d.x + d.w + 0.95 + i * 1.05, y = t === 0 ? CFG.rows + SIDE * 0.88 : -SIDE * 0.12; return [x * ts, y * ts]; }
-            function clDraw(c, race, pose, kit, flip, x, y, hop) {
+            // up and down (VIEW.vert): a figure drawn by f(x, y) is turned back upright about (x, y); figures inside one aren't turned again
+            const UP = (c, x, y, f) => { if (!VIEW.vert || UP.d) return f(x, y); UP.d = 1; c.save(); c.translate(x, y); c.rotate(Math.PI / 2); try { f(0, 0); } finally { c.restore(); UP.d = 0; } };
+            const clDraw = (c, race, pose, kit, flip, x, y, hop) => UP(c, x, y, (X, Y) => clDraw0(c, race, pose, kit, flip, X, Y, hop));
+            function clDraw0(c, race, pose, kit, flip, x, y, hop) {
                 const ts = T(), cv = CHEER.sprite(race, pose, kit, flip), s = ts * 1.05;
                 c.fillStyle = 'rgba(0,0,0,0.28)'; c.beginPath(); c.ellipse(x, y - ts * 0.03, ts * 0.2 * (hop ? 0.8 : 1), ts * 0.06, 0, 0, 7); c.fill();
                 const prev = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false; c.drawImage(cv, x - s / 2, y - s * 0.97 - (hop || 0), s, s); c.imageSmoothingEnabled = prev;
@@ -25660,8 +25663,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         if (jump) { const ph = (now / 230 + i * 0.67) % 2; pose = ph < 1 ? 2 : 0; if (ph < 1) hop = Math.sin(ph * Math.PI) * ts * 0.3; }
                         else { const k = Math.floor(now / CL_BEAT + t * 4) % CL_ROUTINE.length; pose = CL_ROUTINE[k]; if (pose === 2) hop = Math.sin((now % CL_BEAT) / CL_BEAT * Math.PI) * ts * 0.16; }
                         const [x, y] = clSpot(t, i);
-                        if (VIEW.vert) { c.save(); c.translate(x, y); c.rotate(Math.PI / 2); clDraw(c, race, pose, kit, i === 1, 0, 0, hop); c.restore(); }   // (up and down: upright on the screen)
-                        else clDraw(c, race, pose, kit, i === 1, x, y, hop);
+                        const m = ts * 0.5; UP(c, x, y - m, (X, Y) => clDraw(c, race, pose, kit, i === 1, X, Y + m, hop));   // (up and down: turned upright about her middle, so she stays in her spot)
                     });
                 });
             }
@@ -25731,7 +25733,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 }
                 medCache.set(key, cv); return cv;
             }
-            function medic(c, m, x, y, t, ang) {
+            const medic = (c, m, x, y, t, ang) => UP(c, x, y, (X, Y) => medic0(c, m, X, Y, t, VIEW.vert ? ang - Math.PI / 2 : ang));   // (up and down: facing the way they go on the screen)
+            function medic0(c, m, x, y, t, ang) {
                 const ts = T(), set = SPRITES[m[0]] || {}, left = Math.cos(ang) < -0.2, flip = set._face === 'right' ? left : !left && Math.abs(Math.cos(ang)) > 0.2;
                 const frame = Math.floor(t / 110) % 2, cv = medicCv(m, frame, flip);
                 if (!cv) { runner(c, x, y, ts * 0.85, t, '', true, { fam: 'human', r: pitchRng(1) }); return; }
@@ -25741,7 +25744,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 c.drawImage(cv, x - size / 2, y + ts * 0.33 - size + hop, size, size); c.imageSmoothingEnabled = prev;
             }
             // a little running figure: legs scissoring, then body, then head (fans: their race's head and team colours; medics: a white tunic with a red cross)
-            function runner(c, x, y, s, t, shirt, ref, f) {
+            const runner = (c, x, y, s, t, shirt, ref, f) => UP(c, x, y, (X, Y) => runner0(c, X, Y, s, t, shirt, ref, f));
+            function runner0(c, x, y, s, t, shirt, ref, f) {
                 const sw = Math.sin(t / 60) * 0.12 * s;
                 c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(x, y + 0.3 * s, 0.22 * s, 0.07 * s, 0, 0, 7); c.fill();
                 c.strokeStyle = ref ? '#d6d3d1' : '#3b3026'; c.lineWidth = 0.09 * s; c.beginPath(); c.moveTo(x - 0.06 * s, y + 0.05 * s); c.lineTo(x - 0.06 * s + sw, y + 0.3 * s); c.moveTo(x + 0.06 * s, y + 0.05 * s); c.lineTo(x + 0.06 * s - sw, y + 0.3 * s); c.stroke();
@@ -26594,15 +26598,18 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         function paintSquare(c, x, y, col, o = {}) {
             const ts = CFG.tileSize, k = o.grow || 0, i = ts * (0.09 - k * 0.05), w = ts * (o.size || 1) - 2 * i, r = ts * 0.16, lw = ts * 0.08, x0 = x * ts + i, y0 = y * ts + i;
             const frame = (dx, dy, s, l) => { c.strokeStyle = s; c.lineWidth = l; c.beginPath(); c.roundRect(x0 + dx, y0 + dy, w, w, r); c.stroke(); };
-            c.save(); c.setLineDash([]);
+            // up and down (VIEW.vert): the square is drawn turned about its middle, so its shadow, shine and label tab sit as they do across
+            const turn = () => { if (!VIEW.vert) return; const m = ts * (o.size || 1) / 2, cx = x * ts + m, cy = y * ts + m; c.translate(cx, cy); c.rotate(Math.PI / 2); c.translate(-cx, -cy); };
+            c.save(); turn(); c.setLineDash([]);
             frame(ts * 0.04, ts * 0.07, 'rgba(0,0,0,0.35)', lw + ts * 0.1);
             c.globalAlpha = o.a ?? 0.28; c.fillStyle = col; c.beginPath(); c.roundRect(x0, y0, w, w, r); c.fill(); c.globalAlpha = 1;
             frame(0, 0, MARK_INK, lw + ts * 0.1); frame(0, 0, col, lw);
             c.globalAlpha = 0.45; c.strokeStyle = '#fff'; c.lineWidth = lw * 0.3; c.beginPath(); c.moveTo(x0 + r, y0 - lw * 0.15); c.lineTo(x0 + w * 0.55, y0 - lw * 0.15); c.stroke(); c.globalAlpha = 1;
             if (o.x) { const cx = x0 + w / 2, cy = y0 + w / 2, q = ts * 0.16; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx - q, cy - q); c.lineTo(cx + q, cy + q); c.moveTo(cx + q, cy - q); c.lineTo(cx - q, cy + q);
                 c.strokeStyle = MARK_INK; c.lineWidth = ts * 0.13; c.stroke(); c.strokeStyle = col; c.lineWidth = ts * 0.07; c.stroke(); }
+            const later = !!markQ;   // (drawn now, the label is still inside the turned square; drawn later, it turns itself)
             if (o.label) markLabel(() => {   // a label tab along the bottom edge (drawn over the players: see markQ)
-                c.save();
+                c.save(); if (later) turn();
                 const fs = ts * (o.label.length > 6 ? 0.27 : 0.34); c.font = `700 ${fs}px Teko, sans-serif`;
                 const tw = Math.max(ts * 0.5, c.measureText(o.label).width + ts * 0.16), th = fs * 0.95, cx = x0 + w / 2, cy = y0 + w - ts * 0.02, e = ts * 0.035;
                 c.fillStyle = MARK_INK; c.beginPath(); c.roundRect(cx - tw / 2 - e, cy - th / 2 - e, tw + 2 * e, th + 2 * e, ts * 0.09); c.fill();
@@ -39638,6 +39645,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 { const k = document.getElementById('st-brain-dref'); if (k) k.classList.toggle('hidden', !AIX.drefOK); }
                 on('st-hd', HD.on, HD.size === 64 ? '2x' : '1.5x', 'Off');
                 on('st-stadium', STADIUM.on, 'On', 'Off');
+                on('st-pvert', !!VIEW.pref, VIEW.pref === 'auto' ? 'Auto' : 'Up & down', 'Across');
                 on('st-weather', wxFX > 0, wxFX === 1 ? 'Full' : 'Light', 'Off');
                 on('st-dice-block', DICEFX.S.block(), 'On', 'Off');
                 on('st-dice-other', DICEFX.S.other(), 'On', 'Off');
@@ -39649,10 +39657,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 document.getElementById('st-text').textContent = uiPref === 'auto' ? 'Auto' : Math.round(uiPref * 100) + '%';
                 document.getElementById('st-pitch').value = pitchPref;
                 document.getElementById('st-msq').value = MSQ.style;
-                document.getElementById('st-pvert').value = VIEW.pref;
                 { const a = Math.round(MSQ.opa * 100); document.getElementById('st-msq-a').value = a; document.getElementById('st-msq-a-o').textContent = a + '%'; }
             };
-            document.getElementById('st-pvert').addEventListener('change', e => { VIEW.set(e.target.value); try { resizeCanvas(); render(); } catch (er) {} });
+            document.getElementById('st-pvert').addEventListener('click', () => { VIEW.set(VIEW.pref === '' ? '1' : VIEW.pref === '1' ? 'auto' : ''); paintSettings(); try { resizeCanvas(); render(); } catch (er) {} });   // (Across, Up & down, Auto, round again)
             document.getElementById('st-msq').addEventListener('change', e => { MSQ.set(e.target.value); try { render(); } catch (er) {} });
             document.getElementById('st-msq-a').addEventListener('input', e => { MSQ.setOpa(+e.target.value / 100); document.getElementById('st-msq-a-o').textContent = e.target.value + '%'; });
             document.getElementById('st-sound').addEventListener('click', () => { document.getElementById('btn-sound').click(); paintSettings(); });

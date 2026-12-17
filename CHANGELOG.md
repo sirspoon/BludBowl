@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.91 (17 Dec 2026)
+- Pitch up and down: PUSH / FOLLOW UP squares, cheerleaders, medics, fans and the stand banners now all sit and read the right way. Pitch direction is a simple tap-to-change button.
+
 ## v6.90 (17 Dec 2026)
 - Settings > Pitch direction: play with the pitch up and down (end zones top and bottom), or Auto (up and down whenever the screen is taller than wide). Players, cheerleaders and text stay the right way up.
 - Half time no longer says the teams swap ends.

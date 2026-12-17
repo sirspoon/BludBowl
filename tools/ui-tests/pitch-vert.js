@@ -47,6 +47,20 @@ const { chromium, OUT, check, done, openGame } = require('./lib');
     const c1 = await page.evaluate(() => { const ts = CFG.tileSize, c = state.camera; return VIEW.out(c.x + 5 * ts * c.zoom, c.y + 5 * ts * c.zoom); });
     check(c1.x - c0.x > 20 && c1.x - c0.x < 33 && c1.y - c0.y > 20 && c1.y - c0.y < 53,   // (a little less where the view meets its edge)
        `${name}: a drag moves the pitch with the pointer`, { c0, c1 });
+    // a pass close-up (PASSFX, its own stage over the pitch) plays through: the ball flies smoothly and ends in the catcher's hands
+    if (wantVert) {
+      const rp = page.evaluate(() => new Promise(res => {
+        const on = state.players.filter(p => p.x >= 0 && !p.isDown), a = on.filter(p => p.team === 0), T = a[0], Cc = a[1];
+        const r = { kind: 'pass', team: 0, players: [{ id: T.id, x: 5, y: 7 }, { id: Cc.id, x: 12, y: 5 }], gb: { id: T.id }, thr: T.id, tgt: { x: 12, y: 5 }, land: { x: 12, y: 5 }, res: 'ok', catch: { id: Cc.id, ok: true } };
+        const out = [], t0 = performance.now();
+        const f = () => { const b = PASSFX.ball(); if (b) out.push(Object.assign({}, b)); if (PASSFX.busy() && performance.now() - t0 < 20000) requestAnimationFrame(f); else res(out); };
+        PASSFX.play(r, 0, null); requestAnimationFrame(f);
+      }));
+      await wait(2200); await page.screenshot({ path: `${OUT}/pitch-vert-${name}-replay.png` });
+      const fr = await rp;
+      let jump = 0; for (let i = 1; i < fr.length; i++) if (fr[i].held !== fr[i - 1].held) jump = Math.max(jump, Math.hypot(fr[i].x - fr[i - 1].x, fr[i].y - fr[i - 1].y));
+      check(fr.length > 20 && fr[fr.length - 1].held && jump < 12, `${name}: a pass replay plays through, the ball ending in the catcher's hands`, { frames: fr.length, jump: +jump.toFixed(1) });
+    }
     // back to Across
     await page.evaluate(() => { VIEW.set(''); resizeCanvas(); });
     await wait(300);

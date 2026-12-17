@@ -2,6 +2,20 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.91 (17 Dec 2026)
+- **Pitch up and down, polish** (owner: "adjust the few small things and also the cheerleaders - they're a bit offset"; "the
+  squares look a bit odd"; "remove a bunch of the text ... make it so the options are more visible").
+  - Painted squares with a label (PUSH, FOLLOW UP and the rest) are drawn turned with the view, so the label tab sits along the
+    square's bottom edge, reading across, as it does on the across pitch (it was a tall tab down one side).
+  - Cheerleaders beside the dugouts stay in their spots (they were turned about their feet, which moved them out of place);
+    the medics and fans in the carry-off and crowd scenes, and the cheerleaders' crowd-surf attack, stand upright; the medics
+    face the way they walk on screen.
+  - The advertising boards along the ends of the stands read the right way up (they were upside down).
+  - Settings > Pitch direction is now a button like the others (tap: Across, Up & down, Auto) with a one-line note; the
+    drop-down was squashed and blank in the in-match settings.
+  - Pass close-ups checked in the up-and-down view (they play on their own stage, unchanged); `tools/ui-tests/pitch-vert.js`
+    now plays one through.
+
 ## v6.90 (17 Dec 2026)
 - **Pitch direction setting** (owner: "an option to the settings screen to orientate the pitch vertically", and "ensure the
   players etc are all still the right way up"). Settings (and the in-match settings sheet) > Pitch direction: Across (as before),
