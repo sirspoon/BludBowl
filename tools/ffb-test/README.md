@@ -53,3 +53,16 @@ fumbbl.com addresses. To play a robot by hand: `node tools/ffb-test/robot.js Bat
   who caught a bomb must throw it (FFB ignores End Move there); a player's skills are their own plus their position's
   (`roster.positionArray[].skillArray`). Still not done: wizards, multiple block, cards. The server trusts most client input (it
   accepted a touchback onto the wrong player from the robot), which is another reason to stay on test servers.
+
+## BludBowl's AI as a coach (17 Dec)
+`node tools/ffb-test/ai-coach.js <coach> <key> <gameName> <teamId> [logfile]` joins a game and lets BludBowl's own AI coach it:
+it starts `../bridge-server.js` (index.html in jsdom, needs `npm i --no-save ws lz-string jsdom` here) and asks `AI.bridge` for
+set-up, kicks, each player's plan, block dice, pushes, follow-ups, re-rolls and the apothecary, then sends FFB's commands
+(declare, target, moves split at jumps, block/foul/hand-off/pass/gaze/TTM, end the action). `DUMP=file` appends each turn's
+bridge description. It prints the plans by kind, the AI's answer time and any fallbacks at the end.
+- v the robot: `node ai-coach.js Kalimar f14bcf4b9ce4dd76dcc324a034dcabb6 G teamHumanKalimar` then `robot.js BattleLore ... G teamOrcBattleLore`.
+- v BludBowl's play screen: `OPP=ai node tools/ffb-test/play-test.js` (the AI coaches the Orcs).
+- Where cdn.tailwindcss.com is blocked, pass `TW_CSS=` a prebuilt Tailwind file (`npx tailwindcss -i in.css --content index.html -o tw.css`),
+  or `hidden` modals still catch the pitch taps and the "taps on the pitch" check fails.
+- Gotchas: leave `apothecaryType` out when the apothecary isn't used (null is ignored and the match waits); the score comes as
+  `teamResultSetScore` with key home/away; `reRollModifierChoice` is a re-roll question; a pick-up ends FFB's move on the ball.

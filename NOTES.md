@@ -477,6 +477,11 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- **17 Dec: BludBowl's AI coaches on the FFB test server** (`tools/ffb-test/ai-coach.js`, no game change: it runs `AI.bridge`
+  through `tools/bridge-server.js` and translates FFB's model, dialogs and turn modes). Beat the robot 4-0 and BludBowl's own play
+  screen (`OPP=ai node tools/ffb-test/play-test.js`) 3-0 and 4-0; ~22-40 ms an AI question, a match ~5-9 min at the test's pace.
+  Gotchas: `clientUseApothecary` with `apothecaryType: null` is silently ignored (leave it out); score is `teamResultSetScore`
+  (key home/away). Not tried: the AI on special actions (Stab etc.), which it chooses only if the bridge offers them.
 - **v6.89: FFB matches: dice as in our own matches + the block clash** (`FP_WIN` in FREP's `rollWin`; hurt fx carry `ar`/`ir`
   for `DICEFX.toast`; `FREP.live.player(ffbId)` gives the viewer's player for `clashSetup`/`clashPlay`; FREP's `tick` waits while
   `body.fp-bw`). DICEFX.diceLive allows `frep-on` when `fp-on`.

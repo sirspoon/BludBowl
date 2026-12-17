@@ -2,7 +2,7 @@
 // SECS=120 node tools/ffb-test/play-test.js   (the FFB server must be running on port 22227; needs ws + lz-string in tools/ffb-test)
 // BludBowl coaches Kalimar's Humans (pressing its own buttons and tapping the pitch the way a person would, with simple choices);
 // the robot coaches BattleLore's Orcs. TEAM=teamGoblinKalimar (or teamDarkElfKalimar) tries the special actions too: bombs,
-// Throw Team-mate, Chainsaw / Stab and jumps, and buys an inducement if there's gold.
+// Throw Team-mate, Chainsaw / Stab and jumps, and buys an inducement if there's gold. OPP=ai: BludBowl's AI coaches the Orcs.
 const { chromium, openGame, check, done, OUT } = require('../ui-tests/lib');
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKalimar';
@@ -18,14 +18,19 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   await page.evaluate(g => { document.getElementById('frep-ask').classList.remove('hidden');
     FLIVE.watch({ server: 'ws://127.0.0.1:22227/command', coach: 'Kalimar', key: 'f14bcf4b9ce4dd76dcc324a034dcabb6', game: g[0], team: g[1] }); }, [game, TEAM]);
   await page.waitForTimeout(1500);
-  const bot = spawn('node', [path.join(__dirname, 'robot.js'), 'BattleLore', '77acbde639f9676910987a94227d1192', game, 'teamOrcBattleLore', '/tmp/' + game + '-bot.log'],
+  // OPP=ai: BludBowl's own AI coaches the Orcs instead of the robot (ai-coach.js, through tools/bridge-server.js)
+  const bot = spawn('node', [path.join(__dirname, process.env.OPP === 'ai' ? 'ai-coach.js' : 'robot.js'), 'BattleLore', '77acbde639f9676910987a94227d1192', game, 'teamOrcBattleLore', '/tmp/' + game + '-bot.log'],
     { stdio: ['ignore', fs.openSync('/tmp/' + game + '-bot.out', 'w'), 'inherit'], env: Object.assign({}, process.env, { TURN_MS: '2500' }) });
   const seen = new Set(), stats = { real: 0, covered: 0, setup: 0, kick: 0, moves: 0, blocks: 0, turns: 0, dice: 0, pushes: 0, follow: 0, shop: 0, bombs: 0, ttm: 0, special: 0, jumps: 0 };
   let last = '', moved = 0, turnKey = '';
   // a tap on a pitch square the way a finger would (on the canvas), unless the panel or the log covers it there
   const tapSq = async sq => { const pt = await page.evaluate(([x, y]) => { const cv = document.getElementById('gameCanvas'), r = cv.getBoundingClientRect(), z = state.camera.zoom, ts = CFG.tileSize;
       const cx = r.left + state.camera.x + (x + 0.5) * ts * z, cy = r.top + state.camera.y + (y + 0.5) * ts * z; const top = document.elementFromPoint(cx, cy); return { cx, cy, ok: top === cv, by: top ? (top.id || top.className || top.tagName) + '<' + ((top.closest('[id]') || {}).id || '') : '' }; }, sq);
-    if (pt.ok) { await page.mouse.click(pt.cx, pt.cy); stats.real++; } else { await page.evaluate(q => FLIVE.tap(...q), sq); stats.covered++; (stats.coveredBy = stats.coveredBy || []).push(String(pt.by).slice(0, 40)); } };
+    if (!pt.ok && /modal-dice|dice-|die-canvas|dfx-|clash/.test(pt.by) && !(stats.waitBW > 60000)) {   // (the last block window still closing: a person waits for it too)
+      const t = Date.now(); while (Date.now() - t < 4000 && await page.evaluate(() => !document.getElementById('modal-dice').classList.contains('hidden'))) await page.waitForTimeout(100);
+      stats.waitBW = (stats.waitBW || 0) + Date.now() - t; (stats.bwWaits = stats.bwWaits || []).push(Date.now() - t); return tapSq(sq); }
+    if (pt.ok) { await page.mouse.click(pt.cx, pt.cy); stats.real++; } else { await page.evaluate(q => FLIVE.tap(...q), sq); stats.covered++; (stats.coveredBy = stats.coveredBy || []).push(String(pt.by).slice(0, 40));
+      if (stats.covered === 3 && process.env.DBG) { await page.screenshot({ path: OUT + '/fumbbl-covered.png' }); console.log('covered:', await page.evaluate(() => JSON.stringify({ bw: document.body.className, md: document.getElementById('modal-dice').className, sub: (document.getElementById('dice-subtitle') || {}).textContent }))); } } };
   const t0 = Date.now();
   while (Date.now() - t0 < SECS * 1000) {
     await page.waitForTimeout(700);
