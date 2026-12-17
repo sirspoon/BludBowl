@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.94 (17 Dec 2026)
+- **Vertical pitch: hops and arcs go up the screen** (owner: the foul stomp "looks a bit off.. it's more sideways"). The fouler's
+  jump on and stomps, a thrown team-mate's flight arc, a pass or kick's arc, the kick-off ball hovering over its landing square and
+  fans hopping in crowd scenes all lifted along the pitch's y, which is sideways in the vertical view; they now lift up the
+  screen either way round (`VIEW.up`).
+
 ## v6.93 (17 Dec 2026)
 - Settings de-worded (owner: "most of them are fairly obvious what they do"): the notes under each setting cut to a few words, or
   dropped where the name says it (Team colours in a match, Movement squares, Animations, the dice rows, Kick-off replays,
