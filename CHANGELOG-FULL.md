@@ -2,6 +2,30 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.86 (17 Dec 2026)
+- **FFB test-server play: the missing actions** (owner: "Could we add the missing actions first"). The play panel (`FLIVE`'s `P`)
+  now covers:
+  - **Inducements before the match:** a shop with FFB's BB2025 list and prices (from the match's game options, FFB's defaults
+    otherwise; cheaper bribes / Biased Ref with Bribery and Corruption, Master Chef for its teams, Wandering Apothecaries only for
+    teams with an apothecary) and the roster's Star Players; petty cash.
+  - **Actions with FFB's own names:** Blitz, Foul, Hand-off and Pass now declared the way FFB's BB2025 client does (blitz moves
+    go as `clientBlitzMove`). A skill-driven menu adds Stab, Chainsaw, Projectile Vomit, Breathe Fire (also offered when you tap
+    an opponent during a Blitz), Throw / Kick Team-mate, Bombardier, Hypnotic Gaze, Punt, Secure the Ball and Recover (confused or
+    hypnotised). Skills come from the player and their position.
+  - **Jump** on a route (Leap, Pogo, or over a fallen player), **passing** to a team-mate or to any square, **Hail Mary**,
+    **bombs** (and throwing on a caught bomb), **Throw Team-mate** in two taps, with the passing ranges drawn from the thrower.
+  - **Turn modes:** Quick Snap, Perfect Defence, Solid Defence, Swarming, too many players, High Kick, Kick-off Return, Pass
+    Block, blitz and gaze targets, Safe Pair of Hands, placing a carried player, dump-off.
+  - **Server questions:** Kick, Piling On, chainsaw, Bloodlust, pick-up, punt to the crowd, kick-off result choice, apothecary
+    choices (several hurt, keep the new result), Igor / Mortuary Assistant, Regeneration re-rolls, argue the call (and Bribery and
+    Corruption's re-roll), bribes, using an inducement, Pile Driver, Weather Mage, skill / keyword / position choices (e.g. raise
+    the dead), journeymen, interceptions, winnings re-roll, multi-target re-rolls, end-of-action confirmation; FFB's
+    show-only moments show without an answer.
+  - Found by testing: FFB needs `kicked` on every Throw Team-mate message (it dropped the connection without it), and it ignores
+    "end move" for a player who caught a bomb: they have to throw it.
+  - Tested in whole and part matches against the robot coach with Goblins (bombs, team-mates, chainsaw, jumps, inducements),
+    Dark Elves and Humans (`TEAM=teamGoblinKalimar node tools/ffb-test/play-test.js`); the robot answers more questions too.
+
 ## v6.85 (16 Dec 2026)
 - **Play a match on an FFB server (Live now > Play a match, test servers only)** (owner: "Stage 2"). BludBowl can now coach a
   team in a match run by an FFB server, not just watch: it joins as a coach with a team, the server runs the match and our pitch

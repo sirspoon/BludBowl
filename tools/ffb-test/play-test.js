@@ -1,10 +1,11 @@
 // Play a match in BludBowl against a robot coach on the test FFB server (see README.md). Phone size.
 // SECS=120 node tools/ffb-test/play-test.js   (the FFB server must be running on port 22227; needs ws + lz-string in tools/ffb-test)
 // BludBowl coaches Kalimar's Humans (pressing its own buttons and tapping the pitch the way a person would, with simple choices);
-// the robot coaches BattleLore's Orcs.
+// the robot coaches BattleLore's Orcs. TEAM=teamGoblinKalimar (or teamDarkElfKalimar) tries the special actions too: bombs,
+// Throw Team-mate, Chainsaw / Stab and jumps, and buys an inducement if there's gold.
 const { chromium, openGame, check, done, OUT } = require('../ui-tests/lib');
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
-const SECS = +process.env.SECS || 120;
+const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKalimar';
 (async () => {
   const game = 'p' + Date.now() % 100000;
   const b = await chromium.launch();
@@ -13,11 +14,11 @@ const SECS = +process.env.SECS || 120;
   page.on('console', m => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 300)); });
   await page.waitForTimeout(3000);
   await page.evaluate(g => { document.getElementById('frep-ask').classList.remove('hidden');
-    FLIVE.watch({ server: 'ws://127.0.0.1:22227/command', coach: 'Kalimar', key: 'f14bcf4b9ce4dd76dcc324a034dcabb6', game: g, team: 'teamHumanKalimar' }); }, game);
+    FLIVE.watch({ server: 'ws://127.0.0.1:22227/command', coach: 'Kalimar', key: 'f14bcf4b9ce4dd76dcc324a034dcabb6', game: g[0], team: g[1] }); }, [game, TEAM]);
   await page.waitForTimeout(1500);
   const bot = spawn('node', [path.join(__dirname, 'robot.js'), 'BattleLore', '77acbde639f9676910987a94227d1192', game, 'teamOrcBattleLore', '/tmp/' + game + '-bot.log'],
     { stdio: ['ignore', fs.openSync('/tmp/' + game + '-bot.out', 'w'), 'inherit'], env: Object.assign({}, process.env, { TURN_MS: '2500' }) });
-  const seen = new Set(), stats = { real: 0, covered: 0, setup: 0, kick: 0, moves: 0, blocks: 0, turns: 0, dice: 0, pushes: 0, follow: 0 };
+  const seen = new Set(), stats = { real: 0, covered: 0, setup: 0, kick: 0, moves: 0, blocks: 0, turns: 0, dice: 0, pushes: 0, follow: 0, shop: 0, bombs: 0, ttm: 0, special: 0, jumps: 0 };
   let last = '', moved = 0, turnKey = '';
   // a tap on a pitch square the way a finger would (on the canvas), unless the panel or the log covers it there
   const tapSq = async sq => { const pt = await page.evaluate(([x, y]) => { const cv = document.getElementById('gameCanvas'), r = cv.getBoundingClientRect(), z = state.camera.zoom, ts = CFG.tileSize;
@@ -36,16 +37,21 @@ const SECS = +process.env.SECS || 120;
     seen.add(m.split(':')[0]);
     if (/Call the coin/.test(m)) await press('Heads');
     else if (/You won the toss/.test(m)) await press('Receive');
-    else if (/^Inducements/.test(m)) await press('OK, none');
+    else if (/^Inducements/.test(m)) { const b = st.btns.find(x => /^\+ /.test(x)); if (b && !stats.shop) { await press(b); stats.shop++; await page.waitForTimeout(300); }
+      const buy = (await page.evaluate(() => [...document.querySelectorAll('#fp-btns button')].map(b => b.textContent))).find(x => /^Buy/.test(x)); if (buy) await press(buy); }
     else if (/\(tap to choose\)/.test(m)) { if (st.btns.includes('-Done')) { const b = st.btns.find(x => !x.startsWith('✓') && x !== '-Done' && x !== 'Done'); if (b) await press(b.replace(/^-/, '')); } else await press('Done'); }
     else if (/Re-roll\?/.test(m)) await press(st.btns.includes('Team re-roll') ? 'Team re-roll' : 'No re-roll');
     else if (/^Block dice/.test(m) && /pick one/.test(m)) { const best = ['POW!', 'Stumble', 'Push', 'Both Down', 'Skull'].find(f => st.btns.includes(f)); if (best) { await press(best); stats.dice++; } }
+    else if (/^Interception/.test(m)) await press('No interception');
+    else if (/^Pick a position|^Raise the dead|^Hire /.test(m)) await press(st.btns[0]);
+    else if (/^Argue the call|^Use a bribe/.test(m)) { const b = st.btns.find(x => /^(Argue|Bribe) for/.test(x)); await press(b || 'No'); stats.argue = (stats.argue || 0) + 1; }
     else if (/^Follow up/.test(m)) { await press('Follow up'); stats.follow++; }
     else if (/^Push: tap/.test(m)) { const sq = await page.evaluate(() => { const q = (FLIVE.debug().S.cur.fieldModel.pushbackSquareArray || []).find(q => q.homeChoice && !q.locked); return q && q.coordinate; });
       if (sq) { await page.evaluate(([x, y]) => FLIVE.tap(x, y), sq); stats.pushes++; } }
     else if (/: use .*\?$/.test(m)) await press('Use it');
     else if (/apothecary/.test(m)) await press('Use it');
     else if (/^Set-up/.test(m)) { if (st.btns.includes('Auto set-up')) { await press('Auto set-up'); stats.setup++; await page.waitForTimeout(800); } else if (st.btns.includes('Done')) await press('Done'); }
+    else if (/carry on when ready|^(Quick Snap|Perfect Defence|Solid Defence|Swarming|Too many|High Kick|Kick-off Return|Pass Block)/.test(m)) await press('Done');
     else if (/^Kick-off: tap/.test(m)) { await tapSq([19, 7]); stats.kick++; }
     else if (/^Touchback/.test(m)) { await page.evaluate(() => { const g = FLIVE.debug().S.cur, me = g.teamHome.playerArray.map(p => p.playerId); const d = g.fieldModel.playerDataArray.find(d => me.includes(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 255) === 1); if (d) FLIVE.tap(...d.playerCoordinate); }); }
     else if (/^Your turn/.test(m)) {
@@ -56,18 +62,40 @@ const SECS = +process.env.SECS || 120;
         const on = d => d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26, adj = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) === 1;
         const mine = D.filter(d => me.has(d.playerId) && on(d) && (d.playerState & 255) === 1 && (d.playerState & 0x100)), opp = D.filter(d => !me.has(d.playerId) && on(d) && (d.playerState & 255) === 1);
         const occ = (x, y) => D.some(d => on(d) && d.playerCoordinate[0] === x && d.playerCoordinate[1] === y);
-        for (const p of mine) { const o = opp.find(o => adj(o.playerCoordinate, p.playerCoordinate)); if (o) return { kind: 'block', p: p.playerCoordinate, o: o.playerCoordinate }; }
+        const sk = d => { const p = g.teamHome.playerArray.find(q => q.playerId === d.playerId) || {}, pos = (g.teamHome.roster.positionArray || []).find(q => q.positionId === p.positionId) || {}; return (p.skillArray || []).concat(pos.skillArray || []).some(k => k === 'Stab' || k === 'Chainsaw'); };
+        for (const p of mine.slice().sort((a, b) => sk(b) - sk(a))) { const o = opp.find(o => adj(o.playerCoordinate, p.playerCoordinate)); if (o) return { kind: 'block', p: p.playerCoordinate, o: o.playerCoordinate }; }
+        const skl = d => { const p = g.teamHome.playerArray.find(q => q.playerId === d.playerId) || {}, pos = (g.teamHome.roster.positionArray || []).find(q => q.positionId === p.positionId) || {}; return (p.skillArray || []).concat(pos.skillArray || []); };
+        const thrower = mine.find(p => skl(p).includes('Bombardier') || (skl(p).includes('Throw Team-Mate') && D.filter(d => me.has(d.playerId) && on(d) && (d.playerState & 255) === 1).some(q => q !== p && adj(q.playerCoordinate, p.playerCoordinate) && skl(q).includes('Right Stuff'))));
+        const troll = mine.find(p => skl(p).includes('Throw Team-Mate')), gob = troll && mine.find(q => skl(q).includes('Right Stuff') && Math.max(Math.abs(q.playerCoordinate[0] - troll.playerCoordinate[0]), Math.abs(q.playerCoordinate[1] - troll.playerCoordinate[1])) <= 4);
+        if (troll && gob && !adj(troll.playerCoordinate, gob.playerCoordinate) && !g.turnDataHome.passUsed) { const [tx, ty] = troll.playerCoordinate;   // (bring a goblin next to the troll, to be thrown)
+          const sq = [[-1, 0], [-1, -1], [-1, 1], [0, -1], [0, 1], [1, 0], [1, -1], [1, 1]].map(([dx, dy]) => [tx + dx, ty + dy]).find(([x, y]) => x >= 0 && x < 26 && y >= 0 && y < 15 && !occ(x, y));
+          if (sq) return { kind: 'move', p: gob.playerCoordinate, t: sq, plain: true }; }
+        if (thrower && !g.turnDataHome.passUsed) return { kind: 'move', p: thrower.playerCoordinate, t: [thrower.playerCoordinate[0] + 1, thrower.playerCoordinate[1]] };
         for (const p of mine.sort(() => Math.random() - 0.5)) { const [x, y] = p.playerCoordinate; for (const dx of [2, 1]) { const t = [x + dx, y]; if (t[0] < 26 && !occ(...t) && !occ(x + 1, y)) return { kind: 'move', p: p.playerCoordinate, t }; } }
         return null; });
       if (!plan) { await press('End turn'); continue; }
       await tapSq(plan.p); await page.waitForTimeout(300);
-      if (plan.kind === 'block') { await press('Block'); await page.waitForTimeout(500); await tapSq(plan.o); stats.blocks++; }
+      const menu = await page.evaluate(() => [...document.querySelectorAll('#fp-btns button')].filter(b => !b.disabled).map(b => b.textContent));
+      const me = await page.evaluate(q => { const g = FLIVE.debug().S.cur; return g.actingPlayer && g.actingPlayer.playerId; }, null);
+      const sp = TEAM !== 'teamHumanKalimar' ? await page.evaluate(p => { const g = FLIVE.debug().S.cur, D = g.fieldModel.playerDataArray, mine = new Set(g.teamHome.playerArray.map(p => p.playerId));
+          const at = (x, y) => D.find(d => d.playerCoordinate && d.playerCoordinate[0] === x && d.playerCoordinate[1] === y && [1, 2].includes(d.playerState & 255));
+          const rs = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]].map(([dx, dy]) => at(p[0] + dx, p[1] + dy)).find(d => d && mine.has(d.playerId) && (() => { const q = g.teamHome.playerArray.find(q => q.playerId === d.playerId), pos = (g.teamHome.roster.positionArray || []).find(r => r.positionId === q.positionId) || {}; return (q.skillArray || []).concat(pos.skillArray || []).includes('Right Stuff'); })());
+          const opp = D.filter(d => !mine.has(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26).map(d => d.playerCoordinate).sort((a, b) => Math.hypot(a[0] - p[0], a[1] - p[1]) - Math.hypot(b[0] - p[0], b[1] - p[1]))[0];
+          const free = [[3, 0], [3, 1], [3, -1], [2, 0], [2, 2], [2, -2]].map(([dx, dy]) => [p[0] + dx, p[1] + dy]).find(([x, y]) => x >= 0 && x < 26 && y >= 0 && y < 15 && !at(x, y));
+          return { rs: rs && rs.playerCoordinate, opp, free }; }, plan.p) : {};
+      if (menu.includes('Throw a bomb') && sp.opp && Math.max(Math.abs(sp.opp[0] - plan.p[0]), Math.abs(sp.opp[1] - plan.p[1])) <= 6) { await press('Throw a bomb'); await page.waitForTimeout(500); await tapSq(sp.opp); stats.bombs++; }
+      else if (menu.includes('Throw Team-mate') && sp.rs && sp.free) { await press('Throw Team-mate'); await page.waitForTimeout(500); await tapSq(sp.rs); await page.waitForTimeout(1200); await tapSq(sp.free); stats.ttm++; }
+      else if (plan.kind === 'block' && (menu.includes('Chainsaw') || menu.includes('Stab'))) { await press(menu.includes('Chainsaw') ? 'Chainsaw' : 'Stab'); await page.waitForTimeout(500); await tapSq(plan.o); stats.special++; }
+      else if (plan.kind === 'move' && !plan.plain && TEAM !== 'teamHumanKalimar' && sp.free && menu.includes('Move')) { await press('Move'); await page.waitForTimeout(500);
+        const jb = await page.evaluate(() => [...document.querySelectorAll('#fp-btns button')].some(b => b.textContent === 'Jump'));
+        if (jb) { await press('Jump'); await page.waitForTimeout(500); const t = [plan.p[0] + 2, plan.p[1]]; await tapSq(t); await page.waitForTimeout(250); await tapSq(t); stats.jumps++; }
+        else { await tapSq(plan.t); await page.waitForTimeout(250); await tapSq(plan.t); stats.moves++; } }
+      else if (plan.kind === 'block') { await press('Block'); await page.waitForTimeout(500); await tapSq(plan.o); stats.blocks++; }
       else { await press('Move'); await page.waitForTimeout(500); await tapSq(plan.t); await page.waitForTimeout(250); await tapSq(plan.t); stats.moves++; }
       moved++;
       await page.waitForTimeout(1200);
     }
     else if (/what do they do|: tap /.test(m)) { await press('Done with this player'); }
-    else if (/carry on when ready/.test(m)) await press('Done');
     else if (/OK$/.test(st.btns.join())) await press('OK');
   }
   const fin = await page.evaluate(() => { const g = FLIVE.debug().S.cur; return { dlg: JSON.stringify(g.dialogParameter), pbs: JSON.stringify(g.fieldModel.pushbackSquareArray), tm: g.turnMode, half: g.half, turn: g.turnDataHome.turnNr, onPitch: state.players.filter(p => p.x >= 0).length, log: document.getElementById('message-log').innerText.slice(-400) }; });
@@ -77,6 +105,7 @@ const SECS = +process.env.SECS || 120;
   check(stats.turns >= 2, 'played turns', stats.turns);
   check(stats.moves > 0, 'moved players', stats.moves);
   check(stats.real > 0, 'taps on the pitch itself work', stats);
+  if (TEAM !== 'teamHumanKalimar') check(stats.bombs + stats.ttm + stats.special + stats.jumps > 0, 'tried special actions', stats);
   check(!errors.length, 'no page errors', errors);
   bot.kill();
   await done(b);

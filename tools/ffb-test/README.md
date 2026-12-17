@@ -47,6 +47,9 @@ fumbbl.com addresses. To play a robot by hand: `node tools/ffb-test/robot.js Bat
   to block/foul, a team-mate to hand off/pass), anything else gets a Done (= end turn).
 - Push squares: `fieldModelAddPushbackSquare` with `homeChoice`; `clientPushback` names the player pushed, the one the arrow
   comes from (not always the defender). Defender id comes in the model change's *key*.
-- Not yet: inducements, leaping, special actions (Stab, Chainsaw, bombs, Throw Team-mate...), passing range checks, wizards, and
-  plenty of rarer dialogs. The server trusts most client input (it accepted a touchback onto the wrong player from the robot),
-  which is another reason to stay on test servers.
+- v6.86 added inducements (FFB's prices from game options), jumps, special actions, bombs, Throw / Kick Team-mate, passes to a
+  square, Hail Mary and most rarer dialogs. `TEAM=teamGoblinKalimar` (or `teamDarkElfKalimar`) makes play-test.js try them.
+  Gotchas: every boolean a command reads must be sent (FFB threw on a Throw Team-mate without `kicked` and dropped us); a player
+  who caught a bomb must throw it (FFB ignores End Move there); a player's skills are their own plus their position's
+  (`roster.positionArray[].skillArray`). Still not done: wizards, multiple block, cards. The server trusts most client input (it
+  accepted a touchback onto the wrong player from the robot), which is another reason to stay on test servers.

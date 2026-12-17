@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.86 (17 Dec 2026)
+- FFB test-server matches: buy inducements and Star Players, jump, throw bombs and team-mates, Stab / Chainsaw / Vomit / Breathe Fire, Gaze, Hail Mary, punts, and the rarer kick-off and server questions.
+
 ## v6.85 (16 Dec 2026)
 - New: play a match on an FFB test server against another coach (Live now > Play a match): set-up, kick-off, moves, blocks, pushes, re-rolls.
 

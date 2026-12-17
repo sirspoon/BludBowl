@@ -22,6 +22,7 @@ function apply(m) {
   else if (k === 'gameSetDialogParameter') g.dialogParameter = v;
   else if (k === 'gameSetStarted') g.started = v;
   else if (k === 'gameSetFinished') g.finished = v;
+  else if (k === 'actingPlayerSetPlayerId') (g.actingPlayer = g.actingPlayer || {}).playerId = v;
   else if (k === 'fieldModelSetBallCoordinate') g.fieldModel.ballCoordinate = v;
   else if (k === 'turnDataSetTurnNr' && key === 'home') { if (v !== g.turnDataHome.turnNr) acted = false; g.turnDataHome.turnNr = v; }
 }
@@ -50,6 +51,13 @@ function think() {
     if (id === 'playerChoice') return send({ netCommandId: 'clientPlayerChoice', playerChoiceMode: d.playerChoiceMode, playerIds: (d.playerIds || []).slice(0, d.minSelects || 0) });
     if (id === 'pettyCash') return send({ netCommandId: 'clientPettyCash', pettyCash: 0 });
     if (/buy/i.test(id)) return send({ netCommandId: 'clientBuyInducements', teamId: d.teamId || g.teamHome.teamId, inducementSet: { inducementArray: [] }, starPlayerPositionIds: [], mercenaryPositionIds: [], mercenarySkills: [], staffPositionIds: [], availableGold: 0 });
+    if (id === 'selectKeyword') return send({ netCommandId: 'clientKeywordSelection', playerId: d.playerId, keywords: (d.keywords || []).slice(0, d.minSelects || 1) });
+    if (id === 'selectPosition') return send({ netCommandId: 'clientPositionSelection', positionIds: (d.positionIds || []).slice(0, 1), teamId: d.teamId || g.teamHome.teamId });
+    if (id === 'selectSkill') return send({ netCommandId: 'clientPrayerSelection', playerId: d.playerId, skill: (d.skillArray || [])[0] });
+    if (id === 'selectWeather') { const w = Object.keys(d.weatherOptions || {})[0]; return send({ netCommandId: 'clientSelectWeather', modifier: (d.weatherOptions || {})[w], name: w }); }
+    if (id === 'argueTheCall') return send({ netCommandId: 'clientArgueTheCall', playerIds: [] });
+    if (id === 'bribes') return send({ netCommandId: 'clientUseInducement', inducementType: 'bribes', playerIds: [] });
+    if (id === 'interception') return send({ netCommandId: 'clientInterceptorChoice', interceptorId: null, skill: null });
     if (/information|okay|kickoffReturn|journeymen/i.test(id)) return send({ netCommandId: 'clientConfirm' });
     return;
   }
@@ -68,6 +76,9 @@ function think() {
     return;
   }
   if (tm !== 'setup') setupDone = false;
+  if (/^bomb(Home|Away)/.test(tm) && endKey !== tm + ':bomb' + JSON.stringify(g.actingPlayer) + JSON.stringify(P().map(d => d.playerCoordinate))) { endKey = tm + ':bomb' + JSON.stringify(g.actingPlayer) + JSON.stringify(P().map(d => d.playerCoordinate)); busy = true;   // (caught a bomb: throw it on, 2 squares ahead; FFB's server ignores End Move here)
+    const ap = g.actingPlayer || {}, c = (P().find(d => d.playerId === ap.playerId) || {}).playerCoordinate;
+    return setTimeout(() => { busy = false; if (c) send({ netCommandId: 'clientPass', actingPlayerId: ap.playerId, targetCoordinate: [Math.min(25, c[0] + 2), c[1]] }); }, 400); }
   if (tm === 'kickoff') { busy = true; return setTimeout(() => { busy = false; send({ netCommandId: 'clientKickoff', ballCoordinate: [18, 7] }); }, 300); }
   if (!['regular', 'blitz', 'setup', 'kickoff', 'touchback', 'betweenTurns', 'startGame', 'endGame'].includes(tm) && endKey !== tm + ':' + JSON.stringify(g.fieldModel.ballCoordinate)) {
     endKey = tm + ':' + JSON.stringify(g.fieldModel.ballCoordinate); busy = true;   // (quick snap, perfect defence, ... : leave it as it is)

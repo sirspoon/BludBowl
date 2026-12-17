@@ -795,7 +795,7 @@
             background: rgba(2,6,23,.92); border: 1px solid #475569; border-radius: 14px; padding: 7px 8px 6px; box-shadow: 0 6px 24px rgba(0,0,0,.5); color: #e2e8f0; }
         #fp-clock { position: absolute; right: 9px; top: 5px; font-size: 11px; color: #94a3b8; font-variant-numeric: tabular-nums; }
         #fp-msg { font-size: 13px; font-weight: 600; line-height: 1.3; text-align: center; padding: 0 34px; color: #fde68a; margin-bottom: 5px; }
-        #fp-btns { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+        #fp-btns { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; max-height: 40vh; overflow-y: auto; }
         #fp-btns button { flex: 1 1 auto; min-width: 72px; min-height: 40px; padding: 0 10px; border-radius: 9px; border: 1px solid #475569; background: #1e293b; color: #e2e8f0; font-size: 14px; font-weight: 700; }
         #fp-btns button:active { background: #334155; }
         #fp-btns button:disabled { opacity: .35; }
@@ -1656,7 +1656,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.85</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.86</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -29704,27 +29704,40 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const w = ws; ws = null;
                 if (w) { try { if (w.readyState === 1) w.send(window.LZString.compressToUTF16(JSON.stringify({ netCommandId: 'clientCloseSession' }))); } catch (e) {} try { w.close(); } catch (e) {} }
             }
-            // ---- playing (stage 2): BludBowl as one of the two coaches. The server runs the match and the pitch shows what it
-            // sends (FREP.live); this keeps its own copy of the match as it stands (S.game, updated by every model change), and from
+            // ---- playing (stages 2-3): BludBowl as one of the two coaches. The server runs the match and the pitch shows what it
+            // sends (FREP.live); this keeps its own copy of the match as it stands (S.cur, updated by every model change), and from
             // it offers what the coach can do now: answers to the server's questions, set-up, kick-off, players' actions and routes.
-            // Everything goes to the server as FFB's own commands; nothing is decided here ----
+            // Everything goes to the server as FFB's own commands, the way FFB's own client sends them (ffb-client-logic,
+            // bb2025); nothing is decided here ----
             const P = (() => {
-                let sel = null, act = null, route = null, armed = null, seenAct = false, pick = null, autoSent = new Set(), lastKey = '', sentStart = false;
+                let sel = null, act = null, route = null, armed = null, seenAct = false, pick = null, sentStart = false, lastKey = '', alt = null, shop = null, said = '';
                 const G = () => S && S.cur, FM = () => (G() && G().fieldModel) || {};
                 const pdArr = () => FM().playerDataArray || (FM().playerDataArray = []);
                 const pd = id => { let d = pdArr().find(x => x.playerId === id); if (!d) { d = { playerId: id }; pdArr().push(d); } return d; };
                 const onPitch = c => Array.isArray(c) && c[0] >= 0 && c[0] < 26 && c[1] >= 0 && c[1] < 15;
-                const base = id => ((pd(id).playerState || 0) & 0xff), active = id => !!((pd(id).playerState || 0) & 0x100);
+                const st = id => pd(id).playerState || 0, base = id => st(id) & 0xff, active = id => !!(st(id) & 0x100);
                 const myTeam = () => (G() && G().teamHome) || { playerArray: [] }, theirTeam = () => (G() && G().teamAway) || { playerArray: [] };
                 const mine = id => myTeam().playerArray.some(p => p.playerId === id);
                 const info = id => myTeam().playerArray.concat(theirTeam().playerArray).find(p => p.playerId === id) || {};
                 const nameOf = id => { const p = info(id); return (p.playerName || '?') + ' #' + (p.playerNr || '?'); };
+                const posOf = id => { const p = info(id); for (const t of [myTeam(), theirTeam()]) { const q = ((t.roster || {}).positionArray || []).find(q => q.positionId === p.positionId); if (q) return q; } return {}; };
+                const has = (id, sk) => { const p = info(id); return (p.skillArray || []).includes(sk) || (posOf(id).skillArray || []).includes(sk) || Object.keys(p.temporarySkillsMap || {}).some(k => (p.temporarySkillsMap[k] || []).includes && p.temporarySkillsMap[k].includes(sk)); };
                 const at = (x, y) => { const d = pdArr().find(d => d.playerCoordinate && d.playerCoordinate[0] === x && d.playerCoordinate[1] === y && ![5, 6, 7, 8, 9, 10, 13, 14].includes((d.playerState || 0) & 0xff)); return d ? d.playerId : null; };
                 const coord = id => pd(id).playerCoordinate;
-                const adj = (a, b) => a && b && Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) === 1;
-                const standing = id => [1, 2].includes(base(id));
+                const sameSq = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+                const dist = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
+                const adj = (a, b) => a && b && dist(a, b) === 1;
+                const standing = id => [1, 2].includes(base(id)), down = id => [3, 4].includes(base(id));
                 const tz = (x, y) => theirTeam().playerArray.some(p => { const c = coord(p.playerId); return onPitch(c) && standing(p.playerId) && adj(c, [x, y]); });
-                function apply(c) {   // the model changes in one server command, onto S.game
+                const ballHeld = id => sameSq(coord(id), FM().ballCoordinate);
+                const opt = (k, dflt) => { const a = ((G() && G().gameOptions) || {}).gameOptionArray || [], o = a.find(o => o.gameOptionId === k); if (!o) return dflt; const v = o.gameOptionValue; return v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; };
+                // passing ranges (FFB's bb2025 PassMechanic table: Q quick, S short, L long, B long bomb; by squares across and down)
+                const RANGE = ['TQQQSSSLLLLBBB', 'QQQQSSSLLLLBBB', 'QQQSSSSLLLLBBB', 'QQSSSSSLLLBBB ', 'SSSSSSLLLLBBB ', 'SSSSSLLLLBBB  ', 'SSSSLLLLLBBB  ',
+                    'LLLLLLLLBBB   ', 'LLLLLLLBBBB   ', 'LLLLLBBBBB    ', 'LLLBBBBBB     ', 'BBBBBBB       ', 'BBBBB         ', 'BBB           '];
+                const range = (from, to, ttm) => { if (!from || !to) return null; const dx = Math.abs(to[0] - from[0]), dy = Math.abs(to[1] - from[1]); if (dx > 13 || dy > 13) return null;
+                    let r = (RANGE[dy][dx] || ' ').trim() || null; if (r && (ttm || /blizzard/i.test(String(FM().weather || ''))) && (r === 'L' || r === 'B')) r = null; return r; };
+                const RNAME = { T: 'QUICK', Q: 'QUICK', S: 'SHORT', L: 'LONG', B: 'BOMB' };
+                function apply(c) {   // the model changes in one server command, onto S.cur
                     const g = G(); if (!g) return;
                     for (const m of (c.modelChangeList && c.modelChangeList.modelChangeArray) || []) {
                         const k = m.modelChangeId, key = m.modelChangeKey, v = m.modelChangeValue, td = key === 'away' ? 'turnDataAway' : 'turnDataHome';
@@ -29734,8 +29747,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             case 'fieldModelRemovePlayer': pd(key).playerCoordinate = null; break;
                             case 'fieldModelSetBallCoordinate': g.fieldModel.ballCoordinate = v; break;
                             case 'fieldModelSetBallInPlay': g.fieldModel.ballInPlay = v; break;
+                            case 'fieldModelSetWeather': g.fieldModel.weather = v; break;
                             case 'fieldModelAddPushbackSquare': g.fieldModel.pushbackSquareArray = (g.fieldModel.pushbackSquareArray || []).filter(q => !(v && sameSq(q.coordinate, v.coordinate))).concat([v]); break;
-                            case 'fieldModelRemovePushbackSquare': g.fieldModel.pushbackSquareArray = (g.fieldModel.pushbackSquareArray || []).filter(q => !(v && q.coordinate && v.coordinate && q.coordinate[0] === v.coordinate[0] && q.coordinate[1] === v.coordinate[1])); break;
+                            case 'fieldModelRemovePushbackSquare': g.fieldModel.pushbackSquareArray = (g.fieldModel.pushbackSquareArray || []).filter(q => !(v && sameSq(q.coordinate, v.coordinate))); break;
                             case 'gameSetTurnMode': g.turnMode = v; break;
                             case 'gameSetHomePlaying': g.homePlaying = v; break;
                             case 'gameSetDialogParameter': g.dialogParameter = v; break;
@@ -29743,13 +29757,19 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             case 'gameSetFinished': g.finished = v; break;
                             case 'gameSetHalf': g.half = v; break;
                             case 'gameSetDefenderId': g.defenderId = key; break;
+                            case 'gameSetThrowerId': g.throwerId = key; break;
+                            case 'gameSetPassCoordinate': g.passCoordinate = v; break;
                             case 'gameSetConcessionPossible': g.concessionPossible = v; break;
+                            case 'playerSetUsedSkill': case 'playerMarkSkillUsed': { const p = info(key); if (p.playerId) (p.usedSkills = p.usedSkills || []).push(v); break; }
+                            case 'playerMarkSkillUnused': { const p = info(key); if (p.playerId) p.usedSkills = (p.usedSkills || []).filter(s => s !== v); break; }
                             default:
                                 if (k.startsWith('turnData') && g[td]) { const f = { turnDataSetTurnNr: 'turnNr', turnDataSetReRolls: 'reRolls', turnDataSetBlitzUsed: 'blitzUsed', turnDataSetPassUsed: 'passUsed',
-                                    turnDataSetFoulUsed: 'foulUsed', turnDataSetHandOverUsed: 'handOverUsed', turnDataSetReRollUsed: 'reRollUsed' }[k]; if (f) g[td][f] = v; }
+                                    turnDataSetFoulUsed: 'foulUsed', turnDataSetHandOverUsed: 'handOverUsed', turnDataSetReRollUsed: 'reRollUsed', turnDataSetTtmUsed: 'ttmUsed', turnDataSetKtmUsed: 'ktmUsed',
+                                    turnDataSetBombUsed: 'bombUsed', turnDataSetSecureTheBallUsed: 'secureTheBallUsed', turnDataSetPuntUsed: 'puntUsed' }[k]; if (f) g[td][f] = v; }
                                 else if (k.startsWith('actingPlayer')) { const ap = g.actingPlayer = g.actingPlayer || {};
                                     const f = { actingPlayerSetPlayerId: 'playerId', actingPlayerSetPlayerAction: 'playerAction', actingPlayerSetCurrentMove: 'currentMove', actingPlayerSetHasMoved: 'hasMoved',
-                                        actingPlayerSetHasBlocked: 'hasBlocked', actingPlayerSetGoingForIt: 'goingForIt', actingPlayerSetStandingUp: 'standingUp' }[k]; if (f) ap[f] = v; }
+                                        actingPlayerSetHasBlocked: 'hasBlocked', actingPlayerSetGoingForIt: 'goingForIt', actingPlayerSetStandingUp: 'standingUp', actingPlayerSetLeaping: 'jumping',
+                                        actingPlayerSetHasPassed: 'hasPassed', actingPlayerSetHasFouled: 'hasFouled' }[k]; if (f) ap[f] = v; }
                         }
                     }
                 }
@@ -29767,100 +29787,252 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     (btns || []).forEach(([label, fn, off, cls]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.disabled = !!off;
                         b.addEventListener('click', () => { try { fn(); } catch (e) { console.error('FPLAY', e); } }); box.appendChild(b); });
                 }
+                const redo = () => { lastKey = ''; think(); };
                 const cmd = o => { send(o); };
-                const endTurn = () => { sel = act = route = armed = null; cmd({ netCommandId: 'clientEndTurn', turnMode: G().turnMode, playersAtCoordinates: null }); };
+                const say = t => { if (t && t !== said) { said = t; const el = $('fp-msg'); if (el) el.textContent = t + ' ' + el.textContent; } };   // (a note from the server, in front of the message until the next one)
+                const endTurn = () => { sel = act = route = armed = alt = null; cmd({ netCommandId: 'clientEndTurn', turnMode: G().turnMode, playersAtCoordinates: null }); };
+                const declare = (id, a, leaping) => cmd({ netCommandId: 'clientActingPlayer', playerId: id, playerAction: a, leaping: !!leaping });
+                const doneWithPlayer = () => { declare(null, null, false); sel = act = route = alt = null; redo(); };
                 const leaveBtn = ['✕ Leave', () => { if (window.confirm('Leave the match? (It carries on without you: you can come back in with the same details.)')) { FREP.live.leave(); } }, false, 'fp-quiet'];
+                const yesNo = (msg, yes, no, yl, nl) => show(msg, [[yl || 'Yes', yes, false, 'fp-go'], [nl || 'No', no]]);
                 // ---- the server's questions ----
                 const owner = d => d.teamId || d.choosingTeamId || (d.playerId ? (mine(d.playerId) ? myTeam().teamId : theirTeam().teamId) : null);
                 const forMe = d => { const o = owner(d); return o ? o === myTeam().teamId : !!G().homePlaying; };
                 const FACE = ['', 'Skull', 'Both Down', 'Push', 'Push', 'Stumble', 'POW!'];
                 const SRC = { TRR: ['Team re-roll', 'Team ReRoll'], PRO: ['Pro', 'Pro'], MASCOT: ['Mascot', 'Mascot'], LONER: null, LEADER: ['Leader re-roll', 'Leader'], DRIVE_BONUS: ['Brilliant Coaching re-roll', 'Brilliant Coaching ReRoll'] };
+                // (moments FFB's own client only shows, without answering: the turn mode carries on underneath)
+                const SHOW_ONLY = { touchback: 1, selectBlitzTarget: 1, selectGazeTarget: 1, defenderAction: 1, passBlock: 1, kickoffReturn: 1, swarming: 1, swarmingPlayers: 1, swarmingError: 1, setupError: 1, invalidSolidDefence: 1, gameStatistics: 1 };
+                const pickList = (d, title, ids, max, min, done) => {   // tap players' names to choose them, then Done
+                    pick = pick && pick.key === JSON.stringify(d) ? pick : { key: JSON.stringify(d), ids: new Set() };
+                    show(`${title}: pick ${min === max ? max : min ? min + ' to ' + max : 'up to ' + max} (tap to choose)`, ids.map(pid => [(pick.ids.has(pid) ? '✓ ' : '') + nameOf(pid), () => { pick.ids.has(pid) ? pick.ids.delete(pid) : pick.ids.size < max && pick.ids.add(pid); redo(); }])
+                        .concat([['Done', () => done([...pick.ids]), pick.ids.size < min, 'fp-go']]));
+                };
                 function ask(d) {
-                    const id = d.dialogId, once = k => { if (autoSent.has(k)) return false; autoSent.add(k); return true; };
+                    const id = d.dialogId;
                     switch (id) {
                         case 'startGame': if (!sentStart) { sentStart = true; cmd({ netCommandId: 'clientStartGame' }); } show('Waiting for the other coach to start…', [leaveBtn]); return true;
-                        case 'buyPrayersAndInducements': case 'buyInducements': case 'buyCardsAndInducements':
-                            show('Inducements: BludBowl can\'t buy them in FFB matches yet, so this team starts without.', [['OK, none', () => cmd({ netCommandId: 'clientBuyInducements', teamId: myTeam().teamId, inducementSet: { inducementArray: [] },
-                                starPlayerPositionIds: [], mercenaryPositionIds: [], mercenarySkills: [], staffPositionIds: [], availableGold: 0 })]]); return true;
+                        case 'buyPrayersAndInducements': case 'buyInducements': case 'buyCardsAndInducements': inducements(d); return true;
+                        case 'pettyCash': show(`Petty cash: move gold from your treasury (${Math.round((d.treasury || 0) / 1000)}k) to spend on inducements?`, [['None', () => cmd({ netCommandId: 'clientPettyCash', pettyCash: 0 }), false, 'fp-go']]
+                            .concat([50000, 100000].filter(v => v <= (d.treasury || 0)).map(v => [(v / 1000) + 'k', () => cmd({ netCommandId: 'clientPettyCash', pettyCash: v })]))); return true;
                         case 'coinChoice': show('Call the coin toss', [['Heads', () => cmd({ netCommandId: 'clientCoinChoice', choiceHeads: true })], ['Tails', () => cmd({ netCommandId: 'clientCoinChoice', choiceHeads: false })]]); return true;
                         case 'receiveChoice': show('You won the toss', [['Receive', () => cmd({ netCommandId: 'clientReceiveChoice', choiceReceive: true })], ['Kick', () => cmd({ netCommandId: 'clientReceiveChoice', choiceReceive: false })]]); return true;
                         case 'playerChoice': {
-                            const ids = d.playerIds || [], max = d.maxSelects || 1, min = Math.min(d.minSelects || 0, ids.length, max); pick = pick && pick.key === JSON.stringify(d) ? pick : { key: JSON.stringify(d), ids: new Set() };
-                            const t = { charge: 'Charge!', solidDefence: 'Solid Defence', blitz: 'Blitz!', mvp: 'Most Valuable Player nominations' }[d.playerChoiceMode] || String(d.playerChoiceMode || 'Pick players');
-                            show(`${t}: pick ${min === max ? max : min ? min + ' to ' + max : 'up to ' + max} (tap to choose)`, ids.map(pid => [(pick.ids.has(pid) ? '✓ ' : '') + nameOf(pid), () => { pick.ids.has(pid) ? pick.ids.delete(pid) : pick.ids.size < max && pick.ids.add(pid); lastKey = ''; think(); }])
-                                .concat([['Done', () => cmd({ netCommandId: 'clientPlayerChoice', playerChoiceMode: d.playerChoiceMode, playerIds: [...pick.ids] }), pick.ids.size < min, 'fp-go']])); return true; }
-                        case 'reRollProperties': case 'reRoll': {
-                            const props = d.reRollProperties || (d.teamReRollOption ? ['TRR'] : []), b = [];
+                            const ids = d.playerIds || [], max = d.maxSelects || 1, min = Math.min(d.minSelects || 0, ids.length, max);
+                            const t = { charge: 'Charge!', solidDefence: 'Solid Defence', blitz: 'Blitz!', mvp: 'Most Valuable Player nominations', quickSnap: 'Quick Snap', highKick: 'High Kick', kickoffReturn: 'Kick-off Return',
+                                passBlock: 'Pass Block', swarming: 'Swarming', stab: 'Stab', diving: 'Diving Tackle', piling: 'Piling On', tentacles: 'Tentacles', shadowing: 'Shadowing', bloodlust: 'Bloodlust', feedOnPlayer: 'Feed on a team-mate' }[d.playerChoiceMode]
+                                || String(d.playerChoiceMode || 'Pick players');
+                            pickList(d, t, ids, max, min, ids2 => cmd({ netCommandId: 'clientPlayerChoice', playerChoiceMode: d.playerChoiceMode, playerIds: ids2 })); return true; }
+                        case 'reRollProperties': case 'reRoll': case 'reRollModifierChoice': {
+                            const props = d.reRollProperties || [].concat(d.teamReRollOption ? ['TRR'] : [], d.proReRollOption ? ['PRO'] : []), b = [];
                             props.forEach(p => { const s = SRC[p]; if (s) b.push([s[0], () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: d.reRolledAction, reRollSource: s[1] }), false, 'fp-go']); });
                             if (d.skill) b.push(['Use ' + d.skill, () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: true, playerId: d.playerId, reRolledAction: d.reRolledAction })]);
                             b.push(['No re-roll', () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: d.reRolledAction, reRollSource: null })]);
-                            show(`${nameOf(d.playerId)}: ${String(d.reRolledAction || 'roll')} failed${d.minimumRoll ? ' (needed ' + d.minimumRoll + '+)' : ''}. Re-roll?`, b); return true; }
-                        case 'blockRoll': case 'blockRollProperties': {
+                            show(`${nameOf(d.playerId)}: ${String(d.reRolledAction || 'roll').split('.').pop().replace(/([a-z])([A-Z])/g, '$1 $2')} failed${d.minimumRoll ? ' (needed ' + d.minimumRoll + '+)' : ''}. Re-roll?`, b); return true; }
+                        case 'reRollForTargets': case 'reRollForTargetsProperties': {   // (one failed roll each for several players, e.g. Dauntless on two targets)
+                            const b = [];
+                            (d.playerIds || []).forEach(pid => { if ((d.reRollProperties || ['TRR']).includes('TRR') || d.teamReRollOption) b.push(['Re-roll ' + nameOf(pid), () => cmd({ netCommandId: 'clientUseReRollForTarget', reRolledAction: d.reRolledAction, reRollSource: 'Team ReRoll', playerId: pid }), false, 'fp-go']); });
+                            b.push(['No re-roll', () => cmd({ netCommandId: 'clientUseReRollForTarget', reRolledAction: d.reRolledAction, reRollSource: null, playerId: null })]);
+                            show(`${String(d.reRolledAction || 'Roll')} failed. Re-roll one?`, b); return true; }
+                        case 'blockRoll': case 'blockRollProperties': case 'blockRollPartialReRoll': {
                             const roll = d.blockRoll || [], b = [];
                             const choose = (d.nrOfDice || roll.length) > 0 || !G().homePlaying;   // (minus dice: the defender picks; the attacker may only re-roll first)
                             if (choose) roll.forEach((f, i) => b.push([FACE[f] || '?', () => cmd({ netCommandId: 'clientBlockChoice', diceIndex: i }), false, 'fp-go']));
-                            (d.reRollProperties || []).forEach(p => { const s = SRC[p]; if (s) b.push([s[0], () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: 'Block', reRollSource: s[1] })]); });
+                            const props = d.reRollProperties || [].concat(d.teamReRollOption ? ['TRR'] : [], d.proReRollOption ? ['PRO'] : []);
+                            props.forEach(p => { const s = SRC[p]; if (s) b.push([s[0], () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: 'Block', reRollSource: s[1] })]); });
                             if (!choose) b.push(['No re-roll', () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: 'Block', reRollSource: null }), false, 'fp-go']);   // (the other coach picks the die)
                             show(`Block dice: ${roll.map(f => FACE[f] || '?').join(' · ')}${choose ? ' — pick one' : ' — the other coach picks. Re-roll?'}`, b); return true; }
-                        case 'followupChoice': show('Follow up?', [['Follow up', () => cmd({ netCommandId: 'clientFollowupChoice', choiceFollowup: true }), false, 'fp-go'], ['Stay', () => cmd({ netCommandId: 'clientFollowupChoice', choiceFollowup: false })]]); return true;
-                        case 'skillUse': show(`${nameOf(d.playerId)}: use ${d.skill}?`, [['Use it', () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: true, playerId: d.playerId }), false, 'fp-go'], ['No', () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: false, playerId: d.playerId })]]); return true;
-                        case 'useApothecary': show(`${nameOf(d.playerId)} is hurt. Use the apothecary?`, [['Use it', () => cmd({ netCommandId: 'clientUseApothecary', playerId: d.playerId, apothecaryUsed: true })], ['No', () => cmd({ netCommandId: 'clientUseApothecary', playerId: d.playerId, apothecaryUsed: false })]]); return true;
-                        case 'touchback': return false;   // (the turn mode handles it)
+                        case 'followupChoice': yesNo('Follow up?', () => cmd({ netCommandId: 'clientFollowupChoice', choiceFollowup: true }), () => cmd({ netCommandId: 'clientFollowupChoice', choiceFollowup: false }), 'Follow up', 'Stay'); return true;
+                        case 'skillUse': yesNo(`${nameOf(d.playerId)}: use ${d.skill}?`, () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: true, playerId: d.playerId }), () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: false, playerId: d.playerId }), 'Use it'); return true;
+                        case 'kickSkill': yesNo(`${nameOf(d.playerId)} has Kick: halve how far the ball scatters?`, () => cmd({ netCommandId: 'clientUseSkill', skill: 'Kick', skillUsed: true, playerId: d.playerId }), () => cmd({ netCommandId: 'clientUseSkill', skill: 'Kick', skillUsed: false, playerId: d.playerId }), 'Use Kick'); return true;
+                        case 'pilingOn': yesNo(`${nameOf(d.playerId)}: Piling On (re-roll the ${d.reRollInjury ? 'injury' : 'armour'} roll, and go down)?${d.usesATeamReroll ? ' It costs a team re-roll.' : ''}`,
+                            () => cmd({ netCommandId: 'clientUseSkill', skill: 'Piling On', skillUsed: true, playerId: d.playerId }), () => cmd({ netCommandId: 'clientUseSkill', skill: 'Piling On', skillUsed: false, playerId: d.playerId }), 'Pile on'); return true;
+                        case 'useChainsaw': yesNo('Use the chainsaw?', () => cmd({ netCommandId: 'clientUseChainsaw', usingChainsaw: true }), () => cmd({ netCommandId: 'clientUseChainsaw', usingChainsaw: false })); return true;
+                        case 'bloodlustAction': yesNo('Bloodlust: change the action to a move (to go and bite a Thrall)?', () => cmd({ netCommandId: 'clientBloodlustAction', changeToMove: true }), () => cmd({ netCommandId: 'clientBloodlustAction', changeToMove: false })); return true;
+                        case 'pickUpChoice': yesNo('Try to pick up the ball?', () => cmd({ netCommandId: 'clientPickUpChoice', choicePickUp: true }), () => cmd({ netCommandId: 'clientPickUpChoice', choicePickUp: false })); return true;
+                        case 'puntToCrowd': yesNo('Punt the ball into the crowd?', () => cmd({ netCommandId: 'clientPuntToCrowd', puntToCrowd: true }), () => cmd({ netCommandId: 'clientPuntToCrowd', puntToCrowd: false })); return true;
+                        case 'kickOffResult': yesNo('Choose the kick-off result: Charge! (Yes) or Solid Defence (No)?', () => cmd({ netCommandId: 'clientKickOffResultChoice', kickoffResult: 'Charge' }), () => cmd({ netCommandId: 'clientKickOffResultChoice', kickoffResult: 'Solid Defence' }), 'Charge!', 'Solid Defence'); return true;
+                        case 'useApothecary': yesNo(`${nameOf(d.playerId)} is hurt. Use the apothecary?`, () => cmd({ netCommandId: 'clientUseApothecary', playerId: d.playerId, apothecaryUsed: true, apothecaryType: (d.apothecaryTypes || [])[0] || null }),
+                            () => cmd({ netCommandId: 'clientUseApothecary', playerId: d.playerId, apothecaryUsed: false }), 'Use it'); return true;
+                        case 'useApothecaries': {   // (several hurt at once)
+                            const inj = d.injuryDescriptions || [];
+                            show('Hurt players: patch one up with the apothecary?', inj.map(j => ['Patch up ' + nameOf(j.playerId), () => cmd({ netCommandId: 'clientUseApothecary', playerId: j.playerId, apothecaryUsed: true,
+                                apothecaryType: (j.apothecaryTypes || [])[0] || null, seriousInjury: j.seriousInjury || null, playerState: j.playerState })]).concat([['No', () => cmd({ netCommandId: 'clientUseApothecaries', injuryDescriptions: [] })]])); return true; }
+                        case 'apothecaryChoice': yesNo(`${nameOf(d.playerId)}: the apothecary rolled again. Keep the new result?`, () => cmd({ netCommandId: 'clientApothecaryChoice', playerId: d.playerId, choiceNewInjury: true }),
+                            () => cmd({ netCommandId: 'clientApothecaryChoice', playerId: d.playerId, choiceNewInjury: false }), 'New result', 'Old result'); return true;
+                        case 'useIgor': case 'useMortuaryAssistant': {
+                            const t = id === 'useIgor' ? 'igor' : 'mortuaryAssistant';
+                            yesNo(`${nameOf(d.playerId)} failed Regeneration. Use the ${id === 'useIgor' ? 'Igor' : 'Mortuary Assistant'} to re-roll it?`, () => cmd({ netCommandId: 'clientUseInducement', inducementType: t, playerIds: [d.playerId] }),
+                                () => cmd({ netCommandId: 'clientUseInducement', inducementType: t, playerIds: [] })); return true; }
+                        case 'useIgors': case 'useMortuaryAssistants': show('Re-roll Regeneration?', (d.injuryDescriptions || []).map(j => ['Re-roll ' + nameOf(j.playerId), () => cmd({ netCommandId: 'clientUseIgors', injuryDescriptions: [j] })])
+                            .concat([['No', () => cmd({ netCommandId: 'clientUseIgors', injuryDescriptions: [] })]])); return true;
+                        case 'reRollRegenerationMultiple': show('Re-roll Regeneration?', (d.playerIds || []).map(pid => ['Re-roll ' + nameOf(pid), () => cmd({ netCommandId: 'clientUseReRollForTarget', reRolledAction: 'Regeneration', reRollSource: 'Team ReRoll', playerId: pid })])
+                            .concat([['No', () => cmd({ netCommandId: 'clientUseReRollForTarget', reRolledAction: 'Regeneration', reRollSource: null, playerId: null })]])); return true;
+                        case 'argueTheCall': show(`Argue the call?${d.biasedRefs ? ' (your Biased Referee helps)' : ''}`, (d.playerIds || []).map(pid => ['Argue for ' + nameOf(pid), () => cmd({ netCommandId: 'clientArgueTheCall', playerIds: [pid] }), false, 'fp-go']).concat([['No', () => cmd({ netCommandId: 'clientArgueTheCall', playerIds: [] })]])); return true;
+                        case 'briberyAndCorruptionReRoll': yesNo('Use Bribery and Corruption to re-roll the argue-the-call roll?', () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: 'Argue the Call', reRollSource: 'Bribery and Corruption' }), () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: 'Argue the Call', reRollSource: null })); return true;
+                        case 'bribes': show(`Use a bribe (${d.maxNrOfBribes || 1} left) to keep a player on the pitch?`, (d.playerIds || []).map(pid => ['Bribe for ' + nameOf(pid), () => cmd({ netCommandId: 'clientUseInducement', inducementType: 'bribes', playerIds: [pid] }), false, 'fp-go'])
+                            .concat([['No', () => cmd({ netCommandId: 'clientUseInducement', inducementType: 'bribes', playerIds: [] })]])); return true;
+                        case 'useInducement': show('Use an inducement now?', (d.inducementTypeArray || []).map(t => ['Use ' + (INDUCEMENTS[t] ? INDUCEMENTS[t][0] : t), () => cmd({ netCommandId: 'clientUseInducement', inducementType: t, playerIds: d.playerId ? [d.playerId] : [] }), false, 'fp-go'])
+                            .concat([['Not now', () => cmd({ netCommandId: 'clientUseInducement', inducementType: null, playerIds: [] })]])); return true;
+                        case 'pileDriver': show('Pile Driver: foul one of them for free?', (d.playerIds || []).map(pid => [nameOf(pid), () => cmd({ netCommandId: 'clientPileDriver', playerId: pid }), false, 'fp-go']).concat([['No', () => cmd({ netCommandId: 'clientPileDriver', playerId: null })]])); return true;
+                        case 'selectWeather': show('Weather Mage: pick the weather', Object.keys(d.weatherOptions || {}).map(w => [w, () => cmd({ netCommandId: 'clientSelectWeather', modifier: d.weatherOptions[w], name: w })])); return true;
+                        case 'selectSkill': show(`${nameOf(d.playerId)}: pick a skill`, (d.skillArray || []).map(s => [s, () => cmd({ netCommandId: 'clientPrayerSelection', playerId: d.playerId, skill: s })])); return true;
+                        case 'selectKeyword': { const ks = d.keywords || [], max = d.maxSelects || 1, min = d.minSelects || 1; pick = pick && pick.key === JSON.stringify(d) ? pick : { key: JSON.stringify(d), ids: new Set() };
+                            show(`${nameOf(d.playerId)}: pick ${min === max ? max : min + ' to ' + max}`, ks.map(k => [(pick.ids.has(k) ? '✓ ' : '') + k, () => { pick.ids.has(k) ? pick.ids.delete(k) : pick.ids.size < max && pick.ids.add(k); redo(); }])
+                                .concat([['Done', () => cmd({ netCommandId: 'clientKeywordSelection', playerId: d.playerId, keywords: [...pick.ids] }), pick.ids.size < min, 'fp-go']])); return true; }
+                        case 'selectPosition': { const ps = d.positionIds || [], pos = id2 => (((myTeam().roster || {}).positionArray || []).find(p => p.positionId === id2) || {}).positionName || id2;
+                            show(d.positionChoiceMode === 'RAISE_DEAD' ? 'Raise the dead: the new player joins as' : 'Pick a position', ps.map(p => [pos(p), () => cmd({ netCommandId: 'clientPositionSelection', positionIds: [p], teamId: d.teamId || myTeam().teamId })])); return true; }
+                        case 'journeymen': { const ps = d.positionIds || [], pos = id2 => (((myTeam().roster || {}).positionArray || []).find(p => p.positionId === id2) || {}).positionName || id2;
+                            show(`Hire ${d.nrOfSlots || 1} journeymen as`, ps.map(p => [pos(p), () => cmd({ netCommandId: 'clientJourneymen', positionIds: [p], slots: [d.nrOfSlots || 1] }), false, 'fp-go'])); return true; }
+                        case 'interception': armed = 'intercept'; show(`Interception${d.throwerId ? ' of ' + nameOf(d.throwerId) + "'s throw" : ''}: tap one of your players in the way to try, or let it go.`,
+                            [['No interception', () => { armed = null; cmd({ netCommandId: 'clientInterceptorChoice', interceptorId: null, skill: null }); }, false, 'fp-go']]); return true;
+                        case 'winningsReRoll': yesNo(`Re-roll the winnings (${d.oldRoll || '?'})?`, () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: 'Winnings', reRollSource: 'Winnings' }), () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: 'Winnings', reRollSource: null })); return true;
                         case 'gameConcession': show('Concede the match? The other coach wins, and your players may leave the team (league rules).', [['Yes, concede', () => cmd({ netCommandId: 'clientConcedeGame', concedeGameStatus: 'confirmed' }), false, 'fp-end'],
                             ['No, play on', () => cmd({ netCommandId: 'clientConcedeGame', concedeGameStatus: 'denied' })]]); return true;
-                        case 'informationOkay': case 'information': case 'kickoffReturn': case 'setupError':
-                            show(String(d.message || d.messages || id).slice(0, 200), [['OK', () => cmd({ netCommandId: 'clientConfirm' })]]); return true;
-                        default: show(`The server is asking something BludBowl can't answer yet (${id}).`, [leaveBtn]); return true;
+                        case 'confirmEndAction': show(`End ${sel ? nameOf(sel) + "'s" : 'this'} action?`, [['End it', () => cmd({ netCommandId: 'clientConfirm' }), false, 'fp-go']]); return true;
+                        case 'informationOkay': case 'information': case 'penaltyShootout':
+                            show(String(d.text || (d.messageArray || []).join(' ') || d.message || id).slice(0, 220), [['OK', () => cmd({ netCommandId: 'clientConfirm' }), false, 'fp-go']]); return true;
+                        case 'opponentBlockSelection': case 'opponentBlockSelectionProperties': case 'reRollBlockForTargets': case 'reRollBlockForTargetsProperties': {   // (a block on two at once: a die for each)
+                            const b = [];
+                            (d.blockRolls || []).forEach(r => (r.blockRoll || r.dice || []).forEach((f, i) => b.push([nameOf(r.targetId || r.playerId) + ': ' + (FACE[f] || '?'), () => cmd({ netCommandId: 'clientBlockOrReRollChoiceForTarget', playerId: r.targetId || r.playerId, diceIndex: i, proIndex: -1, reRollSource: null })])));
+                            show('Pick a block die for each player', b.length ? b : [leaveBtn]); return true; }
+                        default:
+                            if (SHOW_ONLY[id]) { if (id === 'setupError' && d.setupErrors) say('Set-up: ' + [].concat(d.setupErrors).join(' ')); if (id === 'invalidSolidDefence') say(`Solid Defence: only ${d.nrOfPlayersAllowed} players may move.`);
+                                if (id === 'swarmingError') say(`Swarming: only ${d.swarmingPlayerAllowed} may come on.`); return false; }
+                            show(`The server is asking something BludBowl can't answer yet (${id}).`, [leaveBtn]); return true;
                     }
                 }
+                // ---- inducements: FFB's bb2025 list, prices from the match's game options (FFB's defaults otherwise) ----
+                // [name, cost option, default cost, max option, default max, reduced-cost option, reduced default, when reduced]
+                const INDUCEMENTS = {
+                    teamMascot: ['Team Mascot', 'inducementMascotCost', 25000, 'inducementMascotMax', 1],
+                    prayers: ['Prayers to Nuffle', 'inducementPrayersCost', 50000, 'inducementPrayersMax', 0],
+                    partTimeCoach: ['Part-time Assistant Coach', 'inducementPartTimeCoachCost', 20000, 'inducementPartTimeCoachMax', 3],
+                    tempCheerleader: ['Temp Agency Cheerleader', 'inducementTempCheerleaderCost', 20000, 'inducementTempCheerleaderMax', 4],
+                    weatherMage: ['Weather Mage', 'inducementWeatherMageCost', 30000, 'inducementWeatherMageMax', 1],
+                    bloodweiserBabes: ["Blitzer's Best Keg", 'inducementKegsCost', 50000, 'inducementKegsMax', 2],
+                    bribes: ['Bribe', 'inducementBribesCost', 100000, 'inducementBribesMax', 3, 'inducementBribesReducedCost', 50000, t => (t.specialRules || []).some(r => /bribery/i.test(r))],
+                    halflingMasterChef: ['Halfling Master Chef', 'inducementChefsCost', 300000, 'inducementChefsMax', 1, 'inducementChefsReducedCost', 100000, t => (((t.roster || {}).keywords) || []).some(k => /chef/i.test(k))],
+                    biasedRef: ['Biased Referee', 'inducementBiasedRefCost', 120000, 'inducementBiasedRefMax', 1, 'inducementBiasedRefReducedCost', 80000, t => (t.specialRules || []).some(r => /bribery/i.test(r))],
+                    extraTeamTraining: ['Extra Team Training (re-roll)', 'inducementExtraTrainingCost', 100000, 'inducementExtraTrainingMax', 4],
+                    wanderingApothecaries: ['Wandering Apothecary', 'inducementAposCost', 100000, 'inducementAposMax', 2, null, 0, null, t => !!(t.roster || {}).apothecary],
+                };
+                function inducements(d) {
+                    const t = myTeam(), gold = d.availableGold || 0;
+                    if (!shop || shop.key !== JSON.stringify(d)) shop = { key: JSON.stringify(d), n: {}, stars: [] };
+                    const cost = k => { const I = INDUCEMENTS[k]; return I[5] && I[7] && I[7](t) ? opt(I[5], I[6]) : opt(I[1], I[2]); };
+                    const max = k => { const I = INDUCEMENTS[k]; if (I[8] && !I[8](t)) return 0; let m = opt(I[3], I[4]); if (k === 'bribes' && I[7](t)) m = opt('inducementBribesReducedMax', 6); return m; };
+                    const starPos = ((t.roster || {}).positionArray || []).filter(p => p.playerType === 'Star' && p.cost > 0);   // (a pair's second star costs 0: it comes with the first)
+                    const spent = () => Object.keys(shop.n).reduce((s, k) => s + shop.n[k] * cost(k), 0) + shop.stars.reduce((s, id2) => s + ((starPos.find(p => p.positionId === id2) || {}).cost || 0), 0);
+                    const left = gold - spent(), k$ = v => Math.round(v / 1000) + 'k';
+                    const b = Object.keys(INDUCEMENTS).filter(k => max(k) > 0).map(k => { const n = shop.n[k] || 0, c = cost(k);
+                        return [`${n ? n + '× ' : '+ '}${INDUCEMENTS[k][0]} ${k$(c)}`, () => { shop.n[k] = n + 1 > max(k) || c > left ? 0 : n + 1; redo(); }, !n && c > left, n ? 'fp-go' : ''] });
+                    const sMax = opt('inducementStarsMax', 2);
+                    starPos.forEach(p => { const on = shop.stars.includes(p.positionId);
+                        b.push([`${on ? '✓' : '★'} ${p.positionName} ${k$(p.cost)}`, () => { shop.stars = on ? shop.stars.filter(x => x !== p.positionId) : shop.stars.concat([p.positionId]); redo(); }, !on && (p.cost > left || shop.stars.length >= sMax), on ? 'fp-go' : '']); });
+                    b.push(['Buy' + (spent() ? ' (' + k$(spent()) + ')' : ' nothing'), () => {
+                        const arr = Object.keys(shop.n).filter(k => shop.n[k] > 0).map(k => ({ inducementType: k, value: shop.n[k], uses: 0 }));
+                        cmd({ netCommandId: 'clientBuyInducements', teamId: t.teamId, inducementSet: { inducementArray: arr }, starPlayerPositionIds: shop.stars.slice(), mercenaryPositionIds: [], mercenarySkills: [], staffPositionIds: [], availableGold: left });
+                    }, left < 0, 'fp-end']);
+                    show(`Inducements: ${k$(left)} of ${k$(gold)} left. Tap to add one (tap again for more; past the limit it goes back to none).`, b);
+                }
+                // ---- what each declared action lets the player do (FFB's own action names) ----
+                const KIND = { move: 'move', standUp: 'move', secureTheBall: 'move', blitzMove: 'blitz', blitz: 'blitz', standUpBlitz: 'blitz', block: 'block', stab: 'block', chainsaw: 'block', projectileVomit: 'block',
+                    breatheFire: 'block', chomp: 'block', foulMove: 'foul', foul: 'foul', handOverMove: 'handOver', handOver: 'handOver', passMove: 'pass', pass: 'throw', hailMaryPass: 'throw',
+                    throwTeamMateMove: 'ttm', throwTeamMate: 'ttm', kickTeamMateMove: 'ktm', kickTeamMate: 'ktm', throwBomb: 'bomb', hailMaryBomb: 'bomb', gazeMove: 'gaze', gaze: 'gaze', puntMove: 'punt', punt: 'puntKick',
+                    removeConfusion: 'none', forgo: 'none' };
+                const SPECIAL = { stab: 'usingStab', chainsaw: 'usingChainsaw', projectileVomit: 'usingVomit', breatheFire: 'usingBreatheFire', chomp: 'usingChomp' };
+                const ALT = [['Stab', 'stab', 'Stab'], ['Chainsaw', 'chainsaw', 'Chainsaw'], ['Projectile Vomit', 'projectileVomit', 'Projectile Vomit'], ['Breathe Fire', 'breatheFire', 'Breathe Fire']];
+                const canMove = k => ['move', 'blitz', 'foul', 'handOver', 'pass', 'ttm', 'ktm', 'gaze', 'punt'].includes(k);
+                function block(who, how) {   // a block on who: a plain one, or a Stab / Chainsaw / Vomit / Breathe Fire instead
+                    const f = { netCommandId: 'clientBlock', actingPlayerId: sel, defenderId: who, usingStab: false, usingChainsaw: false, usingVomit: false, usingBreatheFire: false, usingChomp: false };
+                    if (how && SPECIAL[how]) f[SPECIAL[how]] = true;
+                    alt = null; route = null; cmd(f);
+                }
+                function actionMenu(g, td) {
+                    const id = sel, hasBall = ballHeld(id), up = standing(id), near = theirTeam().playerArray.some(p => standing(p.playerId) && adj(coord(p.playerId), coord(id)));
+                    const loose = FM().ballCoordinate && !at(FM().ballCoordinate[0], FM().ballCoordinate[1]) && FM().ballInPlay !== false;
+                    const A = (label, a, off) => [label, () => { act = a; route = null; seenAct = false; alt = null; declare(id, a, false); redo(); }, off];
+                    const b = [A(base(id) === 3 ? 'Stand up & move' : 'Move', 'move'), A('Block', 'block', !near || !up)];
+                    ALT.forEach(([l, a, sk]) => { if (has(id, sk)) b.push(A(l, a, !near || !up)); });
+                    b.push(A('Blitz', 'blitzMove', !!td.blitzUsed), A('Foul', 'foulMove', !!td.foulUsed), A('Hand-off', 'handOverMove', !!td.handOverUsed), A('Pass', 'passMove', !!td.passUsed));
+                    if (has(id, 'Throw Team-Mate')) b.push(A('Throw Team-mate', 'throwTeamMateMove', !!td.passUsed || !!td.ttmUsed));
+                    if (has(id, 'Kick Team-Mate') || has(id, 'Kick Team-mate')) b.push(A('Kick Team-mate', 'kickTeamMateMove', !!td.blitzUsed || !!td.ktmUsed));
+                    if (has(id, 'Bombardier')) b.push(A('Throw a bomb', 'throwBomb', !!td.passUsed || !!td.bombUsed));
+                    if (has(id, 'Hypnotic Gaze')) b.push(A('Hypnotic Gaze', 'gazeMove'));
+                    if (has(id, 'Punt')) b.push(A('Punt', 'puntMove', !!td.puntUsed));
+                    if (loose) b.push(A('Secure the Ball', 'secureTheBall', !!td.secureTheBallUsed));
+                    if (st(id) & 0xa00) b.push(A('Recover', 'removeConfusion'));
+                    b.push(['Cancel', () => { sel = null; redo(); }], ['End turn', endTurn, false, 'fp-end']);
+                    show(`${nameOf(id)}${hasBall ? ' (has the ball)' : ''}: what do they do?`, b);
+                }
+                function inAction(g, ap) {
+                    const k = KIND[act] || 'move', b = [];
+                    const hint = { move: 'tap a square to see the route, again to go', blitz: 'tap a square to move, or the opponent next to them to block', block: 'tap an opponent next to them',
+                        foul: 'tap a square to move, or a fallen opponent next to them to foul', handOver: 'tap a square to move, or a team-mate next to them to hand the ball over',
+                        pass: 'tap a square to move, or a team-mate to throw to (Throw to a square for anywhere)', throw: 'tap a square or team-mate to throw to', bomb: 'tap a square to throw the bomb at',
+                        ttm: g.defenderId && mine(g.defenderId) && g.defenderId !== sel ? `tap a square to throw ${nameOf(g.defenderId)} to` : 'tap a square to move, or a Right Stuff team-mate next to them to pick up',
+                        ktm: g.defenderId && mine(g.defenderId) && g.defenderId !== sel ? `tap a square to kick ${nameOf(g.defenderId)} to` : 'tap a square to move, or a Right Stuff team-mate next to them',
+                        gaze: 'tap a square to move, or an opponent next to them to gaze at', punt: 'tap a square to move, or Punt now', puntKick: 'tap a square to punt the ball to', none: 'carry on' }[k];
+                    if (alt) { ALT.concat([['Block', 'block', null]]).forEach(([l, a, sk]) => { if (!sk || has(sel, sk)) b.push([l, () => block(alt, a), false, a === 'block' ? '' : 'fp-go']); }); b.push(['Cancel', () => { alt = null; redo(); }]);
+                        show(`${nameOf(sel)} against ${nameOf(alt)}: how?`, b); return; }
+                    if (canMove(k)) b.push(['Go', go, !route]);
+                    if (canMove(k) && (has(sel, 'Leap') || has(sel, 'Pogo') || has(sel, 'Pogo Stick') || theirTeam().playerArray.concat(myTeam().playerArray).some(p => down(p.playerId) && adj(coord(p.playerId), coord(sel)))))
+                        b.push([ap.jumping ? '✓ Jump' : 'Jump', () => { route = null; declare(sel, ap.playerAction || act, !ap.jumping); redo(); }, false, ap.jumping ? 'fp-go' : '']);
+                    if (k === 'pass' && ballHeld(sel)) { b.push(['Throw to a square', () => { act = 'pass'; declare(sel, 'pass', !!ap.jumping); redo(); }]); if (has(sel, 'Hail Mary Pass')) b.push(['Hail Mary', () => { act = 'hailMaryPass'; declare(sel, 'hailMaryPass', !!ap.jumping); redo(); }]); }
+                    if (k === 'bomb' && has(sel, 'Hail Mary Pass')) b.push([act === 'hailMaryBomb' ? '✓ Hail Mary' : 'Hail Mary', () => { act = act === 'hailMaryBomb' ? 'throwBomb' : 'hailMaryBomb'; declare(sel, act, false); redo(); }]);
+                    if (k === 'punt' && ballHeld(sel)) b.push(['Punt now', () => { act = 'punt'; declare(sel, 'punt', !!ap.jumping); redo(); }]);
+                    b.push(['Done with this player', doneWithPlayer], ['End turn', endTurn, false, 'fp-end']);
+                    show(`${nameOf(sel)}${ap.jumping ? ' (jumping)' : ''}: ${hint}.`, b);
+                }
                 // ---- what the coach can do now ----
+                const SETUPISH = { setup: 'Set-up', perfectDefence: 'Perfect Defence: rearrange your players', quickSnap: 'Quick Snap: move players one square each', solidDefence: 'Solid Defence: set those players up again',
+                    swarming: 'Swarming: bring reserves on', illegalSubstitution: 'Too many players: put one back in the reserves', highKick: 'High Kick: tap a player to put them under the ball' };
                 function think() {
                     const g = G(); if (!g || !S || !S.started) return;
                     if (g.finished) { show('Full time.', [leaveBtn]); return; }
                     const d = g.dialogParameter;
                     if ((d && forMe(d)) || (!d && g.homePlaying)) FREP.live.catchUp();   // (our move: show the pitch as it is now)
                     if (d && forMe(d) && ask(d)) return;
-                    if (d && !forMe(d)) { show('Waiting for the other coach…', [leaveBtn]); return; }
-                    const tm = g.turnMode, me = !!g.homePlaying;
-                    // (FFB hands a few moments to the side whose turn it isn't: the receiving team's touchback, the passer's opponents' interception)
+                    if (d && !forMe(d) && !SHOW_ONLY[d.dialogId]) { show('Waiting for the other coach…', [leaveBtn]); return; }
+                    const tm = g.turnMode, me = !!g.homePlaying, ap = g.actingPlayer || {};
+                    // (FFB hands a few moments to the side whose turn it isn't: the receiving team's touchback, interceptions, a dump-off)
                     if (!me && tm === 'touchback') { armed = 'touchback'; show('Touchback: tap one of your players to give them the ball.', [leaveBtn]); return; }
-                    if (!me && (tm === 'interception' || tm === 'dumpOff')) {
-                        armed = 'intercept'; show(tm === 'dumpOff' ? 'They may dump off the ball…' : 'Interception: tap one of your players in the way to try, or let it go.',
-                            [['No interception', () => { armed = null; cmd({ netCommandId: 'clientInterceptorChoice', interceptorId: null, skill: null }); }, false, 'fp-go']]); return; }
-                    if (!me) { sel = act = route = null; show(tm === 'setup' ? 'The other coach is setting up…' : "The other coach's turn.", [leaveBtn]); return; }
+                    if (!me && tm === 'interception' && (g.throwerAction || '') !== 'dumpOff') { armed = 'intercept'; show('Interception: tap one of your players in the way to try, or let it go.',
+                        [['No interception', () => { armed = null; cmd({ netCommandId: 'clientInterceptorChoice', interceptorId: null, skill: null }); }, false, 'fp-go']]); return; }
+                    if (!me && tm === 'dumpOff') { armed = 'dumpOff'; show(`Dump-off: ${ap.playerId ? nameOf(ap.playerId) : 'your player'} may throw the ball away first: tap a square or team-mate (quick pass).`, [leaveBtn]); return; }
+                    if (!me) { sel = act = route = alt = null; armed = null; show(tm === 'setup' ? 'The other coach is setting up…' : "The other coach's turn.", [leaveBtn]); return; }
                     const pbs = (FM().pushbackSquareArray || []).filter(q => q.homeChoice && !q.locked);
                     if (pbs.length) { armed = 'push'; show('Push: tap one of the red squares', [leaveBtn]); return; }
-                    if (tm === 'setup') {
+                    if (SETUPISH[tm]) {
                         const res = myTeam().playerArray.filter(p => base(p.playerId) === 9), on = myTeam().playerArray.filter(p => onPitch(coord(p.playerId)));
-                        armed = 'setup';
-                        show(`Set-up: ${on.length} on the pitch. Tap a player then a square in your half; tap an empty square to bring on the next reserve.`, [
-                            ['Auto set-up', autoSetup, !res.length || on.length >= 11], ['Done', endTurn, !on.length, 'fp-go'], leaveBtn]); return;
+                        armed = tm === 'highKick' ? 'highKick' : 'setup';
+                        const b = tm === 'setup' ? [['Auto set-up', autoSetup, !res.length || on.length >= 11]] : [];
+                        if (sel && onPitch(coord(sel)) && ['setup', 'perfectDefence', 'illegalSubstitution'].includes(tm)) b.push(['Back to reserves', () => { cmd({ netCommandId: 'clientSetupPlayer', playerId: sel, coordinate: [-1, 0] }); sel = null; redo(); }]);
+                        b.push(['Done', endTurn, tm === 'setup' && !on.length, 'fp-go'], leaveBtn);
+                        show(tm === 'setup' ? `Set-up: ${on.length} on the pitch. Tap a player then a square in your half; tap an empty square to bring on the next reserve.` : `${SETUPISH[tm]}${tm === 'highKick' ? '' : ': tap a player, then a square'}.${sel ? ' (' + nameOf(sel) + ' picked)' : ''}`, b); return;
                     }
                     if (tm === 'kickoff') { armed = 'kick'; show('Kick-off: tap a square in their half to aim the kick.', [leaveBtn]); return; }
                     if (tm === 'touchback' || tm === 'interception' || tm === 'dumpOff') { armed = null; show('Waiting for the other coach…', [leaveBtn]); return; }
+                    if (tm === 'selectBlitzTarget' || tm === 'selectGazeTarget') { armed = 'target'; show(`${ap.playerId ? nameOf(ap.playerId) : 'Your player'}: tap the opponent to ${tm === 'selectBlitzTarget' ? 'blitz' : 'gaze at'}.`, [['Cancel', doneWithPlayer]]); return; }
+                    if (/^bomb(Home|Away)/.test(tm)) { armed = 'bombOn'; show(`${ap.playerId ? nameOf(ap.playerId) : 'Your player'} caught the bomb: tap a square to throw it on (it has to go: FFB's server waits for a throw).`, [leaveBtn]); return; }
+                    if (tm === 'safePairOfHands' || tm === 'placeCarriedPlayer') { armed = 'place'; show(tm === 'safePairOfHands' ? 'Safe Pair of Hands: tap a square next to them to put the ball down.' : 'Tap a square to put the carried player down.', [leaveBtn]); return; }
+                    if (tm === 'kickoffReturn' || tm === 'passBlock' || tm === 'dumpOffPassBlock') {
+                        armed = 'turn'; if (sel && !act) { act = 'move'; declare(sel, 'move', false); }
+                        if (sel && act) { inAction(g, ap); return; }
+                        show(`${tm === 'kickoffReturn' ? 'Kick-off Return' : 'Pass Block'}: tap a player to move them, or carry on.`, [['Done', endTurn, false, 'fp-go'], leaveBtn]); return;
+                    }
                     if (tm === 'regular' || tm === 'blitz') {
-                        armed = 'turn'; const td = g.turnDataHome || {}, ap = g.actingPlayer || {};
-                        if (sel && act && ap.playerId === sel) seenAct = true;
-                        if (sel && act && seenAct && ap.playerId !== sel) { sel = act = route = null; seenAct = false; }   // (the server has finished with that player)
-                        if (sel && act) {
-                            const can = act === 'block' ? 'tap an opponent next to them to block' : act === 'blitz' || act === 'blitzMove' ? 'tap a square to move, or an opponent next to them to block'
-                                : act === 'handOver' || act === 'handOverMove' ? 'tap a square to move, or a team-mate next to them to hand the ball over' : act === 'foul' || act === 'foulMove' ? 'tap a square to move, or a fallen opponent next to them to foul'
-                                : act === 'pass' || act === 'passMove' ? 'tap a square to move, or a team-mate to pass to' : 'tap a square to move (tap it again to go)';
-                            show(`${nameOf(sel)}: ${can}.`, [['Go', go, !route], ['Done with this player', () => { cmd({ netCommandId: 'clientActingPlayer', playerId: null, playerAction: null, leaping: false }); sel = act = route = null; lastKey = ''; think(); }], ['End turn', endTurn, false, 'fp-end']]); return;
-                        }
-                        if (sel) {
-                            const hasBall = sameSq(coord(sel), FM().ballCoordinate);
-                            const A = (label, a, off) => [label, () => { act = a; route = null; seenAct = false; cmd({ netCommandId: 'clientActingPlayer', playerId: sel, playerAction: a, leaping: false }); lastKey = ''; think(); }, off];
-                            const near = theirTeam().playerArray.some(p => standing(p.playerId) && adj(coord(p.playerId), coord(sel)));
-                            show(`${nameOf(sel)}: what do they do?`, [A('Move', base(sel) === 3 ? 'move' : 'move'), A('Block', 'block', !near || !standing(sel)), A('Blitz', 'blitz', !!td.blitzUsed),
-                                A('Hand-off', 'handOver', !!td.handOverUsed || !hasBall), A('Pass', 'pass', !!td.passUsed || !hasBall), A('Foul', 'foul', !!td.foulUsed), ['Cancel', () => { sel = null; lastKey = ''; think(); }], ['End turn', endTurn, false, 'fp-end']]); return;
-                        }
+                        armed = 'turn'; const td = g.turnDataHome || {};
+                        if (sel && act && ap.playerId === sel) { seenAct = true; if (ap.playerAction && KIND[ap.playerAction]) act = ap.playerAction; }
+                        if (sel && act && seenAct && ap.playerId !== sel) { sel = act = route = alt = null; seenAct = false; }   // (the server has finished with that player)
+                        if (!sel && ap.playerId && mine(ap.playerId) && ap.playerAction) { sel = ap.playerId; act = ap.playerAction; seenAct = true; }   // (back in mid-action)
+                        if (sel && act) { inAction(g, ap); return; }
+                        if (sel) { actionMenu(g, td); return; }
                         show(`Your turn ${td.turnNr || ''}: tap a player.`, [['End turn', endTurn, false, 'fp-end']].concat(g.concessionPossible ? [['⚑ Concede', () => cmd({ netCommandId: 'clientConcedeGame', concedeGameStatus: 'requested' }), false, 'fp-quiet']] : [], [leaveBtn])); return;
                     }
                     armed = null;
-                    show(`${tm}: carry on when ready.`, [['Done', endTurn, false, 'fp-go'], leaveBtn]);   // (quick snap, perfect defence...: leave it as it is)
+                    show(`${tm}: carry on when ready.`, [['Done', endTurn, false, 'fp-go'], leaveBtn]);
                 }
-                const sameSq = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
                 function autoSetup() {
                     const sq = [[12, 6], [12, 7], [12, 8], [10, 3], [10, 11], [9, 5], [9, 9], [8, 7], [6, 4], [6, 10], [4, 7]].filter(([x, y]) => !at(x, y));
                     const on = myTeam().playerArray.filter(p => onPitch(coord(p.playerId))).length;
@@ -29881,59 +30053,88 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 }
                 function go() {
                     if (!route || !sel) return;
-                    cmd({ netCommandId: (act === 'blitz' || act === 'blitzMove') ? 'clientMove' : 'clientMove', actingPlayerId: sel, coordinateFrom: coord(sel), coordinatesTo: route });
-                    route = null; lastKey = ''; think();
+                    cmd({ netCommandId: KIND[act] === 'blitz' ? 'clientBlitzMove' : 'clientMove', actingPlayerId: sel, coordinateFrom: coord(sel), coordinatesTo: route });
+                    route = null; redo();
                 }
+                const left = (g) => { const p = info(sel); return Math.max(0, (p.movement || 6) - ((g.actingPlayer || {}).currentMove || 0)) + (has(sel, 'Sprint') ? 3 : 2); };
                 // a tap on the pitch (FREP hands it here first): true = used
                 function tap(x, y) {
                     const g = G(); if (!g || !S || !S.started) return false;
-                    if (!g.homePlaying && !['touchback', 'intercept'].includes(armed)) return false;
-                    const who = at(x, y);
+                    if (!g.homePlaying && !['touchback', 'intercept', 'dumpOff'].includes(armed)) return false;
+                    const who = at(x, y), ap = g.actingPlayer || {};
                     if (armed === 'push') {   // (the player pushed is the one the arrow comes from)
                         const q = (FM().pushbackSquareArray || []).find(q => q.homeChoice && !q.locked && sameSq(q.coordinate, [x, y])); if (!q) return true;
                         const d = { North: [0, 1], South: [0, -1], East: [-1, 0], West: [1, 0], Northeast: [-1, 1], Northwest: [1, 1], Southeast: [-1, -1], Southwest: [1, -1] }[q.direction] || [0, 0];
-                        const who = at(x + d[0], y + d[1]) || g.defenderId; if (!who) return true;
-                        q.locked = true; armed = null; cmd({ netCommandId: 'clientPushback', pushback: { playerId: who, coordinate: [x, y] } }); return true; }
+                        const p = at(x + d[0], y + d[1]) || g.defenderId; if (!p) return true;
+                        q.locked = true; armed = null; cmd({ netCommandId: 'clientPushback', pushback: { playerId: p, coordinate: [x, y] } }); return true; }
                     if (armed === 'setup') {
-                        if (who && mine(who)) { sel = who; lastKey = ''; return true; }
-                        if (x < 1 || x > 12 || who) return true;
-                        const id = sel && mine(sel) ? sel : (myTeam().playerArray.find(p => base(p.playerId) === 9) || {}).playerId;
-                        if (id) cmd({ netCommandId: 'clientSetupPlayer', playerId: id, coordinate: [x, y] }); sel = null; return true;
+                        if (who && mine(who)) { sel = who; redo(); return true; }
+                        if (who || x < 0 || x > 25) return true;
+                        if (g.turnMode === 'setup' && x > 12) return true;
+                        const id = sel && mine(sel) ? sel : g.turnMode === 'setup' || g.turnMode === 'swarming' ? (myTeam().playerArray.find(p => base(p.playerId) === 9) || {}).playerId : null;
+                        if (id) cmd({ netCommandId: 'clientSetupPlayer', playerId: id, coordinate: [x, y] }); sel = null; redo(); return true;
                     }
+                    if (armed === 'highKick') { if (who && mine(who) && FM().ballCoordinate) cmd({ netCommandId: 'clientSetupPlayer', playerId: who, coordinate: FM().ballCoordinate }); return true; }
                     if (armed === 'kick') { if (x >= 13) cmd({ netCommandId: 'clientKickoff', ballCoordinate: [x, y] }); return true; }
                     if (armed === 'touchback') { if (who && mine(who) && standing(who)) { armed = null; cmd({ netCommandId: 'clientTouchback', ballCoordinate: [x, y] }); } return true; }
                     if (armed === 'intercept') { if (who && mine(who)) { armed = null; cmd({ netCommandId: 'clientInterceptorChoice', interceptorId: who, skill: null }); } return true; }
+                    if (armed === 'dumpOff') { if (ap.playerId && range(coord(ap.playerId), [x, y]) === 'Q' || range(coord(ap.playerId), [x, y]) === 'T') { armed = null; cmd({ netCommandId: 'clientPass', actingPlayerId: ap.playerId, targetCoordinate: [x, y] }); } return true; }
+                    if (armed === 'target') { if (who && !mine(who)) cmd({ netCommandId: 'targetSelected', playerId: who }); return true; }
+                    if (armed === 'bombOn') { if (ap.playerId && range(coord(ap.playerId), [x, y])) cmd({ netCommandId: 'clientPass', actingPlayerId: ap.playerId, targetCoordinate: [x, y] }); return true; }
+                    if (armed === 'place') { cmd({ netCommandId: 'clientFieldCoordinate', fieldCoordinate: [x, y] }); return true; }
                     if (armed !== 'turn') return false;
                     if (sel && act) {
-                        const a = act.replace(/Move$/, ''), me = coord(sel);
-                        if (who && !mine(who) && adj(me, [x, y]) && (a === 'block' || a === 'blitz')) { cmd({ netCommandId: 'clientBlock', actingPlayerId: sel, defenderId: who, usingStab: false, usingChainsaw: false, usingVomit: false, usingBreatheFire: false, usingChomp: false }); route = null; return true; }
-                        if (who && !mine(who) && adj(me, [x, y]) && a === 'foul') { cmd({ netCommandId: 'clientFoul', actingPlayerId: sel, defenderId: who, usingChainsaw: false }); route = null; return true; }
-                        if (who && mine(who) && who !== sel && adj(me, [x, y]) && a === 'handOver') { cmd({ netCommandId: 'clientHandOver', actingPlayerId: sel, catcherId: who }); route = null; return true; }
-                        if (who && mine(who) && who !== sel && a === 'pass') { cmd({ netCommandId: 'clientPass', actingPlayerId: sel, targetCoordinate: [x, y] }); route = null; return true; }
-                        if (!who && a !== 'block') {
+                        const k = KIND[act] || 'move', me = coord(sel), held = g.defenderId && mine(g.defenderId) && g.defenderId !== sel;
+                        if (alt) return true;
+                        if (who && !mine(who) && adj(me, [x, y]) && standing(who) && (k === 'block' || k === 'blitz')) {
+                            if (SPECIAL[act]) { block(who, act); return true; }
+                            if (ALT.some(([, , sk]) => has(sel, sk))) { alt = who; redo(); return true; }
+                            block(who, null); return true;
+                        }
+                        if (who && !mine(who) && adj(me, [x, y]) && k === 'foul') { cmd({ netCommandId: 'clientFoul', actingPlayerId: sel, defenderId: who, usingChainsaw: false }); route = null; return true; }
+                        if (who && !mine(who) && adj(me, [x, y]) && k === 'gaze' && standing(who)) { cmd({ netCommandId: 'clientGaze', actingPlayerId: sel, victimId: who }); route = null; return true; }
+                        if (who && mine(who) && who !== sel && adj(me, [x, y]) && k === 'handOver') { cmd({ netCommandId: 'clientHandOver', actingPlayerId: sel, catcherId: who }); route = null; return true; }
+                        if (who && mine(who) && who !== sel && (k === 'pass' || k === 'throw') && ballHeld(sel)) { if (act === 'hailMaryPass' || range(me, [x, y])) cmd({ netCommandId: 'clientPass', actingPlayerId: sel, targetCoordinate: [x, y] }); route = null; return true; }
+                        if (k === 'throw' && ballHeld(sel)) { if (act === 'hailMaryPass' || range(me, [x, y])) cmd({ netCommandId: 'clientPass', actingPlayerId: sel, targetCoordinate: [x, y] }); return true; }
+                        if (k === 'bomb') { if (act === 'hailMaryBomb' || range(me, [x, y])) cmd({ netCommandId: 'clientPass', actingPlayerId: sel, targetCoordinate: [x, y] }); return true; }
+                        if (k === 'puntKick') { cmd({ netCommandId: 'clientFieldCoordinate', fieldCoordinate: [x, y] }); return true; }
+                        if ((k === 'ttm' || k === 'ktm') && !held && who && mine(who) && who !== sel && adj(me, [x, y]) && has(who, 'Right Stuff') && standing(who)) {
+                            cmd({ netCommandId: 'clientThrowTeamMate', actingPlayerId: sel, thrownPlayerId: who, kicked: k === 'ktm' }); route = null; return true; }
+                        if ((k === 'ttm' || k === 'ktm') && held) { if (range(me, [x, y], true)) cmd({ netCommandId: 'clientThrowTeamMate', actingPlayerId: sel, targetCoordinate: [x, y], kicked: k === 'ktm' }); return true; }
+                        if (!who && canMove(k)) {
                             if (route && sameSq(route[route.length - 1], [x, y])) { go(); return true; }
-                            const p = info(sel), left = Math.max(0, (p.movement || 6) - ((g.actingPlayer || {}).currentMove || 0)) + 2;
-                            route = bfs(me, [x, y], left); lastKey = ''; think(); return true;
+                            if (ap.jumping) { route = dist(me, [x, y]) <= 2 && dist(me, [x, y]) >= 1 ? [[x, y]] : null; redo(); return true; }   // (a jump: straight to the square, up to 2 away)
+                            route = bfs(me, [x, y], left(g)); redo(); return true;
                         }
                         return true;
                     }
-                    if (who && mine(who) && active(who) && ![4].includes(base(who))) { sel = who; act = null; route = null; lastKey = ''; think(); return true; }
+                    if (who && mine(who) && (active(who) || g.turnMode !== 'regular') && base(who) !== 4) { sel = who; act = null; route = null; alt = null; redo(); return true; }
                     return false;   // (anything else: the player's card, as when watching)
                 }
                 // drawn over the pitch (FREP calls it each frame)
                 function draw(c, ts) {
                     const g = G(); if (!g || !S || !S.started) return;
                     try {
+                        const ap = g.actingPlayer || {};
                         if (g.homePlaying && armed === 'push') (FM().pushbackSquareArray || []).filter(q => q.homeChoice && !q.locked && q.coordinate).forEach(q => paintSquare(c, q.coordinate[0], q.coordinate[1], '#ef4444', { label: 'PUSH' }));
                         if (sel && onPitch(coord(sel))) paintSquare(c, coord(sel)[0], coord(sel)[1], '#facc15', { a: 0.15 });
-                        if (route) { const p = info(sel), used = ((g.actingPlayer || {}).currentMove || 0); let prev = coord(sel);
+                        if (alt && onPitch(coord(alt))) paintSquare(c, coord(alt)[0], coord(alt)[1], '#ef4444', { label: 'HOW?' });
+                        if (route && sel) { const p = info(sel), used = (ap.currentMove || 0); let prev = coord(sel);
                             route.forEach((sq, i) => { const n = used + i + 1, rush = n > (p.movement || 6), dodge = prev && tz(prev[0], prev[1]);
-                                paintSquare(c, sq[0], sq[1], rush ? '#f97316' : dodge ? '#eab308' : '#22c55e', { label: rush ? 'RUSH' : dodge ? 'DODGE' : String(i + 1) }); prev = sq; }); }
-                        if (g.homePlaying && armed === 'setup') for (let y = 0; y < 15; y++) paintSquare(c, 12, y, '#38bdf8', { a: 0.08 });
+                                paintSquare(c, sq[0], sq[1], ap.jumping ? '#a855f7' : rush ? '#f97316' : dodge ? '#eab308' : '#22c55e', { label: ap.jumping ? 'JUMP' : rush ? 'RUSH' : dodge ? 'DODGE' : String(i + 1) }); prev = sq; }); }
+                        if (g.homePlaying && armed === 'setup' && g.turnMode === 'setup') for (let y = 0; y < 15; y++) paintSquare(c, 12, y, '#38bdf8', { a: 0.08 });
+                        // throwing: the ranges from the thrower (passes, bombs, team-mates)
+                        const k = sel && act ? KIND[act] : null, held = g.defenderId && mine(g.defenderId) && g.defenderId !== sel;
+                        const thrower = (k === 'throw' || k === 'bomb' || (k === 'pass' && ballHeld(sel)) || ((k === 'ttm' || k === 'ktm') && held)) ? sel : (armed === 'bombOn' || armed === 'dumpOff') ? ap.playerId : null;
+                        if (thrower && onPitch(coord(thrower)) && !/hailMary/.test(act || '')) {
+                            const from = coord(thrower), ttm = k === 'ttm' || k === 'ktm', COL = { T: '#22c55e', Q: '#22c55e', S: '#eab308', L: '#f97316', B: '#ef4444' };
+                            for (let x = 0; x < 26; x++) for (let y = 0; y < 15; y++) { const r = range(from, [x, y], ttm); if (r && (x !== from[0] || y !== from[1]) && (armed !== 'dumpOff' || r === 'Q' || r === 'T')) {
+                                const tgt = at(x, y); paintSquare(c, x, y, COL[r], { a: 0.07, label: tgt && mine(tgt) && tgt !== thrower ? RNAME[r] : undefined }); } }
+                        }
                     } catch (e) {}
                 }
                 function clock(ms) { const el = $('fp-clock'); if (!el || !(ms >= 0)) return; const t = Math.floor(ms / 1000); el.textContent = '⏱ ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
-                return { apply, think, tap, draw, clock, reset: () => { sel = act = route = armed = pick = null; lastKey = ''; autoSent = new Set(); sentStart = false; } };
+                return { apply, think, tap, draw, clock, reset: () => { sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; } };
             })();
             // ---- a login key from FUMBBL: the coach's own OAuth app (made at fumbbl.com/p/oauth) asks for one, the way Christer's
             // HTML5 client did. Untested until FUMBBL agrees; pasting a key also works ----

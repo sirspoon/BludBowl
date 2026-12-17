@@ -477,6 +477,13 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- **v6.86: FFB test-server play covers the missing actions** (inducements, Star Players, jumps, special actions, bombs, Throw
+  Team-mate, passes to a square, Hail Mary, rarer turn modes and dialogs). `TEAM=teamGoblinKalimar node tools/ffb-test/play-test.js`.
+  Not exercised live yet: Stab (the Dark Elf assassins never got next to anyone), Vomit / Breathe Fire / Gaze / Punt (no test team
+  has them), wizards, multiple block, Star Player pairs. Owner's next asks (17 Dec): our block window with the rolling dice and
+  sound for your own blocks in FFB matches, animated dice for other rolls, let pass close-ups finish before your move. He also
+  asked about hosting the FFB server: told him a phone (Termux) is possible but fiddly, a small VPS with Caddy for wss is neatest;
+  waiting for him to pick a provider before writing a setup script.
 - **v6.85: play a match on an FFB server (Live now > Play a match; `FLIVE` player mode, its `P` module).** Stage 2 of the
   owner's FUMBBL idea. Test servers only (fumbbl.com refused until the admins agree; the note to them is in the write-up, not sent).
   Whole matches v a robot run in `tools/ffb-test/play-test.js`; protocol notes and what's missing in `tools/ffb-test/README.md`.
