@@ -6,6 +6,10 @@ from "In progress" to "Recently done", note anything left open, drop entries tha
 changelogs record every game change, `ai-training/README.md` holds the AI research in detail, and CLAUDE.md the standing rules.
 
 ## In progress
+- **Manager (career) mode: planning only, no code (17 Dec).** Owner wants a separate management-sim mode (own save and teams,
+  never mixed with normal ones; bigger, more skilled teams up the divisions). Plan: https://claude.ai/artifact/Q65fowcevt29vJgf6V2Tdm
+  (4 divisions of 8, cup, wages/contracts, transfers, staff, stadium, sponsors, scandals, betting/fixing, potions; `manager.js` loaded
+  on demand to keep index.html small). Waiting on his answers, then a clickable demo first. FUMBBL work is paused until he has a VPS.
 - **Claude as a computer coach (v6.42, `tools/claude-coach/`, README there).** The owner wants Claude to play v him or v our AI
   (botbowlbench-style). Built on the drefsante hook: `server.js` (port 8777, serves the game too) answers the page's questions;
   `--brain mcp` (default) hands them to a Claude Code session through `mcp.js` (owner's Pro plan, no API bill), `--brain api`
