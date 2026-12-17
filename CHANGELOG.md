@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.93 (17 Dec 2026)
+- Settings: far fewer words; most rows are just their name now.
+
 ## v6.92 (17 Dec 2026)
 - Pitch direction choices renamed Horizontal, Vertical and Auto.
 

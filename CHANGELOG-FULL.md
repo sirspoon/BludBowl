@@ -2,6 +2,11 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.93 (17 Dec 2026)
+- Settings de-worded (owner: "most of them are fairly obvious what they do"): the notes under each setting cut to a few words, or
+  dropped where the name says it (Team colours in a match, Movement squares, Animations, the dice rows, Kick-off replays,
+  Stadium & dugouts, Weather effects). Same in the in-match settings sheet.
+
 ## v6.92 (17 Dec 2026)
 - Settings > Pitch direction: the choices are now called Horizontal, Vertical and Auto (were Across, Up & down, Auto; owner's ask).
 
