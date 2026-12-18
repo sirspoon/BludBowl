@@ -13,6 +13,7 @@ tools/ffb-test/setup.sh /tmp/ffb             # clones and builds FFB, sets up th
 (cd tools/ffb-test && npm i ws lz-string)    # for the robots and the test
 node tools/ffb-test/watch-test.js            # robots play; BludBowl (phone size) joins as a spectator and must keep up
 SECS=420 node tools/ffb-test/play-test.js    # BludBowl coaches Kalimar's Humans v a robot (BattleLore's Orcs)
+node tools/ffb-test/setup-test.js            # set-up works like the game's own (v6.97)
 ```
 To watch by hand: `tools/ffb-test/pair.sh m1 600` (robots play match "m1" for 10 minutes; its id lands in `/tmp/m1.id`), then
 in BludBowl's Live now: server `ws://127.0.0.1:22227/command`, coach `bludbowl`, key `test`, match number = that id.
@@ -42,9 +43,12 @@ fumbbl.com addresses. To play a robot by hand: `node tools/ffb-test/robot.js Bat
 - Dialogs answered: startGame, inducements (none bought), coinChoice, receiveChoice, playerChoice (Charge!, Solid Defence...),
   reRollProperties, blockRollProperties (minus dice: the attacker may only re-roll, the defender picks), followupChoice, skillUse,
   useApothecary, gameConcession; anything else shows "can't answer yet".
-- Turn modes: setup (tap a player then a square, Auto set-up), kickoff, touchback and interception (these two belong to the side
+- Turn modes: setup (v6.97: as the game's own set-up: eleven placed to start, tap to move / swap, reserves from the dugout, the
+  checks before Done, the Formations box; `node tools/ffb-test/setup-test.js` checks it), kickoff, touchback and interception (these two belong to the side
   whose turn it *isn't*), regular/blitz (tap a player, pick an action, tap a square for a route then again to go, tap an opponent
   to block/foul, a team-mate to hand off/pass), anything else gets a Done (= end turn).
+- Setting up: a player goes to the reserves with `clientSetupPlayer` to a box square (x -1); it must be one nobody has, or FFB
+  turns it down (it treats a taken box square like a taken pitch square). The away coach's squares are mirrored by the server.
 - Push squares: `fieldModelAddPushbackSquare` with `homeChoice`; `clientPushback` names the player pushed, the one the arrow
   comes from (not always the defender). Defender id comes in the model change's *key*.
 - v6.86 added inducements (FFB's prices from game options), jumps, special actions, bombs, Throw / Kick Team-mate, passes to a

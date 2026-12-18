@@ -66,7 +66,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
       if (sq) { await page.evaluate(([x, y]) => FLIVE.tap(x, y), sq); stats.pushes++; } }
     else if (/: use .*\?$/.test(m)) await press('Use it');
     else if (/apothecary/.test(m)) await press('Use it');
-    else if (/^Set-up/.test(m)) { if (st.btns.includes('Auto set-up')) { await press('Auto set-up'); stats.setup++; await page.waitForTimeout(800); } else if (st.btns.includes('Done')) await press('Done'); }
+    else if (/^Set-up/.test(m)) { if (st.btns.includes('Done')) { await press('Done'); stats.setup++; } else if (st.btns.includes('Auto set-up')) { await press('Auto set-up'); await page.waitForTimeout(800); } }   // (eleven go on by themselves, as in the game's own set-up)
     else if (/carry on when ready|^(Quick Snap|Perfect Defence|Solid Defence|Swarming|Too many|High Kick|Kick-off Return|Pass Block)/.test(m)) await press('Done');
     else if (/^Kick-off: tap/.test(m)) { await tapSq([19, 7]); stats.kick++; }
     else if (/^Touchback/.test(m)) { await page.evaluate(() => { const g = FLIVE.debug().S.cur, me = g.teamHome.playerArray.map(p => p.playerId); const d = g.fieldModel.playerDataArray.find(d => me.includes(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 255) === 1); if (d) FLIVE.tap(...d.playerCoordinate); }); }

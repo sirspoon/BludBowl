@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.97 (18 Dec 2026)
+- Playing on a test FFB server: set-up works like the game's own (eleven go on in your usual formation, tap to move or swap, reserves from the dugout, no more than 11, the checks before Done, saved formations, the same pitch shading). Movement squares and routes follow your Movement squares setting.
+
 ## v6.96 (18 Dec 2026)
 - Playing on a test FFB server: the match now starts when the other coach joined first (it sat on "Waiting for the other coach").
 

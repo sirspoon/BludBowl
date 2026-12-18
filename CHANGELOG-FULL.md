@@ -2,6 +2,24 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.97 (18 Dec 2026)
+- **Live now > Play: set-up now works like the game's own** (owner, after his first match v the AI coach: "strange boxes when
+  setting up ... can't seem to remove players to below 11 ... the setup differs a lot from how it works in a normal game";
+  "make the zone of scrimmage and other zones ... appear as per the normal game"). What changed:
+  - Eleven go on by themselves in the game's usual opening formation (as a normal kick-off does); Auto set-up puts that back.
+  - Tap a player, then a square to move them or a team-mate to swap. A tap on empty grass with nobody picked does nothing
+    (it used to bring on the next reserve, which is how 13 got on). Reserves are picked in the dugout (Stadium & dugouts);
+    with the dugouts off, an empty square still brings one on, up to 11. No twelfth player: a reserve can only swap in.
+  - Back to reserves works every time: it sent everyone to the same reserves square, which FFB turns down once it's taken.
+  - The game's checks before Done: Pitch x/11, line of scrimmage x/3, each wide zone x/2, with the reason when Done is off.
+  - Saved formations: the same Formations box as the game's set-up, sharing its slots (per race, defence and offence).
+  - Shading as the game draws it: your half in your colour, the line of scrimmage's middle squares amber, the wide zones grey
+    (the old heavy boxes down the whole line are gone); the kick-off target shades their half.
+  - In your turns, the movement squares are drawn the game's way (Painted tiles, Zones or Classic, Settings > Movement squares),
+    each square by its safest route with the odds, and the route as an arrow with D / R on the dodges and rushes and the odds at
+    the end (it used to be numbered boxes along the shortest way).
+  - Test: `tools/ffb-test/setup-test.js` (18 checks, v a robot on the test server, phone size).
+
 ## v6.96 (18 Dec 2026)
 - **Live now > Play: the match never started when you were the away side** (owner, first match v the AI coach on the new VPS:
   "it sits there saying waiting for the other coach"). FFB asks both coaches to start the game, but `forMe` decided the

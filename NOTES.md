@@ -487,6 +487,11 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- **v6.97: set-up in FFB matches (Live now > Play) works like the game's own** (owner's ask after his first match on the VPS):
+  eleven placed to start, tap to move / swap, reserves from the dugout, max 11, the checks before Done, the Formations box (FORMS
+  `setExt`), the game's set-up and kick-off shading, movement squares via `MSQ` and drawPlan-style routes (`reach` in FLIVE).
+  Gotcha: benching must use a free box square (`[-1, y]`), FFB refuses a taken one. Test: `tools/ffb-test/setup-test.js`.
+  In a cloud session cdn.tailwindcss.com is blocked: build a Tailwind file (`npx tailwindcss@3 --content index.html`) for `TW_CSS=`.
 - **v6.90: Pitch direction (Across / Up and down / Auto) in Settings, and half time no longer says the teams swap ends.** `VIEW` in
   index.html; check `tools/ui-tests/pitch-vert.js`. v6.91: labelled squares, cheerleaders, medics/fans, end boards fixed; setting is a
   cycling button. Replay close-ups keep their own across stage (owner: fine). Small dugout labels read along the strip.

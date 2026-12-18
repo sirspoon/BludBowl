@@ -1658,7 +1658,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.96</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.97</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -10896,7 +10896,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             const fmt = () => (GEO.sev ? 'sevens' : 'std');
             const idOf = team => { const k = String(ROSTERS[team].key || ''); return k.startsWith('custom:') && TB.get(k.slice(7)) ? k.slice(7) : null; };
             const raceKey = team => fmt() + ':' + (ROSTERS[team].race || ROSTERS[team].key);
-            const kicking = team => !!(state.kickoff && state.kickoff.kickingTeam === team);
+            let ext = null;   // a set-up outside the game's own (an FFB match, FLIVE): { team, def, capture(), apply(sq) }
+            const kicking = team => ext ? !!ext.def : !!(state.kickoff && state.kickoff.kickingTeam === team);
             const lsKey = team => raceKey(team) + ':' + (kicking(team) ? 'def' : 'off');
             function slots(team) {
                 let all = null, m = {};
@@ -10920,10 +10921,10 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 return setupPlayers(team).map(p => ({ x: fx(team, p.x), y: p.y, pos: p.posKey, name: p.name || null, ma: p.ma, st: p.st, ag: p.ag, av: p.av, sk: (p.skills || []).slice(0, 12) }))
                     .sort((a, b) => (b.x === los) - (a.x === los) || b.x - a.x || a.y - b.y);
             }
-            function apply(team, sq) {
-                if (state.mode !== MODES.SETUP || state.setup.eventSetup || !Array.isArray(sq)) return;
-                const ps = setupPlayers(team), free = new Set(ps), at = new Map();
-                const squares = sq.map(s => ({ x: fx(team, s.x), y: s.y, pos: s.pos, name: s.name })).filter(s => s.x >= 0 && s.x < CFG.cols && s.y >= 0 && s.y < CFG.rows && GEO.inHalf(team, s.x));
+            // which of players ps stands on each square of a saved set-up sq: Map(square {x, y} -> player)
+            function assign(team, ps, sq) {
+                const free = new Set(ps), at = new Map();
+                const squares = sq.map(s => ({ x: fx(team, s.x), y: s.y, pos: s.pos, name: s.name, ma: s.ma, st: s.st, ag: s.ag, av: s.av, sk: s.sk })).filter(s => s.x >= 0 && s.x < CFG.cols && s.y >= 0 && s.y < CFG.rows && GEO.inHalf(team, s.x));
                 const pass = test => squares.forEach(s => { if (at.has(s)) return; const p = [...free].find(p => test(p, s)); if (p) { at.set(s, p); free.delete(p); } });
                 pass((p, s) => s.name && p.name === s.name && p.posKey === s.pos);
                 pass((p, s) => p.posKey === s.pos);
@@ -10935,6 +10936,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const sk = new Set(f.sk || f.skills || []), shared = (p.skills || []).filter(x => sk.has(x)).length;
                     return Math.abs((p.ma || 6) - (f.ma || 6)) + Math.abs(p.st - f.st) * 2 + Math.abs(p.ag - f.ag) + Math.abs(p.av - f.av) * 0.7 - shared * 0.5; };
                 squares.forEach(s => { if (at.has(s) || !free.size) return; let b = null, bd = 1e9; free.forEach(p => { const d = far(p, s); if (d < bd) { bd = d; b = p; } }); if (b) { at.set(s, b); free.delete(b); } });
+                return at;
+            }
+            function apply(team, sq) {
+                if (state.mode !== MODES.SETUP || state.setup.eventSetup || !Array.isArray(sq)) return;
+                const ps = setupPlayers(team), at = assign(team, ps, sq), free = new Set(ps); at.forEach(p => free.delete(p));
                 const old = new Map(ps.map(p => [p, [p.x, p.y]]));
                 ps.forEach(p => { p.x = -50; p.y = -50; });
                 at.forEach((p, s) => { p.x = s.x; p.y = s.y; });
@@ -10953,6 +10959,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             // ---- the buttons: a column down the left of the screen while you set up ----
             let saving = false, rolled = true, shown = false;   // starts rolled up each time it appears: a tap on its tab opens it
             function myTeam() {   // the team setting up, if it's this device's to set up
+                if (ext) return ext.team;
                 if (state.mode !== MODES.SETUP || state.setup.eventSetup || !ROSTERS[0]) return null;
                 const t = state.setup.currentSettingTeam;
                 if (t == null) return null;
@@ -10966,7 +10973,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 if (t == null) { saving = false; shown = false; return; }
                 if (!shown) { shown = true; rolled = true; }
                 // just under the set-up box at the top (Pitch / LOS / Confirm), its left edge lined up with it
-                const hud = $('setup-controls-container'), hr = hud && !hud.classList.contains('hidden') ? hud.getBoundingClientRect() : null;
+                const hud = $(ext ? 'top-bar-panel' : 'setup-controls-container'), hr = hud && !hud.classList.contains('hidden') ? hud.getBoundingClientRect() : null;
                 const top = (hr && hr.height ? Math.round(hr.bottom + 6) : 8) + 'px', left = Math.max(4, hr && hr.width ? Math.round(hr.left) : 8) + 'px';
                 if (box.style.top !== top) box.style.top = top; if (box.style.left !== left) box.style.left = left;
                 const a = slots(t), sig = t + '|' + lsKey(t) + '|' + saving + '|' + rolled + '|' + a.map(x => (x ? x.at : 0)).join(',');
@@ -11010,12 +11017,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 if (b.dataset.fsave != null) { saving = !saving; paint(); return; }
                 const i = +b.dataset.fslot;
                 if (saving) {
-                    const a = slots(t); a[i] = { sq: capture(t), at: Date.now() }; write(t, a); saving = false;
+                    const a = slots(t); a[i] = { sq: ext ? ext.capture() : capture(t), at: Date.now() }; write(t, a); saving = false;
                     log(`  Set-up saved as ${kicking(t) ? 'defensive' : 'offensive'} formation ${i + 1}, for any team of this race.`, 'text-slate-400');
                     try { sfx('menuClick'); } catch (er) {}
                 } else {
                     const f = slots(t)[i]; if (!f) return;
-                    if (NET.guest()) NET.sendForm(f.sq); else apply(t, f.sq);
+                    if (ext) ext.apply(f.sq); else if (NET.guest()) NET.sendForm(f.sq); else apply(t, f.sq);
                     try { sfx('menuClick'); } catch (er) {}
                 }
                 rolled = true;
@@ -11031,7 +11038,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             }
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
             if (!CLOCK.sim) setInterval(() => { try { paint(); } catch (e) {} }, 250);
-            return { apply, slots };
+            return { apply, slots, assign, setExt: o => { if (!o !== !ext) { const b = $('form-slots'); if (b) b.dataset.sig = ''; } ext = o || null; } };
         })();
 
         // Leader: a team with a Leader on the pitch at the start of a half gets one extra (Leader) re-roll for that half
@@ -26572,6 +26579,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             { const w0 = screenToWorld(e.clientX, e.clientY); if (CHEAT.repoClick(w0.gridX, w0.gridY)) return; }   // (secret option: Reposition opposition)
             {   // a player in a dugout (Stadium & dugouts): show them in the Unit Panel, as a tap on the pitch would (no actions)
                 const r = canvas.getBoundingClientRect(), dp = STADIUM.hit((e.clientX - r.left - state.camera.x) / state.camera.zoom, (e.clientY - r.top - state.camera.y) / state.camera.zoom);
+                if (dp && FREP.on() && FLIVE.dugTap(dp)) { render(); return; }   // (setting up in an FFB match: a reserve picked)
                 if (dp) { STADIUM.pick(dp); updateUI(dp); document.getElementById('action-toolbar').classList.add('hidden');
                     document.getElementById('stats-panel').insertAdjacentHTML('beforeend', `<div class="text-[9px] text-amber-300 mt-0.5">In the dugout: ${whyOut(dp) || 'Reserve'}</div>`); render(); return; }
                 STADIUM.pick(null);
@@ -29810,7 +29818,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             // Everything goes to the server as FFB's own commands, the way FFB's own client sends them (ffb-client-logic,
             // bb2025); nothing is decided here ----
             const P = (() => {
-                let sel = null, act = null, route = null, armed = null, seenAct = false, pick = null, sentStart = false, lastKey = '', alt = null, shop = null, said = '';
+                let sel = null, act = null, route = null, armed = null, seenAct = false, pick = null, sentStart = false, lastKey = '', alt = null, shop = null, said = '', autoSent = false;
                 const G = () => S && S.cur, FM = () => (G() && G().fieldModel) || {};
                 const pdArr = () => FM().playerDataArray || (FM().playerDataArray = []);
                 const pd = id => { let d = pdArr().find(x => x.playerId === id); if (!d) { d = { playerId: id }; pdArr().push(d); } return d; };
@@ -29852,6 +29860,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             case 'fieldModelRemovePushbackSquare': g.fieldModel.pushbackSquareArray = (g.fieldModel.pushbackSquareArray || []).filter(q => !(v && sameSq(q.coordinate, v.coordinate))); break;
                             case 'gameSetTurnMode': g.turnMode = v; break;
                             case 'gameSetHomePlaying': g.homePlaying = v; break;
+                            case 'gameSetSetupOffense': g.setupOffense = v; break;
                             case 'gameSetDialogParameter': g.dialogParameter = v; break;
                             case 'gameSetStarted': g.started = v; break;
                             case 'gameSetFinished': g.finished = v; break;
@@ -30151,6 +30160,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     swarming: 'Swarming: bring reserves on', illegalSubstitution: 'Too many players: put one back in the reserves', highKick: 'High Kick: tap a player to put them under the ball' };
                 function think() {
                     const g = G(); if (!g || !S || !S.started) return;
+                    if (!(g.homePlaying && g.turnMode === 'setup')) { FORMS.setExt(null); autoSent = false; }
                     if (g.finished) { show('Full time.', [leaveBtn]); return; }
                     const d = g.dialogParameter;
                     if (!(d && /^blockRoll/.test(d.dialogId) && forMe(d))) bwClose();
@@ -30169,10 +30179,21 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (SETUPISH[tm]) {
                         const res = myTeam().playerArray.filter(p => base(p.playerId) === 9), on = myTeam().playerArray.filter(p => onPitch(coord(p.playerId)));
                         armed = tm === 'highKick' ? 'highKick' : 'setup';
-                        const b = tm === 'setup' ? [['Auto set-up', autoSetup, !res.length || on.length >= 11]] : [];
-                        if (sel && onPitch(coord(sel)) && ['setup', 'perfectDefence', 'illegalSubstitution'].includes(tm)) b.push(['Back to reserves', () => { cmd({ netCommandId: 'clientSetupPlayer', playerId: sel, coordinate: [-1, 0] }); sel = null; redo(); }]);
-                        b.push(['Done', endTurn, tm === 'setup' && !on.length, 'fp-go'], leaveBtn);
-                        show(tm === 'setup' ? `Set-up: ${on.length} on the pitch. Tap a player then a square in your half; tap an empty square to bring on the next reserve.` : `${SETUPISH[tm]}${tm === 'highKick' ? '' : ': tap a player, then a square'}.${sel ? ' (' + nameOf(sel) + ' picked)' : ''}`, b); return;
+                        if (tm === 'setup') {   // (as the game's own set-up: tap a player, then a square or a team-mate to swap; the checks before Done; saved formations)
+                            FORMS.setExt(formExt);
+                            if (!on.length && res.length && !autoSent) { autoSent = true; autoSetup(); return; }   // (the game puts eleven on in its usual formation to start from)
+                            const v = check(), side = VIEW.vert ? ['Left', 'Right'] : ['Top', 'Bottom'];
+                            const b = [['Auto set-up', autoSetup, !res.length && !on.length]];
+                            if (sel && onPitch(coord(sel))) b.push(['Back to reserves', () => { bench(sel); sel = null; pickDug(null); redo(); }]);
+                            b.push(['Done', () => { sel = null; pickDug(null); endTurn(); }, !v.ok, 'fp-go'], leaveBtn);
+                            show(`Set-up (${g.setupOffense ? 'receiving' : 'kicking'}): ${sel ? nameOf(sel) + ' picked: tap a square, or a team-mate to swap.' : (dugOn() ? 'tap a player (reserves: in the dugout), then a square or a team-mate to swap.' : 'tap a player, then a square or a team-mate to swap; an empty square brings on a reserve.')} `
+                                + `Pitch ${v.on}/${v.need} · Line ${v.los}/${v.minLos} · ${side[0]} ${v.top}/2 · ${side[1]} ${v.bot}/2.${v.ok ? '' : ' ' + v.why + '.'}`, b);
+                            return;
+                        }
+                        const b = [];
+                        if (sel && onPitch(coord(sel)) && ['perfectDefence', 'illegalSubstitution'].includes(tm)) b.push(['Back to reserves', () => { bench(sel); sel = null; pickDug(null); redo(); }]);
+                        b.push(['Done', () => { sel = null; pickDug(null); endTurn(); }, false, 'fp-go'], leaveBtn);
+                        show(`${SETUPISH[tm]}${tm === 'highKick' ? '' : ': tap a player, then a square'}.${sel ? ' (' + nameOf(sel) + ' picked)' : ''}`, b); return;
                     }
                     if (tm === 'kickoff') { armed = 'kick'; show('Kick-off: tap a square in their half to aim the kick.', [leaveBtn]); return; }
                     if (tm === 'touchback' || tm === 'interception' || tm === 'dumpOff') { armed = null; show('Waiting for the other coach…', [leaveBtn]); return; }
@@ -30196,23 +30217,40 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     armed = null;
                     show(`${tm}: carry on when ready.`, [['Done', endTurn, false, 'fp-go'], leaveBtn]);
                 }
-                function autoSetup() {
-                    const sq = [[12, 6], [12, 7], [12, 8], [10, 3], [10, 11], [9, 5], [9, 9], [8, 7], [6, 4], [6, 10], [4, 7]].filter(([x, y]) => !at(x, y));
-                    const on = myTeam().playerArray.filter(p => onPitch(coord(p.playerId))).length;
-                    myTeam().playerArray.filter(p => base(p.playerId) === 9).slice(0, Math.max(0, 11 - on)).forEach((p, i) => { if (sq[i]) cmd({ netCommandId: 'clientSetupPlayer', playerId: p.playerId, coordinate: sq[i] }); });
+                // ---- set-up helpers ----
+                const bench = id => {   // into the reserves box: a box square nobody has (the server turns down a taken one, as on the pitch)
+                    let y = 0; while (y < 40 && pdArr().some(d => sameSq(d.playerCoordinate, [-1, y]))) y++;
+                    cmd({ netCommandId: 'clientSetupPlayer', playerId: id, coordinate: [-1, y] }); pd(id).playerCoordinate = [-1, y];   // (noted at once, so the next one goes in the next square)
+                };
+                const place = (id, sq) => cmd({ netCommandId: 'clientSetupPlayer', playerId: id, coordinate: sq });
+                const dugOn = () => { try { return !!STADIUM.active(); } catch (e) { return false; } };
+                const pickDug = id => { try { STADIUM.pick(id && !onPitch(coord(id)) ? FREP.live.player(id) : null); } catch (e) {} };
+                function check() {   // the game's own set-up checks (validateSetup), on FFB's pitch: our half x 0-12, line of scrimmage x 12, wide zones y 0-3 and 11-14
+                    const cs = myTeam().playerArray.map(p => coord(p.playerId)).filter(onPitch), res = myTeam().playerArray.filter(p => base(p.playerId) === 9).length;
+                    const on = cs.length, need = Math.min(11, on + res), minLos = Math.min(3, on);
+                    const los = cs.filter(c => c[0] === 12 && c[1] >= 4 && c[1] <= 10).length, top = cs.filter(c => c[1] < 4).length, bot = cs.filter(c => c[1] > 10).length, half = cs.every(c => c[0] <= 12);
+                    const side = VIEW.vert ? ['left', 'right'] : ['top', 'bottom'];
+                    const why = on > 11 ? `Too many on the pitch: put ${on - 11} back in the reserves` : on < need ? `Field ${need} players` : !half ? 'All players must be in your half'
+                        : los < minLos ? `Need ${minLos} on the line of scrimmage` : top > 2 ? `Max 2 in the ${side[0]} wide zone` : bot > 2 ? `Max 2 in the ${side[1]} wide zone` : '';
+                    return { ok: !why, why, on, need, los, minLos, top, bot };
                 }
-                function bfs(from, to, maxSteps) {   // the shortest route over empty squares (8 ways), or null
-                    const k = (x, y) => x * 15 + y, prev = new Map([[k(from[0], from[1]), null]]); let q = [from];
-                    for (let d = 0; d < maxSteps && q.length; d++) {
-                        const nq = [];
-                        for (const [x, y] of q) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
-                            const nx = x + dx, ny = y + dy; if ((!dx && !dy) || nx < 0 || nx > 25 || ny < 0 || ny > 14 || prev.has(k(nx, ny)) || at(nx, ny)) continue;
-                            prev.set(k(nx, ny), [x, y]); if (nx === to[0] && ny === to[1]) { const r = [[nx, ny]]; let c = [x, y]; while (c && !sameSq(c, from)) { r.unshift(c); c = prev.get(k(c[0], c[1])); } return r; }
-                            nq.push([nx, ny]);
-                        }
-                        q = nq;
-                    }
-                    return null;
+                // a saved formation onto our players (FORMS matches them by name, position, then the nearest kind): everyone off, then each onto their square
+                function setupFrom(sq) {
+                    const ids = myTeam().playerArray.filter(p => base(p.playerId) === 9 || onPitch(coord(p.playerId))).map(p => p.playerId);
+                    const ps = ids.map(id => FREP.live.player(id)).filter(Boolean), at = FORMS.assign(0, ps, sq);
+                    ids.forEach(id => { if (onPitch(coord(id))) bench(id); });
+                    let n = 0; at.forEach((p, q) => { if (n < 11 && q.x <= 12) { place(p.fid, [q.x, q.y]); n++; } });
+                    sel = null; pickDug(null);
+                }
+                const formExt = {
+                    team: 0, get def() { const g = G(); return !(g && g.setupOffense); }, apply: setupFrom,
+                    capture: () => myTeam().playerArray.filter(p => onPitch(coord(p.playerId))).map(p => { const c = coord(p.playerId), q = FREP.live.player(p.playerId) || {};
+                        return { x: c[0], y: c[1], pos: q.posKey || null, name: q.name || null, ma: q.ma, st: q.st, ag: q.ag, av: q.av, sk: (q.skills || []).slice(0, 12) }; })
+                        .sort((a, b) => (b.x === 12) - (a.x === 12) || b.x - a.x || a.y - b.y),
+                };
+                function autoSetup() {   // the game's usual opening formation (FORMATION_11, its positions from the race's line-up)
+                    const lu = (ROSTERS[0] && ROSTERS[0].lineup) || [];
+                    setupFrom(FORMATION_11.map((f, i) => ({ x: f[0], y: f[1], pos: lu[i] || null })));
                 }
                 function go() {
                     if (!route || !sel) return;
@@ -30220,6 +30258,54 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     route = null; redo();
                 }
                 const left = (g) => { const p = info(sel); return Math.max(0, (p.movement || 6) - ((g.actingPlayer || {}).currentMove || 0)) + (has(sel, 'Sprint') ? 3 : 2); };
+                // where the picked player can get to, each square by its safest route, with the odds (for the movement squares drawn the
+                // game's way, MSQ, and the route): a Dodge out of a tackle zone at AG+, -1 for each tackle zone on the square, Dodge re-rolls it;
+                // a Rush at 2+ (3+ in a blizzard), Sure Feet re-rolls it. Kept until anything on the pitch changes
+                let reachKey = '', reachMap = null;
+                function reach(g) {
+                    const ap = g.actingPlayer || {}, from = coord(sel); if (!onPitch(from)) return new Map();
+                    const key = sel + '|' + (ap.currentMove || 0) + '|' + pdArr().map(d => (d.playerCoordinate || '') + ':' + ((d.playerState || 0) & 0xff)).join(',');
+                    if (key === reachKey && reachMap) return reachMap;
+                    const p = info(sel), ma = Math.max(0, (p.movement || 6) - (ap.currentMove || 0)), steps = left(g), ag = p.agility || 3;
+                    const dodgeSk = has(sel, 'Dodge'), sure = has(sel, 'Sure Feet'), rushP = /blizzard/i.test(String(FM().weather || '')) ? 4 / 6 : 5 / 6;
+                    const theirs = theirTeam().playerArray.map(q => q.playerId).filter(id => standing(id) && onPitch(coord(id))).map(coord);
+                    const nTz = (x, y) => theirs.filter(c => adj(c, [x, y])).length;
+                    const rr = (q, on) => on ? 1 - (1 - q) * (1 - q) : q;
+                    const k = (x, y) => x * 15 + y, out = new Map();
+                    let layer = new Map([[k(from[0], from[1]), { x: from[0], y: from[1], prob: 1, path: [] }]]);
+                    for (let n = 1; n <= steps; n++) {
+                        const next = new Map(), rush = n > ma;
+                        layer.forEach(c => {
+                            const dodge = nTz(c.x, c.y) > 0;
+                            for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+                                const x = c.x + dx, y = c.y + dy; if ((!dx && !dy) || x < 0 || x > 25 || y < 0 || y > 14 || at(x, y)) continue;
+                                let q = c.prob; if (dodge) q *= rr(Math.min(5 / 6, Math.max(1 / 6, (7 - ag - nTz(x, y)) / 6)), dodgeSk); if (rush) q *= rr(rushP, sure);
+                                const kk = k(x, y), was = next.get(kk); if (was && was.prob >= q) continue;
+                                next.set(kk, { x, y, prob: q, path: c.path.concat([[x, y, dodge, rush]]) });
+                            }
+                        });
+                        next.forEach((c, kk) => { const o = out.get(kk); if (!o || c.prob > o.prob + 1e-9) out.set(kk, c); });
+                        layer = next;
+                    }
+                    reachKey = key; reachMap = out; return out;
+                }
+                const reachAt = (g, x, y) => reach(g).get(x * 15 + y) || null;
+                // two of ours change places (or a reserve takes a player's square, that player going to the reserves)
+                function swap(a, b) {
+                    const ca = coord(a), cb = coord(b), ia = onPitch(ca), ib = onPitch(cb);
+                    if (ia && ib) { bench(b); place(a, cb); place(b, ca); }
+                    else if (ia) { bench(a); place(b, ca); }
+                    else if (ib) { bench(b); place(a, cb); }
+                }
+                // a tap on a player in the dugout (Stadium & dugouts): during set-up, one of our reserves is picked (or swapped with the player picked)
+                function dugTap(p) {
+                    const g = G(); if (!g || !S || !S.started || !p || armed !== 'setup' || !g.homePlaying) return false;
+                    const id = p.fid; if (!mine(id) || base(id) !== 9) return false;
+                    if (sel === id) sel = null;
+                    else if (sel && onPitch(coord(sel)) && ['setup', 'perfectDefence'].includes(g.turnMode)) { swap(sel, id); sel = null; }
+                    else sel = id;
+                    pickDug(sel); redo(); return true;
+                }
                 // a tap on the pitch (FREP hands it here first): true = used
                 function tap(x, y) {
                     const g = G(); if (!g || !S || !S.started) return false;
@@ -30231,11 +30317,22 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         const p = at(x + d[0], y + d[1]) || g.defenderId; if (!p) return true;
                         q.locked = true; armed = null; cmd({ netCommandId: 'clientPushback', pushback: { playerId: p, coordinate: [x, y] } }); return true; }
                     if (armed === 'setup') {
-                        if (who && mine(who)) { sel = who; redo(); return true; }
-                        if (who || x < 0 || x > 25) return true;
-                        if (g.turnMode === 'setup' && x > 12) return true;
-                        const id = sel && mine(sel) ? sel : g.turnMode === 'setup' || g.turnMode === 'swarming' ? (myTeam().playerArray.find(p => base(p.playerId) === 9) || {}).playerId : null;
-                        if (id) cmd({ netCommandId: 'clientSetupPlayer', playerId: id, coordinate: [x, y] }); sel = null; redo(); return true;
+                        const tm = g.turnMode, swaps = tm === 'setup' || tm === 'perfectDefence';
+                        if (x < 0 || x > 25 || y < 0 || y > 14) return true;
+                        if (who && mine(who)) {   // a team-mate: pick them, put them down again, or swap them with the one picked
+                            if (sel === who) sel = null;
+                            else if (sel && swaps && mine(sel)) { swap(sel, who); sel = null; }
+                            else sel = who;
+                            pickDug(sel); redo(); return true;
+                        }
+                        if (who) return false;   // (one of theirs: their card)
+                        if (tm === 'setup' && x > 12) return true;
+                        if (sel && mine(sel)) {
+                            if (!onPitch(coord(sel)) && tm === 'setup' && check().on >= 11) { say('Eleven on the pitch already: put someone back in the reserves first.'); return true; }
+                            place(sel, [x, y]); sel = null; pickDug(null); redo(); return true;
+                        }
+                        if (tm === 'swarming' || (tm === 'setup' && !dugOn() && check().on < 11)) { const r = (myTeam().playerArray.find(p => base(p.playerId) === 9) || {}).playerId; if (r) place(r, [x, y]); return true; }   // (Swarming, or no dugouts on screen to pick from: each tap brings the next reserve on)
+                        return true;
                     }
                     if (armed === 'highKick') { if (who && mine(who) && FM().ballCoordinate) cmd({ netCommandId: 'clientSetupPlayer', playerId: who, coordinate: FM().ballCoordinate }); return true; }
                     if (armed === 'kick') { if (x >= 13) cmd({ netCommandId: 'clientKickoff', ballCoordinate: [x, y] }); return true; }
@@ -30267,7 +30364,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         if (!who && canMove(k)) {
                             if (route && sameSq(route[route.length - 1], [x, y])) { go(); return true; }
                             if (ap.jumping) { route = dist(me, [x, y]) <= 2 && dist(me, [x, y]) >= 1 ? [[x, y]] : null; redo(); return true; }   // (a jump: straight to the square, up to 2 away)
-                            route = bfs(me, [x, y], left(g)); redo(); return true;
+                            { const r = reachAt(g, x, y); route = r ? r.path.map(q => [q[0], q[1]]) : null; } redo(); return true;
                         }
                         return true;
                     }
@@ -30282,10 +30379,24 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         if (g.homePlaying && armed === 'push') (FM().pushbackSquareArray || []).filter(q => q.homeChoice && !q.locked && q.coordinate).forEach(q => paintSquare(c, q.coordinate[0], q.coordinate[1], '#ef4444', { label: 'PUSH' }));
                         if (sel && onPitch(coord(sel))) paintSquare(c, coord(sel)[0], coord(sel)[1], '#facc15', { a: 0.15 });
                         if (alt && onPitch(coord(alt))) paintSquare(c, coord(alt)[0], coord(alt)[1], '#ef4444', { label: 'HOW?' });
-                        if (route && sel) { const p = info(sel), used = (ap.currentMove || 0); let prev = coord(sel);
-                            route.forEach((sq, i) => { const n = used + i + 1, rush = n > (p.movement || 6), dodge = prev && tz(prev[0], prev[1]);
-                                paintSquare(c, sq[0], sq[1], ap.jumping ? '#a855f7' : rush ? '#f97316' : dodge ? '#eab308' : '#22c55e', { label: ap.jumping ? 'JUMP' : rush ? 'RUSH' : dodge ? 'DODGE' : String(i + 1) }); prev = sq; }); }
-                        if (g.homePlaying && armed === 'setup' && g.turnMode === 'setup') for (let y = 0; y < 15; y++) paintSquare(c, 12, y, '#38bdf8', { a: 0.08 });
+                        const mv = armed === 'turn' && g.homePlaying && sel && act && canMove(KIND[act] || 'move') && !ap.jumping && onPitch(coord(sel)) ? reach(g) : null;
+                        if (mv && mv.size && !CLOCK.sim) {   // the movement squares, as the game draws them (Settings > Movement squares)
+                            const list = [...mv.values()].map(m => ({ x: m.x, y: m.y, prob: Math.round(m.prob * 100), isRush: m.path[m.path.length - 1][3], requiresDodge: m.path[m.path.length - 1][2], path: [] }));
+                            MSQ.draw(c, list, CFG.tileSize, route ? { steps: route.map(q => ({ x: q[0], y: q[1] })) } : null);
+                        }
+                        if (route && sel && ap.jumping) route.forEach(sq => paintSquare(c, sq[0], sq[1], '#a855f7', { label: 'JUMP' }));
+                        else if (route && sel && onPitch(coord(sel))) {   // the route as drawPlan draws it: an arrow, D / R on the dodges and rushes, the odds at the end
+                            const ts = CFG.tileSize, C = q => [q[0] * ts + ts / 2, q[1] * ts + ts / 2], last = route[route.length - 1], r = mv && mv.get(last[0] * 15 + last[1]);
+                            paintArrow(c, [C(coord(sel))].concat(route.map(C)), '#f1f5f9', { w: 0.2, gap0: 0.38, gap1: 0.22 });
+                            if (r) {
+                                r.path.forEach(q => { if (q[2] || q[3]) { const [cx, cy] = C(q); paintBadge(c, cx, cy, ts * 0.17, q[2] ? 'D' : 'R', q[2] ? '#facc15' : '#fb923c'); } });
+                                const pr = Math.round(r.prob * 100), txt = pr + '%', [cx, cy] = C(last);
+                                markLabel(() => { c.save(); c.font = `bold ${ts * 0.26}px Inter`; c.textAlign = 'center'; c.textBaseline = 'middle'; const u = VIEW.up(cx, cy, ts * 0.42);
+                                    c.lineWidth = 4; c.strokeStyle = '#0f172a'; c.strokeText(txt, u.x, u.y); c.fillStyle = pr >= 100 ? '#e0f2fe' : pr > 50 ? '#fde68a' : '#fca5a5'; c.fillText(txt, u.x, u.y); c.restore(); });
+                            }
+                        }
+                        if (g.homePlaying && armed === 'setup' && g.turnMode === 'setup') drawZones(c, 'setup');
+                        if (g.homePlaying && armed === 'kick') drawZones(c, 'kick');
                         // throwing: the ranges from the thrower (passes, bombs, team-mates)
                         const k = sel && act ? KIND[act] : null, held = g.defenderId && mine(g.defenderId) && g.defenderId !== sel;
                         const thrower = (k === 'throw' || k === 'bomb' || (k === 'pass' && ballHeld(sel)) || ((k === 'ttm' || k === 'ktm') && held)) ? sel : (armed === 'bombOn' || armed === 'dumpOff') ? ap.playerId : null;
@@ -30296,8 +30407,25 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         }
                     } catch (e) {}
                 }
+                // the set-up and kick-off zones, drawn as the game's own render() draws them (MODES.SETUP / KICKOFF_TARGET): our half washed in
+                // our colour, the line of scrimmage's middle squares amber, the wide zones grey; for the kick, their half amber
+                function drawZones(c, kind) {
+                    const ts = CFG.tileSize, R = CFG.rows; c.save(); c.setLineDash([]);
+                    if (kind === 'kick') {
+                        c.fillStyle = 'rgba(251, 191, 36, 0.2)'; c.fillRect(13 * ts, 0, 13 * ts, R * ts);
+                        c.strokeStyle = '#f59e0b'; c.lineWidth = 3; c.strokeRect(13 * ts, 0, 13 * ts, R * ts);
+                    } else {
+                        const wz = 4;
+                        c.fillStyle = 'rgba(59, 130, 246, 0.12)'; c.fillRect(0, 0, 13 * ts, R * ts);
+                        c.strokeStyle = '#3b82f6'; c.lineWidth = 3; c.strokeRect(0, 0, 13 * ts, R * ts);
+                        c.fillStyle = 'rgba(251, 191, 36, 0.2)'; c.fillRect(12 * ts, wz * ts, ts, (R - 2 * wz) * ts);
+                        c.strokeStyle = '#f59e0b'; c.lineWidth = 2; c.strokeRect(12 * ts, wz * ts, ts, (R - 2 * wz) * ts);
+                        c.fillStyle = 'rgba(148, 163, 184, 0.12)'; c.fillRect(0, 0, 13 * ts, wz * ts); c.fillRect(0, (R - wz) * ts, 13 * ts, wz * ts);
+                    }
+                    c.restore();
+                }
                 function clock(ms) { const el = $('fp-clock'); if (!el || !(ms >= 0)) return; const t = Math.floor(ms / 1000); el.textContent = '⏱ ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
-                return { apply, think, tap, draw, clock, bwClose, reset: () => { bwClose(true); sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; } };
+                return { apply, think, tap, dugTap, draw, clock, bwClose, reset: () => { bwClose(true); sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; FORMS.setExt(null); pickDug(null); } };
             })();
             // ---- a login key from FUMBBL: the coach's own OAuth app (made at fumbbl.com/p/oauth) asks for one, the way Christer's
             // HTML5 client did. Untested until FUMBBL agrees; pasting a key also works ----
@@ -30367,7 +30495,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     });
                 }).catch(e => { if (box.isConnected) msg.textContent = "Couldn't reach FUMBBL just now."; });
             }
-            return { paint, watch, close, tap: (x, y) => !!(S && S.play && !S.closed && P.tap(x, y)), draw: (c, ts) => { if (S && S.play && !S.closed) P.draw(c, ts); }, debug: () => ({ S, ws, seed, P }) };
+            return { paint, watch, close, tap: (x, y) => !!(S && S.play && !S.closed && P.tap(x, y)), dugTap: p => !!(S && S.play && !S.closed && P.dugTap(p)), draw: (c, ts) => { if (S && S.play && !S.closed) P.draw(c, ts); }, debug: () => ({ S, ws, seed, P }) };
         })();
 
         // ---------- My matches: each match is quietly recorded as it's played, in the same form as a FUMBBL replay (the subset
