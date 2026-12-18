@@ -9,6 +9,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
 - **The VPS (18 Dec).** glitchservers, 82.22.20.226, Ubuntu 24.04. Cloud sessions can't reach it over SSH (outbound port 22 refused),
   so it's set up by `tools/vps/setup.sh` (README there), which Ivan runs from Termius: hardening, user `bb`, test FFB server + MariaDB,
   Caddy wss at `82-22-20-226.sslip.io`, our AI coach waiting in match `ai`. Keys in `/root/bludbowl-keys.txt` on the server.
+  Claude Code is installed there (user `claude`, sudo) and runs Remote Control in tmux (`claude-rc.service` restarts it on boot):
+  the VPS is a Remote Control device "vps-14be28f5" (folder /home/claude). Ivan's PC can also SSH in (key ~/.ssh/bludbowl_vps).
   Later: Claude coach and the AI projects from his PC.
 - **Manager (career) mode: planning only, no code (17 Dec).** Owner wants a separate management-sim mode (own save and teams,
   never mixed with normal ones; bigger, more skilled teams up the divisions). Plan: https://claude.ai/artifact/Q65fowcevt29vJgf6V2Tdm
