@@ -3,7 +3,7 @@
 #   bash tools/vps/site.sh            (DOMAIN defaults to <ip-with-dashes>.sslip.io, as in setup.sh)
 # - /srv/bludbowl: a checkout of the repo, served at https://<DOMAIN>/ (index.html and CHANGELOG.md are all the page needs;
 #   .git is hidden). A timer pulls the latest main every 5 minutes, so a push shows up here like on GitHub Pages.
-# - Caddy: /command -> the FFB server, /bb/ -> the helper, everything else -> the game.
+# - Caddy: /command -> the FFB server, /bb/ -> the helper, everything else -> the game (also at /play/, its first address).
 # Saved teams and settings live in the browser per address: this copy starts empty (Settings > Back up everything to move them).
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Run as root"; exit 1; }
@@ -39,9 +39,8 @@ $DOMAIN {
 	handle /bb/* {
 		reverse_proxy 127.0.0.1:8790
 	}
-	redir /play /
-	redir /play/* /
 	handle {
+		uri strip_prefix /play   # (the first trial copy's address keeps working, invite links included)
 		root * $S
 		header Cache-Control "no-cache"
 		file_server {
