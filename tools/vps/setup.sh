@@ -13,6 +13,7 @@
 #   6. BludBowl's own BB2025 rosters and a computer team of each race (tools/vps/ffb, made by make-rosters.js), and the helper
 #      (tools/vps/helper.js, https://<DOMAIN>/bb/) that copies BludBowl teams onto the server and starts the computer with any race.
 #      FFB is built with tools/vps/ffb/TeamCache.java, which reads the teams folder again when a team is added (no restart).
+#   7. BludBowl itself at https://<DOMAIN>/ (tools/vps/site.sh: a copy beside GitHub Pages, pulled every 5 minutes).
 # Logins and keys end up in /root/bludbowl-keys.txt.
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
@@ -109,21 +110,8 @@ NoNewPrivileges=true
 WantedBy=multi-user.target
 EOF
 
-say "5/7 Caddy (https / wss for $DOMAIN)"
-cat > /etc/caddy/Caddyfile <<EOF
-$DOMAIN {
-	handle /command* {
-		reverse_proxy 127.0.0.1:22227
-	}
-	handle /bb/* {
-		reverse_proxy 127.0.0.1:8790
-	}
-	handle {
-		respond "BludBowl test server" 200
-	}
-}
-EOF
-systemctl enable caddy >/dev/null; systemctl reload caddy || systemctl restart caddy
+say "5/7 Caddy (https / wss for $DOMAIN) and BludBowl itself at https://$DOMAIN/"
+DOMAIN=$DOMAIN bash /home/bb/BludBowl/tools/vps/site.sh   # (the Caddyfile, and BludBowl itself at https://$DOMAIN/)
 
 say "6/7 BludBowl's AI as a coach (match \"ai\", BattleLore's Orcs)"
 mkdir -p /etc/bludbowl

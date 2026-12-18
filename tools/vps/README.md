@@ -17,4 +17,6 @@ curl -fsSL https://raw.githubusercontent.com/sirspoon/BludBowl/main/tools/vps/se
   BludBowl team onto the server for the coach who logged in, `POST /bb/ai` starts our AI coach with a race's team in a new match
   and answers its name (3 at once at most), `GET /bb/races` lists the races. Logins are checked with FFB itself.
 - FFB is built with `ffb/TeamCache.java` (a copy of FFB's own, plus: the teams folder is read again when a file is added).
+- `site.sh` (setup.sh runs it): BludBowl itself at `https://<domain>/` from a checkout in `/srv/bludbowl`, pulled every 5 minutes
+  (`bludbowl-site.timer`), and the Caddyfile. Saves are per address, so that copy starts empty.
 - Logs: `journalctl -u ffb -u bludbowl-ai -u bludbowl-helper -f`.
