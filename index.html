@@ -1672,7 +1672,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.98</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.99</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -3954,7 +3954,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             }
             const refresh = () => { if (!$('post-game').classList.contains('hidden')) render(); };
             return { COST, STAT_VALUE, LASTING, canImprove, addReport, refresh, reset: () => { reports = []; tab = 0; adv = null; finished = false; pend = {}; finAsk = false; }, settleEM, norm, normTeam, eff, value, tv, ctv, level, describe, matchSquad, journeymenNeeded, staffValue, canAdvance, SPP, SPP_NAME, open, simApply, pickPrimary, primaryList, advText, injTags, JOURNEY, skillChoices, AI_PICKS, aiPicks, autoAdvance,
-                started: t => (t.played || 0) > 0, statLine };
+                started: t => (t.played || 0) > 0, statLine, access, ACCESS, SKILLS };
         })();
 
         // ---------- Team Builder: create, save, export and import your own teams ----------
@@ -30562,7 +30562,26 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             // ---- Online > FUMBBL (test server): playing on an FFB server with the teams the coach has there. Kept apart from the
             // rest of the game: these teams and matches never show up in Teams, leagues, tournaments or careers ----
             let hubTeams = null;   // (the last list from the server, while the screen is open)
-            function hubOpen() { const h = $('ffb-hub'); h.classList.remove('hidden'); h.scrollTop = 0; hubTeams = null; hubPaint(); }
+            let hubRaces = null;   // (the races the computer can coach, from the server's helper; [] = no helper there)
+            // the server's helper (tools/vps/helper.js, beside FFB): copies teams onto it and starts the computer as a coach
+            const helper = sv => { const m = /^(wss?):\/\/([^/:]+)(:\d+)?/i.exec(sv || ''); return !m ? '' : m[1].toLowerCase() === 'wss' ? 'https://' + m[2] + '/bb' : 'http://' + m[2] + ':8790/bb'; };
+            async function ask(L, what, o) {
+                let r; try { r = await fetch(helper(L.server) + '/' + what, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ coach: L.coach, key: L.key }, o)) }); }
+                catch (e) { throw new Error("this server can't do that yet (it needs the BludBowl helper)"); }
+                let j = {}; try { j = await r.json(); } catch (e) {}
+                if (!r.ok) throw new Error(j.error || 'the server said no (' + r.status + ')');
+                return j;
+            }
+            // a BludBowl team as the helper takes it (it makes FFB's team file): position, the skills and characteristics gained
+            // (tournament skills too), lasting injuries and niggles, SPP. A copy: the team here doesn't change
+            function teamOut(t) {
+                const ups = a => a.reduce((o, x) => { if (x.stat) o[x.stat] = (o[x.stat] || 0) + 1; return o; }, {});
+                return { id: t.id, name: t.name, race: t.race, rerolls: t.rerolls || 0, apothecary: !!t.apothecary, coaches: t.coaches || 0, cheerleaders: t.cheerleaders || 0,
+                    fans: t.fans || 1, treasury: Math.round(t.treasury || 0), tv: Math.round((TB.costs(t) || {}).tv || 0),
+                    players: t.players.map((p0, i) => { const p = TB.mpView(t, p0), A = p.advs || [];
+                        return { nr: p.nr || i + 1, name: p.name, pos: p.pos, skills: A.filter(a => a.skill).map(a => a.skill), ups: ups(A), inj: p.inj || {}, ni: p.nig || 0, spp: p.spp || 0 }; }) };
+            }
+            function hubOpen() { const h = $('ffb-hub'); h.classList.remove('hidden'); h.scrollTop = 0; hubTeams = null; hubRaces = null; hubPaint(); }
             function hubPaint() {
                 const box = $('ffb-body'); if (!box) return; const L = login(), c = cfg(); box.innerHTML = ''; noteAt = 'ffb-note';
                 const card = (title, kids) => el('section', { className: 'pg-card' }, [el('h3', { textContent: title })].concat(kids));
@@ -30583,18 +30602,50 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const play = game => { const team = tsel.value; if (!team) { note(hubTeams ? 'Pick one of your teams first.' : 'Still looking for your teams…', true); return; }
                     if (!live) { note("Playing on FUMBBL's own server waits for FUMBBL's say-so.", true); return; }
                     keep({ team }); try { sessionStorage.setItem('bb-ffb-back', '1'); } catch (e) {} watch(Object.assign({}, L, { game, team })); };
+                const aiBox = el('div'), aisel = el('select', { className: 'st-sel', id: 'ffb-airace' });
+                const paintAi = () => { aiBox.innerHTML = '';
+                    if (hubRaces && hubRaces.length) { aisel.innerHTML = ''; hubRaces.forEach(r => aisel.appendChild(el('option', { value: r.key, textContent: r.name })));
+                        aisel.value = hubRaces.some(r => r.key === c.aiRace) ? c.aiRace : (hubRaces.find(r => r.key === 'orc') || hubRaces[0]).key; aiBox.appendChild(el('label', { className: 'fl-lab' }, ["Computer's team", aisel])); }
+                    else aiBox.appendChild(dim(hubRaces ? 'The computer coaches the Orcs on this server.' : 'Asking the server which teams the computer can coach…')); };
+                aisel.addEventListener('change', () => keep({ aiRace: aisel.value }));
+                let aiBusy = false;
+                const playAi = async () => {
+                    if (!hubRaces || !hubRaces.length) { play('ai'); return; }
+                    if (aiBusy || !tsel.value) { if (!tsel.value) play(''); return; }
+                    aiBusy = true; note('Asking the server for a computer coach…');
+                    try { const j = await ask(L, 'ai', { race: aisel.value }); note('The computer is in. Joining…'); play(j.game); }
+                    catch (e) { note("Couldn't start the computer: " + e.message + '.', true); }
+                    aiBusy = false;
+                };
                 const list = el('div', { className: 'fl-teams' });
+                const copyBox = el('div', { className: 'fl-teams hidden' });
+                const paintCopy = () => {
+                    copyBox.innerHTML = '';
+                    const mine = TB.list().filter(t => !TB.isSev(t) && RACES[t.race] && (t.players || []).length >= 11);
+                    copyBox.appendChild(dim(mine.length ? 'A copy goes to the server under your coach name; your team here stays exactly as it is. Star Players and inducements stay behind.' : 'No 11-a-side teams with 11 or more players in Teams yet.'));
+                    mine.forEach(t => { const b = btn('Copy', 'pg-btn', async () => {
+                        b.disabled = true; note('Copying ' + t.name + '…');
+                        try { const j = await ask(L, 'team', { team: teamOut(t) }); note(t.name + ' is on the server now.'); keep({ team: j.teamId }); c.team = j.teamId;
+                            hubTeams = await teams(L); fill(); paintList(); copyBox.classList.add('hidden'); }
+                        catch (e) { note("Couldn't copy it: " + e.message + '.', true); }
+                        b.disabled = false; });
+                        copyBox.appendChild(el('div', { className: 'fl-trow' }, [el('div', {}, [el('b', { textContent: t.name }), el('span', { textContent: ' ' + (RACES[t.race].name || '') + ' · ' + Math.round((TB.costs(t) || {}).tv || 0).toLocaleString('en-GB') + 'k' })]), b])); });
+                };
+                const copyBtn = btn('Copy a BludBowl team here…', 'pg-btn', () => { if (copyBox.classList.toggle('hidden')) return; paintCopy(); });
                 const paintList = () => { list.innerHTML = ''; (hubTeams || []).forEach(t => list.appendChild(el('div', { className: 'fl-trow' }, [el('b', { textContent: t.name }), el('span', { textContent: (t.race || '') + (t.tv ? ' · ' + Math.round(t.tv / 1000).toLocaleString('en-GB') + 'k' : '') })]))); };
                 box.append(loginLine(L, 'Logged in'),
                     card('Play a match', [el('label', { className: 'fl-lab' }, ['Your team', tsel]),
-                        dim('The computer coaches the Orcs in a match called "ai" on the test server.'),
-                        el('div', { className: 'lg-cta' }, [btn('Play the computer', '', () => play('ai'))]),
+                        aiBox,
+                        el('div', { className: 'lg-cta' }, [btn('Play the computer', '', playAi)]),
                         el('div', { className: 'fl-form' }, [lM]),
                         el('div', { className: 'lg-cta' }, [btn('Start with this name', 'pg-btn', () => { const g = iM.value.trim(); if (!g) { note('Type a match name first.', true); return; } if (/^ai$/i.test(g)) { play('ai'); return; } keep({ game: g }); play(g); })]),
                         msg]),
-                    card('Your FUMBBL teams', [dim('Your teams on the server. They stay here, never in Teams, leagues or tournaments.'), list]),
+                    card('Your FUMBBL teams', [dim('Your teams on the server. They stay here, never in Teams, leagues or tournaments.'), list, el('div', { className: 'lg-cta' }, [copyBtn]), copyBox]),
                     card('Watch', [dim('Live matches are in I Like to Watch › Live now, with the same login.'), el('div', { className: 'lg-cta' }, [btn('Watch a live match', 'pg-btn', () => { $('ffb-hub').classList.add('hidden'); FREP.openLive(); })])]));
-                if (!live) { hubTeams = []; fill(); list.appendChild(dim("Your fumbbl.com teams show here once FUMBBL agrees to BludBowl playing there.")); return; }
+                paintAi(); if (hubRaces && !hubRaces.length) copyBtn.disabled = true;
+                if (!live) { hubTeams = []; hubRaces = []; fill(); paintAi(); copyBtn.disabled = true; list.appendChild(dim("Your fumbbl.com teams show here once FUMBBL agrees to BludBowl playing there.")); return; }
+                if (!hubRaces) fetch(helper(L.server) + '/races').then(r => r.ok ? r.json() : Promise.reject()).then(j => { hubRaces = (j && j.races) || []; }).catch(() => { hubRaces = []; })
+                    .then(() => { if (!aiBox.isConnected) return; paintAi(); if (!hubRaces.length) { copyBtn.disabled = true; copyBtn.title = "This server can't take teams yet"; } });
                 if (hubTeams) { paintList(); return; }
                 teams(L).then(T => { hubTeams = T; if (!$('ffb-hub').classList.contains('hidden')) { fill(); paintList(); } })
                     .catch(e => { hubTeams = []; fill(); note("Couldn't get your teams: " + e.message + '.', true); });

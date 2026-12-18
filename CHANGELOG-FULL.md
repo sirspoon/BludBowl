@@ -2,6 +2,24 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.99 (18 Dec 2026)
+- **Online › FUMBBL (test server): your own teams and the computer's team** (owner: "a mechanism to transfer a team from
+  the main game to a fumbbl version"; "Would be nice to be able to choose the AI's team"; copying back from FUMBBL: "let's not
+  worry just yet").
+  - **Copy a BludBowl team here…** lists your 11-a-side teams; Copy sends one to the server under your coach name, with each
+    player's position, gained skills and characteristics (tournament skills too), lasting injuries, niggles and SPP. It shows
+    up in your FUMBBL teams straight away, picked. It's a copy: the team in BludBowl doesn't change (copying it again later
+    replaces the server's copy). Star Players and inducements stay behind.
+  - **Computer's team**: pick any race; Play the computer asks the server for a computer coach with that team in a match of
+    its own, then joins it.
+  - Both need the new pieces on the VPS (run `tools/vps/setup.sh` again): BludBowl's own BB2025 rosters for every race and a
+    computer team of each (`tools/vps/make-rosters.js` makes them from index.html: FFB's sample rosters are the old LRB6 ones),
+    the helper `tools/vps/helper.js` at `https://<server>/bb/` (checks the coach and key with FFB itself, writes team files,
+    runs up to 3 computer coaches at once), and FFB built with `tools/vps/ffb/TeamCache.java` so a new team can be played
+    without a restart. Without them the screen works as in v6.98 (the computer's Orcs in match "ai").
+  - Checked on a local test server: `node tools/ffb-test/hub-test.js` (copy a team with a skill, +MA and a head injury, then
+    play the computer's Dwarfs with it), and a full robot match with the copied team.
+
 ## v6.98 (18 Dec 2026)
 - **FUMBBL play gets its own place, kept apart from the rest of the game** (owner: "keep fumbbl stuff completely separate from
   the main game ... It should have its own option in the online play menu ... shift any login information to the settings

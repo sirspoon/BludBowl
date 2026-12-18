@@ -1,0 +1,114 @@
+package com.fumbbl.ffb.server;
+
+import com.fumbbl.ffb.FantasyFootballException;
+import com.fumbbl.ffb.factory.IFactorySource;
+import com.fumbbl.ffb.model.Game;
+import com.fumbbl.ffb.model.Team;
+import com.fumbbl.ffb.model.TeamSkeleton;
+import com.fumbbl.ffb.util.FileIterator;
+import com.fumbbl.ffb.xml.XmlHandler;
+import org.xml.sax.InputSource;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ *
+ * @author Kalimar
+ *
+ * BludBowl's test server (tools/vps): the teams folder is read again whenever a file is added to it, so a team copied onto
+ * the server by tools/vps/helper.js can be played without restarting; a file that doesn't read is skipped, not fatal.
+ */
+public class TeamCache {
+
+  private final Map<TeamSkeleton, File> teamFiles = new HashMap<>();
+  private File dir;
+  private IFactorySource src;
+  private long seen;
+
+  private synchronized void refresh() {
+    if (dir == null || dir.lastModified() == seen) return;
+    try { load(); } catch (IOException e) { /* keep what we had */ }
+  }
+
+  @SuppressWarnings("OptionalGetWithoutIsPresent")
+  public Team getTeamById(String teamId, Game game) {
+    refresh();
+    return teamFiles.entrySet().stream().filter(entry -> entry.getKey().getId().equals(teamId)).findFirst().map(entry -> {
+      try {
+        return mapToTeam(entry.getValue(), game);
+      } catch (IOException e) {
+        throw new FantasyFootballException("Error populating team cache for team " + entry.getKey().getId(), e);
+      }
+    }).get();
+  }
+
+  @SuppressWarnings("OptionalGetWithoutIsPresent")
+  public TeamSkeleton getSkeleton(String teamId) {
+    refresh();
+    return teamFiles.keySet().stream().filter(key -> key.getId().equals(teamId)).findFirst().get();
+  }
+
+  public Team[] getTeamsForCoach(String coach, Game game) {
+    refresh();
+    List<File> files = teamFiles.entrySet().stream().filter(entry -> entry.getKey().getCoach().equals(coach)).map(Map.Entry::getValue).collect(Collectors.toList());
+    List<Team> teamList = mapToTeams(files, game);
+
+    teamList.sort(Team.comparatorByName());
+    return teamList.toArray(new Team[0]);
+  }
+
+  private List<Team> mapToTeams(Collection<File> files, Game game) {
+    return files.stream().map(file -> {
+      try {
+        return mapToTeam(file, game);
+      } catch (IOException e) {
+        throw new FantasyFootballException("Error populating team cache for file " + file.getAbsolutePath(), e);
+      }
+    }).collect(Collectors.toList());
+  }
+
+  private Team mapToTeam(File file, Game game) throws IOException {
+    try (BufferedReader xmlIn = new BufferedReader(new FileReader(file))) {
+      InputSource xmlSource = new InputSource(xmlIn);
+      Team team = new Team(game.getRules());
+      team.setCurrentGameId(game.getId());
+      XmlHandler.parse(game, xmlSource, team);
+      return team;
+    }
+  }
+
+  public synchronized void init(File pTeamDirectory, IFactorySource source) throws IOException {
+    dir = pTeamDirectory;
+    src = source;
+    load();
+  }
+
+  private void load() throws IOException {
+    seen = dir.lastModified();
+    Map<TeamSkeleton, File> found = new HashMap<>();
+    FileIterator fileIterator = new FileIterator(dir, false,
+      pathname -> pathname.getName().endsWith(".xml"));
+    while (fileIterator.hasNext()) {
+      File file = fileIterator.next();
+      try (BufferedReader xmlIn = new BufferedReader(new FileReader(file))) {
+        InputSource xmlSource = new InputSource(xmlIn);
+        TeamSkeleton team = new TeamSkeleton(src);
+        XmlHandler.parse(null, xmlSource, team);
+        found.put(team, file);
+      } catch (RuntimeException e) {
+        System.err.println("Skipping team file " + file.getAbsolutePath() + ": " + e);
+      }
+    }
+    teamFiles.clear();
+    teamFiles.putAll(found);
+  }
+
+}

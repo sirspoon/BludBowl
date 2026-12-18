@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.99 (18 Dec 2026)
+- Online › FUMBBL: copy one of your BludBowl teams onto the test server (your team here stays as it is), and pick which team the computer coaches (any race).
+
 ## v6.98 (18 Dec 2026)
 - Settings now has three tabs: Graphics, Sound & game, and FUMBBL (your FUMBBL login, filled in once).
 - New: Online › FUMBBL (test server). Play the computer or a friend on the test server with your teams there, kept apart from your other teams and matches. Live now just asks for the match number.

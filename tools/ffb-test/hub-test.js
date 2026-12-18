@@ -1,6 +1,7 @@
 // Settings > FUMBBL (the login), Online > FUMBBL (test server) and Live now's login line, on a phone, against the local
-// test FFB server (see README.md: it must be running on port 22227). node tools/ffb-test/hub-test.js [outDir]
-const { chromium, openGame, check, done, OUT } = require('../ui-tests/lib');
+// test FFB server (see README.md: it must be running on port 22227) with tools/vps/ffb's rosters and computer teams copied in and
+// tools/vps/helper.js running beside it (TEAMS=<the server's teams folder> AI_KEY=<BludBowlAI's key>). node tools/ffb-test/hub-test.js [outDir]
+const { chromium, openGame, check, done, OUT, putTeam } = require('../ui-tests/lib');
 const fs = require('fs');
 (async () => {
   const b = await chromium.launch();
@@ -43,6 +44,37 @@ const fs = require('fs');
   await page.screenshot({ path: OUT + '/ffb-hub.png', fullPage: true });
   const wide = await page.evaluate(() => document.getElementById('ffb-hub').scrollWidth <= window.innerWidth + 1);
   check(wide, 'nothing sticks out sideways at 400px');
+  // copy a BludBowl team onto the server (one player with a skill, a characteristic and a lasting injury)
+  await putTeam(page, { id: 'hubcopy', name: 'Hub Copy Orcs', race: 'orc', players: [[0], [0], [0], [0], [0], [1], [1], [2], [3], [3], [4], [4]] });
+  await page.evaluate(() => { const t = TB.get('hubcopy'); t.players[8].advs = [{ skill: 'Guard', kind: 'P' }, { stat: 'ma' }]; t.players[8].spp = 9; t.players[8].inj = { av: 1 }; TB.put(t); FLIVE.hubOpen(); });
+  await page.waitForFunction(() => document.querySelectorAll('#ffb-team option').length > 1 && document.querySelectorAll('#ffb-airace option').length > 1, null, { timeout: 15000 });
+  const races = await page.$$eval('#ffb-airace option', o => o.map(x => x.value));
+  check(races.length >= 30 && races.includes('orc'), "the computer's team can be any race the server has", races.length);
+  await page.click('#ffb-hub .fl-teams + .lg-cta button, #ffb-hub button:text("Copy a BludBowl team here…")');
+  await page.waitForTimeout(300);
+  const row = await page.$('#ffb-hub .fl-trow:has-text("Hub Copy Orcs") button');
+  check(!!row, 'the copy list shows the BludBowl team');
+  if (row) await row.click();
+  await page.waitForFunction(() => /on the server now|Couldn't/.test(document.getElementById('ffb-note').textContent), null, { timeout: 20000 });
+  const cm = await page.textContent('#ffb-note');
+  check(/on the server now/.test(cm), 'the team is copied onto the server', cm);
+  await page.waitForFunction(() => [...document.querySelectorAll('#ffb-team option')].some(o => /Hub Copy Orcs/.test(o.textContent)), null, { timeout: 15000 }).catch(() => {});
+  const picked = await page.evaluate(() => { const s = document.getElementById('ffb-team'); return s.options[s.selectedIndex] && s.options[s.selectedIndex].textContent; });
+  check(/Hub Copy Orcs/.test(picked || ''), 'and it is in the team list straight away, picked', picked);
+  check(await page.evaluate(() => !!TB.get('hubcopy') && TB.get('hubcopy').players.length === 12), 'the team in BludBowl is untouched');
+  await page.screenshot({ path: OUT + '/ffb-hub-copied.png', fullPage: true });
+  // play the computer coaching the Dwarfs, with the copied team
+  await page.evaluate(() => { const s = document.getElementById('ffb-airace'); s.value = 'dwarf'; s.dispatchEvent(new Event('change')); });
+  await page.click('#ffb-hub button:text("Play the computer")');
+  let st = null;
+  for (let i = 0; i < 40; i++) { await page.waitForTimeout(1000); st = await page.evaluate(() => { const d = FLIVE.debug(); return { game: d.S && d.S.o.game, started: !!(d.S && d.S.started), note: (document.getElementById('ffb-note') || {}).textContent, races: d.S && d.S.cur ? [d.S.cur.teamHome.race, d.S.cur.teamAway.race] : null }; }); if (st.started) break; }
+  check(st && /^ai-dwarf-/.test(st.game || '') && st.started, 'Play the computer starts a match against the computer\'s Dwarfs', st);
+  check(st && st.races && /Orc/.test(st.races[0]) && /Dwarf/.test(st.races[1]), 'our copied Orcs v the Dwarfs', st && st.races);
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: OUT + '/ffb-v-ai.png' });
+  check(await page.evaluate(() => sessionStorage.getItem('bb-ffb-back') === '1'), 'after the match it will come back to Online > FUMBBL');
+  await page.evaluate(() => FLIVE.close());
+  await page.evaluate(() => { sessionStorage.removeItem('bb-ffb-back'); });
   // Live now: just the match number, with the login from Settings
   await page.evaluate(() => { document.getElementById('ffb-hub').classList.add('hidden'); FREP.openLive(); });
   await page.waitForTimeout(400);

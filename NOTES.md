@@ -6,11 +6,12 @@ from "In progress" to "Recently done", note anything left open, drop entries tha
 changelogs record every game change, `ai-training/README.md` holds the AI research in detail, and CLAUDE.md the standing rules.
 
 ## In progress
-- **FUMBBL play kept apart from the main game: planning only (18 Dec).** Ivan wants FFB/FUMBBL teams and matches fully separate
-  (copy a team either way, never shared), FFB play as its own card in Online, the login (server, coach, key) moved to Settings and shared
-  with I Like to Watch > Live now, and Settings split into tabs (Graphics / Sound & game / FUMBBL). Clickable demo:
-  https://claude.ai/artifact/8AvxikwKtz4BkSLfQsAae2 . Copying a team TO the test server needs a small upload service on the VPS
-  (FFB can't add teams from a client). Waiting on his review; no code yet.
+- **FUMBBL play kept apart from the main game (18 Dec, v6.98-6.99).** Settings tabs (Graphics / Sound & game / FUMBBL login),
+  Online > FUMBBL (test server) with the coach's server teams, Play the computer (any race) or a friend, Copy a BludBowl team
+  onto the server (one way for now: Ivan doesn't want copies back yet). Live now uses the Settings login. Server side: rosters
+  and computer teams from `tools/vps/make-rosters.js`, `tools/vps/helper.js` (/bb/ on the VPS), FFB built with
+  `tools/vps/ffb/TeamCache.java`. Checks: `tools/ffb-test/hub-test.js` (needs the local server + helper, see its top).
+  The VPS needs setup.sh run again for v6.99's parts. Demo: https://claude.ai/artifact/8AvxikwKtz4BkSLfQsAae2
 - **The VPS (18 Dec).** glitchservers, 82.22.20.226, Ubuntu 24.04. Cloud sessions can't reach it over SSH (outbound port 22 refused),
   so it's set up by `tools/vps/setup.sh` (README there), which Ivan runs from Termius: hardening, user `bb`, test FFB server + MariaDB,
   Caddy wss at `82-22-20-226.sslip.io`, our AI coach waiting in match `ai`. Keys in `/root/bludbowl-keys.txt` on the server.
