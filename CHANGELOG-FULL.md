@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.96 (18 Dec 2026)
+- **Live now > Play: the match never started when you were the away side** (owner, first match v the AI coach on the new VPS:
+  "it sits there saying waiting for the other coach"). FFB asks both coaches to start the game, but `forMe` decided the
+  question (which names no team) by whose turn it is, so the coach who joined second never sent `clientStartGame`. The start
+  question is now always ours to answer.
+
 ## v6.95 (17 Dec 2026)
 - **Vertical pitch: a sweep for anything else going sideways** (owner: "have a quick check for anything else like that ... does snow
   and rain etc fall downwards"). Fixed: weather (rain, snow, warp motes and puddle ripples are drawn in a turned frame, so they fall

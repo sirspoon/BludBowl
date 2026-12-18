@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.96 (18 Dec 2026)
+- Playing on a test FFB server: the match now starts when the other coach joined first (it sat on "Waiting for the other coach").
+
 ## v6.95 (17 Dec 2026)
 - Vertical pitch: rain and snow fall down the screen; rising numbers, the computer's pointer, route odds and thrown rubbish go the right way too.
 
