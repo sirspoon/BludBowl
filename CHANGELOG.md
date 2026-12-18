@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v6.98 (18 Dec 2026)
+- Settings now has three tabs: Graphics, Sound & game, and FUMBBL (your FUMBBL login, filled in once).
+- New: Online › FUMBBL (test server). Play the computer or a friend on the test server with your teams there, kept apart from your other teams and matches. Live now just asks for the match number.
+
 ## v6.97 (18 Dec 2026)
 - Playing on a test FFB server: set-up works like the game's own (eleven go on in your usual formation, tap to move or swap, reserves from the dugout, no more than 11, the checks before Done, saved formations, the same pitch shading). Movement squares and routes follow your Movement squares setting.
 

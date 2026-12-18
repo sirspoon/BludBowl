@@ -33,8 +33,10 @@ A page served over https (GitHub Pages) can only use `wss://`, so for `ws://` op
 - The away coach is sent the match mirrored (their team as "home"); spectators get it as the home coach sees it.
 
 ## Playing (stage 2, v6.85)
-Live now > "Play a match (test servers only)": coach name, login key, a match name (both coaches type the same one) and your
-team id (sample teams: `teamHumanKalimar` for coach Kalimar, `teamOrcBattleLore` for BattleLore; keys as in pair.sh). Refused for
+Since v6.98: Settings > FUMBBL holds the login (server, coach, key); Online > FUMBBL (test server) lists your teams on the server
+(joining as a player with no team in the never-started match "bludbowl-lobby" makes FFB send `serverTeamList`) and starts a match by
+name (`ai` = our AI coach). `node tools/ffb-test/hub-test.js` checks those screens. Before v6.98 this was Live now > "Play a match":
+coach name, login key, a match name (both coaches type the same one) and your team id (sample teams: `teamHumanKalimar` for coach Kalimar, `teamOrcBattleLore` for BattleLore; keys as in pair.sh). Refused for
 fumbbl.com addresses. To play a robot by hand: `node tools/ffb-test/robot.js BattleLore 77acbde639f9676910987a94227d1192 <match> teamOrcBattleLore`.
 - FLIVE joins with `clientMode: 'player'` and the team id; FFB sends `serverGameState` once both coaches are in. FLIVE keeps its own
   copy of the match (`S.cur`, every model change applied: `P.apply`) and works out what you can do from it (`P.think`), while the

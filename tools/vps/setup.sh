@@ -153,10 +153,9 @@ say "Done"
 for s in ssh ufw fail2ban mariadb ffb caddy bludbowl-ai; do printf '  %-12s %s\n' $s "$(systemctl is-active $s)"; done
 cat <<EOF
 
-In BludBowl: I Like to Watch > Live now > Play a match (test servers only)
-  Server:      wss://$DOMAIN/command
+In BludBowl: Settings > FUMBBL (then Online > FUMBBL (test server) to play)
+  Server:      wss://$DOMAIN/command ("Our test server" if DOMAIN is the default)
   Coach:       Kalimar      Key: $KEY_KALIMAR
-  Match name:  ai           Team: teamHumanKalimar
   (the AI coaches BattleLore's Orcs in match "ai"; for watching, coach bludbowl, key $KEY_BLUDBOWL)
 Keys are kept in $KEYS. Logs: journalctl -u ffb -u bludbowl-ai -f    Update the AI: bludbowl-update
 EOF

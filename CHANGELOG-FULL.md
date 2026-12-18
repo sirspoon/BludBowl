@@ -2,6 +2,22 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v6.98 (18 Dec 2026)
+- **FUMBBL play gets its own place, kept apart from the rest of the game** (owner: "keep fumbbl stuff completely separate from
+  the main game ... It should have its own option in the online play menu ... shift any login information to the settings
+  menu ... tabs at the top of the settings menu"; planned in a clickable demo first).
+  - Settings has three tabs: **Graphics** (text size, colours, pitch, squares, animations, dice, cheerleaders, replays,
+    stadium, weather), **Sound & game** (sound, music, computer coach, moving, keep my last matches, back up & restore) and
+    **FUMBBL**: the server (our test server, or another address), coach name and login key, Remember on this device, a
+    Check login button (it asks the server for your teams and says how many it found, or that the key is wrong), and the
+    fumbbl.com OAuth key fetcher. The tab you were on is remembered.
+  - **Online › FUMBBL (test server)**: your teams on the server (FFB's own team list), Play the computer (our AI coach in
+    match "ai"), or play a friend by both typing the same match name. After the match it comes back here. Without a login
+    it sends you to Settings first. These teams and matches never appear in Teams, leagues, tournaments or careers.
+  - **I Like to Watch › Live now** uses the login from Settings: it just shows who you're watching as and asks for the
+    match number. Its five login fields and "Play a match" are gone (playing is in Online now).
+  - Next: your BludBowl teams copied onto the server, and picking the computer's team.
+
 ## v6.97 (18 Dec 2026)
 - **Live now > Play: set-up now works like the game's own** (owner, after his first match v the AI coach: "strange boxes when
   setting up ... can't seem to remove players to below 11 ... the setup differs a lot from how it works in a normal game";
