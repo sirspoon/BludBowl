@@ -2,6 +2,23 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.06 (19 Dec 2026)
+FUMBBL test-server matches, after the owner's evening of play ("golden rule: things should behave similarly to the normal game"):
+- **The next player's movement was cut short**: the page kept the last player's squares used (FFB's own client clears them when
+  a new player is picked; the server doesn't send it), so a fresh player could show only their two rushes, and End Activation
+  showed in place of Cancel. Cleared now, as FFB does.
+- **Block window**: the panel underneath with the same choices is gone (tap a die, re-rolls in the window). One tap lands the
+  dice and picks, even while they're still rolling; a tap while the connection is down says "Reconnecting…" instead of being lost.
+- **Follow up** as in our matches: the empty square lights up FOLLOW UP (tap it), Stay Put on the unit card, or tap anywhere else.
+  Push squares use the normal game's colours (PUSH yellow, CHAIN red, CROWD purple).
+- **Failed rolls** ask in the game's own "Roll Failed!" window (Accept Failure, the re-roll, a second button for a Leader re-roll).
+- **Exit button** (top bar, as in our matches): Leave for now / Abandon the match (against the computer) / Concede (when FFB
+  allows it) / Keep playing. They're off the unit panel and the cog.
+- **Unit card**: no Cancel row or hint line until an action is picked (tap the grass or the player again to put them down).
+  In set-up, tapping a player shows their card, and the match log sits at the bottom from the start.
+- Blitz: FUMBBL needs the target named first; the unit card now says so ("Who are you blitzing? Tap them, then move").
+- Movement squares don't show behind a question.
+
 ## v7.05 (19 Dec 2026)
 - **FUMBBL test-server matches: a lost pass** (owner: moved a player to pass and "their turn ends straight away"). The dice
   window's buttons let taps through to the action buttons behind it, so a tap on "Roll Dice" pressed End Activation. In FFB

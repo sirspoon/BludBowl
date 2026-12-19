@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.06 (19 Dec 2026)
+- FUMBBL matches, closer to our own: your second player no longer loses the first one's squares, follow up on the pitch, the
+  Roll Failed! window for re-rolls, one tap picks a block die, Leave / Abandon / Concede under the exit button, the unit card in set-up.
+
 ## v7.05 (19 Dec 2026)
 - FUMBBL matches: a tap on a dice window can no longer end your player's action, Abandon match (cog menu or the FUMBBL page)
   frees the computer, no replay controls after a rejoin, and "Cancel" before a player moves. Turn banners for pale kits are readable.

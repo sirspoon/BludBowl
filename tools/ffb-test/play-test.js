@@ -43,9 +43,11 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
     const st = await page.evaluate(() => { const fp = document.getElementById('fp'), d = FLIVE.debug(), g = d.S && d.S.cur;
       if (document.body.classList.contains('fp-setup')) { const cb = document.getElementById('btn-confirm-setup');   // (v7.04: the game's own set-up bar)
         return { msg: 'Set-up: ' + document.getElementById('setup-controls-container').textContent.replace(/\s+/g, ' ').trim(), btns: cb.disabled ? ['-Done'] : ['Done'], tm: g && g.turnMode, hp: g && g.homePlaying, turn: null, fin: g && g.finished, score: null }; }
+      { const rm = document.getElementById('modal-team-reroll'); if (rm.classList.contains('fp-own') && !rm.classList.contains('hidden')) { window.__rrw = (window.__rrw || 0) + 1; return { msg: 'Re-roll window: ' + document.getElementById('trr-desc').textContent, btns: ['Accept Failure', 'Use Reroll'], tm: g && g.turnMode, hp: g && g.homePlaying, turn: null, fin: g && g.finished, score: null }; } }   // (v7.06: the game's Roll Failed! window)
+      { const fq = FLIVE.debug().P.follow(); if (fq) { window.__fsq = fq; window.__fol = (window.__fol || 0) + 1; return { msg: 'Follow up? (on the pitch)', btns: ['Follow up', 'Stay'], tm: g && g.turnMode, hp: g && g.homePlaying, turn: null, fin: g && g.finished, score: null }; } }   // (v7.06: as in the game)
       if (document.body.classList.contains('fp-unit')) {   // (v7.01: your turn in the game's own unit panel; End Turn in the top bar)
         const bs = [...document.querySelectorAll('#action-toolbar .fpa')].map(b => (b.disabled ? '-' : '') + b.textContent), h = (document.querySelector('#action-toolbar .fpa-hint') || {}).textContent || '';
-        const msg = bs.includes('End Activation') ? 'Player: tap ' + h : bs.includes('Cancel') ? 'Player: what do they do? ' + h : 'Your turn: tap a player.';
+        const msg = h ? 'Player: tap ' + h : bs.length ? 'Player: what do they do?' : 'Your turn: tap a player.';   // (v7.06: an action under way has a hint; picking one has none)
         window.__unit = (window.__unit || 0) + 1;
         return { msg, btns: bs.concat(['End turn']), tm: g && g.turnMode, hp: g && g.homePlaying, turn: g && g.turnDataHome && g.turnDataHome.turnNr, fin: g && g.finished, score: null }; }
       return { msg: fp ? document.getElementById('fp-msg').textContent : (document.getElementById('frep-note') || {}).textContent, btns: fp ? [...fp.querySelectorAll('button')].map(b => (b.disabled ? '-' : '') + b.textContent) : [],
@@ -64,6 +66,8 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
       await page.evaluate(() => { const b = document.querySelector('#ex-ind [data-fact="buy"]'); if (b) b.click(); }); }
     else if (/\(tap to choose\)/.test(m)) { if (st.btns.includes('-Done')) { const b = st.btns.find(x => !x.startsWith('✓') && x !== '-Done' && x !== 'Done'); if (b) await press(b.replace(/^-/, '')); } else await press('Done'); }
     else if (/Re-roll\?/.test(m)) await press(st.btns.includes('Team re-roll') ? 'Team re-roll' : 'No re-roll');
+    else if (/: pick a skill/.test(m)) await press(st.btns.find(b => !b.startsWith('-')));   // (the test team levels up after many matches)
+    else if (/^Re-roll window/.test(m)) { stats.rrWin = (stats.rrWin || 0) + 1; await page.evaluate(() => { const y = document.getElementById('btn-trr-yes'); (y.classList.contains('hidden') ? document.getElementById('btn-trr-no') : y).click(); }); }
     else if (/^Block dice/.test(m) && /pick one/.test(m)) {   // (picked in the block window: a real tap on the die, once it has landed)
       const i = await page.evaluate(() => { const r = FLIVE.debug().S.cur.dialogParameter.blockRoll || []; return r.indexOf(Math.max(...r)); });
       if (!stats.dice) { const t = Date.now(); while (Date.now() - t < 1500) { const r = await page.evaluate(() => { const m = document.querySelector('#dice-container .dfx-tray'); return !!m; }); if (r) break; await page.waitForTimeout(30); } await page.waitForTimeout(150); await page.screenshot({ path: OUT + '/fumbbl-block-rolling.png' }); }
@@ -77,6 +81,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
     else if (/^Interception/.test(m)) await press('No interception');
     else if (/^Pick a position|^Raise the dead|^Hire /.test(m)) await press(st.btns[0]);
     else if (/^Argue the call|^Use a bribe/.test(m)) { const b = st.btns.find(x => /^(Argue|Bribe) for/.test(x)); await press(b || 'No'); stats.argue = (stats.argue || 0) + 1; }
+    else if (/^Follow up\? \(on the pitch\)/.test(m)) { const fq = await page.evaluate(() => window.__fsq); await tapSq(fq); stats.follow++; stats.followPitch = (stats.followPitch || 0) + 1; }
     else if (/^Follow up/.test(m)) { await press('Follow up'); stats.follow++; }
     else if (/^Push: tap/.test(m)) { const sq = await page.evaluate(() => { const q = (FLIVE.debug().S.cur.fieldModel.pushbackSquareArray || []).find(q => q.homeChoice && !q.locked); return q && q.coordinate; });
       if (sq) { await page.evaluate(([x, y]) => FLIVE.tap(x, y), sq); stats.pushes++; } }
@@ -94,6 +99,10 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
         stats.rejoined = await page.evaluate(() => { const d = FLIVE.debug(); return d.S && d.S.cur && d.ws && d.ws.readyState === 1 ? d.S.cur.gameId : null; });
         await page.waitForTimeout(2500); stats.backUi = await page.evaluate(() => ({ fpOn: document.body.classList.contains('fp-on'), bar: getComputedStyle(document.getElementById('frep-bar')).display }));   // (v7.05: no replay controls after a rejoin)
         continue; }
+      if (!stats.exitMenu) { stats.exitMenu = await page.evaluate(async () => { const b = document.getElementById('btn-saveexit'); if (!b || getComputedStyle(b).display === 'none') return 'hidden';   // (v7.06: the game's exit button)
+          b.click(); await new Promise(r => setTimeout(r, 300)); const m = document.getElementById('modal-choice'), o = [...document.querySelectorAll('#choice-options button')].map(x => x.textContent);
+          const k = [...document.querySelectorAll('#choice-options button')].find(x => x.textContent === 'Keep playing'); if (k) k.click(); await new Promise(r => setTimeout(r, 300));
+          return { open: o, closed: m.classList.contains('hidden') }; }); }
       if (moved >= 2) { await press('End turn'); continue; }
       // pick a player: one next to an opponent blocks; otherwise one moves 2 squares forward
       const plan = await page.evaluate(() => { const g = FLIVE.debug().S.cur, me = new Set(g.teamHome.playerArray.map(p => p.playerId)), D = g.fieldModel.playerDataArray;
@@ -135,8 +144,8 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
       moved++;
       await page.waitForTimeout(1200);
     }
-    else if (/what do they do/.test(m)) { await press('Cancel'); }
-    else if (/: tap /.test(m)) { await press('End Activation'); }
+    else if (/what do they do/.test(m)) { await press('End turn'); }
+    else if (/: tap /.test(m)) { if (!(await press('End Activation'))) await press('Cancel'); }
     else if (/OK$/.test(st.btns.join())) await press('OK');
   }
   const fin = await page.evaluate(() => { const g = FLIVE.debug().S.cur; return { dlg: JSON.stringify(g.dialogParameter), pbs: JSON.stringify(g.fieldModel.pushbackSquareArray), tm: g.turnMode, half: g.half, turn: g.turnDataHome.turnNr, onPitch: state.players.filter(p => p.x >= 0).length, log: document.getElementById('message-log').innerText.slice(-400) }; });
@@ -154,6 +163,9 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   console.log('unit panel / dice sounds / block windows:', JSON.stringify(ex));
   check(ex.unit > 0, 'your turn uses the unit panel', ex.unit);
   check(await page.evaluate(() => window.__lineup > 0), 'the line-up screen opens at set-up');
+  console.log('re-roll windows', stats.rrWin || 0, 'follow-ups on the pitch', stats.followPitch || 0);
+  check(!stats.follow || stats.followPitch === stats.follow, 'follow-ups are asked on the pitch (FOLLOW UP square), as in the game', stats.followPitch + '/' + stats.follow);
+  check(stats.exitMenu && stats.exitMenu.open && stats.exitMenu.open.includes('Leave for now') && stats.exitMenu.open.includes('Keep playing') && stats.exitMenu.closed, 'the top bar exit button opens Leave / Keep playing', JSON.stringify(stats.exitMenu));
   check(stats.backUi && stats.backUi.fpOn && stats.backUi.bar === 'none', 'after a rejoin: still playing, no replay controls', JSON.stringify(stats.backUi));
   check(!stats.dropped || stats.rejoined === stats.dropped, 'a lost connection rejoins the same match', [stats.dropped, stats.rejoined]);
   check(!stats.dice || (ex.snd && ex.snd.group + ex.snd.rattle > 0), 'the dice make their sounds', ex.snd);

@@ -46,6 +46,7 @@ const fs = require('fs'), path = require('path'), { spawn } = require('child_pro
   check(/^Set-up/.test(s.msg), 'our set-up comes', s.msg);
   check(await page.evaluate(() => window.__lineup > 0), 'the line-up screen comes first, as in the game');
   check(m.on.length === 11, 'the eleven picked go on, as in the game', m.on.length);
+  check(await page.evaluate(() => { const r = document.getElementById('panel-log-container').getBoundingClientRect(); return innerHeight - r.bottom < 30; }), 'the match log sits at the bottom in set-up');
   check(/Pitch: 11\/11 .*LOS: 3\/3/.test(s.msg) && s.btns.includes('Done'), 'the checks pass and Done is on', s.msg);
   if (process.env.SHOTS) { await page.waitForTimeout(3000); await page.screenshot({ path: process.env.SHOTS + '/ffb-setup-bar.png' }); }
   check(await page.evaluate(() => !document.getElementById('form-slots').classList.contains('hidden')), 'the saved formations box shows');
@@ -55,7 +56,10 @@ const fs = require('fs'), path = require('path'), { spawn } = require('child_pro
   check(m.on.length === 11, 'empty grass does nothing with nobody picked', m.on.length);
   // pick one, tap another: they swap
   const [a, b2] = [m.on[0], m.on[5]];
-  await tapSq(a[1]); await page.waitForTimeout(300); await tapSq(b2[1]); await page.waitForTimeout(1000); m = await mine();
+  await tapSq(a[1]); await page.waitForTimeout(400); const card = await page.evaluate(() => document.body.classList.contains('frep-info') && getComputedStyle(document.getElementById('panel-unit-container')).display !== 'none');
+  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/ffb-setup-card.png' });
+  check(card, 'tapping a player in set-up shows their card');
+  await tapSq(b2[1]); await page.waitForTimeout(1000); m = await mine();
   const pa = m.on.find(q => q[0] === a[0]), pb = m.on.find(q => q[0] === b2[0]);
   check(pa && pb && pa[1] + '' === b2[1] + '' && pb[1] + '' === a[1] + '', 'two players swap places', { a: pa, b: pb });
   // a reserve with eleven on: refused

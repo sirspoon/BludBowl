@@ -866,8 +866,10 @@
         body.fp-unit.fp-unit #panel-unit-container { display: flex !important; bottom: max(0.4rem, env(safe-area-inset-bottom)) !important; }
         body.fp-unit.fp-unit #action-toolbar { display: grid !important; } body.fp-unit #action-toolbar > button:not(.fpa) { display: none !important; }
         body.fp-unit #fp { display: none !important; }
-        #gs-ffb-leave, #gs-ffb-abandon { display: none; width: 100%; margin: 10px 0 2px; min-height: 40px; border-radius: 9px; border: 1px solid #7f1d1d; background: #450a0a; color: #fecaca; font-weight: 700; font-size: 14px; }
-        body.fp-on #gs-ffb-leave { display: block; } body.fp-on.fp-vsai #gs-ffb-abandon { display: block; background: transparent; }
+        body.fp-bw #fp { display: none !important; }   /* (v7.06: the block window has the dice and re-rolls; no second set of buttons under it) */
+        body.fp-on #btn-saveexit { display: inline-flex !important; }   /* (v7.06: the exit button, as in the game: Leave / Abandon / Concede) */
+        body.fp-on :is(#modal-choice, #modal-team-reroll).fp-own, body.fp-on :is(#modal-choice, #modal-team-reroll).fp-own button { pointer-events: auto !important; }
+        body.fp-setup.fp-setup #panel-log-container, body.fp-setup.fp-setup #panel-unit-container { bottom: max(0.4rem, env(safe-area-inset-bottom)) !important; }   /* (no replay bar in set-up) */
         body.fp-setup.fp-setup #setup-controls-container { display: flex !important; } body.fp-setup #fp { display: none !important; }   /* (an FFB set-up: the game's own set-up bar, v7.04) */
         body.fp-unit #btn-end-turn { display: inline-block !important; }
         body.fp-unit.fp-unit #panel-log-container { bottom: max(0.4rem, env(safe-area-inset-bottom)) !important; }
@@ -1685,7 +1687,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.05</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.06</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -2340,8 +2342,6 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <div class="gs-card">
             <div class="gs-head"><h2 id="gs-title" class="fantasy-font">Settings</h2><button type="button" id="gs-close">Done</button></div>
             <div id="gs-rows"></div>
-            <button type="button" id="gs-ffb-leave">Leave the FUMBBL match</button>
-            <button type="button" id="gs-ffb-abandon">Abandon the match</button>
             <p class="gs-note">The pitch, the computer coach, HD sprites and backups are in Settings on the title screen.</p>
         </div>
     </div>
@@ -29738,7 +29738,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 if (S && S.started) { FREP.live.say(esc(t), bad ? 'text-red-300' : 'text-slate-400'); return; }
                 const n = $(noteAt) || $('frep-note'); if (n) { n.textContent = t; n.style.color = bad ? '#fca5a5' : '#94a3b8'; }
             };
-            function send(o) { if (ws && ws.readyState === 1) ws.send(window.LZString.compressToUTF16(JSON.stringify(o))); }
+            function send(o) { if (ws && ws.readyState === 1) { ws.send(window.LZString.compressToUTF16(JSON.stringify(o))); return true; } return false; }   // (false: the line is down, nothing went)
             function decode(data) {   // (FFB sends its squeezed text as bytes; a server without squeezing sends plain JSON)
                 const t = typeof data === 'string' ? data : new TextDecoder().decode(data);
                 let s = null; try { s = window.LZString.decompressFromUTF16(t); } catch (e) {}
@@ -29935,7 +29935,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                                 else if (k.startsWith('actingPlayer')) { const ap = g.actingPlayer = g.actingPlayer || {};
                                     const f = { actingPlayerSetPlayerId: 'playerId', actingPlayerSetPlayerAction: 'playerAction', actingPlayerSetCurrentMove: 'currentMove', actingPlayerSetHasMoved: 'hasMoved',
                                         actingPlayerSetHasBlocked: 'hasBlocked', actingPlayerSetGoingForIt: 'goingForIt', actingPlayerSetStandingUp: 'standingUp', actingPlayerSetLeaping: 'jumping',
-                                        actingPlayerSetHasPassed: 'hasPassed', actingPlayerSetHasFouled: 'hasFouled' }[k]; if (f) ap[f] = v; }
+                                        actingPlayerSetHasPassed: 'hasPassed', actingPlayerSetHasFouled: 'hasFouled' }[k];
+                                    if (k === 'actingPlayerSetPlayerId' && v !== ap.playerId) { ap.currentMove = 0; ap.goingForIt = ap.hasMoved = ap.hasBlocked = ap.hasFouled = ap.hasPassed = ap.standingUp = ap.jumping = false; ap.playerAction = null; }   // (v7.06: as FFB's own client does on a new player; the server doesn't send these)
+                                    if (f) ap[f] = v; }
                         }
                     }
                 }
@@ -29952,7 +29954,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     'Punt now': 'bg-amber-600', 'Jump': 'bg-emerald-800', '✓ Jump': 'bg-emerald-600', 'Target Pass': 'bg-purple-600', 'Throw to a square': 'bg-purple-600', 'Hail Mary': 'bg-purple-900', '✓ Hail Mary': 'bg-purple-700',
                     'Go': 'bg-emerald-700', 'Recover': 'bg-teal-800', 'Stab': 'bg-stone-700', 'Chainsaw': 'bg-stone-800', 'Projectile Vomit': 'bg-lime-800', 'Breathe Fire': 'bg-orange-800', 'Chomp': 'bg-rose-900',
                     'Cancel': 'bg-slate-600', 'End Activation': 'bg-slate-800', 'Concede': 'bg-slate-800', 'Leave': 'bg-slate-800' };
-                const WIDE = { 'Cancel': 1, 'End Activation': 1, 'Go': 1, 'Concede': 0, 'Leave': 0 };
+                const WIDE = { 'Stay Put': 1, 'Cancel': 1, 'End Activation': 1, 'Go': 1, 'Concede': 0, 'Leave': 0 };
                 let unitKey = '';
                 function unitOff() { if (!document.body.classList.contains('fp-unit')) return; document.body.classList.remove('fp-unit'); unitKey = ''; const tb = $('action-toolbar'); if (tb) tb.querySelectorAll('.fpa, .fpa-hint').forEach(e => e.remove()); try { FREP.live.inspect(null); } catch (e) {} }
                 // (v7.05) while a dice or question window is up the action buttons wait, so a tap meant for it can't end the player's activation
@@ -29975,11 +29977,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 document.addEventListener('click', e => { if (!document.body.classList.contains('fp-unit') || !e.target.closest || !e.target.closest('#btn-end-turn')) return; e.stopImmediatePropagation(); e.preventDefault(); endTurn(); }, true);
                 // the game's own set-up bar (#setup-controls-container): the team, kicking or receiving, the counts in green or red, Confirm
                 let setupKey = '';
-                function setupOff() { if (!document.body.classList.contains('fp-setup')) return; document.body.classList.remove('fp-setup'); setupKey = ''; const x = $('fp-setup-back'); if (x) x.remove(); }
+                function setupOff() { if (!document.body.classList.contains('fp-setup')) return; document.body.classList.remove('fp-setup'); setupKey = ''; try { FREP.live.inspect(null); } catch (e) {} const x = $('fp-setup-back'); if (x) x.remove(); }
                 function setupBar(g, v, side) {
                     const box = $('setup-controls-container'), cb = $('btn-confirm-setup'); if (!box || !cb) return false;
                     unitOff(); panel(); document.body.classList.add('fp-setup'); lastKey = '';
                     const key = JSON.stringify([v, sel, g.setupOffense, side]); if (key === setupKey) return true; setupKey = key;
+                    try { FREP.live.inspect(sel || null); } catch (e) {}   // (v7.06: the picked player's card, as in the game's set-up)
                     const ok = c => c ? 'text-green-400 font-bold' : 'text-red-400 font-bold', tb = $('setup-team-badge');
                     tb.textContent = String(myTeam().teamName || 'Your team').toUpperCase(); tb.className = 'font-bold text-[9px] uppercase px-1.5 py-0.5 rounded bg-blue-900 text-blue-200 shrink-0';
                     $('setup-role-badge').textContent = g.setupOffense ? '(Receiving)' : '(Kicking)';
@@ -29997,9 +30000,19 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     else if (bk) bk.remove();
                     return true;
                 }
-                { const ab = $('gs-ffb-abandon'); if (ab) ab.addEventListener('click', () => { if (!window.confirm("Abandon the match? It ends for good and can't be rejoined.")) return;
-                    const gs = $('game-settings'); if (gs) gs.classList.add('hidden'); abandon(ffbLast()); FREP.live.leave(); }); }
-                { const lb = $('gs-ffb-leave'); if (lb) lb.addEventListener('click', () => { if (window.confirm('Leave the match? (It carries on without you: you can come back in with the same details.)')) { const gs = $('game-settings'); if (gs) gs.classList.add('hidden'); FREP.live.leave(); } }); }
+                // (v7.06) the top bar's exit button, as in the game: Leave (come back later), Abandon (a computer match), Concede, Keep playing
+                document.addEventListener('click', e => { if (!document.body.classList.contains('fp-on') || !e.target.closest || !e.target.closest('#btn-saveexit')) return; e.stopImmediatePropagation(); e.preventDefault(); exitMenu(); }, true);
+                function exitMenu() {
+                    const g = G(), ai = document.body.classList.contains('fp-vsai'), modal = $('modal-choice'), ops = [];
+                    ops.push({ label: 'Leave for now', fn: () => FREP.live.leave(), cls: 'cx-save' });
+                    if (ai) ops.push({ label: 'Abandon the match', fn: () => { abandon(ffbLast()); FREP.live.leave(); }, cls: 'cx-drop' });
+                    if (g && g.concessionPossible && !g.finished) ops.push({ label: 'Concede', fn: () => cmd({ netCommandId: 'clientConcedeGame', concedeGameStatus: 'requested' }), cls: 'cx-drop' });
+                    ops.push({ label: 'Keep playing', fn: null, cls: 'cx-stay' });
+                    askOptions('EXIT MATCH', (ai ? 'Leave for now: the computer waits 30 minutes for you to come back. Abandon ends the match for good.' : 'Leave for now: you can come back in with Rejoin on Online › FUMBBL.')
+                        + (ops.some(o => o.label === 'Concede') ? ' Concede gives the other team the win.' : ''), ops.map(o => ({ label: o.label, fn: o.fn })));
+                    const box = $('choice-options'); [...box.children].forEach((b, i) => b.classList.add(ops[i].cls));
+                    modal.classList.add('fp-own'); const off = () => { if (modal.classList.contains('hidden')) { modal.classList.remove('fp-own'); clearInterval(t); } }, t = setInterval(off, 300);
+                }
                 // Confirm on the set-up bar ends your FFB set-up (not the game's own match underneath)
                 document.addEventListener('click', e => { if (!document.body.classList.contains('fp-setup') || !e.target.closest || !e.target.closest('#btn-confirm-setup')) return; e.stopImmediatePropagation(); e.preventDefault();
                     if (!check().ok) return; sel = null; pickDug(null); setupOff(); endTurn(); }, true);
@@ -30011,7 +30024,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         b.addEventListener('click', () => { try { fn(); } catch (e) { console.error('FPLAY', e); } }); box.appendChild(b); });
                 }
                 const redo = () => { lastKey = ''; think(); };
-                const cmd = o => { send(o); };
+                const cmd = o => send(o);
                 const say = t => { if (t && t !== said) { said = t; const el = $('fp-msg'); if (el) el.textContent = t + ' ' + el.textContent; } };   // (a note from the server, in front of the message until the next one)
                 const endTurn = () => { sel = act = route = armed = alt = null; cmd({ netCommandId: 'clientEndTurn', turnMode: G().turnMode, playersAtCoordinates: null }); };
                 const declare = (id, a, leaping) => cmd({ netCommandId: 'clientActingPlayer', playerId: id, playerAction: a, leaping: !!leaping });
@@ -30034,6 +30047,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 // ---- the game's own block window (#modal-dice) for the server's block dice: they tumble and land with the dice
                 // sounds (DICEFX, when Animated dice > block dice is on), a tap on a die picks it, the re-rolls sit underneath ----
                 const BW = { key: '', T: null, faces: null, open: false, clash: false, pa: null, pd: null, last: '' };
+                const follow = { from: null, atk: null, on: false }, following = () => follow.on && ((G() || {}).dialogParameter || {}).dialogId === 'followupChoice';   // (v7.06: follow up as in the game: the empty square lit up FOLLOW UP, Stay Put on the card)
                 function bwClose(force) {
                     if (!BW.open || (BW.clash && !force)) return; if (BW.last) { ownBlocks.push(BW.last); if (ownBlocks.length > 6) ownBlocks.shift(); } BW.gone = BW.picked ? null : { roll: BW.last, t: Date.now() }; BW.picked = false; BW.last = ''; BW.open = false; BW.clash = false; BW.key = ''; BW.faces = null; document.body.classList.remove('fp-bw');
                     try { if (BW.T) DICEFX.stop(BW.T); } catch (e) {} BW.T = null;
@@ -30052,7 +30066,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const back = !BW.open && BW.gone && BW.gone.roll === roll.join() && Date.now() - BW.gone.t < 6000;
                     const fresh = !BW.open || !BW.faces || BW.faces.length !== roll.length, changed = BW.faces && BW.faces.length === roll.length ? roll.map((f, i) => i).filter(i => roll[i] !== BW.faces[i]) : null;
                     const reroll = BW.open && JSON.stringify(roll) !== JSON.stringify(BW.faces || []);
-                    BW.open = true; BW.key = key; document.body.classList.add('fp-bw');
+                    BW.open = true; BW.key = key; document.body.classList.add('fp-bw'); if (fresh && def && onPitch(coord(def))) follow.from = coord(def).slice(); follow.atk = atk;
                     ['btn-combat-trr', 'btn-combat-keep', 'btn-combat-brawler', 'btn-combat-pro', 'btn-combat-savage', 'btn-combat-vet'].forEach(id => { const b = $(id); if (b) b.classList.add('hidden'); });
                     const cw = $('clash-wrap');
                     if (fresh) { BW.pa = BW.pd = null; try { BW.pa = FREP.live.player(atk); BW.pd = FREP.live.player(def); } catch (e) {} }
@@ -30064,8 +30078,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const hint = $('dice-tap-hint'); if (hint) hint.textContent = choose ? 'Tap a die to pick it' : 'The other coach picks the die' + (rr.length ? ': re-roll first?' : '');
                     let col = null; try { col = DICEFX.colFor(g.homePlaying ? 0 : 1); } catch (e) {}
                     const anim = (() => { try { return DICEFX.S.block(); } catch (e) { return false; } })();
-                    const pickDie = (T, i) => { if (T.state === 'rolling') { DICEFX.finish(T); return; } if (!choose || i < 0 || BW.clash) return;
-                        BW.picked = true; cmd({ netCommandId: 'clientBlockChoice', diceIndex: i }); { const h = $('dice-tap-hint'); if (h) h.textContent = ''; }
+                    const pickDie = (T, i) => { if (T.state === 'rolling') { DICEFX.finish(T); if (!choose) return; } if (!choose || i < 0 || BW.clash) return;   // (v7.06: one tap lands the dice and picks)
+                        if (!cmd({ netCommandId: 'clientBlockChoice', diceIndex: i })) { const h = $('dice-tap-hint'); if (h) h.textContent = 'Reconnecting… tap again in a moment'; return; }
+                        BW.picked = true; { const h = $('dice-tap-hint'); if (h) h.textContent = ''; }
                         if (BW.pa && BW.pd) {   // (the block animation, as in our own matches; the window stays up till it's done)
                             BW.clash = true; const box = $('fpb-btns'); if (box) box.innerHTML = '';
                             try { clashPlay(roll[i], () => { BW.clash = false; bwClose(); think(); }); setTimeout(() => { if (BW.clash) { BW.clash = false; bwClose(); think(); } }, 2600); return; } catch (e) { BW.clash = false; }
@@ -30115,6 +30130,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             props.forEach(p => { const s = SRC[p]; if (s) b.push([s[0], () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: d.reRolledAction, reRollSource: s[1] }), false, 'fp-go']); });
                             if (d.skill) b.push(['Use ' + d.skill, () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: true, playerId: d.playerId, reRolledAction: d.reRolledAction })]);
                             b.push(['No re-roll', () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: d.reRolledAction, reRollSource: null })]);
+                            if (rrWin(d, b)) return true;   // (v7.06: the game's own "Roll Failed!" window)
                             show(`${nameOf(d.playerId)}: ${String(d.reRolledAction || 'roll').split('.').pop().replace(/([a-z])([A-Z])/g, '$1 $2')} failed${d.minimumRoll ? ' (needed ' + d.minimumRoll + '+)' : ''}. Re-roll?`, b); return true; }
                         case 'reRollForTargets': case 'reRollForTargetsProperties': {   // (one failed roll each for several players, e.g. Dauntless on two targets)
                             const b = [];
@@ -30130,7 +30146,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             if (!choose) b.push(['No re-roll', () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: 'Block', reRollSource: null }), false, 'fp-go']);   // (the other coach picks the die)
                             show(`Block dice: ${roll.map(f => FACE[f] || '?').join(' · ')}${choose ? ' — pick one' : ' — the other coach picks. Re-roll?'}`, b);
                             bwShow(d, choose, b.filter(x => !FACE.includes(x[0])).map(x => [x[0], () => { x[1](); }, x[0] === 'No re-roll' ? 'bg-slate-600 hover:bg-slate-500 text-white' : null])); return true; }
-                        case 'followupChoice': yesNo('Follow up?', () => cmd({ netCommandId: 'clientFollowupChoice', choiceFollowup: true }), () => cmd({ netCommandId: 'clientFollowupChoice', choiceFollowup: false }), 'Follow up', 'Stay'); return true;
+                        case 'followupChoice': {
+                            const yes = () => { follow.on = false; cmd({ netCommandId: 'clientFollowupChoice', choiceFollowup: true }); }, no = () => { follow.on = false; cmd({ netCommandId: 'clientFollowupChoice', choiceFollowup: false }); };
+                            const a = follow.atk || (G().actingPlayer || {}).playerId;
+                            if (follow.from && a && !at(follow.from[0], follow.from[1])) { follow.on = true; follow.yes = yes; follow.no = no; unit(a, '', [['Stay Put', no]]); return true; }
+                            yesNo('Follow up?', yes, no, 'Follow up', 'Stay'); return true; }
                         case 'skillUse': yesNo(`${nameOf(d.playerId)}: use ${d.skill}?`, () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: true, playerId: d.playerId }), () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: false, playerId: d.playerId }), 'Use it'); return true;
                         case 'kickSkill': yesNo(`${nameOf(d.playerId)} has Kick: halve how far the ball scatters?`, () => cmd({ netCommandId: 'clientUseSkill', skill: 'Kick', skillUsed: true, playerId: d.playerId }), () => cmd({ netCommandId: 'clientUseSkill', skill: 'Kick', skillUsed: false, playerId: d.playerId }), 'Use Kick'); return true;
                         case 'pilingOn': yesNo(`${nameOf(d.playerId)}: Piling On (re-roll the ${d.reRollInjury ? 'injury' : 'armour'} roll, and go down)?${d.usesATeamReroll ? ' It costs a team re-roll.' : ''}`,
@@ -30287,8 +30307,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const bc = FM().ballCoordinate, near2 = loose && theirTeam().playerArray.some(p => standing(p.playerId) && onPitch(coord(p.playerId)) && dist(coord(p.playerId), bc) <= 2);
                     if (loose && !near2 && !has(id, 'Unsteady')) b.push(A('Secure', 'secureTheBall', !!td.secureTheBallUsed));
                     if (st(id) & 0xa00) b.push(A('Recover', 'removeConfusion'));
-                    b.push(['Cancel', () => { sel = null; redo(); }]);
-                    unit(id, hasBall ? 'Has the ball.' : '', b.filter(x => !x[2]));   // (as in the game: only the actions they can take)
+                    unit(id, '', b.filter(x => !x[2]));   // (as in the game: only the actions they can take, no Cancel until one is picked; tap the grass or them again to put them down)
                 }
                 function inAction(g, ap) {
                     const k = KIND[act] || 'move', b = [];
@@ -30313,8 +30332,33 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 // ---- what the coach can do now ----
                 const SETUPISH = { setup: 'Set-up', perfectDefence: 'Perfect Defence: rearrange your players', quickSnap: 'Quick Snap: move players one square each', solidDefence: 'Solid Defence: set those players up again',
                     swarming: 'Swarming: bring reserves on', illegalSubstitution: 'Too many players: put one back in the reserves', highKick: 'High Kick: tap a player to put them under the ball' };
+                // (v7.06) a failed roll's re-roll question in the game's own window (#modal-team-reroll): the re-rolls as its buttons, Accept Failure
+                let rrKey = '';
+                function rrClose() { if (!rrKey) return; rrKey = ''; const m = $('modal-team-reroll'); if (m) { m.classList.add('hidden'); m.classList.remove('fp-own'); } const x = $('fp-trr-more'); if (x) x.remove();
+                    const y = $('btn-trr-yes'); if (y) y.classList.remove('hidden'); }
+                function rrWin(d, b) {
+                    const m = $('modal-team-reroll'), yes = $('btn-trr-yes'), no = $('btn-trr-no'); if (!m || !yes || !no) return false;
+                    const rr = b.slice(0, -1), none = b[b.length - 1], key = JSON.stringify(d); if (key === rrKey && !m.classList.contains('hidden')) return true; rrKey = key;
+                    unitOff(); setupOff(); { const f = $('fp'); if (f) f.style.display = 'none'; }
+                    const what = String(d.reRolledAction || 'roll').split('.').pop().replace(/([a-z])([A-Z])/g, '$1 $2');
+                    $('trr-title').textContent = 'Roll Failed!'; $('trr-desc').textContent = `${nameOf(d.playerId)}: ${what}`;
+                    $('trr-target').textContent = d.minimumRoll ? d.minimumRoll + '+' : '?'; $('trr-roll').textContent = d.roll != null ? d.roll : '?';
+                    $('trr-odds').textContent = d.minimumRoll ? `${Math.round(Math.max(1, Math.min(5, 7 - d.minimumRoll)) / 6 * 100)}% Chance of Success on Reroll` : '';
+                    { const mb = $('trr-meaning-box'); if (mb) mb.classList.add('hidden'); const pb = $('btn-trr-pro'); if (pb) pb.classList.add('hidden'); try { DICEFX.clearBox($('trr-dfx')); } catch (e) {} }
+                    const q = m.querySelector('p.text-sm.text-slate-300.font-bold'); if (q) q.textContent = rr.length > 1 ? 'Use a re-roll?' : 'Use ' + (rr[0] ? rr[0][0] : 'a re-roll') + '?';
+                    const go = fn => () => { rrClose(); try { sfx('menuClick'); } catch (e) {} fn(); };
+                    no.textContent = 'Accept Failure'; no.onclick = go(none[1]);
+                    if (rr[0]) { yes.classList.remove('hidden'); yes.textContent = rr.length > 1 ? rr[0][0] : 'Use Reroll'; yes.onclick = go(rr[0][1]); } else yes.classList.add('hidden');
+                    let more = $('fp-trr-more'); if (more) more.remove();
+                    if (rr.length > 1) { more = document.createElement('div'); more.id = 'fp-trr-more'; more.className = 'flex gap-3 w-full mt-2';
+                        rr.slice(1).forEach(([l, fn]) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'flex-1 bg-sky-700 hover:bg-sky-600 text-white py-2 rounded font-bold uppercase text-[10px]'; x.textContent = l; x.onclick = go(fn); more.appendChild(x); });
+                        yes.parentNode.after(more); }
+                    m.classList.add('fp-own'); m.classList.remove('hidden');
+                    return true;
+                }
                 function think() {
                     const g = G(); if (!g || !S || !S.started) return;
+                    if (!(g.dialogParameter && /^reRoll(Properties|ModifierChoice)?$/.test(g.dialogParameter.dialogId))) { rrClose(); const f = $('fp'); if (f && f.style.display === 'none') f.style.display = ''; }
                     if (!(g.homePlaying && g.turnMode === 'setup')) { FORMS.setExt(null); autoSent = false; }
                     if (g.finished) { show('Full time.', [leaveBtn]); return; }
                     const d = g.dialogParameter;
@@ -30355,7 +30399,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     }
                     if (tm === 'kickoff') { armed = 'kick'; show('Kick-off: tap a square in their half to aim the kick.', [leaveBtn]); return; }
                     if (tm === 'touchback' || tm === 'interception' || tm === 'dumpOff') { armed = null; show('Waiting for the other coach…', [leaveBtn]); return; }
-                    if (tm === 'selectBlitzTarget' || tm === 'selectGazeTarget') { armed = 'target'; show(`${ap.playerId ? nameOf(ap.playerId) : 'Your player'}: tap the opponent to ${tm === 'selectBlitzTarget' ? 'blitz' : 'gaze at'}.`, [['Cancel', doneWithPlayer]]); return; }
+                    if (tm === 'selectBlitzTarget' || tm === 'selectGazeTarget') { armed = 'target'; unit(ap.playerId || null, tm === 'selectBlitzTarget' ? 'Who are you blitzing? Tap them, then move. (FUMBBL asks for the target first.)' : 'Tap the opponent to gaze at.', [['Cancel', doneWithPlayer]]); return; }
                     if (/^bomb(Home|Away)/.test(tm)) { armed = 'bombOn'; show(`${ap.playerId ? nameOf(ap.playerId) : 'Your player'} caught the bomb: tap a square to throw it on (it has to go: FFB's server waits for a throw).`, [leaveBtn]); return; }
                     if (tm === 'safePairOfHands' || tm === 'placeCarriedPlayer') { armed = 'place'; show(tm === 'safePairOfHands' ? 'Safe Pair of Hands: tap a square next to them to put the ball down.' : 'Tap a square to put the carried player down.', [leaveBtn]); return; }
                     if (tm === 'kickoffReturn' || tm === 'passBlock' || tm === 'dumpOffPassBlock') {
@@ -30370,7 +30414,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         if (!sel && ap.playerId && mine(ap.playerId) && ap.playerAction) { sel = ap.playerId; act = ap.playerAction; seenAct = true; }   // (back in mid-action)
                         if (sel && act) { inAction(g, ap); return; }
                         if (sel) { actionMenu(g, td); return; }
-                        unit(null, '', (g.concessionPossible ? [['Concede', () => cmd({ netCommandId: 'clientConcedeGame', concedeGameStatus: 'requested' })]] : []).concat([['Leave', leaveBtn[1]]])); return;
+                        unit(null, '', []); return;   // (v7.06: Leave / Abandon / Concede are under the top bar's exit button, as in the game)
                     }
                     armed = null;
                     show(`${tm}: carry on when ready.`, [['Done', endTurn, false, 'fp-go'], leaveBtn]);
@@ -30505,6 +30549,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const g = G(); if (!g || !S || !S.started) return false;
                     if (!g.homePlaying && !['touchback', 'intercept', 'dumpOff'].includes(armed)) return false;
                     const who = at(x, y), ap = g.actingPlayer || {};
+                    if (following()) { if (sameSq(follow.from, [x, y])) follow.yes(); else follow.no(); return true; }   // (as in the game: the square to step in, anywhere else stays)
                     if (armed === 'push') {   // (the player pushed is the one the arrow comes from)
                         const q = (FM().pushbackSquareArray || []).find(q => q.homeChoice && !q.locked && sameSq(q.coordinate, [x, y])); if (!q) return true;
                         const d = { North: [0, 1], South: [0, -1], East: [-1, 0], West: [1, 0], Northeast: [-1, 1], Northwest: [1, 1], Southeast: [-1, -1], Southwest: [1, -1] }[q.direction] || [0, 0];
@@ -30562,6 +30607,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         }
                         return true;
                     }
+                    if (sel && !act && (!who || who === sel)) { sel = null; redo(); return true; }   // (v7.06: as in the game)
                     if (who && mine(who) && (active(who) || g.turnMode !== 'regular') && base(who) !== 4) { sel = who; act = null; route = null; alt = null; redo(); return true; }
                     return false;   // (anything else: the player's card, as when watching)
                 }
@@ -30570,10 +30616,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const g = G(); if (!g || !S || !S.started) return;
                     try {
                         const ap = g.actingPlayer || {};
-                        if (g.homePlaying && armed === 'push') (FM().pushbackSquareArray || []).filter(q => q.homeChoice && !q.locked && q.coordinate).forEach(q => paintSquare(c, q.coordinate[0], q.coordinate[1], '#ef4444', { label: 'PUSH' }));
+                        if (g.homePlaying && armed === 'push') (FM().pushbackSquareArray || []).filter(q => q.homeChoice && !q.locked && q.coordinate).forEach(q => { const [x, y] = q.coordinate, out = !onPitch([x, y]);   // (the game's colours)
+                            if (out) paintSquare(c, x, y, '#a855f7', { a: 0.5, label: 'CROWD', ink: '#fff' }); else if (at(x, y)) paintSquare(c, x, y, '#ef4444', { a: 0.35, label: 'CHAIN', ink: '#fff' }); else paintSquare(c, x, y, '#eab308', { a: 0.35, label: 'PUSH' }); });
+                        if (following() && follow.from) paintSquare(c, follow.from[0], follow.from[1], '#38bdf8', { a: 0.35, label: 'FOLLOW UP' });
                         if (sel && onPitch(coord(sel))) paintSquare(c, coord(sel)[0], coord(sel)[1], '#facc15', { a: 0.15 });
                         if (alt && onPitch(coord(alt))) paintSquare(c, coord(alt)[0], coord(alt)[1], '#ef4444', { label: 'HOW?' });
-                        const mv = armed === 'turn' && g.homePlaying && sel && act && canMove(KIND[act] || 'move') && !ap.jumping && onPitch(coord(sel)) ? reach(g) : null;
+                        const mv = armed === 'turn' && g.homePlaying && sel && act && !g.dialogParameter && canMove(KIND[act] || 'move') && !ap.jumping && onPitch(coord(sel)) ? reach(g) : null;
                         if (mv && mv.size && !CLOCK.sim) {   // the movement squares, as the game draws them (Settings > Movement squares)
                             const list = [...mv.values()].map(m => ({ x: m.x, y: m.y, prob: Math.round(m.prob * 100), isRush: m.path[m.path.length - 1][3], requiresDodge: m.path[m.path.length - 1][2], path: [] }));
                             MSQ.draw(c, list, CFG.tileSize, route ? { steps: route.map(q => ({ x: q[0], y: q[1] })) } : null);
@@ -30627,7 +30675,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     c.restore();
                 }
                 function clock(ms) { const el = $('fp-clock'); if (!el || !(ms >= 0)) return; const t = Math.floor(ms / 1000); el.textContent = '⏱ ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
-                return { apply, think, tap, dugTap, draw, clock, bwClose, autoSetup, reset: () => { bwClose(true); shopClose(); unitOff(); setupOff(); lineupClose(); sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; autoAns = ''; FORMS.setExt(null); pickDug(null); } };
+                return { apply, think, tap, dugTap, draw, clock, bwClose, autoSetup, follow: () => following() ? follow.from : null, rrWin, reset: () => { bwClose(true); shopClose(); unitOff(); setupOff(); lineupClose(); follow.on = false; sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; autoAns = ''; FORMS.setExt(null); pickDug(null); } };
             })();
             // ---- a login key from FUMBBL: the coach's own OAuth app (made at fumbbl.com/p/oauth) asks for one, the way Christer's
             // HTML5 client did. Untested until FUMBBL agrees; pasting a key also works ----
