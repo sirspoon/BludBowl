@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.02 (19 Dec 2026)
+- FUMBBL matches: block dice no longer roll a second time when the block window briefly closes and opens again.
+
 ## v7.01 (19 Dec 2026)
 - FUMBBL matches: your turn uses the game's own Unit panel (the player's card and the coloured action buttons), with End Turn
   in the top bar.

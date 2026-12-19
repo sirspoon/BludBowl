@@ -2,6 +2,11 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.02 (19 Dec 2026)
+- **FUMBBL test-server matches: block dice roll once** (owner: "the dice seemed to roll twice in rapid succession within the
+  window"). If the block window closes for a moment while the match catches up and comes back with the same dice (no die
+  picked), they now stay where they landed instead of tumbling again. In a local test match each block window rolled once.
+
 ## v7.01 (19 Dec 2026)
 - **FUMBBL test-server matches: your turn in the game's own Unit panel** (owner, on the play panel: "Yes please"). Tap a player
   and the Unit panel shows their card (name, characteristics, skills) with the action buttons in the game's colours and order

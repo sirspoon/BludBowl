@@ -17,7 +17,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   await page.evaluate(() => { window.__rw = { open: 0, dice: 0 }; const m = document.getElementById('modal-roll'); new MutationObserver(() => { if (!m.classList.contains('hidden')) { window.__rw.open++; setTimeout(() => { if (document.querySelector('#roll-dfx .dfx-tray')) window.__rw.dice++; }, 100); } }).observe(m, { attributes: true, attributeFilter: ['class'] }); });   // (the rolling block dice, as a person gets them)
   await page.evaluate(() => {   // (v7.01: the dice sounds, and how often a block window opens that isn't your own)
     window.__snd = { rattle: 0, group: 0, hit: 0 }; ['rattle', 'group', 'hit'].forEach(k => { const f = SFX.dice && SFX.dice[k]; if (f) SFX.dice[k] = function () { window.__snd[k]++; return f.apply(this, arguments); }; });
-    window.__bw2 = { own: 0, replay: 0, skipped: 0 }; const ob = FLIVE.ownBlock; FLIVE.ownBlock = d => { const r = ob(d); if (r) window.__bw2.skipped++; return r; }; const m = document.getElementById('modal-dice'); let vis = false;
+    window.__bw2 = { own: 0, replay: 0, skipped: 0 }; window.__tum = 0; const tu = DICEFX.tumble; DICEFX.tumble = function () { if (document.body.classList.contains('fp-bw')) window.__tum++; return tu.apply(this, arguments); }; const ob = FLIVE.ownBlock; FLIVE.ownBlock = d => { const r = ob(d); if (r) window.__bw2.skipped++; return r; }; const m = document.getElementById('modal-dice'); let vis = false;
     new MutationObserver(() => { const v = !m.classList.contains('hidden'); if (v && !vis) window.__bw2[document.body.classList.contains('fp-bw') ? 'own' : 'replay']++; vis = v; }).observe(m, { attributes: true, attributeFilter: ['class'] }); });
   await page.evaluate(g => { document.getElementById('frep-ask').classList.remove('hidden');
     FLIVE.watch({ server: 'ws://127.0.0.1:22227/command', coach: 'Kalimar', key: 'f14bcf4b9ce4dd76dcc324a034dcabb6', game: g[0], team: g[1] }); }, [game, TEAM]);
@@ -139,7 +139,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   if (TEAM !== 'teamHumanKalimar') check(stats.bombs + stats.ttm + stats.special + stats.jumps > 0, 'tried special actions', stats);
   check(!stats.dice || stats.bwin === stats.dice, 'block dice picked in the block window', stats);
   check(!stats.bwin || stats.clash > 0, 'the block animation plays after your pick', stats);
-  const ex = await page.evaluate(() => ({ unit: window.__unit || 0, snd: window.__snd, bw2: window.__bw2 }));
+  const ex = await page.evaluate(() => ({ tumbles: window.__tum, unit: window.__unit || 0, snd: window.__snd, bw2: window.__bw2 }));
   console.log('unit panel / dice sounds / block windows:', JSON.stringify(ex));
   check(ex.unit > 0, 'your turn uses the unit panel', ex.unit);
   check(!stats.dice || (ex.snd && ex.snd.group + ex.snd.rattle > 0), 'the dice make their sounds', ex.snd);

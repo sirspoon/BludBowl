@@ -1680,7 +1680,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.01</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.02</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -29988,7 +29988,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 // sounds (DICEFX, when Animated dice > block dice is on), a tap on a die picks it, the re-rolls sit underneath ----
                 const BW = { key: '', T: null, faces: null, open: false, clash: false, pa: null, pd: null, last: '' };
                 function bwClose(force) {
-                    if (!BW.open || (BW.clash && !force)) return; if (BW.last) { ownBlocks.push(BW.last); if (ownBlocks.length > 6) ownBlocks.shift(); BW.last = ''; } BW.open = false; BW.clash = false; BW.key = ''; BW.faces = null; document.body.classList.remove('fp-bw');
+                    if (!BW.open || (BW.clash && !force)) return; if (BW.last) { ownBlocks.push(BW.last); if (ownBlocks.length > 6) ownBlocks.shift(); } BW.gone = BW.picked ? null : { roll: BW.last, t: Date.now() }; BW.picked = false; BW.last = ''; BW.open = false; BW.clash = false; BW.key = ''; BW.faces = null; document.body.classList.remove('fp-bw');
                     try { if (BW.T) DICEFX.stop(BW.T); } catch (e) {} BW.T = null;
                     const m = $('modal-dice'); if (m) m.classList.add('hidden');
                     const x = $('fpb-btns'); if (x) x.remove();
@@ -30001,6 +30001,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const roll = (d.blockRoll || []).slice(), g = G(), atk = (g.actingPlayer || {}).playerId, def = g.defenderId;
                     const key = JSON.stringify(roll) + '|' + d.nrOfDice + '|' + choose + '|' + rr.map(b => b[0]).join();
                     if (BW.open && key === BW.key) return;
+                    // (the same dice back within a few seconds, no die picked: the window closed for a moment while the match caught up; no second roll)
+                    const back = !BW.open && BW.gone && BW.gone.roll === roll.join() && Date.now() - BW.gone.t < 6000;
                     const fresh = !BW.open || !BW.faces || BW.faces.length !== roll.length, changed = BW.faces && BW.faces.length === roll.length ? roll.map((f, i) => i).filter(i => roll[i] !== BW.faces[i]) : null;
                     const reroll = BW.open && JSON.stringify(roll) !== JSON.stringify(BW.faces || []);
                     BW.open = true; BW.key = key; document.body.classList.add('fp-bw');
@@ -30016,7 +30018,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     let col = null; try { col = DICEFX.colFor(g.homePlaying ? 0 : 1); } catch (e) {}
                     const anim = (() => { try { return DICEFX.S.block(); } catch (e) { return false; } })();
                     const pickDie = (T, i) => { if (T.state === 'rolling') { DICEFX.finish(T); return; } if (!choose || i < 0 || BW.clash) return;
-                        cmd({ netCommandId: 'clientBlockChoice', diceIndex: i }); { const h = $('dice-tap-hint'); if (h) h.textContent = ''; }
+                        BW.picked = true; cmd({ netCommandId: 'clientBlockChoice', diceIndex: i }); { const h = $('dice-tap-hint'); if (h) h.textContent = ''; }
                         if (BW.pa && BW.pd) {   // (the block animation, as in our own matches; the window stays up till it's done)
                             BW.clash = true; const box = $('fpb-btns'); if (box) box.innerHTML = '';
                             try { clashPlay(roll[i], () => { BW.clash = false; bwClose(); think(); }); setTimeout(() => { if (BW.clash) { BW.clash = false; bwClose(); think(); } }, 2600); return; } catch (e) { BW.clash = false; }
@@ -30032,7 +30034,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const needTray = fresh || !T || T.state === 'gone' || !c.contains(T.box);
                     if (needTray) { try { if (T) DICEFX.stop(T); } catch (e) {} c.classList.add('dfx-on'); T = DICEFX.tray(c, { n: roll.length, kind: 'block', col, size: 62, gap: 12, height: 62, faces: fresh ? null : BW.faces }); BW.T = T; }
                     wire(T);
-                    if (anim && (fresh || reroll)) {
+                    if (back) { BW.gone = null; T.dice.forEach((dd, i) => { dd.v = roll[i]; }); DICEFX.settle(T, roll, null, () => {}); DICEFX.finish(T, true); }
+                    else if (anim && (fresh || reroll)) {
                         if (fresh) DICEFX.tumble(T, null, .5);
                         setTimeout(() => { if (BW.T === T && T.state !== 'gone') DICEFX.settle(T, roll, fresh ? null : (changed && changed.length ? changed : null), () => {}); }, fresh ? 260 : 0);
                     } else if (fresh || reroll) { T.dice.forEach((dd, i) => { dd.v = roll[i]; }); DICEFX.settle(T, roll, null, () => {}); DICEFX.finish(T, true); }
