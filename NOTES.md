@@ -27,6 +27,11 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   v7.06: actingPlayerSetPlayerId resets the acting player's fields (FFB clients must; the server doesn't send them). follow-up
   (P `follow`, FOLLOW UP square), rrWin (#modal-team-reroll .fp-own), exitMenu on #btn-saveexit (askOptions), body.fp-bw hides #fp.
   Next ideas from the RC review: audit the remaining yesNo/show() prompts in ask() against the game's own windows.
+  19 Dec audit (v7.07): a recorder logged every banner/window/sound/skill pop in a whole FFB match v a normal match; 28 differences
+  (no VS intro, set-up notices, TD/half-time/full-time cheerleader shows, full-time board, KO recovery, skill pops, footsteps,
+  turnover sound; #fp panel on the opponent's turn; many prompts still in #fp...). List + recorder: project files ffb-audit/
+  (differences-v7.07.md, instr.js, shots.js). Sent to the thread fixing FFB play. Local FFB server in a cloud session: apt-get update first,
+  then tools/ffb-test/setup.sh; Tailwind's CDN is blocked here, so pass TW_CSS (npx tailwindcss@3 -i in.css --content index.html).
   19 Dec: logins failed after a quiet night (FFB's DB connection hit MariaDB's 8 h idle cut-off; FFB never reconnects).
   Fixed with wait_timeout = 1 year (60-bludbowl.cnf, now in setup.sh). If "server didn't answer" comes back: restart ffb.
 - **The VPS (18 Dec).** glitchservers, 82.22.20.226, Ubuntu 24.04. Cloud sessions can't reach it over SSH (outbound port 22 refused),
