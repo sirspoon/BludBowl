@@ -1680,7 +1680,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.02</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.03</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -29692,7 +29692,10 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 catchUp: function cu() {
                     if (!(lv && D && D.frames.length && at < D.frames.length - 2)) return;
                     try { if (PASSFX.busy()) { clearTimeout(lv.cuT); lv.cuT = setTimeout(cu, 400); return; } } catch (e) {}   // (a close-up playing: let it finish first)
-                    stop(); jump(D.frames.length - 1); lv.wait = true; paintBar(); }, say: (h, cls) => { try { log(h, cls || 'text-slate-400'); } catch (e) {} } };
+                    // (dice still to roll - a pass, catch, dodge, pick-up... - or a window up: let them play out first, for up to 12 seconds)
+                    const due = D.frames.slice(at + 1).some(F => F.replay || (F.fx || []).some(e => e.t === 'roll' || e.t === 'block'));
+                    if ((due || winT.length) && !(lv.cu0 && Date.now() - lv.cu0 > 12000)) { lv.cu0 = lv.cu0 || Date.now(); if (!playing) play(); clearTimeout(lv.cuT); lv.cuT = setTimeout(cu, 400); return; }
+                    lv.cu0 = 0; stop(); jump(D.frames.length - 1); lv.wait = true; paintBar(); }, say: (h, cls) => { try { log(h, cls || 'text-slate-400'); } catch (e) {} } };
             return { wire, openLive: () => { $('frep-ask').classList.remove('hidden'); featTab = 'live'; showFeat(false); }, on: () => on, parse, start, live, tap, overlay, mark, debugBuild, raceOf: raceKey, debug: () => ({ D, at, show: (i, a) => { at = i; show(i, a); } }) };
         })();
 
@@ -29753,7 +29756,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const t0 = setTimeout(() => { if (sock.readyState !== 1) { note("The server didn't answer.", true); try { sock.close(); } catch (e) {} } }, 12000);
                 sock.onopen = () => {
                     clearTimeout(t0); if (!s.started) note('Connected. Logging in…');
-                    const id = /^\d+$/.test(String(s.o.game).trim()) ? +s.o.game : 0;
+                    // back in after a lost connection: by the match's number (FFB forgets a match's name once it kicks off, and a join by name makes a new, empty match)
+                    const known = (s.cur && s.cur.gameId) || (s.game && s.game.gameId) || 0;
+                    const id = known ? +known : /^\d+$/.test(String(s.o.game).trim()) ? +s.o.game : 0;
                     send({ netCommandId: 'clientRequestVersion' });
                     send({ netCommandId: 'clientJoin', clientMode: s.play ? 'player' : 'spectator', coach: s.o.coach, password: s.o.key || '', gameId: id, gameName: id ? '' : String(s.o.game).trim(),
                         teamId: s.play ? s.o.team : '', teamName: '', protocolVersion: PROTO, clientName: 'BludBowl', clientVersion: ver() });
@@ -29765,9 +29770,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             function lost() {
                 const s = S; if (!s || s.closed || s.fatal) return;
                 if (!s.started) { note('The server closed the connection.', true); return; }
-                if (++s.tries > 5) { FREP.live.end('Lost the connection to the match'); return; }
+                if (++s.tries > 12) { FREP.live.end('Lost the connection to the match. Rejoin from Online › FUMBBL with match number ' + ((s.cur || s.game || {}).gameId || '?') + '.'); return; }
                 note('Lost the connection. Trying again…', true);
-                setTimeout(() => { if (S === s && !s.closed) { s.asked = false; s.again = true; connect(); } }, 1500 * s.tries);
+                setTimeout(() => { if (S === s && !s.closed) { s.asked = false; s.again = true; connect(); } }, Math.min(15000, 1500 * s.tries));
             }
             const add = c => { const n = +c.commandNr || 0; if (!n || S.cmds.has(n)) return false; S.cmds.set(n, c); return true; };
             const ends = c => ((c.modelChangeList && c.modelChangeList.modelChangeArray) || []).some(m => m.modelChangeId === 'gameSetFinished' && m.modelChangeValue);
@@ -29777,7 +29782,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 S.again = false; S.tries = 0;
                 if (list.some(ends)) done();
             }
-            function done() { if (!S || S.closed) return; FREP.live.end('Full time: the match is over'); if (S.play) { P.think(); setTimeout(close, 3000); return; } close(); }
+            function done() { if (!S || S.closed) return; try { localStorage.removeItem('bb-ffb-last'); } catch (e) {} FREP.live.end('Full time: the match is over'); if (S.play) { P.think(); setTimeout(close, 3000); return; } close(); }
             function handle(c) {
                 const s = S;
                 switch (c.netCommandId) {
@@ -29790,7 +29795,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         break;
                     case 'serverGameState':
                         if (s.play) {   // (a coach: the match as it stands now is all that's needed; FFB sends it once both coaches are in)
-                            s.cur = JSON.parse(JSON.stringify(c.game));
+                            s.cur = JSON.parse(JSON.stringify(c.game)); s.tries = 0; s.again = false;   // (back in: a later drop gets its full set of tries again)
+                            try { localStorage.setItem('bb-ffb-last', JSON.stringify({ game: c.game.gameId, team: s.o.team, t: Date.now() })); } catch (e) {}
                             if (!s.started) { s.game = c.game; begin(); } else { P.reset(); }
                             P.think(); break;
                         }
@@ -29879,7 +29885,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const adj = (a, b) => a && b && dist(a, b) === 1;
                 const standing = id => [1, 2].includes(base(id)), down = id => [3, 4].includes(base(id));
                 const tz = (x, y) => theirTeam().playerArray.some(p => { const c = coord(p.playerId); return onPitch(c) && standing(p.playerId) && adj(c, [x, y]); });
-                const ballHeld = id => sameSq(coord(id), FM().ballCoordinate);
+                const ballHeld = id => sameSq(coord(id), FM().ballCoordinate) && !FM().ballMoving && standing(id);
                 const opt = (k, dflt) => { const a = ((G() && G().gameOptions) || {}).gameOptionArray || [], o = a.find(o => o.gameOptionId === k); if (!o) return dflt; const v = o.gameOptionValue; return v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; };
                 // passing ranges (FFB's bb2025 PassMechanic table: Q quick, S short, L long, B long bomb; by squares across and down)
                 const RANGE = ['TQQQSSSLLLLBBB', 'QQQQSSSLLLLBBB', 'QQQSSSSLLLLBBB', 'QQSSSSSLLLBBB ', 'SSSSSSLLLLBBB ', 'SSSSSLLLLBBB  ', 'SSSSLLLLLBBB  ',
@@ -29933,8 +29939,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 }
                 // the game's own unit panel for your turn: the player's card (FREP's), the action buttons in the game's colours, End Turn up top
                 const ACOL = { 'Move': 'bg-sky-700', 'Stand up & move': 'bg-sky-700', 'Block': 'bg-red-700', 'Blitz': 'bg-amber-600', 'Foul': 'bg-stone-700', 'Pass': 'bg-purple-700', 'Hand-off': 'bg-indigo-700',
-                    'Secure the Ball': 'bg-teal-700', 'Throw Team-mate': 'bg-fuchsia-800', 'Kick Team-mate': 'bg-fuchsia-900', 'Throw a bomb': 'bg-zinc-800', 'Hypnotic Gaze': 'bg-violet-800', 'Punt': 'bg-amber-800',
-                    'Punt now': 'bg-amber-600', 'Jump': 'bg-emerald-800', '✓ Jump': 'bg-emerald-600', 'Throw to a square': 'bg-purple-600', 'Hail Mary': 'bg-purple-900', '✓ Hail Mary': 'bg-purple-700',
+                    'Secure': 'bg-teal-700', 'Throw Team-mate': 'bg-fuchsia-800', 'Kick Team-mate': 'bg-fuchsia-900', 'Throw a bomb': 'bg-zinc-800', 'Hypnotic Gaze': 'bg-violet-800', 'Punt': 'bg-amber-800',
+                    'Punt now': 'bg-amber-600', 'Jump': 'bg-emerald-800', '✓ Jump': 'bg-emerald-600', 'Target Pass': 'bg-purple-600', 'Throw to a square': 'bg-purple-600', 'Hail Mary': 'bg-purple-900', '✓ Hail Mary': 'bg-purple-700',
                     'Go': 'bg-emerald-700', 'Recover': 'bg-teal-800', 'Stab': 'bg-stone-700', 'Chainsaw': 'bg-stone-800', 'Projectile Vomit': 'bg-lime-800', 'Breathe Fire': 'bg-orange-800', 'Chomp': 'bg-rose-900',
                     'Cancel': 'bg-slate-600', 'End Activation': 'bg-slate-800', 'Concede': 'bg-slate-800', 'Leave': 'bg-slate-800' };
                 const WIDE = { 'Cancel': 1, 'End Activation': 1, 'Go': 1, 'Concede': 0, 'Leave': 0 };
@@ -30230,13 +30236,15 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const A = (label, a, off) => [label, () => { act = a; route = null; seenAct = false; alt = null; declare(id, a, false); redo(); }, off];
                     const b = [A(base(id) === 3 ? 'Stand up & move' : 'Move', 'move'), A('Block', 'block', !near || !up)];
                     ALT.forEach(([l, a, sk]) => { if (has(id, sk)) b.push(A(l, a, !near || !up)); });
-                    b.push(A('Blitz', 'blitzMove', !!td.blitzUsed), A('Foul', 'foulMove', !!td.foulUsed), A('Hand-off', 'handOverMove', !!td.handOverUsed), A('Pass', 'passMove', !!td.passUsed));
+                    b.push(A('Blitz', 'blitzMove', !!td.blitzUsed), A('Foul', 'foulMove', !!td.foulUsed));
+                    if (loose || hasBall) b.push(A('Hand-off', 'handOverMove', !!td.handOverUsed), A('Pass', 'passMove', !!td.passUsed));   // (as in the game: only with the ball loose or in hand)
                     if (has(id, 'Throw Team-Mate')) b.push(A('Throw Team-mate', 'throwTeamMateMove', !!td.passUsed || !!td.ttmUsed));
                     if (has(id, 'Kick Team-Mate') || has(id, 'Kick Team-mate')) b.push(A('Kick Team-mate', 'kickTeamMateMove', !!td.blitzUsed || !!td.ktmUsed));
                     if (has(id, 'Bombardier')) b.push(A('Throw a bomb', 'throwBomb', !!td.passUsed || !!td.bombUsed));
                     if (has(id, 'Hypnotic Gaze')) b.push(A('Hypnotic Gaze', 'gazeMove'));
                     if (has(id, 'Punt')) b.push(A('Punt', 'puntMove', !!td.puntUsed));
-                    if (loose) b.push(A('Secure the Ball', 'secureTheBall', !!td.secureTheBallUsed));
+                    const bc = FM().ballCoordinate, near2 = loose && theirTeam().playerArray.some(p => standing(p.playerId) && onPitch(coord(p.playerId)) && dist(coord(p.playerId), bc) <= 2);
+                    if (loose && !near2 && !has(id, 'Unsteady')) b.push(A('Secure', 'secureTheBall', !!td.secureTheBallUsed));
                     if (st(id) & 0xa00) b.push(A('Recover', 'removeConfusion'));
                     b.push(['Cancel', () => { sel = null; redo(); }]);
                     unit(id, hasBall ? 'Has the ball.' : '', b.filter(x => !x[2]));   // (as in the game: only the actions they can take)
@@ -30245,7 +30253,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const k = KIND[act] || 'move', b = [];
                     const hint = { move: 'tap a square to see the route, again to go', blitz: 'tap a square to move, or the opponent next to them to block', block: 'tap an opponent next to them',
                         foul: 'tap a square to move, or a fallen opponent next to them to foul', handOver: 'tap a square to move, or a team-mate next to them to hand the ball over',
-                        pass: 'tap a square to move, or a team-mate to throw to (Throw to a square for anywhere)', throw: 'tap a square or team-mate to throw to', bomb: 'tap a square to throw the bomb at',
+                        pass: 'tap a square to move, or Target Pass to throw', throw: 'tap a square or team-mate to throw to', bomb: 'tap a square to throw the bomb at',
                         ttm: g.defenderId && mine(g.defenderId) && g.defenderId !== sel ? `tap a square to throw ${nameOf(g.defenderId)} to` : 'tap a square to move, or a Right Stuff team-mate next to them to pick up',
                         ktm: g.defenderId && mine(g.defenderId) && g.defenderId !== sel ? `tap a square to kick ${nameOf(g.defenderId)} to` : 'tap a square to move, or a Right Stuff team-mate next to them',
                         gaze: 'tap a square to move, or an opponent next to them to gaze at', punt: 'tap a square to move, or Punt now', puntKick: 'tap a square to punt the ball to', none: 'carry on' }[k];
@@ -30254,7 +30262,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (canMove(k)) b.push(['Go', go, !route]);
                     if (canMove(k) && (has(sel, 'Leap') || has(sel, 'Pogo') || has(sel, 'Pogo Stick') || theirTeam().playerArray.concat(myTeam().playerArray).some(p => down(p.playerId) && adj(coord(p.playerId), coord(sel)))))
                         b.push([ap.jumping ? '✓ Jump' : 'Jump', () => { route = null; declare(sel, ap.playerAction || act, !ap.jumping); redo(); }, false, ap.jumping ? 'fp-go' : '']);
-                    if (k === 'pass' && ballHeld(sel)) { b.push(['Throw to a square', () => { act = 'pass'; declare(sel, 'pass', !!ap.jumping); redo(); }]); if (has(sel, 'Hail Mary Pass')) b.push(['Hail Mary', () => { act = 'hailMaryPass'; declare(sel, 'hailMaryPass', !!ap.jumping); redo(); }]); }
+                    if (k === 'pass' && ballHeld(sel)) { b.push(['Target Pass', () => { act = 'pass'; declare(sel, 'pass', !!ap.jumping); redo(); }]); if (has(sel, 'Hail Mary Pass')) b.push(['Hail Mary', () => { act = 'hailMaryPass'; declare(sel, 'hailMaryPass', !!ap.jumping); redo(); }]); }
                     if (k === 'bomb' && has(sel, 'Hail Mary Pass')) b.push([act === 'hailMaryBomb' ? '✓ Hail Mary' : 'Hail Mary', () => { act = act === 'hailMaryBomb' ? 'throwBomb' : 'hailMaryBomb'; declare(sel, act, false); redo(); }]);
                     if (k === 'punt' && ballHeld(sel)) b.push(['Punt now', () => { act = 'punt'; declare(sel, 'punt', !!ap.jumping); redo(); }]);
                     b.push(['End Activation', doneWithPlayer]);
@@ -30505,11 +30513,19 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         if (g.homePlaying && armed === 'kick') drawZones(c, 'kick');
                         // throwing: the ranges from the thrower (passes, bombs, team-mates)
                         const k = sel && act ? KIND[act] : null, held = g.defenderId && mine(g.defenderId) && g.defenderId !== sel;
-                        const thrower = (k === 'throw' || k === 'bomb' || (k === 'pass' && ballHeld(sel)) || ((k === 'ttm' || k === 'ktm') && held)) ? sel : (armed === 'bombOn' || armed === 'dumpOff') ? ap.playerId : null;
-                        if (thrower && onPitch(coord(thrower)) && !/hailMary/.test(act || '')) {
-                            const from = coord(thrower), ttm = k === 'ttm' || k === 'ktm', COL = { T: '#22c55e', Q: '#22c55e', S: '#eab308', L: '#f97316', B: '#ef4444' };
-                            for (let x = 0; x < 26; x++) for (let y = 0; y < 15; y++) { const r = range(from, [x, y], ttm); if (r && (x !== from[0] || y !== from[1]) && (armed !== 'dumpOff' || r === 'Q' || r === 'T')) {
-                                const tgt = at(x, y); paintSquare(c, x, y, COL[r], { a: 0.07, label: tgt && mine(tgt) && tgt !== thrower ? RNAME[r] : undefined }); } }
+                        const thrower = (k === 'throw' || k === 'bomb' || ((k === 'ttm' || k === 'ktm') && held)) ? sel : (armed === 'bombOn' || armed === 'dumpOff') ? ap.playerId : null;
+                        if (thrower && onPitch(coord(thrower)) && !/hailMary/.test(act || '') && !g.dialogParameter) {   // (as the game shades them when you aim: render(), TARGET_PASS)
+                            const from = coord(thrower), ttm = k === 'ttm' || k === 'ktm', ts = CFG.tileSize, B = { T: 0, Q: 0, S: 1, L: 2, B: 3 };
+                            const FILL = ['rgba(34, 197, 94, 0.14)', 'rgba(234, 179, 8, 0.2)', 'rgba(249, 115, 22, 0.2)', 'rgba(239, 68, 68, 0.2)'], EDGE = ['rgba(34, 197, 94, 0.75)', 'rgba(234, 179, 8, 0.75)', 'rgba(249, 115, 22, 0.75)', 'rgba(239, 68, 68, 0.75)'];
+                            const band = (x, y) => { if (x < 0 || y < 0 || x > 25 || y > 14) return -1; const r = range(from, [x, y], ttm); if (!r || (armed === 'dumpOff' && r !== 'Q' && r !== 'T')) return -1; return B[r]; };
+                            c.save(); c.lineWidth = Math.max(1, ts * 0.04);
+                            for (let x = 0; x < 26; x++) for (let y = 0; y < 15; y++) { const b = band(x, y); if (b < 0 || (x === from[0] && y === from[1])) continue;
+                                c.fillStyle = FILL[b]; c.fillRect(x * ts, y * ts, ts, ts);
+                                [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(([dx, dy]) => { const n = band(x + dx, y + dy); if (n !== -1 && n <= b) return; if (n === -1 && (x + dx < 0 || y + dy < 0 || x + dx > 25 || y + dy > 14)) return;
+                                    c.strokeStyle = EDGE[b]; c.beginPath(); const x0 = (x + (dx > 0 ? 1 : 0)) * ts, y0 = (y + (dy > 0 ? 1 : 0)) * ts;
+                                    if (dx) { c.moveTo(x0, y * ts); c.lineTo(x0, (y + 1) * ts); } else { c.moveTo(x * ts, y0); c.lineTo((x + 1) * ts, y0); } c.stroke(); }); }
+                            c.restore();
+                            if (!ttm && k !== 'bomb') for (let x = 0; x < 26; x++) for (let y = 0; y < 15; y++) { const tgt = at(x, y), r = band(x, y) >= 0 && range(from, [x, y]); if (r && tgt && mine(tgt) && tgt !== thrower && standing(tgt)) paintSquare(c, x, y, EDGE[B[r]].replace('0.75', '1'), { a: 0.4, label: RNAME[r] }); }
                         }
                     } catch (e) {}
                 }
@@ -30709,7 +30725,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 };
                 const copyBtn = btn('Copy a BludBowl team here…', 'pg-btn', () => { if (copyBox.classList.toggle('hidden')) return; paintCopy(); });
                 const paintList = () => { list.innerHTML = ''; (hubTeams || []).forEach(t => list.appendChild(el('div', { className: 'fl-trow' }, [el('b', { textContent: t.name }), el('span', { textContent: (t.race || '') + (t.tv ? ' · ' + Math.round(t.tv / 1000).toLocaleString('en-GB') + 'k' : '') })]))); };
-                box.append(loginLine(L, 'Logged in'),
+                const last = (() => { try { const j = JSON.parse(localStorage.getItem('bb-ffb-last') || 'null'); return j && j.game && Date.now() - j.t < 3 * 3600e3 ? j : null; } catch (e) { return null; } })();
+                box.append(loginLine(L, 'Logged in'));
+                if (last && live) box.append(card('Your last match', [dim(`Match ${last.game} may still be going (the computer waits up to 3 hours).`),
+                    el('div', { className: 'lg-cta' }, [btn('Rejoin match ' + last.game, '', () => { try { sessionStorage.setItem('bb-ffb-back', '1'); } catch (e) {} watch(Object.assign({}, L, { game: String(last.game), team: last.team })); })])]));
+                box.append(
                     card('Play a match', [el('label', { className: 'fl-lab' }, ['Your team', tsel]),
                         aiBox,
                         el('div', { className: 'lg-cta' }, [btn('Play the computer', '', playAi)]),

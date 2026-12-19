@@ -83,6 +83,11 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
     else if (/^Touchback/.test(m)) { await page.evaluate(() => { const g = FLIVE.debug().S.cur, me = g.teamHome.playerArray.map(p => p.playerId); const d = g.fieldModel.playerDataArray.find(d => me.includes(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 255) === 1); if (d) FLIVE.tap(...d.playerCoordinate); }); }
     else if (/^Your turn/.test(m)) {
       if (turnKey !== st.turn + ':' + st.tm) { turnKey = st.turn + ':' + st.tm; moved = 0; stats.turns++; }
+      if (stats.turns === 2 && !stats.dropped) {   // (v7.03: a lost connection mid-match comes back into the same match)
+        stats.dropped = await page.evaluate(() => { const d = FLIVE.debug(); const id = d.S.cur.gameId; d.ws.close(); return id; });
+        await page.waitForTimeout(6000);
+        stats.rejoined = await page.evaluate(() => { const d = FLIVE.debug(); return d.S && d.S.cur && d.ws && d.ws.readyState === 1 ? d.S.cur.gameId : null; });
+        continue; }
       if (moved >= 2) { await press('End turn'); continue; }
       // pick a player: one next to an opponent blocks; otherwise one moves 2 squares forward
       const plan = await page.evaluate(() => { const g = FLIVE.debug().S.cur, me = new Set(g.teamHome.playerArray.map(p => p.playerId)), D = g.fieldModel.playerDataArray;
@@ -142,6 +147,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   const ex = await page.evaluate(() => ({ tumbles: window.__tum, unit: window.__unit || 0, snd: window.__snd, bw2: window.__bw2 }));
   console.log('unit panel / dice sounds / block windows:', JSON.stringify(ex));
   check(ex.unit > 0, 'your turn uses the unit panel', ex.unit);
+  check(!stats.dropped || stats.rejoined === stats.dropped, 'a lost connection rejoins the same match', [stats.dropped, stats.rejoined]);
   check(!stats.dice || (ex.snd && ex.snd.group + ex.snd.rattle > 0), 'the dice make their sounds', ex.snd);
   check(!errors.length, 'no page errors', errors);
   bot.kill();

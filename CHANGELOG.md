@@ -2,6 +2,11 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.03 (19 Dec 2026)
+- FUMBBL matches: a lost connection now comes back into the same match (it could land in an empty one), keeps trying for about
+  two minutes, and Online › FUMBBL offers Rejoin. Pass, catch and other dice on your turn roll before the pitch jumps ahead.
+  Throwing ranges show only once you Target Pass, shaded as in our matches, and the action buttons match the normal game's.
+
 ## v7.02 (19 Dec 2026)
 - FUMBBL matches: block dice no longer roll a second time when the block window briefly closes and opens again.
 

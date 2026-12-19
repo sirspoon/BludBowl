@@ -2,6 +2,23 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.03 (19 Dec 2026)
+- **FUMBBL test-server matches: back into the same match after a lost connection** (owner: "when it loses connection, does it
+  try to get it back?"). It rejoined by the match's name, which FFB forgets once a match kicks off, so it landed in a new, empty
+  match. It now rejoins by the match's number, keeps trying for about two minutes (12 tries, waiting longer each time; each
+  rejoin starts the count again), and if it gives up it says the match number. Online › FUMBBL shows **Rejoin match N** for
+  your last match for 3 hours (until it ends).
+- **Dice on your own turn** (owner: "it seemed to just jump straight to it being successful"): when your move comes up, the
+  pitch used to jump to the latest position at once, skipping the pass, catch, dodge or pick-up dice still to show. It now lets
+  them roll first (up to 12 seconds).
+- **Throwing ranges as in our matches** (owner's picture of the whole pitch in framed squares during a pick-up re-roll):
+  the ranges show only after Target Pass (was "Throw to a square"), as the game's soft shading with lines where one range
+  meets the next, team-mates labelled with their range; never while the server is asking something. A loose ball under a
+  player no longer counts as theirs.
+- **Action buttons as in our matches** (owner: "the actions buttons seem to take up a lot of space"): Pass and Hand-off only
+  with the ball loose or in the player's hands, Secure (one line, was "Secure the Ball") only with no standing opponent within
+  two squares of the ball and not for Unsteady players.
+
 ## v7.02 (19 Dec 2026)
 - **FUMBBL test-server matches: block dice roll once** (owner: "the dice seemed to roll twice in rapid succession within the
   window"). If the block window closes for a moment while the match catches up and comes back with the same dice (no die
