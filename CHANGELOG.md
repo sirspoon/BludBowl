@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.08 (19 Dec 2026)
+- FUMBBL matches: injured players fade off with the stretcher, a dodge or rush waits for its dice, the simplest route is shown,
+  the match log no longer starts again, touchdowns get their banner, and a Bone Head shows the normal DISTRACTED notice.
+
 ## v7.07 (19 Dec 2026)
 - FUMBBL matches: your own rolls wait for Roll Dice, the Roll Failed! window shows the die, players who've had their go are
   greyed out, and your moves, blocks and follow-ups play out step by step as in our matches.

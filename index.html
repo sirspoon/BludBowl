@@ -1687,7 +1687,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.07</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.08</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -29182,7 +29182,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         try { const host = $('roll-dfx'); host.classList.remove('hidden'); host.onclick = null;
                             const T = DICEFX.tray(host, { n: 1, kind: 'd6', col, size: 46, gap: 14, height: 64 }); rollT = T; DICEFX.tumble(T, null, .5);
                             setTimeout(() => { if (rollT === T && T.state !== 'gone') DICEFX.settle(T, [e.roll], null, () => {}); }, 260); } catch (er) {} }
-                    later(() => { cb.textContent = `Rolled ${e.roll} ${e.ok ? '✓' : '✗'}`; cb.classList.add(e.ok ? 'fx-ok' : 'fx-bad'); sfxRoll(e.ok, type); later(() => tapGo && tapGo(), T2); }, T1); };
+                    later(() => { cb.textContent = `Rolled ${e.roll} ${e.ok ? '✓' : '✗'}`; cb.classList.add(e.ok ? 'fx-ok' : 'fx-bad'); sfxRoll(e.ok, type);
+                        const h = lv && lv.held; if (h && h.p === state.players[e.p]) { lv.held = null; h.p.x = h.x; h.p.y = h.y; try { slideTo(h.p, h.ox, h.oy, 300); } catch (er) {} }   // (then the step)
+                        later(() => tapGo && tapGo(), T2); }, T1); };
                 if (own) return { wait: done => { tapGo = done; later(() => { if (fpRollTap) { fpRollTap = null; roll(); } }, 60000); }, open: () => {   // (after a minute it rolls by itself, so the match can't hang on it)
                     $('roll-title').textContent = `${type} REQUIRED!`;
                     $('roll-desc').textContent = nameOf(e.p) + (e.mods ? ` (${e.mods})` : '');
@@ -29309,6 +29311,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             showRemovalNotice(e.inj === 5 ? 'KNOCKED OUT' : 'CASUALTY', `${teamOf(f.side)} ${plain(f.pos)} #${f.nr}: ${desc}`);
                         } else if (e.t === 'sentoff') { const f = D.roster[e.p]; if (f) showRemovalNotice('SENT OFF', `${teamOf(f.side)} ${plain(f.pos)} #${f.nr}: sent off for fouling`); }
                         else if (e.t === 'skill' && (!e.need || e.ok)) skillPop(e.skill);
+                        else if (e.t === 'roll' && e.k === 'confusionRoll' && !e.ok && document.body.classList.contains('fp-on')) { const f = D.roster[e.p]; if (f) {   // (v7.07: as in the game, Bone Head / Really Stupid failing)
+                            showRemovalNotice('DISTRACTED', `${teamOf(f.side)} ${plain(f.pos)} #${f.nr} loses track of what they were doing. No Tackle Zone until their next turn.`); try { sfxVoice('duh', state.players[e.p], 200); } catch (er) {} } }
                     } catch (er) {}
                 });
             }
@@ -29364,6 +29368,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const x = F.pos[j * 2], y = F.pos[j * 2 + 1], s = F.st[j];
                     const onP = x >= 0 && x < CFG.cols && y >= 0 && y < CFG.rows && ![5, 6, 7, 8, 9, 10, 13, 14].includes(s);
                     const ox = p.x, oy = p.y, wasOn = !p.isReserve && !p.isKO && !p.isCasualty && !p.isEjected;
+                    // (v7.07, coaching an FFB match: a player knocked out, hurt or sent off fades off the pitch with the stretcher, as in the game)
+                    if (animate && lv && document.body.classList.contains('fp-on') && !onP && (s === 5 || (s >= 6 && s <= 8) || s === 13) && (p.isFading || (wasOn && ox >= 0 && ox < CFG.cols && oy >= 0 && oy < CFG.rows))) {
+                        if (!p.isFading) { p.isFading = true; p.fadeStartTime = performance.now(); p.fadeDuration = 1800;
+                            try { if (s !== 13) addBloodSplatter(ox, oy); } catch (e) {} try { STADIUM.removal(p, s === 5 ? 'KNOCKED OUT' : s === 13 ? 'SENT OFF' : 'CASUALTY'); } catch (e) {} }
+                        p.isKO = p.isCasualty = p.isEjected = p.isReserve = false; p.x = ox; p.y = oy; p.walkAnim = null; p.hasActed = false; return;
+                    }
                     p.isKO = s === 5; p.isCasualty = s >= 6 && s <= 8; p.isEjected = s === 13; p.isReserve = !onP && !p.isKO && !p.isCasualty && !p.isEjected;
                     p.isDown = onP && (s === 3 || s === 4 || s === 11 || s === 17); p.isStunned = onP && s === 4;
                     if (onP) { p.x = x; p.y = y; } else { p.x = -9; p.y = -9; }
@@ -29380,6 +29390,13 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     else p.walkAnim = null;
                     p.hasActed = !!(lv && lv.acted && D.roster[j] && lv.acted.has(String(D.roster[j].fid)));   // (coaching an FFB match: your players who've had their go are greyed, as in the game)
                 });
+                // (v7.07) your own dodge, rush or jump: the player waits on their square until the dice have rolled, as in the game
+                if (lv) lv.held = null;
+                if (animate && lv && document.body.classList.contains('fp-on') && i > 0 && i >= D.frames.length - 3) {
+                    const e = (F.fx || []).find(e => e.t === 'roll' && ['dodgeRoll', 'goForItRoll', 'leapRoll'].includes(e.k) && D.roster[e.p] && D.roster[e.p].side === 0), P0 = D.frames[i - 1].pos;
+                    if (e && DICEFX.S.other()) { const p = state.players[e.p], ox = P0[e.p * 2], oy = P0[e.p * 2 + 1];
+                        if (p && ox >= 0 && (ox !== p.x || oy !== p.y)) { lv.held = { p, x: p.x, y: p.y, ox, oy }; p.x = ox; p.y = oy; p.walkAnim = null; } }
+                }
                 const carrier = F.ball && F.inPlay ? state.players.find(p => !p.isReserve && !p.isDown && p.x === F.ball[0] && p.y === F.ball[1]) : null;
                 state.ball = carrier ? { x: carrier.x, y: carrier.y, carrierId: carrier.id } : (F.ball && F.inPlay ? { x: F.ball[0], y: F.ball[1], carrierId: null } : { x: -1, y: -1, carrierId: null });
                 state.score = F.score.slice(); state.turn = F.turn.slice(); state.half = F.half; state.activeTeam = F.side; state.rr = F.rr.slice();
@@ -29428,8 +29445,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 timer = setTimeout(tick, delay(F) / (behind > 12 ? 4 : 1));
             }
             function play() { if (!D) return; if (at >= D.frames.length - 1) { if (lv) { lv.wait = true; paintBar(); return; } at = 0; } playing = true; paintBar(); clearTimeout(timer); timer = setTimeout(tick, 150); }
-            function jump(i) { if (!D) return; at = Math.max(0, Math.min(D.frames.length - 1, i)); try { state.ballAnimation.active = false; } catch (e) {} { const t = $('frep-dice'); if (t) t.classList.add('hidden'); const c = $('frep-askcard'); if (c) c.classList.add('hidden'); askT.forEach(clearTimeout); }
-                show(at, false); logTurn(at); try { focusFrame(D.frames[at]); } catch (e) {} }
+            function jump(i) { if (!D) return; const was = at; at = Math.max(0, Math.min(D.frames.length - 1, i)); try { state.ballAnimation.active = false; } catch (e) {} { const t = $('frep-dice'); if (t) t.classList.add('hidden'); const c = $('frep-askcard'); if (c) c.classList.add('hidden'); askT.forEach(clearTimeout); }
+                show(at, false); if (lv && at > was) { for (let f = was + 1; f <= at; f++) logFrame(D.frames[f]); } else logTurn(at);   // (v7.07: live, the log carries on rather than starting again)
+                try { focusFrame(D.frames[at]); } catch (e) {} }
             function stepTurn(dir) {
                 const T = D.turns; if (!T.length) return;
                 if (dir > 0) { const n = T.find(f => f > at); jump(n != null ? n : D.frames.length - 1); }
@@ -29724,13 +29742,14 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 player: fid => { if (!D) return null; const i = D.roster.findIndex(f => f.fid === String(fid)); return i >= 0 ? state.players[i] : null; },
                 inspecting: () => inspect != null,
                 lastRoll: () => lv && lv.lastRoll,
+                busy: () => !!(lv && D && (winT.length || document.body.classList.contains('fp-wait') || (playing && at < D.frames.length - 1))),   // (the pitch still showing what happened)
                 acted: set => { if (!lv || !D) return; lv.acted = set; state.players.forEach((p, j) => { p.hasActed = !!(set && D.roster[j] && set.has(String(D.roster[j].fid))); }); },
                 inspect: fid => { if (!D) return; const i = fid == null ? -1 : D.roster.findIndex(f => f.fid === String(fid)); const was = inspect; inspect = i >= 0 ? i : null; if (was !== inspect || inspect != null) paintInfo(); },
                 catchUp: function cu() {
                     if (!(lv && D && D.frames.length && at < D.frames.length - 2)) return;
                     try { if (PASSFX.busy()) { clearTimeout(lv.cuT); lv.cuT = setTimeout(cu, 400); return; } } catch (e) {}   // (a close-up playing: let it finish first)
                     // (dice still to roll - a pass, catch, dodge, pick-up... - or a window up: let them play out first, for up to 12 seconds)
-                    const due = D.frames.length - 1 - at <= 30 || D.frames.slice(at + 1).some(F => F.replay || (F.fx || []).some(e => e.t === 'roll' || e.t === 'block'));   // (v7.07: a move, block or follow-up plays out step by step too, as in the game)
+                    const due = D.frames.length - 1 - at <= 30 || D.frames.slice(at + 1).some(F => F.replay || (F.fx || []).some(e => ['roll', 'block', 'td', 'turnover', 'half', 'hurt'].includes(e.t)));   // (v7.07: a move, block or follow-up plays out step by step too, as in the game)
                     if (document.body.classList.contains('fp-wait')) { lv.cu0 = Date.now(); clearTimeout(lv.cuT); lv.cuT = setTimeout(cu, 400); return; }   // (your Roll Dice first)
                     if ((due || winT.length) && !(lv.cu0 && Date.now() - lv.cu0 > 12000)) { lv.cu0 = lv.cu0 || Date.now(); if (!playing) play(); clearTimeout(lv.cuT); lv.cuT = setTimeout(cu, 400); return; }
                     lv.cu0 = 0; stop(); jump(D.frames.length - 1); lv.wait = true; paintBar(); }, say: (h, cls) => { try { log(h, cls || 'text-slate-400'); } catch (e) {} } };
@@ -30417,6 +30436,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         armed = tm === 'highKick' ? 'highKick' : 'setup';
                         if (tm === 'setup') {   // (as the game's own set-up: tap a player, then a square or a team-mate to swap; the checks before Done; saved formations)
                             FORMS.setExt(formExt);
+                            if (!on.length && res.length && !autoSent && (() => { try { return FREP.live.busy(); } catch (e) { return false; } })()) { clearTimeout(think.lu); think.lu = setTimeout(redo, 400); return; }   // (v7.07: a touchdown's banner first)
                             if (!on.length && res.length && !autoSent) { autoSent = true; lineup(!squad); return; }   // (v7.04: the game's line-up screen, then the usual formation)
                             if (lineupOpen) return;
                             const v = check(), side = VIEW.vert ? ['Left', 'Right'] : ['Top', 'Bottom'];
@@ -30546,7 +30566,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const nTz = (x, y) => theirs.filter(c => adj(c, [x, y])).length;
                     const rr = (q, on) => on ? 1 - (1 - q) * (1 - q) : q;
                     const k = (x, y) => x * 15 + y, out = new Map();
-                    let layer = new Map([[k(from[0], from[1]), { x: from[0], y: from[1], prob: 1, path: [] }]]);
+                    let layer = new Map([[k(from[0], from[1]), { x: from[0], y: from[1], prob: 1, path: [], turns: 0, d: null }]]);
+                    const dev = (path, x, y) => { const L = Math.hypot(x - from[0], y - from[1]) || 1; return path.reduce((s0, q) => s0 + Math.abs((q[0] - from[0]) * (y - from[1]) - (q[1] - from[1]) * (x - from[0])) / L, 0); };   // (v7.07: among equally good routes, the simplest)
                     for (let n = 1; n <= steps; n++) {
                         const next = new Map(), rush = n > ma;
                         layer.forEach(c => {
@@ -30554,8 +30575,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
                                 const x = c.x + dx, y = c.y + dy; if ((!dx && !dy) || x < 0 || x > 25 || y < 0 || y > 14 || at(x, y)) continue;
                                 let q = c.prob; if (dodge) q *= rr(Math.min(5 / 6, Math.max(1 / 6, (7 - ag - nTz(x, y)) / 6)), dodgeSk); if (rush) q *= rr(rushP, sure);
-                                const kk = k(x, y), was = next.get(kk); if (was && was.prob >= q) continue;
-                                next.set(kk, { x, y, prob: q, path: c.path.concat([[x, y, dodge, rush]]) });
+                                const kk = k(x, y), was = next.get(kk), d = dx * 3 + dy, t = c.turns + (c.d != null && c.d !== d ? 1 : 0), path = c.path.concat([[x, y, dodge, rush]]);
+                                if (was && (was.prob > q + 1e-9 || (was.prob > q - 1e-9 && (was.turns < t || (was.turns === t && dev(was.path, x, y) <= dev(path, x, y) + 1e-9))))) continue;
+                                next.set(kk, { x, y, prob: q, path, turns: t, d });
                             }
                         });
                         next.forEach((c, kk) => { const o = out.get(kk); if (!o || c.prob > o.prob + 1e-9) out.set(kk, c); });

@@ -2,6 +2,16 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.08 (19 Dec 2026)
+FUMBBL test-server matches (owner's evening of play):
+- **Injuries and carry-offs** as in our matches: a KO'd, injured or sent-off player fades off the pitch with blood and the
+  stretcher, and the skipped part of the match no longer jumps past armour and injury rolls.
+- **Dodge, rush, jump**: your player waits on their square until the dice have rolled (Roll Dice), then steps.
+- **Routes**: among equally good routes, the one with fewest turns and closest to a straight line (no zigzags).
+- **Match log** no longer starts again when the pitch catches up after the other team's turn.
+- **Touchdown**: its banner plays before the line-up screen for the next drive (it was skipped).
+- **Bone Head / Really Stupid** failing: the game's DISTRACTED notice and "duh". Skill names still pop only on success.
+
 ## v7.07 (19 Dec 2026)
 FUMBBL test-server matches, more of the owner's list ("make things identical to how they work/look on a normal game"):
 - **Your own rolls** (dodge, rush, pick-up, catch, pass...) open the roll window and wait for **Roll Dice**, as in our matches;
