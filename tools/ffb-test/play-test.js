@@ -20,7 +20,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   await page.waitForTimeout(1500);
   // OPP=ai: BludBowl's own AI coaches the Orcs instead of the robot (ai-coach.js, through tools/bridge-server.js)
   const bot = spawn('node', [path.join(__dirname, process.env.OPP === 'ai' ? 'ai-coach.js' : 'robot.js'), 'BattleLore', '77acbde639f9676910987a94227d1192', game, 'teamOrcBattleLore', '/tmp/' + game + '-bot.log'],
-    { stdio: ['ignore', fs.openSync('/tmp/' + game + '-bot.out', 'w'), 'inherit'], env: Object.assign({}, process.env, { TURN_MS: '2500' }) });
+    { stdio: ['ignore', fs.openSync('/tmp/' + game + '-bot.out', 'w'), 'inherit'], env: Object.assign({ AI_PACE: '0' }, process.env, { TURN_MS: '2500' }) });
   const seen = new Set(), stats = { real: 0, covered: 0, setup: 0, kick: 0, moves: 0, blocks: 0, turns: 0, dice: 0, pushes: 0, follow: 0, shop: 0, bombs: 0, ttm: 0, special: 0, jumps: 0 };
   let last = '', moved = 0, turnKey = '';
   // a tap on a pitch square the way a finger would (on the canvas), unless the panel or the log covers it there

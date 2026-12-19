@@ -3,6 +3,7 @@
 // ai-training/botbowl-bridge.md) and turns its answer into FFB's commands. Test servers only, like everything in this folder.
 //   node tools/ffb-test/ai-coach.js <coach> <password> <gameName> <teamId> [logfile]
 //   (FFB=ws://host:port/command; needs ws, lz-string and jsdom in tools/ffb-test: npm i jsdom there)
+//   AI_PACE: how slowly it plays, so a person can follow (1 = about the normal game's pace, the default; 0 = flat out, for tests)
 // It prints a line per plan and, at the end, what it couldn't do (FFB refusals, plans it had to drop) under "fallbacks".
 const WebSocket = require('ws'), LZ = require('lz-string'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const readline = require('readline');
@@ -94,7 +95,21 @@ function describe() {
 
 // ---- FFB ----
 const ws = new WebSocket(process.env.FFB || 'ws://127.0.0.1:22227/command'); ws.binaryType = 'arraybuffer';
-const send = o => { if (out) out.write('>> ' + JSON.stringify(o) + '\n'); ws.send(LZ.compressToUTF16(JSON.stringify(o))); };
+// pace: after each command, a rest long enough for the other coach's screen to show it (a walk ~0.22 s a square, as in the normal
+// game; blocks and passes their dice and what follows), plus a short gap between players
+const PACE = process.env.AI_PACE == null ? 1 : +process.env.AI_PACE || 0;
+let paceUntil = 0;
+const REST = { clientMove: 0, clientBlitzMove: 0, clientBlock: 1600, clientBlockChoice: 1500, clientUseReRoll: 1200, clientFollowupChoice: 900, clientPass: 2200,
+  clientHandOver: 1500, clientFoul: 1800, clientGaze: 1300, clientThrowTeamMate: 2200, clientUseSkill: 800, clientUseApothecary: 1000, clientKickoff: 2500 };
+function rest(o) {
+  let ms = REST[o.netCommandId];
+  if (o.netCommandId === 'clientMove' || o.netCommandId === 'clientBlitzMove') ms = 300 + 220 * (o.coordinatesTo || []).length;
+  if (o.netCommandId === 'clientActingPlayer') ms = o.playerId ? 500 : 1000;   // (picking a player; done with them)
+  if (ms == null) ms = 500;
+  paceUntil = Math.max(paceUntil, Date.now() + ms * PACE);
+}
+const paced = () => new Promise(r => setTimeout(r, Math.max(0, paceUntil - Date.now())));
+const send = o => { rest(o); if (out) out.write('>> ' + JSON.stringify(o) + '\n'); ws.send(LZ.compressToUTF16(JSON.stringify(o))); };
 let lastMsg = Date.now(), busy = false, steps = [], lastDialog = null, endKey = '', blockFrom = null, asks = 0, pushSent = '';
 const quiet = (ms = 350) => new Promise(r => { const t0 = Date.now(); const go = () => (Date.now() - lastMsg >= ms || Date.now() - t0 > 4000) ? r() : setTimeout(go, 60); setTimeout(go, ms); });
 const myDialog = d => { const o = d.teamId || d.choosingTeamId || (d.playerId ? (mine(d.playerId) ? g.teamHome.teamId : 'them') : null); return o ? o === g.teamHome.teamId : !!g.homePlaying; };
@@ -119,6 +134,7 @@ async function dialog(d) {
       const chooser = (d.nrOfDice || roll.length) > 0 ? (g.homePlaying ? 'atk' : 'def') : (g.homePlaying ? 'def' : 'atk');
       const canRR = !!((d.reRollProperties || []).includes('TRR') || d.teamReRollOption) && g.homePlaying;
       const r = await ask('dice', describe(), { atk, def, dice: roll, chooser, canReroll: canRR }) || { index: 0 };
+      paceUntil = Math.max(paceUntil, Date.now() + 800 * PACE); await paced();   // (a look at the dice first, as in the normal game)
       if (r.reroll && canRR) return send({ netCommandId: 'clientUseReRoll', reRolledAction: 'Block', reRollSource: 'Team ReRoll' });
       if ((d.nrOfDice || roll.length) > 0 || !g.homePlaying) return send({ netCommandId: 'clientBlockChoice', diceIndex: Math.min(roll.length - 1, Math.max(0, r.index || 0)) });
       return send({ netCommandId: 'clientUseReRoll', reRolledAction: 'Block', reRollSource: null });   // (minus dice: the other coach picks)
@@ -203,7 +219,7 @@ async function think() {
   if (!g || busy || g.finished) return;
   busy = true;
   try {
-    await quiet();
+    await quiet(); await paced();
     if (!g || g.finished) return;
     const d = g.dialogParameter;
     const showOnly = d && /^(touchback|selectBlitzTarget|selectGazeTarget|defenderAction|passBlock|kickoffReturn|swarming|swarmingError|setupError|invalidSolidDefence|gameStatistics)$/.test(d.dialogId);   // (FFB's own client answers nothing to these)
