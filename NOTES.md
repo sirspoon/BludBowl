@@ -27,6 +27,11 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   v7.06: actingPlayerSetPlayerId resets the acting player's fields (FFB clients must; the server doesn't send them). follow-up
   (P `follow`, FOLLOW UP square), rrWin (#modal-team-reroll .fp-own), exitMenu on #btn-saveexit (askOptions), body.fp-bw hides #fp.
   Next ideas from the RC review: audit the remaining yesNo/show() prompts in ask() against the game's own windows.
+  v7.07: own rolls wait for Roll Dice (FREP runWindows `wait`, body.fp-wait holds tick/catchUp/think), acted players greyed
+  (FLIVE actedKey -> FREP.live.acted). v7.08: live jump() appends to the log (no rebuild), FREP.live.busy() holds the line-up
+  screen until the TD banner is done, KO/CAS fade (STADIUM.removal), own dodge/rush mover held on the old square (`lv.held`)
+  until the dice land, DISTRACTED notice, reach() tie-break (fewest turns, then straightest). Own Roll Dice still not seen in a
+  real dodge in tests (play-test's dodge plan gets no roll window).
   19 Dec audit (v7.07): a recorder logged every banner/window/sound/skill pop in a whole FFB match v a normal match; 28 differences
   (no VS intro, set-up notices, TD/half-time/full-time cheerleader shows, full-time board, KO recovery, skill pops, footsteps,
   turnover sound; #fp panel on the opponent's turn; many prompts still in #fp...). List + recorder: project files ffb-audit/
