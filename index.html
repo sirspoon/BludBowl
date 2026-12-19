@@ -868,7 +868,7 @@
         body.fp-unit #fp { display: none !important; }
         body.fp-bw #fp { display: none !important; }   /* (v7.06: the block window has the dice and re-rolls; no second set of buttons under it) */
         body.fp-on #btn-saveexit { display: inline-flex !important; }   /* (v7.06: the exit button, as in the game: Leave / Abandon / Concede) */
-        body.fp-on :is(#modal-choice, #modal-team-reroll).fp-own, body.fp-on :is(#modal-choice, #modal-team-reroll).fp-own button { pointer-events: auto !important; }
+        body.fp-on :is(#modal-choice, #modal-team-reroll, #modal-roll).fp-own, body.fp-on :is(#modal-choice, #modal-team-reroll, #modal-roll).fp-own button { pointer-events: auto !important; }
         body.fp-setup.fp-setup #panel-log-container, body.fp-setup.fp-setup #panel-unit-container { bottom: max(0.4rem, env(safe-area-inset-bottom)) !important; }   /* (no replay bar in set-up) */
         body.fp-setup.fp-setup #setup-controls-container { display: flex !important; } body.fp-setup #fp { display: none !important; }   /* (an FFB set-up: the game's own set-up bar, v7.04) */
         body.fp-unit #btn-end-turn { display: inline-block !important; }
@@ -1687,7 +1687,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.06</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.07</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -29156,8 +29156,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             let winT = [], winMs = 0;
             const WINDOWS = ['modal-roll', 'modal-team-reroll', 'modal-choice', 'modal-dice', 'modal-announce'];
             function clearWindows() {
-                winT.forEach(clearTimeout); winT = []; winMs = 0;
-                WINDOWS.forEach(id => { const m = $(id); if (m && !(id === 'modal-dice' && document.body.classList.contains('fp-bw'))) m.classList.add('hidden'); });   // (fp-bw: your own block dice are up, in an FFB match)
+                winT.forEach(clearTimeout); winT = []; winMs = 0; document.body.classList.remove('fp-wait');
+                WINDOWS.forEach(id => { const m = $(id); if (m && !(id === 'modal-dice' && document.body.classList.contains('fp-bw')) && !(m.classList.contains('fp-own') && id !== 'modal-roll')) m.classList.add('hidden'); });   // (fp-own: an FFB match's own question, not the replay's)   // (fp-bw: your own block dice are up, in an FFB match)
                 document.querySelectorAll('.fx-pick, .fx-off, .fx-ok, .fx-bad').forEach(b => b.classList.remove('fx-pick', 'fx-off', 'fx-ok', 'fx-bad'));
                 const cb = $('btn-roll-confirm'); if (cb) cb.textContent = 'Roll Dice';
             }
@@ -29166,12 +29166,32 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             const nameOf = j => { const f = D.roster[j]; return f ? `${plain(f.pos)} #${f.nr}` : 'A player'; };
             const teamOf = side => plain(D.teams[side] ? D.teams[side].name : '');
             let rollT = null;   // (the dice rolling in an FFB match's roll window)
+            let fpRollTap = null;   // (v7.07: your own roll's Roll Dice; the game's own handler for that button stays out of it)
+            document.addEventListener('click', e => { if (!document.body.classList.contains('fp-on') || !e.target.closest || !e.target.closest('#btn-roll-confirm')) return; e.stopImmediatePropagation(); e.preventDefault(); if (fpRollTap && $('modal-roll').classList.contains('fp-own')) fpRollTap(); }, true);
             const FP_WIN = { dodgeRoll: 1, goForItRoll: 1, pickUpRoll: 1, catchRoll: 1, passRoll: 1, interceptionRoll: 1, rightStuffRoll: 1, throwTeamMateRoll: 1, leapRoll: 1, jumpUpRoll: 1, standUpRoll: 1, chainsawRoll: 1, alwaysHungryRoll: 1 };
             function rollWin(e) {
                 if (speed > 2 || e.min == null || e.roll == null) return null;
                 if (document.body.classList.contains('fp-on') && !FP_WIN[e.k]) return null;   // (coaching an FFB match: a window only for the rolls our own matches show one for; Really Stupid etc. go in the log)
                 const dice = (() => { try { return document.body.classList.contains('fp-on') && DICEFX.S.other(); } catch (er) { return false; } })();   // (coaching an FFB match: the rolling dice)
                 const T1 = (dice ? 1250 : 700) / speed, T2 = (dice ? 800 : 500) / speed, type = ROLL_TITLE[e.k] || String(e.name || 'ROLL').toUpperCase();
+                if (lv) lv.lastRoll = { p: e.p, roll: e.roll, min: e.min };
+                const own = lv && document.body.classList.contains('fp-on') && D.roster[e.p] && D.roster[e.p].side === 0 && at >= D.frames.length - 3;   // (v7.07: your own roll, as it happens)
+                let tapGo = null;
+                const roll = () => { const cb = $('btn-roll-confirm'); cb.textContent = 'Rolling…'; $('modal-roll').classList.remove('fp-own');
+                    if (dice && e.roll >= 1 && e.roll <= 6) { let col = null; try { const pl = state.players[e.p]; col = DICEFX.colFor(pl ? pl.team : state.activeTeam); } catch (er) {}
+                        try { const host = $('roll-dfx'); host.classList.remove('hidden'); host.onclick = null;
+                            const T = DICEFX.tray(host, { n: 1, kind: 'd6', col, size: 46, gap: 14, height: 64 }); rollT = T; DICEFX.tumble(T, null, .5);
+                            setTimeout(() => { if (rollT === T && T.state !== 'gone') DICEFX.settle(T, [e.roll], null, () => {}); }, 260); } catch (er) {} }
+                    later(() => { cb.textContent = `Rolled ${e.roll} ${e.ok ? '✓' : '✗'}`; cb.classList.add(e.ok ? 'fx-ok' : 'fx-bad'); sfxRoll(e.ok, type); later(() => tapGo && tapGo(), T2); }, T1); };
+                if (own) return { wait: done => { tapGo = done; later(() => { if (fpRollTap) { fpRollTap = null; roll(); } }, 60000); }, open: () => {   // (after a minute it rolls by itself, so the match can't hang on it)
+                    $('roll-title').textContent = `${type} REQUIRED!`;
+                    $('roll-desc').textContent = nameOf(e.p) + (e.mods ? ` (${e.mods})` : '');
+                    $('roll-target').textContent = e.min + '+'; $('roll-odds').textContent = `(${pct(e.min)}% Chance)`;
+                    $('break-tackle-container').classList.add('hidden'); $('btn-roll-cancel').classList.add('hidden'); try { DICEFX.clearBox($('roll-dfx')); } catch (er) {}
+                    const cb = $('btn-roll-confirm'); cb.textContent = 'Roll Dice'; cb.classList.remove('fx-ok', 'fx-bad', 'hidden');
+                    fpRollTap = () => { fpRollTap = null; roll(); };
+                    $('modal-roll').classList.add('fp-own'); $('modal-roll').classList.remove('hidden');
+                }, close: () => { $('modal-roll').classList.add('hidden'); $('modal-roll').classList.remove('fp-own'); $('btn-roll-cancel').classList.remove('hidden'); if (rollT) { try { DICEFX.stop(rollT); DICEFX.clearBox($('roll-dfx')); } catch (er) {} rollT = null; } } };
                 return { ms: T1 + T2, open: () => {
                     $('roll-title').textContent = `${type} REQUIRED!`;
                     $('roll-desc').textContent = nameOf(e.p) + (e.mods ? ` (${e.mods})` : '');
@@ -29269,6 +29289,14 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             }
             function runWindows(F) {
                 const list = noticeOf(F); let t = 0;
+                if (list.some(w => w.wait)) {   // (v7.07: your own roll in an FFB match waits for Roll Dice, as in the game: the windows one after another, the replay held meanwhile)
+                    document.body.classList.add('fp-wait'); winMs = 0;
+                    const step = i => { if (i >= list.length) { document.body.classList.remove('fp-wait'); return; }
+                        const w = list[i], next = () => { try { w.close(); } catch (e) {} step(i + 1); };
+                        try { w.open(); } catch (e) { console.error('FREP window', e); }
+                        if (w.wait) w.wait(() => later(next, 0)); else later(next, w.ms); };
+                    step(0); return;
+                }
                 list.forEach(w => { later(w.open, t); t += w.ms; later(w.close, t - 20); });
                 winMs = t;
             }
@@ -29350,7 +29378,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             ease: F.walk === 'mid' ? (k => k) : F.walk === 'first' ? (k => k * k * 0.5 + k * 0.5) : (k => 1 - (1 - k) * (1 - k)) };
                     } else if (animate && onP && wasOn && far && (far <= 2 || flown)) slideTo(p, ox, oy, flown ? Math.min(900, 200 + far * 70) / speed : slideMs);
                     else p.walkAnim = null;
-                    p.hasActed = false;
+                    p.hasActed = !!(lv && lv.acted && D.roster[j] && lv.acted.has(String(D.roster[j].fid)));   // (coaching an FFB match: your players who've had their go are greyed, as in the game)
                 });
                 const carrier = F.ball && F.inPlay ? state.players.find(p => !p.isReserve && !p.isDown && p.x === F.ball[0] && p.y === F.ball[1]) : null;
                 state.ball = carrier ? { x: carrier.x, y: carrier.y, carrierId: carrier.id } : (F.ball && F.inPlay ? { x: F.ball[0], y: F.ball[1], carrierId: null } : { x: -1, y: -1, carrierId: null });
@@ -29383,7 +29411,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             function stop() { playing = false; clearTimeout(timer); timer = null; if (lv) lv.wait = false; clearWindows(); paintBar(); }
             function tick() {
                 if (!playing) return;
-                if (document.body.classList.contains('fp-bw')) { clearTimeout(timer); timer = setTimeout(tick, 200); return; }   // (your own block window and its animation first, then the block plays out on the pitch)
+                if (document.body.classList.contains('fp-bw') || document.body.classList.contains('fp-wait')) { clearTimeout(timer); timer = setTimeout(tick, 200); return; }   // (your own block window and its animation first, then the block plays out on the pitch)
                 if (at >= D.frames.length - 1) {
                     if (lv && !lv.ended) { playing = false; clearTimeout(timer); timer = null; lv.wait = true; paintBar(); return; }   // (live: caught up, until the next move comes in)
                     stop(); log(lv ? '— End of the live feed —' : '— End of the replay —', 'text-amber-400 font-bold');
@@ -29695,12 +29723,15 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 game: g => { if (lv) { lv.data.game = g; livePush([]); } }, leave: () => leave(),
                 player: fid => { if (!D) return null; const i = D.roster.findIndex(f => f.fid === String(fid)); return i >= 0 ? state.players[i] : null; },
                 inspecting: () => inspect != null,
+                lastRoll: () => lv && lv.lastRoll,
+                acted: set => { if (!lv || !D) return; lv.acted = set; state.players.forEach((p, j) => { p.hasActed = !!(set && D.roster[j] && set.has(String(D.roster[j].fid))); }); },
                 inspect: fid => { if (!D) return; const i = fid == null ? -1 : D.roster.findIndex(f => f.fid === String(fid)); const was = inspect; inspect = i >= 0 ? i : null; if (was !== inspect || inspect != null) paintInfo(); },
                 catchUp: function cu() {
                     if (!(lv && D && D.frames.length && at < D.frames.length - 2)) return;
                     try { if (PASSFX.busy()) { clearTimeout(lv.cuT); lv.cuT = setTimeout(cu, 400); return; } } catch (e) {}   // (a close-up playing: let it finish first)
                     // (dice still to roll - a pass, catch, dodge, pick-up... - or a window up: let them play out first, for up to 12 seconds)
-                    const due = D.frames.slice(at + 1).some(F => F.replay || (F.fx || []).some(e => e.t === 'roll' || e.t === 'block'));
+                    const due = D.frames.length - 1 - at <= 30 || D.frames.slice(at + 1).some(F => F.replay || (F.fx || []).some(e => e.t === 'roll' || e.t === 'block'));   // (v7.07: a move, block or follow-up plays out step by step too, as in the game)
+                    if (document.body.classList.contains('fp-wait')) { lv.cu0 = Date.now(); clearTimeout(lv.cuT); lv.cuT = setTimeout(cu, 400); return; }   // (your Roll Dice first)
                     if ((due || winT.length) && !(lv.cu0 && Date.now() - lv.cu0 > 12000)) { lv.cu0 = lv.cu0 || Date.now(); if (!playing) play(); clearTimeout(lv.cuT); lv.cuT = setTimeout(cu, 400); return; }
                     lv.cu0 = 0; stop(); jump(D.frames.length - 1); lv.wait = true; paintBar(); }, say: (h, cls) => { try { log(h, cls || 'text-slate-400'); } catch (e) {} } };
             return { wire, openLive: () => { $('frep-ask').classList.remove('hidden'); featTab = 'live'; showFeat(false); }, on: () => on, parse, start, live, tap, overlay, mark, debugBuild, raceOf: raceKey, debug: () => ({ D, at, show: (i, a) => { at = i; show(i, a); } }) };
@@ -30333,7 +30364,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const SETUPISH = { setup: 'Set-up', perfectDefence: 'Perfect Defence: rearrange your players', quickSnap: 'Quick Snap: move players one square each', solidDefence: 'Solid Defence: set those players up again',
                     swarming: 'Swarming: bring reserves on', illegalSubstitution: 'Too many players: put one back in the reserves', highKick: 'High Kick: tap a player to put them under the ball' };
                 // (v7.06) a failed roll's re-roll question in the game's own window (#modal-team-reroll): the re-rolls as its buttons, Accept Failure
-                let rrKey = '';
+                let rrKey = '', actedKey = '';
                 function rrClose() { if (!rrKey) return; rrKey = ''; const m = $('modal-team-reroll'); if (m) { m.classList.add('hidden'); m.classList.remove('fp-own'); } const x = $('fp-trr-more'); if (x) x.remove();
                     const y = $('btn-trr-yes'); if (y) y.classList.remove('hidden'); }
                 function rrWin(d, b) {
@@ -30342,9 +30373,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     unitOff(); setupOff(); { const f = $('fp'); if (f) f.style.display = 'none'; }
                     const what = String(d.reRolledAction || 'roll').split('.').pop().replace(/([a-z])([A-Z])/g, '$1 $2');
                     $('trr-title').textContent = 'Roll Failed!'; $('trr-desc').textContent = `${nameOf(d.playerId)}: ${what}`;
-                    $('trr-target').textContent = d.minimumRoll ? d.minimumRoll + '+' : '?'; $('trr-roll').textContent = d.roll != null ? d.roll : '?';
+                    const lr = (() => { try { return FREP.live.lastRoll(); } catch (e) { return null; } })(), rv = d.roll != null ? d.roll : lr && lr.roll;
+                    $('trr-target').textContent = d.minimumRoll ? d.minimumRoll + '+' : '?'; $('trr-roll').textContent = rv != null ? rv : '?';
                     $('trr-odds').textContent = d.minimumRoll ? `${Math.round(Math.max(1, Math.min(5, 7 - d.minimumRoll)) / 6 * 100)}% Chance of Success on Reroll` : '';
-                    { const mb = $('trr-meaning-box'); if (mb) mb.classList.add('hidden'); const pb = $('btn-trr-pro'); if (pb) pb.classList.add('hidden'); try { DICEFX.clearBox($('trr-dfx')); } catch (e) {} }
+                    { const mb = $('trr-meaning-box'); if (mb) mb.classList.add('hidden'); const pb = $('btn-trr-pro'); if (pb) pb.classList.add('hidden'); const box = $('trr-dfx'); try { DICEFX.clearBox(box); } catch (e) {}
+                        if (rv >= 1 && rv <= 6) try { if (DICEFX.S.other()) { box.classList.remove('hidden'); box.onclick = null; const T = DICEFX.tray(box, { n: 1, kind: 'd6', col: DICEFX.colFor(0), size: 46, gap: 14, height: 64 }); T.dice[0].v = rv; DICEFX.settle(T, [rv], null, () => {}); DICEFX.finish(T, true); } } catch (e) {} }   // (the failed die, as in the game)
                     const q = m.querySelector('p.text-sm.text-slate-300.font-bold'); if (q) q.textContent = rr.length > 1 ? 'Use a re-roll?' : 'Use ' + (rr[0] ? rr[0][0] : 'a re-roll') + '?';
                     const go = fn => () => { rrClose(); try { sfx('menuClick'); } catch (e) {} fn(); };
                     no.textContent = 'Accept Failure'; no.onclick = go(none[1]);
@@ -30358,6 +30391,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 }
                 function think() {
                     const g = G(); if (!g || !S || !S.started) return;
+                    if (document.body.classList.contains('fp-wait')) { clearTimeout(think.t); think.t = setTimeout(() => { lastKey = ''; think(); }, 300); return; }   // (v7.07: your Roll Dice first, then what comes of it)
+                    { const ids = g.homePlaying && !['setup', 'kickoff', 'startGame'].includes(g.turnMode) ? myTeam().playerArray.map(p => p.playerId).filter(id => { const s0 = st(id) || 0, b0 = s0 & 0xff; return onPitch(coord(id)) && [1, 2, 3].includes(b0) && !(s0 & 0x100) && id !== (g.actingPlayer || {}).playerId; }) : [];   // (v7.07: no ACTIVE bit = had their go)
+                        const k = ids.join(); if (k !== actedKey) { actedKey = k; try { FREP.live.acted(new Set(ids)); } catch (e) {} } }
                     if (!(g.dialogParameter && /^reRoll(Properties|ModifierChoice)?$/.test(g.dialogParameter.dialogId))) { rrClose(); const f = $('fp'); if (f && f.style.display === 'none') f.style.display = ''; }
                     if (!(g.homePlaying && g.turnMode === 'setup')) { FORMS.setExt(null); autoSent = false; }
                     if (g.finished) { show('Full time.', [leaveBtn]); return; }

@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.07 (19 Dec 2026)
+- FUMBBL matches: your own rolls wait for Roll Dice, the Roll Failed! window shows the die, players who've had their go are
+  greyed out, and your moves, blocks and follow-ups play out step by step as in our matches.
+
 ## v7.06 (19 Dec 2026)
 - FUMBBL matches, closer to our own: your second player no longer loses the first one's squares, follow up on the pitch, the
   Roll Failed! window for re-rolls, one tap picks a block die, Leave / Abandon / Concede under the exit button, the unit card in set-up.

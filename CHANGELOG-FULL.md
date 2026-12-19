@@ -2,6 +2,15 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.07 (19 Dec 2026)
+FUMBBL test-server matches, more of the owner's list ("make things identical to how they work/look on a normal game"):
+- **Your own rolls** (dodge, rush, pick-up, catch, pass...) open the roll window and wait for **Roll Dice**, as in our matches;
+  the dice then tumble and land (FFB has already rolled; the match waits for you, and rolls by itself after a minute).
+- The **Roll Failed!** window shows the failed die, as in our matches.
+- **Players who've had their go are greyed out** (FFB's "active" flag).
+- **Moves, blocks and follow-ups play out step by step** on your turn: the page used to jump to the end when nothing was rolled.
+- A re-roll question could vanish when the pitch caught up (the replay part closed its window); it stays now.
+
 ## v7.06 (19 Dec 2026)
 FUMBBL test-server matches, after the owner's evening of play ("golden rule: things should behave similarly to the normal game"):
 - **The next player's movement was cut short**: the page kept the last player's squares used (FFB's own client clears them when
