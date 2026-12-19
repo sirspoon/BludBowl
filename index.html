@@ -860,6 +860,14 @@
         body.frep-on .fx-bad { background: #b91c1c !important; }
         body.frep-on.frep-info #panel-unit-container { display: flex !important; }
         body.frep-on.frep-info #action-toolbar { display: none !important; }
+        /* an FFB match, your turn (v7.01): the game's own unit panel and action buttons, End Turn in the top bar */
+        body.fp-unit.fp-unit #panel-unit-container { display: flex !important; bottom: max(0.4rem, env(safe-area-inset-bottom)) !important; }
+        body.fp-unit.fp-unit #action-toolbar { display: grid !important; } body.fp-unit #action-toolbar > button:not(.fpa) { display: none !important; }
+        body.fp-unit #fp { display: none !important; }
+        body.fp-unit #btn-end-turn { display: inline-block !important; }
+        body.fp-unit.fp-unit #panel-log-container { bottom: max(0.4rem, env(safe-area-inset-bottom)) !important; }
+        #action-toolbar > .fpa-hint { grid-column: 1 / -1; font-size: 11px; line-height: 1.3; color: #fde68a; text-align: center; padding: 2px 2px 1px; }
+        #action-toolbar > button.fpa:disabled { opacity: .35; }
         @media (orientation: portrait) { body.frep-on #panel-unit-container { bottom: calc(118px + env(safe-area-inset-bottom)) !important; } }
         @media (orientation: landscape) { body.frep-on #panel-unit-container { bottom: calc(132px + env(safe-area-inset-bottom)) !important; } }
         #frep-askcard { position: fixed; inset: 0; z-index: 47; display: flex; align-items: center; justify-content: center; pointer-events: none; background: rgba(0,0,0,.18); padding: 16px; }
@@ -1672,7 +1680,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.00</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.01</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -29213,6 +29221,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             }
             function blockWin(e) {
                 const a = state.players[e.a], d = state.players[e.d];
+                if (lv && (() => { try { return FLIVE.ownBlock(e.dice); } catch (er) { return false; } })()) return null;   // (your own block: its window already showed it)
                 if (document.body.classList.contains('fp-bw') || speed > 2 || !a || !d || !e.dice || !e.dice.length || a.isReserve || d.isReserve) return null;
                 const T1 = Math.max(450, 1000 / speed);
                 return { ms: T1 + 1450, open: () => {
@@ -29678,6 +29687,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             const live = { start: (d, o) => start(d, Object.assign({}, o, { live: true })), push: livePush, end: liveEnd,
                 game: g => { if (lv) { lv.data.game = g; livePush([]); } }, leave: () => leave(),
                 player: fid => { if (!D) return null; const i = D.roster.findIndex(f => f.fid === String(fid)); return i >= 0 ? state.players[i] : null; },
+                inspecting: () => inspect != null,
+                inspect: fid => { if (!D) return; const i = fid == null ? -1 : D.roster.findIndex(f => f.fid === String(fid)); const was = inspect; inspect = i >= 0 ? i : null; if (was !== inspect || inspect != null) paintInfo(); },
                 catchUp: function cu() {
                     if (!(lv && D && D.frames.length && at < D.frames.length - 2)) return;
                     try { if (PASSFX.busy()) { clearTimeout(lv.cuT); lv.cuT = setTimeout(cu, 400); return; } } catch (e) {}   // (a close-up playing: let it finish first)
@@ -29847,6 +29858,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             // it offers what the coach can do now: answers to the server's questions, set-up, kick-off, players' actions and routes.
             // Everything goes to the server as FFB's own commands, the way FFB's own client sends them (ffb-client-logic,
             // bb2025); nothing is decided here ----
+            const ownBlocks = [];   // the blocks already shown in your own block window (their dice), so the pitch doesn't show them again
             const P = (() => {
                 let sel = null, act = null, route = null, armed = null, seenAct = false, pick = null, sentStart = false, lastKey = '', alt = null, shop = null, said = '', autoSent = false, autoAns = '';
                 const G = () => S && S.cur, FM = () => (G() && G().fieldModel) || {};
@@ -29919,8 +29931,33 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     el.innerHTML = '<div id="fp-clock" aria-label="Time this turn"></div><div id="fp-msg" role="status"></div><div id="fp-btns"></div>';
                     document.body.appendChild(el); document.body.classList.add('fp-on'); return el;
                 }
+                // the game's own unit panel for your turn: the player's card (FREP's), the action buttons in the game's colours, End Turn up top
+                const ACOL = { 'Move': 'bg-sky-700', 'Stand up & move': 'bg-sky-700', 'Block': 'bg-red-700', 'Blitz': 'bg-amber-600', 'Foul': 'bg-stone-700', 'Pass': 'bg-purple-700', 'Hand-off': 'bg-indigo-700',
+                    'Secure the Ball': 'bg-teal-700', 'Throw Team-mate': 'bg-fuchsia-800', 'Kick Team-mate': 'bg-fuchsia-900', 'Throw a bomb': 'bg-zinc-800', 'Hypnotic Gaze': 'bg-violet-800', 'Punt': 'bg-amber-800',
+                    'Punt now': 'bg-amber-600', 'Jump': 'bg-emerald-800', '✓ Jump': 'bg-emerald-600', 'Throw to a square': 'bg-purple-600', 'Hail Mary': 'bg-purple-900', '✓ Hail Mary': 'bg-purple-700',
+                    'Go': 'bg-emerald-700', 'Recover': 'bg-teal-800', 'Stab': 'bg-stone-700', 'Chainsaw': 'bg-stone-800', 'Projectile Vomit': 'bg-lime-800', 'Breathe Fire': 'bg-orange-800', 'Chomp': 'bg-rose-900',
+                    'Cancel': 'bg-slate-600', 'End Activation': 'bg-slate-800', 'Concede': 'bg-slate-800', 'Leave': 'bg-slate-800' };
+                const WIDE = { 'Cancel': 1, 'End Activation': 1, 'Go': 1, 'Concede': 0, 'Leave': 0 };
+                let unitKey = '';
+                function unitOff() { if (!document.body.classList.contains('fp-unit')) return; document.body.classList.remove('fp-unit'); unitKey = ''; const tb = $('action-toolbar'); if (tb) tb.querySelectorAll('.fpa, .fpa-hint').forEach(e => e.remove()); try { FREP.live.inspect(null); } catch (e) {} }
+                function unit(id, hint, btns) {
+                    const tb = $('action-toolbar'); if (!tb) { show(hint, btns.concat([['End turn', endTurn, false, 'fp-end']])); return; }
+                    document.body.classList.add('fp-unit'); lastKey = '';
+                    const eb = $('btn-end-turn'); if (eb) eb.style.setProperty('--tm', 'var(--red)');
+                    if (id != null) { try { FREP.live.inspect(id); } catch (e) {} }
+                    else if (!(() => { try { return FREP.live.inspecting(); } catch (e) { return false; } })()) { const sp = $('stats-panel'); if (sp) sp.innerHTML = '<div class="text-[10px] text-slate-400 text-center italic">Your turn: tap a player</div>'; }
+                    const key = id + '|' + hint + '|' + btns.map(b => b[0] + (b[2] ? '!' : '')).join(',');
+                    if (key === unitKey) return; unitKey = key;
+                    tb.querySelectorAll('.fpa, .fpa-hint').forEach(e => e.remove()); tb.classList.remove('hidden');
+                    if (hint) { const h = document.createElement('div'); h.className = 'fpa-hint'; h.textContent = hint; tb.appendChild(h); }
+                    btns.forEach(([label, fn, off]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.disabled = !!off;
+                        b.className = 'fpa ' + (ACOL[label] || 'bg-slate-700') + ' rounded text-[9px] font-bold text-white py-1 uppercase shadow ' + (WIDE[label] === 0 ? 'col-span-1' : WIDE[label] ? 'col-span-2' : 'col-span-2 sm:col-span-1');
+                        b.addEventListener('click', () => { try { sfx('menuClick'); } catch (e) {} try { fn(); } catch (e) { console.error('FPLAY', e); } }); tb.appendChild(b); });
+                }
+                // End Turn in the top bar ends your FFB turn (not the game's own match underneath)
+                document.addEventListener('click', e => { if (!document.body.classList.contains('fp-unit') || !e.target.closest || !e.target.closest('#btn-end-turn')) return; e.stopImmediatePropagation(); e.preventDefault(); endTurn(); }, true);
                 function show(msg, btns) {
-                    panel(); const key = msg + '|' + (btns || []).map(b => b[0] + (b[2] ? '!' : '')).join(',');
+                    unitOff(); panel(); const key = msg + '|' + (btns || []).map(b => b[0] + (b[2] ? '!' : '')).join(',');
                     if (key === lastKey) return; lastKey = key;
                     $('fp-msg').textContent = msg; const box = $('fp-btns'); box.innerHTML = '';
                     (btns || []).forEach(([label, fn, off, cls]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.disabled = !!off;
@@ -29949,9 +29986,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 };
                 // ---- the game's own block window (#modal-dice) for the server's block dice: they tumble and land with the dice
                 // sounds (DICEFX, when Animated dice > block dice is on), a tap on a die picks it, the re-rolls sit underneath ----
-                const BW = { key: '', T: null, faces: null, open: false, clash: false, pa: null, pd: null };
+                const BW = { key: '', T: null, faces: null, open: false, clash: false, pa: null, pd: null, last: '' };
                 function bwClose(force) {
-                    if (!BW.open || (BW.clash && !force)) return; BW.open = false; BW.clash = false; BW.key = ''; BW.faces = null; document.body.classList.remove('fp-bw');
+                    if (!BW.open || (BW.clash && !force)) return; if (BW.last) { ownBlocks.push(BW.last); if (ownBlocks.length > 6) ownBlocks.shift(); BW.last = ''; } BW.open = false; BW.clash = false; BW.key = ''; BW.faces = null; document.body.classList.remove('fp-bw');
                     try { if (BW.T) DICEFX.stop(BW.T); } catch (e) {} BW.T = null;
                     const m = $('modal-dice'); if (m) m.classList.add('hidden');
                     const x = $('fpb-btns'); if (x) x.remove();
@@ -29999,7 +30036,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         if (fresh) DICEFX.tumble(T, null, .5);
                         setTimeout(() => { if (BW.T === T && T.state !== 'gone') DICEFX.settle(T, roll, fresh ? null : (changed && changed.length ? changed : null), () => {}); }, fresh ? 260 : 0);
                     } else if (fresh || reroll) { T.dice.forEach((dd, i) => { dd.v = roll[i]; }); DICEFX.settle(T, roll, null, () => {}); DICEFX.finish(T, true); }
-                    BW.faces = roll;
+                    BW.faces = roll; BW.last = roll.join();
                     let box = $('fpb-btns'); if (!box) { box = document.createElement('div'); box.id = 'fpb-btns'; box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%;margin-top:10px'; card.appendChild(box); }
                     box.innerHTML = '';
                     rr.forEach(([label, fn, cls]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
@@ -30198,8 +30235,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (has(id, 'Punt')) b.push(A('Punt', 'puntMove', !!td.puntUsed));
                     if (loose) b.push(A('Secure the Ball', 'secureTheBall', !!td.secureTheBallUsed));
                     if (st(id) & 0xa00) b.push(A('Recover', 'removeConfusion'));
-                    b.push(['Cancel', () => { sel = null; redo(); }], ['End turn', endTurn, false, 'fp-end']);
-                    show(`${nameOf(id)}${hasBall ? ' (has the ball)' : ''}: what do they do?`, b);
+                    b.push(['Cancel', () => { sel = null; redo(); }]);
+                    unit(id, hasBall ? 'Has the ball.' : '', b.filter(x => !x[2]));   // (as in the game: only the actions they can take)
                 }
                 function inAction(g, ap) {
                     const k = KIND[act] || 'move', b = [];
@@ -30210,15 +30247,15 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         ktm: g.defenderId && mine(g.defenderId) && g.defenderId !== sel ? `tap a square to kick ${nameOf(g.defenderId)} to` : 'tap a square to move, or a Right Stuff team-mate next to them',
                         gaze: 'tap a square to move, or an opponent next to them to gaze at', punt: 'tap a square to move, or Punt now', puntKick: 'tap a square to punt the ball to', none: 'carry on' }[k];
                     if (alt) { ALT.concat([['Block', 'block', null]]).forEach(([l, a, sk]) => { if (!sk || has(sel, sk)) b.push([l, () => block(alt, a), false, a === 'block' ? '' : 'fp-go']); }); b.push(['Cancel', () => { alt = null; redo(); }]);
-                        show(`${nameOf(sel)} against ${nameOf(alt)}: how?`, b); return; }
+                        unit(sel, `Against ${nameOf(alt)}: how?`, b); return; }
                     if (canMove(k)) b.push(['Go', go, !route]);
                     if (canMove(k) && (has(sel, 'Leap') || has(sel, 'Pogo') || has(sel, 'Pogo Stick') || theirTeam().playerArray.concat(myTeam().playerArray).some(p => down(p.playerId) && adj(coord(p.playerId), coord(sel)))))
                         b.push([ap.jumping ? '✓ Jump' : 'Jump', () => { route = null; declare(sel, ap.playerAction || act, !ap.jumping); redo(); }, false, ap.jumping ? 'fp-go' : '']);
                     if (k === 'pass' && ballHeld(sel)) { b.push(['Throw to a square', () => { act = 'pass'; declare(sel, 'pass', !!ap.jumping); redo(); }]); if (has(sel, 'Hail Mary Pass')) b.push(['Hail Mary', () => { act = 'hailMaryPass'; declare(sel, 'hailMaryPass', !!ap.jumping); redo(); }]); }
                     if (k === 'bomb' && has(sel, 'Hail Mary Pass')) b.push([act === 'hailMaryBomb' ? '✓ Hail Mary' : 'Hail Mary', () => { act = act === 'hailMaryBomb' ? 'throwBomb' : 'hailMaryBomb'; declare(sel, act, false); redo(); }]);
                     if (k === 'punt' && ballHeld(sel)) b.push(['Punt now', () => { act = 'punt'; declare(sel, 'punt', !!ap.jumping); redo(); }]);
-                    b.push(['Done with this player', doneWithPlayer], ['End turn', endTurn, false, 'fp-end']);
-                    show(`${nameOf(sel)}${ap.jumping ? ' (jumping)' : ''}: ${hint}.`, b);
+                    b.push(['End Activation', doneWithPlayer]);
+                    unit(sel, `${ap.jumping ? 'Jumping: ' : ''}${hint[0].toUpperCase() + hint.slice(1)}.`, b);
                 }
                 // ---- what the coach can do now ----
                 const SETUPISH = { setup: 'Set-up', perfectDefence: 'Perfect Defence: rearrange your players', quickSnap: 'Quick Snap: move players one square each', solidDefence: 'Solid Defence: set those players up again',
@@ -30278,7 +30315,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         if (!sel && ap.playerId && mine(ap.playerId) && ap.playerAction) { sel = ap.playerId; act = ap.playerAction; seenAct = true; }   // (back in mid-action)
                         if (sel && act) { inAction(g, ap); return; }
                         if (sel) { actionMenu(g, td); return; }
-                        show(`Your turn ${td.turnNr || ''}: tap a player.`, [['End turn', endTurn, false, 'fp-end']].concat(g.concessionPossible ? [['⚑ Concede', () => cmd({ netCommandId: 'clientConcedeGame', concedeGameStatus: 'requested' }), false, 'fp-quiet']] : [], [leaveBtn])); return;
+                        unit(null, '', (g.concessionPossible ? [['Concede', () => cmd({ netCommandId: 'clientConcedeGame', concedeGameStatus: 'requested' })]] : []).concat([['Leave', leaveBtn[1]]])); return;
                     }
                     armed = null;
                     show(`${tm}: carry on when ready.`, [['Done', endTurn, false, 'fp-go'], leaveBtn]);
@@ -30491,7 +30528,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     c.restore();
                 }
                 function clock(ms) { const el = $('fp-clock'); if (!el || !(ms >= 0)) return; const t = Math.floor(ms / 1000); el.textContent = '⏱ ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
-                return { apply, think, tap, dugTap, draw, clock, bwClose, reset: () => { bwClose(true); shopClose(); sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; autoAns = ''; FORMS.setExt(null); pickDug(null); } };
+                return { apply, think, tap, dugTap, draw, clock, bwClose, reset: () => { bwClose(true); shopClose(); unitOff(); sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; autoAns = ''; FORMS.setExt(null); pickDug(null); } };
             })();
             // ---- a login key from FUMBBL: the coach's own OAuth app (made at fumbbl.com/p/oauth) asks for one, the way Christer's
             // HTML5 client did. Untested until FUMBBL agrees; pasting a key also works ----
@@ -30687,7 +30724,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     .catch(e => { hubTeams = []; fill(); note("Couldn't get your teams: " + e.message + '.', true); });
             }
             document.addEventListener('click', e => { if (e.target.closest('#ffb-close')) { $('ffb-hub').classList.add('hidden'); ONLINE.open(); } });
-            return { paint, paintLogin, hubOpen, hubPaint, login, teams, watch, close, tap: (x, y) => !!(S && S.play && !S.closed && P.tap(x, y)), dugTap: p => !!(S && S.play && !S.closed && P.dugTap(p)), draw: (c, ts) => { if (S && S.play && !S.closed) P.draw(c, ts); }, debug: () => ({ S, ws, seed, P }) };
+            return { paint, paintLogin, hubOpen, hubPaint, login, teams, watch, close, ownBlock: dice => { const i = ownBlocks.indexOf((dice || []).join()); if (i < 0) return false; ownBlocks.splice(i, 1); return true; }, tap: (x, y) => !!(S && S.play && !S.closed && P.tap(x, y)), dugTap: p => !!(S && S.play && !S.closed && P.dugTap(p)), draw: (c, ts) => { if (S && S.play && !S.closed) P.draw(c, ts); }, debug: () => ({ ownBlocks, S, ws, seed, P }) };
         })();
 
         // ---------- My matches: each match is quietly recorded as it's played, in the same form as a FUMBBL replay (the subset

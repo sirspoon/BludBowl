@@ -15,6 +15,10 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   await page.waitForTimeout(3000);
   await page.evaluate(() => { localStorage.setItem('bb-dice-anim-block', '1'); localStorage.setItem('bb-dice-anim-other', '1'); localStorage.setItem('bb-dice-anim-arm', '1'); });
   await page.evaluate(() => { window.__rw = { open: 0, dice: 0 }; const m = document.getElementById('modal-roll'); new MutationObserver(() => { if (!m.classList.contains('hidden')) { window.__rw.open++; setTimeout(() => { if (document.querySelector('#roll-dfx .dfx-tray')) window.__rw.dice++; }, 100); } }).observe(m, { attributes: true, attributeFilter: ['class'] }); });   // (the rolling block dice, as a person gets them)
+  await page.evaluate(() => {   // (v7.01: the dice sounds, and how often a block window opens that isn't your own)
+    window.__snd = { rattle: 0, group: 0, hit: 0 }; ['rattle', 'group', 'hit'].forEach(k => { const f = SFX.dice && SFX.dice[k]; if (f) SFX.dice[k] = function () { window.__snd[k]++; return f.apply(this, arguments); }; });
+    window.__bw2 = { own: 0, replay: 0, skipped: 0 }; const ob = FLIVE.ownBlock; FLIVE.ownBlock = d => { const r = ob(d); if (r) window.__bw2.skipped++; return r; }; const m = document.getElementById('modal-dice'); let vis = false;
+    new MutationObserver(() => { const v = !m.classList.contains('hidden'); if (v && !vis) window.__bw2[document.body.classList.contains('fp-bw') ? 'own' : 'replay']++; vis = v; }).observe(m, { attributes: true, attributeFilter: ['class'] }); });
   await page.evaluate(g => { document.getElementById('frep-ask').classList.remove('hidden');
     FLIVE.watch({ server: 'ws://127.0.0.1:22227/command', coach: 'Kalimar', key: 'f14bcf4b9ce4dd76dcc324a034dcabb6', game: g[0], team: g[1] }); }, [game, TEAM]);
   await page.waitForTimeout(1500);
@@ -35,12 +39,18 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   while (Date.now() - t0 < SECS * 1000) {
     await page.waitForTimeout(700);
     const st = await page.evaluate(() => { const fp = document.getElementById('fp'), d = FLIVE.debug(), g = d.S && d.S.cur;
+      if (document.body.classList.contains('fp-unit')) {   // (v7.01: your turn in the game's own unit panel; End Turn in the top bar)
+        const bs = [...document.querySelectorAll('#action-toolbar .fpa')].map(b => (b.disabled ? '-' : '') + b.textContent), h = (document.querySelector('#action-toolbar .fpa-hint') || {}).textContent || '';
+        const msg = bs.includes('End Activation') ? 'Player: tap ' + h : bs.includes('Cancel') ? 'Player: what do they do? ' + h : 'Your turn: tap a player.';
+        window.__unit = (window.__unit || 0) + 1;
+        return { msg, btns: bs.concat(['End turn']), tm: g && g.turnMode, hp: g && g.homePlaying, turn: g && g.turnDataHome && g.turnDataHome.turnNr, fin: g && g.finished, score: null }; }
       return { msg: fp ? document.getElementById('fp-msg').textContent : (document.getElementById('frep-note') || {}).textContent, btns: fp ? [...fp.querySelectorAll('button')].map(b => (b.disabled ? '-' : '') + b.textContent) : [],
         tm: g && g.turnMode, hp: g && g.homePlaying, turn: g && g.turnDataHome && g.turnDataHome.turnNr, fin: g && g.finished, score: g && g.gameResult ? [g.gameResult.teamResultHome.score, g.gameResult.teamResultAway.score] : null }; });
     if (st.msg !== last) { console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${st.tm} ${st.hp ? 'US' : 'them'} | ${st.msg} | ${st.btns.join(' / ')}`); last = st.msg; }
     if (st.fin) break;
     if (await page.evaluate(() => !!document.querySelector('#modal-roll:not(.hidden) #roll-dfx .dfx-tray'))) { stats.rollDice = (stats.rollDice || 0) + 1; if (stats.rollDice === 1) await page.screenshot({ path: OUT + '/fumbbl-roll-dice.png' }); }
-    const press = async label => { const ok = await page.evaluate(l => { const b = [...document.querySelectorAll('#fp-btns button')].find(b => !b.disabled && b.textContent.replace(/^✓ /, '') === l); if (b) b.click(); return !!b; }, label); return ok; };
+    const press = async label => { const ok = await page.evaluate(l => { if (l === 'End turn' && document.body.classList.contains('fp-unit')) { document.getElementById('btn-end-turn').click(); return true; }
+      const b = [...document.querySelectorAll('#fp-btns button, #action-toolbar .fpa')].find(b => !b.disabled && b.textContent.replace(/^✓ /, '') === l); if (b) b.click(); return !!b; }, label); return ok; };
     const m = st.msg || '';
     seen.add(m.split(':')[0]);
     if (/^Inducements/.test(m)) {   // (v7.00: the game's own shopping screen, #ex-ind; the coin toss answers itself)
@@ -55,6 +65,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
       await page.waitForTimeout(1100); if (!stats.dice) await page.screenshot({ path: OUT + '/fumbbl-block-landed.png' });
       const win = await page.evaluate(() => { const m = document.getElementById('modal-dice'); return !!m && !m.classList.contains('hidden') && document.querySelectorAll('#dice-container .dfx-slot').length; });
       if (win) { const r = await page.locator('#dice-container .dfx-slot').nth(i).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); stats.bwin = (stats.bwin || 0) + 1;
+        if (process.env.FRAMES && stats.bwin === 2) for (let f = 0; f < 24; f++) { await page.screenshot({ path: process.env.FRAMES + '/b' + String(f).padStart(2, '0') + '.jpg', type: 'jpeg', quality: 50 }); await page.waitForTimeout(250); }
         await page.waitForTimeout(500); if (await page.evaluate(() => { const c = document.getElementById('clash-wrap'), m = document.getElementById('modal-dice'); return !m.classList.contains('hidden') && c && c.style.display !== 'none'; })) { stats.clash = (stats.clash || 0) + 1; if (stats.clash === 1) await page.screenshot({ path: OUT + '/fumbbl-clash.png' }); } }
       else { const best = ['POW!', 'Stumble', 'Push', 'Both Down', 'Skull'].find(f => st.btns.includes(f)); if (best) await press(best); }
       stats.dice++; }
@@ -91,7 +102,9 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
         return null; });
       if (!plan) { await press('End turn'); continue; }
       await tapSq(plan.p); await page.waitForTimeout(300);
-      const menu = await page.evaluate(() => [...document.querySelectorAll('#fp-btns button')].filter(b => !b.disabled).map(b => b.textContent));
+      if (process.env.SHOTS && !stats.unitShot) { stats.unitShot = 1; await page.screenshot({ path: process.env.SHOTS + '/ffb-unit.png' }); }
+      if (process.env.DEBUG) console.log('plan', JSON.stringify(plan), await page.evaluate(() => [...document.querySelectorAll('#action-toolbar .fpa')].map(b => b.textContent + (b.disabled ? '!' : '')).join('/')));
+      const menu = await page.evaluate(() => [...document.querySelectorAll('#fp-btns button, #action-toolbar .fpa')].filter(b => !b.disabled).map(b => b.textContent));
       const me = await page.evaluate(q => { const g = FLIVE.debug().S.cur; return g.actingPlayer && g.actingPlayer.playerId; }, null);
       const sp = TEAM !== 'teamHumanKalimar' ? await page.evaluate(p => { const g = FLIVE.debug().S.cur, D = g.fieldModel.playerDataArray, mine = new Set(g.teamHome.playerArray.map(p => p.playerId));
           const at = (x, y) => D.find(d => d.playerCoordinate && d.playerCoordinate[0] === x && d.playerCoordinate[1] === y && [1, 2].includes(d.playerState & 255));
@@ -103,7 +116,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
       else if (menu.includes('Throw Team-mate') && sp.rs && sp.free) { await press('Throw Team-mate'); await page.waitForTimeout(500); await tapSq(sp.rs); await page.waitForTimeout(1200); await tapSq(sp.free); stats.ttm++; }
       else if (plan.kind === 'block' && (menu.includes('Chainsaw') || menu.includes('Stab'))) { await press(menu.includes('Chainsaw') ? 'Chainsaw' : 'Stab'); await page.waitForTimeout(500); await tapSq(plan.o); stats.special++; }
       else if (plan.kind === 'move' && !plan.plain && TEAM !== 'teamHumanKalimar' && sp.free && menu.includes('Move')) { await press('Move'); await page.waitForTimeout(500);
-        const jb = await page.evaluate(() => [...document.querySelectorAll('#fp-btns button')].some(b => b.textContent === 'Jump'));
+        const jb = await page.evaluate(() => [...document.querySelectorAll('#fp-btns button, #action-toolbar .fpa')].some(b => b.textContent === 'Jump'));
         if (jb) { await press('Jump'); await page.waitForTimeout(500); const t = [plan.p[0] + 2, plan.p[1]]; await tapSq(t); await page.waitForTimeout(250); await tapSq(t); stats.jumps++; }
         else { await tapSq(plan.t); await page.waitForTimeout(250); await tapSq(plan.t); stats.moves++; } }
       else if (plan.kind === 'block') { await press('Block'); await page.waitForTimeout(500); await tapSq(plan.o); stats.blocks++; }
@@ -111,7 +124,8 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
       moved++;
       await page.waitForTimeout(1200);
     }
-    else if (/what do they do|: tap /.test(m)) { await press('Done with this player'); }
+    else if (/what do they do/.test(m)) { await press('Cancel'); }
+    else if (/: tap /.test(m)) { await press('End Activation'); }
     else if (/OK$/.test(st.btns.join())) await press('OK');
   }
   const fin = await page.evaluate(() => { const g = FLIVE.debug().S.cur; return { dlg: JSON.stringify(g.dialogParameter), pbs: JSON.stringify(g.fieldModel.pushbackSquareArray), tm: g.turnMode, half: g.half, turn: g.turnDataHome.turnNr, onPitch: state.players.filter(p => p.x >= 0).length, log: document.getElementById('message-log').innerText.slice(-400) }; });
@@ -125,6 +139,10 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   if (TEAM !== 'teamHumanKalimar') check(stats.bombs + stats.ttm + stats.special + stats.jumps > 0, 'tried special actions', stats);
   check(!stats.dice || stats.bwin === stats.dice, 'block dice picked in the block window', stats);
   check(!stats.bwin || stats.clash > 0, 'the block animation plays after your pick', stats);
+  const ex = await page.evaluate(() => ({ unit: window.__unit || 0, snd: window.__snd, bw2: window.__bw2 }));
+  console.log('unit panel / dice sounds / block windows:', JSON.stringify(ex));
+  check(ex.unit > 0, 'your turn uses the unit panel', ex.unit);
+  check(!stats.dice || (ex.snd && ex.snd.group + ex.snd.rattle > 0), 'the dice make their sounds', ex.snd);
   check(!errors.length, 'no page errors', errors);
   bot.kill();
   await done(b);

@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.01 (19 Dec 2026)
+- FUMBBL matches: your turn uses the game's own Unit panel (the player's card and the coloured action buttons), with End Turn
+  in the top bar.
+
 ## v7.00 (19 Dec 2026)
 - FUMBBL test-server matches use the game's own inducements screen (Star Players with their stats and special rules, + and −
   for each inducement), and the coin toss happens on its own as in our matches: the winner receives.

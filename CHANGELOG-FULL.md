@@ -2,6 +2,15 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.01 (19 Dec 2026)
+- **FUMBBL test-server matches: your turn in the game's own Unit panel** (owner, on the play panel: "Yes please"). Tap a player
+  and the Unit panel shows their card (name, characteristics, skills) with the action buttons in the game's colours and order
+  (Move, Block, Blitz, Foul, Hand-off, Pass, Throw Team-mate and the rest, only those the player can take now), then Go, Jump,
+  Throw to a square and End Activation while they act, with a short hint above. End Turn is the top bar's button again.
+  Questions from the server (re-rolls, pushes, follow-ups and so on) still come up in the panel at the bottom.
+- The pitch doesn't play your own block again if its block window already showed it.
+- Checked: the dice make their sounds in FUMBBL matches (block window and other rolls).
+
 ## v7.00 (19 Dec 2026)
 - **FUMBBL test-server matches: the game's own inducements screen and coin toss** (owner: "Could we adjust the inductions
   screen to be the same as the one we have in the normal games ... automate the coin toss so that's also the same as what we

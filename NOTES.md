@@ -14,6 +14,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   VPS is on v6.99. Demo: https://claude.ai/artifact/8AvxikwKtz4BkSLfQsAae2
   19 Dec (v7.00): FFB matches use the exhibition inducements screen (#ex-ind, FLIVE `inducements`/`shopClose`) and an automatic
   coin toss (winner receives); the AI coach on the server is paced (AI_PACE). Ivan wants FFB play as close to the normal game as possible.
+  v7.01: your turn in an FFB match uses the game's unit panel (FLIVE `unit()`: .fpa buttons appended to #action-toolbar, body.fp-unit;
+  End Turn captured from #btn-end-turn). Not done yet: the camera (FFB matches show the whole pitch, zoomed out).
   19 Dec: logins failed after a quiet night (FFB's DB connection hit MariaDB's 8 h idle cut-off; FFB never reconnects).
   Fixed with wait_timeout = 1 year (60-bludbowl.cnf, now in setup.sh). If "server didn't answer" comes back: restart ffb.
 - **The VPS (18 Dec).** glitchservers, 82.22.20.226, Ubuntu 24.04. Cloud sessions can't reach it over SSH (outbound port 22 refused),
