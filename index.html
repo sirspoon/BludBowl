@@ -1672,7 +1672,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v6.99</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.00</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -29848,7 +29848,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             // Everything goes to the server as FFB's own commands, the way FFB's own client sends them (ffb-client-logic,
             // bb2025); nothing is decided here ----
             const P = (() => {
-                let sel = null, act = null, route = null, armed = null, seenAct = false, pick = null, sentStart = false, lastKey = '', alt = null, shop = null, said = '', autoSent = false;
+                let sel = null, act = null, route = null, armed = null, seenAct = false, pick = null, sentStart = false, lastKey = '', alt = null, shop = null, said = '', autoSent = false, autoAns = '';
                 const G = () => S && S.cur, FM = () => (G() && G().fieldModel) || {};
                 const pdArr = () => FM().playerDataArray || (FM().playerDataArray = []);
                 const pd = id => { let d = pdArr().find(x => x.playerId === id); if (!d) { d = { playerId: id }; pdArr().push(d); } return d; };
@@ -30014,8 +30014,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         case 'buyPrayersAndInducements': case 'buyInducements': case 'buyCardsAndInducements': inducements(d); return true;
                         case 'pettyCash': show(`Petty cash: move gold from your treasury (${Math.round((d.treasury || 0) / 1000)}k) to spend on inducements?`, [['None', () => cmd({ netCommandId: 'clientPettyCash', pettyCash: 0 }), false, 'fp-go']]
                             .concat([50000, 100000].filter(v => v <= (d.treasury || 0)).map(v => [(v / 1000) + 'k', () => cmd({ netCommandId: 'clientPettyCash', pettyCash: v })]))); return true;
-                        case 'coinChoice': show('Call the coin toss', [['Heads', () => cmd({ netCommandId: 'clientCoinChoice', choiceHeads: true })], ['Tails', () => cmd({ netCommandId: 'clientCoinChoice', choiceHeads: false })]]); return true;
-                        case 'receiveChoice': show('You won the toss', [['Receive', () => cmd({ netCommandId: 'clientReceiveChoice', choiceReceive: true })], ['Kick', () => cmd({ netCommandId: 'clientReceiveChoice', choiceReceive: false })]]); return true;
+                        // the coin toss as in our own matches: no call to make, and the winner receives (the announcement shows who won)
+                        case 'coinChoice': if (autoAns !== 'coin' + JSON.stringify(d)) { autoAns = 'coin' + JSON.stringify(d); try { sfx('coinToss'); } catch (e) {} cmd({ netCommandId: 'clientCoinChoice', choiceHeads: Math.random() < 0.5 }); } show('Coin toss…', [leaveBtn]); return true;
+                        case 'receiveChoice': if (autoAns !== 'recv' + JSON.stringify(d)) { autoAns = 'recv' + JSON.stringify(d); cmd({ netCommandId: 'clientReceiveChoice', choiceReceive: true }); } show('You won the toss and receive.', [leaveBtn]); return true;
                         case 'playerChoice': {
                             const ids = d.playerIds || [], max = d.maxSelects || 1, min = Math.min(d.minSelects || 0, ids.length, max);
                             const t = { charge: 'Charge!', solidDefence: 'Solid Defence', blitz: 'Blitz!', mvp: 'Most Valuable Player nominations', quickSnap: 'Quick Snap', highKick: 'High Kick', kickoffReturn: 'Kick-off Return',
@@ -30117,24 +30118,58 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     extraTeamTraining: ['Extra Team Training (re-roll)', 'inducementExtraTrainingCost', 100000, 'inducementExtraTrainingMax', 4],
                     wanderingApothecaries: ['Wandering Apothecary', 'inducementAposCost', 100000, 'inducementAposMax', 2, null, 0, null, t => !!(t.roster || {}).apothecary],
                 };
+                // the game's own inducements screen (#ex-ind, as before an exhibition match), for your team: FFB's prices and limits
+                const IND_AS = { teamMascot: 'mascot', prayers: 'prayers', partTimeCoach: 'ptac', tempCheerleader: 'temps', weatherMage: 'mage', bloodweiserBabes: 'kegs', bribes: 'bribes',
+                    halflingMasterChef: 'chef', biasedRef: 'ref', extraTeamTraining: 'ett', wanderingApothecaries: 'apo' };
+                function shopClose() { const m = $('ex-ind'); if (!m || !m.dataset.ffb) return; delete m.dataset.ffb; m.classList.add('hidden'); m.onclick = null; const bk = $('ex-back'); if (bk) bk.style.display = ''; }
                 function inducements(d) {
-                    const t = myTeam(), gold = d.availableGold || 0;
-                    if (!shop || shop.key !== JSON.stringify(d)) shop = { key: JSON.stringify(d), n: {}, stars: [] };
+                    const t = myTeam(), gold = d.availableGold || 0, m = $('ex-ind'), body = $('ex-body'); if (!m || !body) return;
+                    if (!shop || shop.key !== JSON.stringify(d)) shop = { key: JSON.stringify(d), n: {}, stars: [], sent: false };
+                    if (shop.sent) { show('Waiting for the other coach…', [leaveBtn]); return; }
                     const cost = k => { const I = INDUCEMENTS[k]; return I[5] && I[7] && I[7](t) ? opt(I[5], I[6]) : opt(I[1], I[2]); };
-                    const max = k => { const I = INDUCEMENTS[k]; if (I[8] && !I[8](t)) return 0; let m = opt(I[3], I[4]); if (k === 'bribes' && I[7](t)) m = opt('inducementBribesReducedMax', 6); return m; };
+                    const max = k => { const I = INDUCEMENTS[k]; if (I[8] && !I[8](t)) return 0; let mx = opt(I[3], I[4]); if (k === 'bribes' && I[7](t)) mx = opt('inducementBribesReducedMax', 6); return mx; };
                     const starPos = ((t.roster || {}).positionArray || []).filter(p => p.playerType === 'Star' && p.cost > 0);   // (a pair's second star costs 0: it comes with the first)
-                    const spent = () => Object.keys(shop.n).reduce((s, k) => s + shop.n[k] * cost(k), 0) + shop.stars.reduce((s, id2) => s + ((starPos.find(p => p.positionId === id2) || {}).cost || 0), 0);
-                    const left = gold - spent(), k$ = v => Math.round(v / 1000) + 'k';
-                    const b = Object.keys(INDUCEMENTS).filter(k => max(k) > 0).map(k => { const n = shop.n[k] || 0, c = cost(k);
-                        return [`${n ? n + '× ' : '+ '}${INDUCEMENTS[k][0]} ${k$(c)}`, () => { shop.n[k] = n + 1 > max(k) || c > left ? 0 : n + 1; redo(); }, !n && c > left, n ? 'fp-go' : ''] });
+                    const spent = () => Object.keys(shop.n).reduce((a, k) => a + shop.n[k] * cost(k), 0) + shop.stars.reduce((a, id2) => a + ((starPos.find(p => p.positionId === id2) || {}).cost || 0), 0);
+                    const k$ = v => Math.round(v / 1000).toLocaleString('en-GB') + 'k', e$ = v => esc(String(v == null ? '' : v));
+                    const ours = key => { try { return LEAGUE.indList('std').find(x => x.key === key) || null; } catch (e) { return null; } };
+                    const order = key => { try { const l = LEAGUE.indList('std'), i = l.findIndex(x => x.key === IND_AS[key]); return i < 0 ? 99 : i; } catch (e) { return 99; } };
                     const sMax = opt('inducementStarsMax', 2);
-                    starPos.forEach(p => { const on = shop.stars.includes(p.positionId);
-                        b.push([`${on ? '✓' : '★'} ${p.positionName} ${k$(p.cost)}`, () => { shop.stars = on ? shop.stars.filter(x => x !== p.positionId) : shop.stars.concat([p.positionId]); redo(); }, !on && (p.cost > left || shop.stars.length >= sMax), on ? 'fp-go' : '']); });
-                    b.push(['Buy' + (spent() ? ' (' + k$(spent()) + ')' : ' nothing'), () => {
+                    const paint = () => {
+                        const sp = spent(), lf = gold - sp, mine = shop.stars;
+                        const starRule = p => { try { const sk = Object.keys(STARS).find(x => STARS[x].name === p.positionName); return sk ? `<div class="lg-star-rule"><b>${e$(STARS[sk].rule)}</b> ${e$(STARS[sk].text)}</div>` : ''; } catch (e) { return ''; } };
+                        const stars = starPos.length ? `<div class="lg-ind lg-star ${mine.length ? 'on' : ''}"><div class="lg-ind-main"><b>★ Star Players</b> <span class="pg-dim">· up to ${sMax}</span>
+                            ${starPos.slice().sort((a, b) => mine.includes(b.positionId) - mine.includes(a.positionId)).map(p => { const on = mine.includes(p.positionId), why = !on && (mine.length >= sMax ? 'Star Players full' : p.cost > lf ? 'Not enough gold left' : '');
+                                return `<div class="lg-star-row ${on ? 'on' : ''}"><div class="lg-star-info"><b>${e$(p.positionName)}</b> <span class="pg-amber">${k$(p.cost)}</span>
+                                    <div class="pg-dim">MA ${p.movement} · ST ${p.strength} · AG ${p.agility}+ · PA ${p.passing ? p.passing + '+' : '–'} · AV ${p.armour}+ · ${e$((p.skillArray || []).join(', '))}</div>${starRule(p)}${why ? `<div class="lg-star-why">${e$(why)}</div>` : ''}</div>
+                                    ${on ? `<button type="button" class="pg-btn" data-fsdel="${e$(p.positionId)}">Release</button>` : `<button type="button" class="pg-btn pg-btn-go" data-fsadd="${e$(p.positionId)}" ${why ? 'disabled' : ''}>Hire</button>`}</div>`; }).join('')}</div></div>` : '';
+                        const rows = Object.keys(INDUCEMENTS).filter(k => max(k) > 0).sort((a, b) => order(a) - order(b)).map(k => {
+                            const n = shop.n[k] || 0, c = cost(k), mx = max(k), o = ours(IND_AS[k]);
+                            return `<div class="lg-ind ${n ? 'on' : ''}"><div class="lg-ind-main"><b>${e$(o ? o.name : INDUCEMENTS[k][0])}</b> <span class="pg-amber">${k$(c)}</span> <span class="pg-dim">· up to ${mx}</span>${o ? `<div class="pg-dim">${e$(o.note)}</div>` : ''}</div>
+                                <div class="lg-step"><button type="button" class="pg-btn" data-find="${k}|-1" ${n ? '' : 'disabled'} aria-label="One fewer">−</button><span class="lg-num">${n}</span><button type="button" class="pg-btn" data-find="${k}|1" ${n >= mx || c > lf ? 'disabled' : ''} aria-label="One more">+</button></div></div>`; }).join('');
+                        body.innerHTML = `<section class="pg-card"><div class="pg-dim">FUMBBL match: gold to spend on inducements for this game only. The server sets the prices.</div></section>
+                            <section class="pg-card"><h3>${e$(t.teamName || 'Your team')}</h3><div class="lg-budget"><span>Gold <b>${k$(gold)}</b></span><span>Spent <b class="pg-amber">${k$(sp)}</b></span><span>Left <b>${k$(lf)}</b></span></div>
+                            ${gold > 0 ? stars + rows : '<div class="pg-dim">No gold this time.</div>'}</section>
+                            <div class="lg-cta"><button type="button" class="pg-btn" data-fact="none">Play without inducements</button><button type="button" class="pg-primary" data-fact="buy">Kick off →</button></div>`;
+                    };
+                    const buy = none => {
+                        if (none) { shop.n = {}; shop.stars = []; }
                         const arr = Object.keys(shop.n).filter(k => shop.n[k] > 0).map(k => ({ inducementType: k, value: shop.n[k], uses: 0 }));
-                        cmd({ netCommandId: 'clientBuyInducements', teamId: t.teamId, inducementSet: { inducementArray: arr }, starPlayerPositionIds: shop.stars.slice(), mercenaryPositionIds: [], mercenarySkills: [], staffPositionIds: [], availableGold: left });
-                    }, left < 0, 'fp-end']);
-                    show(`Inducements: ${k$(left)} of ${k$(gold)} left. Tap to add one (tap again for more; past the limit it goes back to none).`, b);
+                        shop.sent = true; shopClose();
+                        cmd({ netCommandId: 'clientBuyInducements', teamId: t.teamId, inducementSet: { inducementArray: arr }, starPlayerPositionIds: shop.stars.slice(), mercenaryPositionIds: [], mercenarySkills: [], staffPositionIds: [], availableGold: gold - spent() });
+                        show('Waiting for the other coach…', [leaveBtn]);
+                    };
+                    if (gold <= 0 && !starPos.length) { buy(true); return; }   // (nothing to spend: on to the kick-off, as in our own matches)
+                    if (!m.dataset.ffb) { m.dataset.ffb = '1'; const bk = $('ex-back'); if (bk) bk.style.display = 'none'; m.classList.remove('hidden'); m.scrollTop = 0; }
+                    {
+                        m.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const ds = b.dataset;
+                            if (ds.find) { const [k, dv] = ds.find.split('|'), n = Math.max(0, Math.min(max(k), (shop.n[k] || 0) + +dv)); shop.n[k] = n; if (spent() > gold) shop.n[k]--; }
+                            else if (ds.fsadd) { const p = starPos.find(x => x.positionId === ds.fsadd); if (p && shop.stars.length < sMax && p.cost <= gold - spent()) shop.stars.push(p.positionId); }
+                            else if (ds.fsdel) shop.stars = shop.stars.filter(x => x !== ds.fsdel);
+                            else if (ds.fact) { buy(ds.fact === 'none'); return; }
+                            else return;
+                            try { sfx('menuClick'); } catch (er) {} paint(); };
+                    }
+                    paint(); show('Inducements: choose on the shopping screen.', [leaveBtn]);
                 }
                 // ---- what each declared action lets the player do (FFB's own action names) ----
                 const KIND = { move: 'move', standUp: 'move', secureTheBall: 'move', blitzMove: 'blitz', blitz: 'blitz', standUpBlitz: 'blitz', block: 'block', stab: 'block', chainsaw: 'block', projectileVomit: 'block',
@@ -30194,6 +30229,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (g.finished) { show('Full time.', [leaveBtn]); return; }
                     const d = g.dialogParameter;
                     if (!(d && /^blockRoll/.test(d.dialogId) && forMe(d))) bwClose();
+                    if (!(d && /Inducements$/.test(d.dialogId) && forMe(d))) shopClose();
                     if ((d && forMe(d)) || (!d && g.homePlaying)) FREP.live.catchUp();   // (our move: show the pitch as it is now)
                     if (d && forMe(d) && ask(d)) return;
                     if (d && !forMe(d) && !SHOW_ONLY[d.dialogId]) { show('Waiting for the other coach…', [leaveBtn]); return; }
@@ -30455,7 +30491,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     c.restore();
                 }
                 function clock(ms) { const el = $('fp-clock'); if (!el || !(ms >= 0)) return; const t = Math.floor(ms / 1000); el.textContent = '⏱ ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
-                return { apply, think, tap, dugTap, draw, clock, bwClose, reset: () => { bwClose(true); sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; FORMS.setExt(null); pickDug(null); } };
+                return { apply, think, tap, dugTap, draw, clock, bwClose, reset: () => { bwClose(true); shopClose(); sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; autoAns = ''; FORMS.setExt(null); pickDug(null); } };
             })();
             // ---- a login key from FUMBBL: the coach's own OAuth app (made at fumbbl.com/p/oauth) asks for one, the way Christer's
             // HTML5 client did. Untested until FUMBBL agrees; pasting a key also works ----

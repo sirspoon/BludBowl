@@ -2,6 +2,18 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.00 (19 Dec 2026)
+- **FUMBBL test-server matches: the game's own inducements screen and coin toss** (owner: "Could we adjust the inductions
+  screen to be the same as the one we have in the normal games ... automate the coin toss so that's also the same as what we
+  have in our games"). The shopping screen is now the exhibition one (`#ex-ind`): the team's gold, spent and left, Star Players
+  with Hire / Release, their stats, skills and special rule, and each inducement with our name, note, − and + (FFB's prices and
+  limits still come from the server). Play without inducements or Kick off →. With no gold and no Star Players it goes straight
+  on. The coin toss is called at random and the winner always receives, as in our own matches; the COIN TOSS announcement
+  says who won.
+- Server side (no game change): the computer coach on the test server plays at about the normal game's pace (`AI_PACE` in
+  `tools/ffb-test/ai-coach.js`), and the VPS keeps FFB's database connection over quiet nights (MariaDB `wait_timeout`, in
+  `tools/vps/setup.sh`).
+
 ## v6.99 (18 Dec 2026)
 - **Online › FUMBBL (test server): your own teams and the computer's team** (owner: "a mechanism to transfer a team from
   the main game to a fumbbl version"; "Would be nice to be able to choose the AI's team"; copying back from FUMBBL: "let's not

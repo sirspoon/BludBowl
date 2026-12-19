@@ -43,10 +43,10 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
     const press = async label => { const ok = await page.evaluate(l => { const b = [...document.querySelectorAll('#fp-btns button')].find(b => !b.disabled && b.textContent.replace(/^✓ /, '') === l); if (b) b.click(); return !!b; }, label); return ok; };
     const m = st.msg || '';
     seen.add(m.split(':')[0]);
-    if (/Call the coin/.test(m)) await press('Heads');
-    else if (/You won the toss/.test(m)) await press('Receive');
-    else if (/^Inducements/.test(m)) { const b = st.btns.find(x => /^\+ /.test(x)); if (b && !stats.shop) { await press(b); stats.shop++; await page.waitForTimeout(300); }
-      const buy = (await page.evaluate(() => [...document.querySelectorAll('#fp-btns button')].map(b => b.textContent))).find(x => /^Buy/.test(x)); if (buy) await press(buy); }
+    if (/^Inducements/.test(m)) {   // (v7.00: the game's own shopping screen, #ex-ind; the coin toss answers itself)
+      if (!stats.shop && process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/ffb-shop.png" });
+      if (!stats.shop) { const ok = await page.evaluate(() => { const b = [...document.querySelectorAll('#ex-ind [data-find$="|1"]')].find(x => !x.disabled); if (b) b.click(); return !!b; }); if (ok) stats.shop++; await page.waitForTimeout(300); }
+      await page.evaluate(() => { const b = document.querySelector('#ex-ind [data-fact="buy"]'); if (b) b.click(); }); }
     else if (/\(tap to choose\)/.test(m)) { if (st.btns.includes('-Done')) { const b = st.btns.find(x => !x.startsWith('✓') && x !== '-Done' && x !== 'Done'); if (b) await press(b.replace(/^-/, '')); } else await press('Done'); }
     else if (/Re-roll\?/.test(m)) await press(st.btns.includes('Team re-roll') ? 'Team re-roll' : 'No re-roll');
     else if (/^Block dice/.test(m) && /pick one/.test(m)) {   // (picked in the block window: a real tap on the die, once it has landed)

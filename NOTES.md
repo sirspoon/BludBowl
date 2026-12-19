@@ -12,6 +12,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   and computer teams from `tools/vps/make-rosters.js`, `tools/vps/helper.js` (/bb/ on the VPS), FFB built with
   `tools/vps/ffb/TeamCache.java`. Checks: `tools/ffb-test/hub-test.js` (needs the local server + helper, see its top).
   VPS is on v6.99. Demo: https://claude.ai/artifact/8AvxikwKtz4BkSLfQsAae2
+  19 Dec (v7.00): FFB matches use the exhibition inducements screen (#ex-ind, FLIVE `inducements`/`shopClose`) and an automatic
+  coin toss (winner receives); the AI coach on the server is paced (AI_PACE). Ivan wants FFB play as close to the normal game as possible.
   19 Dec: logins failed after a quiet night (FFB's DB connection hit MariaDB's 8 h idle cut-off; FFB never reconnects).
   Fixed with wait_timeout = 1 year (60-bludbowl.cnf, now in setup.sh). If "server didn't answer" comes back: restart ffb.
 - **The VPS (18 Dec).** glitchservers, 82.22.20.226, Ubuntu 24.04. Cloud sessions can't reach it over SSH (outbound port 22 refused),
