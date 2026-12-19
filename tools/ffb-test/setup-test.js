@@ -18,8 +18,11 @@ const fs = require('fs'), path = require('path'), { spawn } = require('child_pro
   const bot = spawn('node', [path.join(__dirname, 'robot.js'), 'BattleLore', '77acbde639f9676910987a94227d1192', game, 'teamOrcBattleLore', '/tmp/' + game + '-bot.log'],
     { stdio: ['ignore', fs.openSync('/tmp/' + game + '-bot.out', 'w'), 'inherit'], env: Object.assign({}, process.env, { TURN_MS: '2500' }) });
   const st = () => page.evaluate(() => { const fp = document.getElementById('fp'), d = FLIVE.debug(), g = d.S && d.S.cur;
+    if (document.body.classList.contains('fp-setup')) { const cb = document.getElementById('btn-confirm-setup'), bk = document.getElementById('fp-setup-back');   // (v7.04: the game's own set-up bar)
+      return { msg: 'Set-up: ' + document.getElementById('setup-controls-container').textContent.replace(/\s+/g, ' ').trim() + ' ' + (cb.disabled ? cb.title : ''), btns: [cb.disabled ? '-Done' : 'Done'].concat(bk ? ['Back to reserves'] : []), tm: g && g.turnMode, hp: g && g.homePlaying }; }
     return { msg: fp ? document.getElementById('fp-msg').textContent : '', btns: fp ? [...fp.querySelectorAll('button')].map(b => (b.disabled ? '-' : '') + b.textContent) : [], tm: g && g.turnMode, hp: g && g.homePlaying }; });
-  const press = l => page.evaluate(l => { const b = [...document.querySelectorAll('#fp-btns button')].find(b => !b.disabled && b.textContent === l); if (b) b.click(); return !!b; }, l);
+  const press = l => page.evaluate(l => { if (l === 'Auto set-up') { const P = FLIVE.debug().P; P.autoSetup(); setTimeout(() => P.think(), 800); return true; } if (document.body.classList.contains('fp-setup')) { const b = document.getElementById(l === 'Done' ? 'btn-confirm-setup' : l === 'Back to reserves' ? 'fp-setup-back' : 'x'); if (!b || b.disabled) return false; b.click(); return true; }
+    const b = [...document.querySelectorAll('#fp-btns button')].find(b => !b.disabled && b.textContent === l); if (b) b.click(); return !!b; }, l);
   // ours on the pitch / in the reserves, from BludBowl's own copy of the match
   const mine = () => page.evaluate(() => { const g = FLIVE.debug().S.cur, me = new Set(g.teamHome.playerArray.map(p => p.playerId)), D = g.fieldModel.playerDataArray.filter(d => me.has(d.playerId));
     const on = d => d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26;
@@ -33,15 +36,18 @@ const fs = require('fs'), path = require('path'), { spawn } = require('child_pro
   // answer the start of the match until it's our set-up
   while (Date.now() - t0 < 60000) {
     await page.waitForTimeout(500); s = await st();
+    if (await page.evaluate(() => { const m = document.getElementById('modal-lineup'), b = document.getElementById('btn-lineup-confirm'); if (m.classList.contains('hidden') || b.disabled) return false; window.__lineup = (window.__lineup || 0) + 1; b.click(); return true; })) { await page.waitForTimeout(1200); continue; }   // (v7.04: the game's line-up screen)
     if (s.tm === 'setup' && s.hp && /^Set-up/.test(s.msg)) break;
-    if (/^Inducements/.test(s.msg)) await press('Buy nothing');
+    if (/^Inducements/.test(s.msg)) await page.evaluate(() => { const b = document.querySelector('#ex-ind [data-fact="buy"]'); if (b) b.click(); });
     else if (/coin toss/.test(s.msg)) await press('Heads');
     else if (/won the toss/.test(s.msg)) await press('Kick');
   }
   await page.waitForTimeout(1500); s = await st(); let m = await mine();
   check(/^Set-up/.test(s.msg), 'our set-up comes', s.msg);
-  check(m.on.length === 11, 'eleven go on by themselves, as in the game', m.on.length);
-  check(/Pitch 11\/11 · Line 3\/3/.test(s.msg) && s.btns.includes('Done'), 'the checks pass and Done is on', s.msg);
+  check(await page.evaluate(() => window.__lineup > 0), 'the line-up screen comes first, as in the game');
+  check(m.on.length === 11, 'the eleven picked go on, as in the game', m.on.length);
+  check(/Pitch: 11\/11 .*LOS: 3\/3/.test(s.msg) && s.btns.includes('Done'), 'the checks pass and Done is on', s.msg);
+  if (process.env.SHOTS) { await page.waitForTimeout(3000); await page.screenshot({ path: process.env.SHOTS + '/ffb-setup-bar.png' }); }
   check(await page.evaluate(() => !document.getElementById('form-slots').classList.contains('hidden')), 'the saved formations box shows');
   await page.screenshot({ path: OUT + '/ffb-setup-1.png' });
   // a tap on empty grass with nobody picked does nothing (it used to bring on a reserve)
@@ -70,7 +76,7 @@ const fs = require('fs'), path = require('path'), { spawn } = require('child_pro
   await tapDug(m.res[0]); await page.waitForTimeout(300); await tapSq([6, 0]); await page.waitForTimeout(900);
   const top = (await mine()).on.filter(q => q[1][1] < 4);
   for (let i = 0, y = 1; top.length + i < 3 && i < 3; i++, y++) { const mm = await mine(); const mover = mm.on.find(q => q[1][1] >= 4 && q[1][0] < 12); if (!mover) break; await tapSq(mover[1]); await page.waitForTimeout(300); await tapSq([5 - i, y]); await page.waitForTimeout(900); }
-  s = await st(); check(/Max 2 in the (top|left) wide zone/.test(s.msg) && s.btns.includes('-Done'), 'three in a wide zone: reported, Done waits', s.msg);
+  s = await st(); check(/Max 2 in the (top|left) wide zone/i.test(s.msg) && s.btns.includes('-Done'), 'three in a wide zone: reported, Done waits', s.msg);
   await page.screenshot({ path: OUT + '/ffb-setup-2.png' });
   // Auto set-up puts it right; save it as formation 1, change it, load it back
   await press('Auto set-up'); await page.waitForTimeout(1500); m = await mine(); s = await st();
@@ -90,7 +96,7 @@ const fs = require('fs'), path = require('path'), { spawn } = require('child_pro
   // the kick: their half shaded as the game shades it
   const t1 = Date.now(); while (Date.now() - t1 < 30000) { s = await st(); if (/^Kick-off: tap/.test(s.msg)) break; await page.waitForTimeout(500); }
   if (/^Kick-off/.test(s.msg)) await page.screenshot({ path: OUT + '/ffb-setup-kick.png' });
-  check(/^Kick-off/.test(s.msg), 'then our kick-off', s.msg);
+  check(/^Kick-off/.test(s.msg) || /other coach/.test(s.msg), 'then the kick-off (ours, or theirs when we receive: the toss is random)', s.msg);
   check(!errors.length, 'no page errors', errors.slice(0, 3));
   bot.kill(); await done(b);
 })();

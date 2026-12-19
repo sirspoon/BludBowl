@@ -38,7 +38,11 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   const t0 = Date.now();
   while (Date.now() - t0 < SECS * 1000) {
     await page.waitForTimeout(700);
+    if (process.env.SHOTS && !global.__ls && await page.evaluate(() => !document.getElementById('modal-lineup').classList.contains('hidden'))) { global.__ls = 1; await page.waitForTimeout(400); await page.screenshot({ path: process.env.SHOTS + '/ffb-lineup.png' }); }
+    if (await page.evaluate(() => { const m = document.getElementById('modal-lineup'), b = document.getElementById('btn-lineup-confirm'); if (m.classList.contains('hidden') || b.disabled) return false; window.__lineup = (window.__lineup || 0) + 1; b.click(); return true; })) { await page.waitForTimeout(1200); continue; }   // (v7.04: the game's line-up screen)
     const st = await page.evaluate(() => { const fp = document.getElementById('fp'), d = FLIVE.debug(), g = d.S && d.S.cur;
+      if (document.body.classList.contains('fp-setup')) { const cb = document.getElementById('btn-confirm-setup');   // (v7.04: the game's own set-up bar)
+        return { msg: 'Set-up: ' + document.getElementById('setup-controls-container').textContent.replace(/\s+/g, ' ').trim(), btns: cb.disabled ? ['-Done'] : ['Done'], tm: g && g.turnMode, hp: g && g.homePlaying, turn: null, fin: g && g.finished, score: null }; }
       if (document.body.classList.contains('fp-unit')) {   // (v7.01: your turn in the game's own unit panel; End Turn in the top bar)
         const bs = [...document.querySelectorAll('#action-toolbar .fpa')].map(b => (b.disabled ? '-' : '') + b.textContent), h = (document.querySelector('#action-toolbar .fpa-hint') || {}).textContent || '';
         const msg = bs.includes('End Activation') ? 'Player: tap ' + h : bs.includes('Cancel') ? 'Player: what do they do? ' + h : 'Your turn: tap a player.';
@@ -50,6 +54,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
     if (st.fin) break;
     if (await page.evaluate(() => !!document.querySelector('#modal-roll:not(.hidden) #roll-dfx .dfx-tray'))) { stats.rollDice = (stats.rollDice || 0) + 1; if (stats.rollDice === 1) await page.screenshot({ path: OUT + '/fumbbl-roll-dice.png' }); }
     const press = async label => { const ok = await page.evaluate(l => { if (l === 'End turn' && document.body.classList.contains('fp-unit')) { document.getElementById('btn-end-turn').click(); return true; }
+      if (l === 'Done' && document.body.classList.contains('fp-setup')) { const cb = document.getElementById('btn-confirm-setup'); if (cb.disabled) return false; cb.click(); return true; }
       const b = [...document.querySelectorAll('#fp-btns button, #action-toolbar .fpa')].find(b => !b.disabled && b.textContent.replace(/^✓ /, '') === l); if (b) b.click(); return !!b; }, label); return ok; };
     const m = st.msg || '';
     seen.add(m.split(':')[0]);
@@ -77,7 +82,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
       if (sq) { await page.evaluate(([x, y]) => FLIVE.tap(x, y), sq); stats.pushes++; } }
     else if (/: use .*\?$/.test(m)) await press('Use it');
     else if (/apothecary/.test(m)) await press('Use it');
-    else if (/^Set-up/.test(m)) { if (st.btns.includes('Done')) { await press('Done'); stats.setup++; } else if (st.btns.includes('Auto set-up')) { await press('Auto set-up'); await page.waitForTimeout(800); } }   // (eleven go on by themselves, as in the game's own set-up)
+    else if (/^Set-up/.test(m)) { if (st.btns.includes('Done')) { if (process.env.SHOTS && !stats.setupShot) { stats.setupShot = 1; await page.screenshot({ path: process.env.SHOTS + '/ffb-setup.png' }); } await press('Done'); stats.setup++; } }   // (eleven go on by themselves, as in the game's own set-up)
     else if (/carry on when ready|^(Quick Snap|Perfect Defence|Solid Defence|Swarming|Too many|High Kick|Kick-off Return|Pass Block)/.test(m)) await press('Done');
     else if (/^Kick-off: tap/.test(m)) { await tapSq([19, 7]); stats.kick++; }
     else if (/^Touchback/.test(m)) { await page.evaluate(() => { const g = FLIVE.debug().S.cur, me = g.teamHome.playerArray.map(p => p.playerId); const d = g.fieldModel.playerDataArray.find(d => me.includes(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 255) === 1); if (d) FLIVE.tap(...d.playerCoordinate); }); }
@@ -147,6 +152,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   const ex = await page.evaluate(() => ({ tumbles: window.__tum, unit: window.__unit || 0, snd: window.__snd, bw2: window.__bw2 }));
   console.log('unit panel / dice sounds / block windows:', JSON.stringify(ex));
   check(ex.unit > 0, 'your turn uses the unit panel', ex.unit);
+  check(await page.evaluate(() => window.__lineup > 0), 'the line-up screen opens at set-up');
   check(!stats.dropped || stats.rejoined === stats.dropped, 'a lost connection rejoins the same match', [stats.dropped, stats.rejoined]);
   check(!stats.dice || (ex.snd && ex.snd.group + ex.snd.rattle > 0), 'the dice make their sounds', ex.snd);
   check(!errors.length, 'no page errors', errors);

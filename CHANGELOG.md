@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.04 (19 Dec 2026)
+- FUMBBL matches: set-up uses our normal set-up bar and Confirm button (no Auto set-up), and you pick your starting eleven on
+  the same line-up screen as our matches. Leave the match is in the cog menu.
+
 ## v7.03 (19 Dec 2026)
 - FUMBBL matches: a lost connection now comes back into the same match (it could land in an empty one), keeps trying for about
   two minutes, and Online › FUMBBL offers Rejoin. Pass, catch and other dice on your turn roll before the pitch jumps ahead.

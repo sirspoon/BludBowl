@@ -2,6 +2,16 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.04 (19 Dec 2026)
+- **FUMBBL test-server matches: set-up like our own matches** (owner: "adjust this set of options so they agree with how they
+  appear for a normal match", and team selection "is done on a screen in our normal game"). Set-up now uses the game's own
+  set-up bar (team, Receiving/Kicking, Pitch / LOS / wide-zone counts in green or red, and the Confirm button, which stays off
+  with the reason until the set-up is legal) in place of FUMBBL's own panel. Auto set-up is gone, as in our matches. Before the
+  first set-up, the game's "Pick Your Starting Eleven" screen opens with your team (stats, skills, who can't play and why); the
+  ticked players go on in the usual opening formation. Between drives it opens again only when you have more than eleven fit
+  players, starting from the last drive's team. A picked pitch player can be sent back with "To reserves" on the bar. Leaving
+  the match moved to the in-match settings (cog), as "Leave the FUMBBL match".
+
 ## v7.03 (19 Dec 2026)
 - **FUMBBL test-server matches: back into the same match after a lost connection** (owner: "when it loses connection, does it
   try to get it back?"). It rejoined by the match's name, which FFB forgets once a match kicks off, so it landed in a new, empty
