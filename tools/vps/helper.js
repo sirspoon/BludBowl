@@ -5,7 +5,7 @@
 //   GET  /bb/races                       the races the computer can coach
 // Every POST is checked against the server's own logins first (the coach and key must get into FFB). Test servers only.
 // Settings (environment): PORT (8790), FFB (ws://127.0.0.1:22227/command), TEAMS (FFB's teams folder), AI_KEY (coach BludBowlAI's key),
-// MAX_AI (3 computer coaches at once). Needs ws and lz-string (tools/ffb-test/node_modules).
+// MAX_AI (3 computer coaches at once). POST /stop {coach, key, game} ends a coach's own computer match ("Abandon"). Needs ws and lz-string (tools/ffb-test/node_modules).
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawn } = require('child_process');
 const NM = path.join(__dirname, '..', 'ffb-test', 'node_modules');
 const WebSocket = require(path.join(NM, 'ws')), LZ = require(path.join(NM, 'lz-string'));
@@ -71,17 +71,24 @@ function saveTeam(id, xml) {   // (written beside, then renamed in: FFB reads th
 }
 
 // ---- the computer as a coach: one ai-coach.js per match, with that race's team ----
-const running = new Map();   // game name -> child process
-function startAi(race) {
+const running = new Map();   // game name -> { ch, coach }
+// a coach's own computer matches end when they start another one, abandon one (POST /stop), or are away 30 minutes (ai-coach.js AWAY_MIN)
+function stopAi(coach, game) {
+  let n = 0;
+  for (const [k, r] of running) if (r.coach === coach && (!game || k === game)) { try { r.ch.kill(); } catch (e) {} n++; log('AI', k, 'stopped for', coach); }
+  return n;
+}
+function startAi(race, coach) {
   if (!AI_KEY) throw new Error('the computer coach has no login on this server');
   if (!DATA.races[race] || !fs.existsSync(path.join(TEAMS, `team_bludbowl_ai_${race}.xml`))) throw new Error('the computer has no team of that race');
+  for (const [k, r] of running) if (r.coach === coach) { try { r.ch.kill(); } catch (e) {} running.delete(k); log('AI', k, 'replaced for', coach); }   // (the match they left behind)
   if (running.size >= MAX_AI) throw new Error('the computer is already coaching ' + running.size + ' matches: try again later');
   const game = 'ai-' + race + '-' + crypto.randomBytes(3).toString('hex');
   const ch = spawn('node', [path.join(__dirname, '..', 'ffb-test', 'ai-coach.js'), AI_COACH, AI_KEY, game, 'teamBludBowlAI_' + race],
-    { cwd: path.join(__dirname, '..', 'ffb-test'), env: Object.assign({}, process.env, { FFB }), stdio: ['ignore', 'ignore', 'inherit'] });
-  running.set(game, ch); log('AI', game, 'started');
-  const kill = setTimeout(() => { try { ch.kill(); } catch (e) {} }, 3 * 3600e3);   // (a match nobody joined, or that hung)
-  ch.on('exit', c => { clearTimeout(kill); running.delete(game); log('AI', game, 'ended', c); });
+    { cwd: path.join(__dirname, '..', 'ffb-test'), env: Object.assign({}, process.env, { FFB, AWAY_MIN: process.env.AWAY_MIN || '30' }), stdio: ['ignore', 'ignore', 'inherit'] });
+  running.set(game, { ch, coach }); log('AI', game, 'started for', coach);
+  const kill = setTimeout(() => { try { ch.kill(); } catch (e) {} }, 3 * 3600e3);   // (a match that hung)
+  ch.on('exit', c => { clearTimeout(kill); if (running.get(game) && running.get(game).ch === ch) running.delete(game); log('AI', game, 'ended', c); });
   return game;
 }
 
@@ -94,13 +101,14 @@ http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204, {});
   try {
     if (req.method === 'GET' && url === '/races') return send(res, 200, { races: Object.entries(DATA.races).filter(([k]) => fs.existsSync(path.join(TEAMS, `team_bludbowl_ai_${k}.xml`))).map(([k, R]) => ({ key: k, name: R.name })), busy: running.size, max: MAX_AI });
-    if (req.method !== 'POST' || !['/team', '/ai'].includes(url)) return send(res, 404, { error: 'no such thing here' });
+    if (req.method !== 'POST' || !['/team', '/ai', '/stop'].includes(url)) return send(res, 404, { error: 'no such thing here' });
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), tr = tries.get(ip) || { n: 0, t: Date.now() };
     if (Date.now() - tr.t > 60e3) { tr.n = 0; tr.t = Date.now(); }
     if (tr.n >= 5) return send(res, 429, { error: 'too many wrong logins: wait a minute' });
     const b = await body(req), coach = clip(b.coach, 40), key = String(b.key || '').slice(0, 100);
     if (!coach || !key || !(await checkLogin(coach, key))) { tr.n++; tries.set(ip, tr); return send(res, 403, { error: 'wrong coach name or key' }); }
     if (url === '/team') { const t = teamXml(coach, b.team || {}); saveTeam(t.id, t.xml); log('team', t.id, 'for', coach); return send(res, 200, { teamId: t.id }); }
-    if (url === '/ai') { const game = startAi(String(b.race || '')); await new Promise(r => setTimeout(r, 2500)); return send(res, 200, { game }); }   // (a moment for it to join first)
+    if (url === '/stop') return send(res, 200, { stopped: stopAi(coach, b.game ? String(b.game).slice(0, 60) : '') });
+    if (url === '/ai') { const game = startAi(String(b.race || ''), coach); await new Promise(r => setTimeout(r, 2500)); return send(res, 200, { game }); }   // (a moment for it to join first)
   } catch (e) { return send(res, 400, { error: String(e && e.message || e).slice(0, 200) }); }
 }).listen(PORT, '127.0.0.1', () => log('BludBowl helper on', PORT, '->', FFB, 'teams in', TEAMS));

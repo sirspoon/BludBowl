@@ -2,6 +2,21 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.05 (19 Dec 2026)
+- **FUMBBL test-server matches: a lost pass** (owner: moved a player to pass and "their turn ends straight away"). The dice
+  window's buttons let taps through to the action buttons behind it, so a tap on "Roll Dice" pressed End Activation. In FFB
+  matches the dice, re-roll and question windows now catch taps, their buttons only show the result ("Rolling…" while the dice
+  tumble), and the action buttons do nothing while one is up.
+- **Abandon a match** (owner: "id like to be able to have abandoned a match"): "Abandon the match" in the in-match settings (cog)
+  for matches against the computer, and "Abandon it" beside Rejoin on Online › FUMBBL. It ends the computer's side on the
+  server (the helper's new `/stop`). Starting a new computer match also ends your earlier ones, and the computer now leaves a
+  match after 30 minutes without you (it waited 3 hours, and only 3 can run at once).
+- **Rejoining on your own turn** showed the replay controls and treated the match as a replay (no rolling dice, block dice hard
+  to tap). Fixed.
+- Before a player has done anything, their unit panel button reads **Cancel** (FFB puts them back unused); after that it's End
+  Activation. FFB has no undo once a player has moved.
+- **Turn banner** (all matches): a white or pale team colour is darkened as in the score bar, so the white lettering reads.
+
 ## v7.04 (19 Dec 2026)
 - **FUMBBL test-server matches: set-up like our own matches** (owner: "adjust this set of options so they agree with how they
   appear for a normal match", and team selection "is done on a screen in our normal game"). Set-up now uses the game's own

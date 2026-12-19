@@ -92,6 +92,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
         stats.dropped = await page.evaluate(() => { const d = FLIVE.debug(); const id = d.S.cur.gameId; d.ws.close(); return id; });
         await page.waitForTimeout(6000);
         stats.rejoined = await page.evaluate(() => { const d = FLIVE.debug(); return d.S && d.S.cur && d.ws && d.ws.readyState === 1 ? d.S.cur.gameId : null; });
+        await page.waitForTimeout(2500); stats.backUi = await page.evaluate(() => ({ fpOn: document.body.classList.contains('fp-on'), bar: getComputedStyle(document.getElementById('frep-bar')).display }));   // (v7.05: no replay controls after a rejoin)
         continue; }
       if (moved >= 2) { await press('End turn'); continue; }
       // pick a player: one next to an opponent blocks; otherwise one moves 2 squares forward
@@ -153,6 +154,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   console.log('unit panel / dice sounds / block windows:', JSON.stringify(ex));
   check(ex.unit > 0, 'your turn uses the unit panel', ex.unit);
   check(await page.evaluate(() => window.__lineup > 0), 'the line-up screen opens at set-up');
+  check(stats.backUi && stats.backUi.fpOn && stats.backUi.bar === 'none', 'after a rejoin: still playing, no replay controls', JSON.stringify(stats.backUi));
   check(!stats.dropped || stats.rejoined === stats.dropped, 'a lost connection rejoins the same match', [stats.dropped, stats.rejoined]);
   check(!stats.dice || (ex.snd && ex.snd.group + ex.snd.rattle > 0), 'the dice make their sounds', ex.snd);
   check(!errors.length, 'no page errors', errors);

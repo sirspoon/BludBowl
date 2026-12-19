@@ -3,7 +3,7 @@
 // ai-training/botbowl-bridge.md) and turns its answer into FFB's commands. Test servers only, like everything in this folder.
 //   node tools/ffb-test/ai-coach.js <coach> <password> <gameName> <teamId> [logfile]
 //   (FFB=ws://host:port/command; needs ws, lz-string and jsdom in tools/ffb-test: npm i jsdom there)
-//   AI_PACE: how slowly it plays, so a person can follow (1 = about the normal game's pace, the default; 0 = flat out, for tests)
+//   AWAY_MIN: see below. AI_PACE: how slowly it plays, so a person can follow (1 = about the normal game's pace, the default; 0 = flat out, for tests)
 // It prints a line per plan and, at the end, what it couldn't do (FFB refusals, plans it had to drop) under "fallbacks".
 const WebSocket = require('ws'), LZ = require('lz-string'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const readline = require('readline');
@@ -25,6 +25,9 @@ function ask(op, desc, arg) {
 }
 
 // ---- the match as FFB sends it (our team is always "home", on the left: the server mirrors it for the away coach) ----
+// AWAY_MIN (minutes): leave the match once the other coach has been gone that long, or hasn't come at all (the helper's computer
+// matches: 30; unset = wait for ever, as the always-on match "ai" does)
+const AWAY_MS = +process.env.AWAY_MIN * 60e3 || 0; let away = Date.now();
 let g = null, kicking = null, lastTm = null;
 const P = () => g ? g.fieldModel.playerDataArray : [];
 const pd = id => { let d = P().find(d => d.playerId === id); if (!d) { d = { playerId: id }; P().push(d); } return d; };
@@ -283,6 +286,8 @@ Promise.all([readyP, new Promise(r => ws.readyState === 1 ? r() : ws.once('open'
     lastMsg = Date.now(); if (out) out.write('<< ' + s.slice(0, 2000) + '\n');
     if (j.netCommandId === 'serverGameState') { g = j.game; say('joined, turnMode', g.turnMode); }
     if (j.netCommandId === 'serverStatus') say('STATUS', j.serverStatus, j.message);
+    if ((j.netCommandId === 'serverJoin' || j.netCommandId === 'serverLeave') && j.coach && j.coach !== coach && j.clientMode === 'player') {   // (the other coach comes and goes)
+      away = j.netCommandId === 'serverLeave' ? Date.now() : 0; say('other coach', j.netCommandId === 'serverJoin' ? 'in' : 'left'); }
     if (j.netCommandId === 'serverModelSync' && g) (j.modelChangeList.modelChangeArray || []).forEach(apply);
     if (g && g.finished) { const gr = g.gameResult || {}; say('finished', gr.teamResultHome && gr.teamResultHome.score, '-', gr.teamResultAway && gr.teamResultAway.score);
       say('plans', JSON.stringify(stats.kinds), 'AI questions', stats.asks, 'avg ms', Math.round(stats.askMs / Math.max(1, stats.asks)), 'fallbacks', JSON.stringify(fallbacks)); setTimeout(() => process.exit(0), 1500); }
@@ -291,6 +296,7 @@ Promise.all([readyP, new Promise(r => ws.readyState === 1 ? r() : ws.once('open'
   send({ netCommandId: 'clientRequestVersion' });
   send({ netCommandId: 'clientJoin', clientMode: 'player', coach, password: pw, gameId: 0, gameName, teamId, teamName: '', protocolVersion: '3.6.1', clientName: 'BludBowl AI', clientVersion: '0' });
   setInterval(() => send({ netCommandId: 'clientPing', timestamp: Date.now() }), 4000);
+  if (AWAY_MS) setInterval(() => { if (away && Date.now() - away > AWAY_MS) { say('the other coach has been away', Math.round(AWAY_MS / 60e3), 'minutes: leaving'); try { br.kill(); } catch (e) {} process.exit(0); } }, 30e3);
 });
 ws.on('close', (c, r) => { say('closed', c, String(r)); say('plans', JSON.stringify(stats.kinds), 'fallbacks', JSON.stringify(fallbacks)); try { br.kill(); } catch (e) {} process.exit(0); });
 process.on('SIGTERM', () => { say('stopped; plans', JSON.stringify(stats.kinds), 'fallbacks', JSON.stringify(fallbacks)); try { br.kill(); } catch (e) {} process.exit(0); });

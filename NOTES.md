@@ -20,6 +20,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   v7.04: set-up uses the game's set-up bar (FLIVE `setupBar`/`setupOff`, body.fp-setup, Confirm captured from #btn-confirm-setup;
   no Auto set-up) and #modal-lineup (`lineup()`, `squad`; between drives only when >11 fit). Leave is #gs-ffb-leave in the cog sheet.
   Tests: tools/ffb-test/setup-test.js and play-test.js both confirm the line-up screen. Not done: the AI coach doesn't reconnect itself.
+  Ivan's golden rule (19 Dec): "everything in a fumbbl game to work as it does in a normal game": reuse the game's own screens/code,
+  and tell him where FFB can't match (e.g. no undo after a move). v7.05: fp-on now set by unit()/setupBar too (a rejoin on your own
+  turn skipped show()); roll windows catch taps in FFB matches; Abandon (#gs-ffb-abandon, hub) -> helper POST /stop; helper ends a
+  coach's old computer matches on a new start; ai-coach AWAY_MIN (helper sets 30). Server part needs helper.js redeployed + restarted.
   19 Dec: logins failed after a quiet night (FFB's DB connection hit MariaDB's 8 h idle cut-off; FFB never reconnects).
   Fixed with wait_timeout = 1 year (60-bludbowl.cnf, now in setup.sh). If "server didn't answer" comes back: restart ffb.
 - **The VPS (18 Dec).** glitchservers, 82.22.20.226, Ubuntu 24.04. Cloud sessions can't reach it over SSH (outbound port 22 refused),

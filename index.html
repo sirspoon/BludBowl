@@ -851,7 +851,9 @@
         /* a coach's decision in a FUMBBL replay: the game's question card, answered by itself (nothing to tap) */
         body.frep-on #modal-roll, body.frep-on #modal-team-reroll, body.frep-on #modal-choice, body.frep-on #modal-dice { pointer-events: none !important; }
         body.frep-on #dice-tap-hint { display: none; }
-        body.fp-on #modal-roll { z-index: 47; }   /* (the roll window's dice over the play panel for their two seconds; taps still go through to it) */
+        body.fp-on #modal-roll { z-index: 47; }   /* (the roll window's dice over the play panel for their two seconds) */
+        body.fp-on #modal-roll, body.fp-on #modal-team-reroll, body.fp-on #modal-choice { pointer-events: auto !important; }   /* (v7.05: an FFB match's roll windows catch taps, so none falls through to End Activation behind them) */
+        body.fp-on :is(#modal-roll, #modal-team-reroll, #modal-choice) button { pointer-events: none !important; }   /* (the server has rolled: their buttons only show the result) */
         body.fp-on #modal-dice { pointer-events: auto !important; } body.fp-on #dice-tap-hint { display: block; }   /* (playing an FFB match: your block dice are picked in the block window) */
         body.frep-on #frep-bar { z-index: 35; }   /* (the game's windows - a roll sheet sits at the bottom on a phone - come above the controls) */
         body.frep-on .fx-pick { background: #059669 !important; color: #fff !important; outline: 3px solid #6ee7b7; outline-offset: 1px; transform: scale(1.05); }
@@ -864,8 +866,8 @@
         body.fp-unit.fp-unit #panel-unit-container { display: flex !important; bottom: max(0.4rem, env(safe-area-inset-bottom)) !important; }
         body.fp-unit.fp-unit #action-toolbar { display: grid !important; } body.fp-unit #action-toolbar > button:not(.fpa) { display: none !important; }
         body.fp-unit #fp { display: none !important; }
-        #gs-ffb-leave { display: none; width: 100%; margin: 10px 0 2px; min-height: 40px; border-radius: 9px; border: 1px solid #7f1d1d; background: #450a0a; color: #fecaca; font-weight: 700; font-size: 14px; }
-        body.fp-on #gs-ffb-leave { display: block; }
+        #gs-ffb-leave, #gs-ffb-abandon { display: none; width: 100%; margin: 10px 0 2px; min-height: 40px; border-radius: 9px; border: 1px solid #7f1d1d; background: #450a0a; color: #fecaca; font-weight: 700; font-size: 14px; }
+        body.fp-on #gs-ffb-leave { display: block; } body.fp-on.fp-vsai #gs-ffb-abandon { display: block; background: transparent; }
         body.fp-setup.fp-setup #setup-controls-container { display: flex !important; } body.fp-setup #fp { display: none !important; }   /* (an FFB set-up: the game's own set-up bar, v7.04) */
         body.fp-unit #btn-end-turn { display: inline-block !important; }
         body.fp-unit.fp-unit #panel-log-container { bottom: max(0.4rem, env(safe-area-inset-bottom)) !important; }
@@ -1683,7 +1685,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.04</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.05</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -2339,6 +2341,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             <div class="gs-head"><h2 id="gs-title" class="fantasy-font">Settings</h2><button type="button" id="gs-close">Done</button></div>
             <div id="gs-rows"></div>
             <button type="button" id="gs-ffb-leave">Leave the FUMBBL match</button>
+            <button type="button" id="gs-ffb-abandon">Abandon the match</button>
             <p class="gs-note">The pitch, the computer coach, HD sprites and backups are in Settings on the title screen.</p>
         </div>
     </div>
@@ -12898,7 +12901,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             try { SIMSPEED.sync(); } catch (e) {}
             const st = teamStyle(team);
             const lum = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return 1; const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
-            el.style.setProperty('--tb-edge', st.fill);
+            el.style.setProperty('--tb-edge', (() => { try { return window.SKIN.usable(st.fill); } catch (e) { return st.fill; } })());   // (v7.05: a pale kit darkened, as in the score bar, so the white lettering reads)
             el.style.setProperty('--tb-text', lum(st.endText) < 0.45 ? st.fill : st.endText);
             const name = ROSTERS[team].name;
             el.querySelector('.tb-title').textContent = `${name}${/s$/i.test(name) ? "'" : "'s"} turn`;
@@ -29174,7 +29177,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     $('roll-desc').textContent = nameOf(e.p) + (e.mods ? ` (${e.mods})` : '');
                     $('roll-target').textContent = e.min + '+'; $('roll-odds').textContent = `(${pct(e.min)}% Chance)`;
                     $('break-tackle-container').classList.add('hidden'); $('btn-roll-cancel').classList.add('hidden'); try { DICEFX.clearBox($('roll-dfx')); } catch (er) {}
-                    const cb = $('btn-roll-confirm'); cb.textContent = 'Roll Dice'; cb.classList.remove('fx-ok', 'fx-bad', 'hidden');
+                    const cb = $('btn-roll-confirm'); cb.textContent = document.body.classList.contains('fp-on') ? 'Rolling…' : 'Roll Dice'; cb.classList.remove('fx-ok', 'fx-bad', 'hidden');
                     $('modal-roll').classList.remove('hidden');
                     if (dice && e.roll >= 1 && e.roll <= 6) { let col = null; try { const pl = state.players[e.p]; col = DICEFX.colFor(pl ? pl.team : state.activeTeam); } catch (er) {}
                         try { const host = $('roll-dfx'); host.classList.remove('hidden'); host.onclick = null;   // (the tray alone: rollIn's "tap anywhere to put it away" would eat a tap on the pitch)
@@ -29800,7 +29803,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     case 'serverGameState':
                         if (s.play) {   // (a coach: the match as it stands now is all that's needed; FFB sends it once both coaches are in)
                             s.cur = JSON.parse(JSON.stringify(c.game)); s.tries = 0; s.again = false;   // (back in: a later drop gets its full set of tries again)
-                            try { localStorage.setItem('bb-ffb-last', JSON.stringify({ game: c.game.gameId, team: s.o.team, t: Date.now() })); } catch (e) {}
+                            try { const was = ffbLast() || {}, name = /^\d+$/.test(String(s.o.game)) ? (String(was.game) === String(s.o.game) ? was.name : '') : String(s.o.game || '');   // (v7.05: its name too, so it can be abandoned)
+                                localStorage.setItem('bb-ffb-last', JSON.stringify({ game: c.game.gameId, name, team: s.o.team, t: Date.now() })); document.body.classList.toggle('fp-vsai', /^ai-/.test(name || '')); } catch (e) {}
                             if (!s.started) { s.game = c.game; begin(); } else { P.reset(); }
                             P.think(); break;
                         }
@@ -29858,7 +29862,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             function close() {
                 try { P.bwClose(true); } catch (e) {}
                 if (S) { S.closed = true; clearTimeout(S.repT); }
-                { const f = $('fp'); if (f) f.remove(); document.body.classList.remove('fp-on'); }
+                { const f = $('fp'); if (f) f.remove(); document.body.classList.remove('fp-on', 'fp-vsai'); }
                 try { P.reset(); } catch (e) {} document.body.classList.remove('fp-unit', 'fp-setup');
                 clearInterval(pingT); pingT = null;
                 const w = ws; ws = null;
@@ -29951,9 +29955,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const WIDE = { 'Cancel': 1, 'End Activation': 1, 'Go': 1, 'Concede': 0, 'Leave': 0 };
                 let unitKey = '';
                 function unitOff() { if (!document.body.classList.contains('fp-unit')) return; document.body.classList.remove('fp-unit'); unitKey = ''; const tb = $('action-toolbar'); if (tb) tb.querySelectorAll('.fpa, .fpa-hint').forEach(e => e.remove()); try { FREP.live.inspect(null); } catch (e) {} }
+                // (v7.05) while a dice or question window is up the action buttons wait, so a tap meant for it can't end the player's activation
+                const busyWin = () => ['modal-roll', 'modal-team-reroll', 'modal-choice'].some(id => { const m = $(id); return m && !m.classList.contains('hidden'); });
                 function unit(id, hint, btns) {
                     const tb = $('action-toolbar'); if (!tb) { show(hint, btns.concat([['End turn', endTurn, false, 'fp-end']])); return; }
-                    setupOff(); document.body.classList.add('fp-unit'); lastKey = '';
+                    setupOff(); panel(); document.body.classList.add('fp-unit'); lastKey = '';   // (panel(): fp-on even when a rejoin starts on your own turn)
                     const eb = $('btn-end-turn'); if (eb) eb.style.setProperty('--tm', 'var(--red)');
                     if (id != null) { try { FREP.live.inspect(id); } catch (e) {} }
                     else if (!(() => { try { return FREP.live.inspecting(); } catch (e) { return false; } })()) { const sp = $('stats-panel'); if (sp) sp.innerHTML = '<div class="text-[10px] text-slate-400 text-center italic">Your turn: tap a player</div>'; }
@@ -29963,7 +29969,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (hint) { const h = document.createElement('div'); h.className = 'fpa-hint'; h.textContent = hint; tb.appendChild(h); }
                     btns.forEach(([label, fn, off]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.disabled = !!off;
                         b.className = 'fpa ' + (ACOL[label] || 'bg-slate-700') + ' rounded text-[9px] font-bold text-white py-1 uppercase shadow ' + (WIDE[label] === 0 ? 'col-span-1' : WIDE[label] ? 'col-span-2' : 'col-span-2 sm:col-span-1');
-                        b.addEventListener('click', () => { try { sfx('menuClick'); } catch (e) {} try { fn(); } catch (e) { console.error('FPLAY', e); } }); tb.appendChild(b); });
+                        b.addEventListener('click', () => { if (busyWin()) return; try { sfx('menuClick'); } catch (e) {} try { fn(); } catch (e) { console.error('FPLAY', e); } }); tb.appendChild(b); });
                 }
                 // End Turn in the top bar ends your FFB turn (not the game's own match underneath)
                 document.addEventListener('click', e => { if (!document.body.classList.contains('fp-unit') || !e.target.closest || !e.target.closest('#btn-end-turn')) return; e.stopImmediatePropagation(); e.preventDefault(); endTurn(); }, true);
@@ -29972,7 +29978,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 function setupOff() { if (!document.body.classList.contains('fp-setup')) return; document.body.classList.remove('fp-setup'); setupKey = ''; const x = $('fp-setup-back'); if (x) x.remove(); }
                 function setupBar(g, v, side) {
                     const box = $('setup-controls-container'), cb = $('btn-confirm-setup'); if (!box || !cb) return false;
-                    unitOff(); document.body.classList.add('fp-setup'); lastKey = '';
+                    unitOff(); panel(); document.body.classList.add('fp-setup'); lastKey = '';
                     const key = JSON.stringify([v, sel, g.setupOffense, side]); if (key === setupKey) return true; setupKey = key;
                     const ok = c => c ? 'text-green-400 font-bold' : 'text-red-400 font-bold', tb = $('setup-team-badge');
                     tb.textContent = String(myTeam().teamName || 'Your team').toUpperCase(); tb.className = 'font-bold text-[9px] uppercase px-1.5 py-0.5 rounded bg-blue-900 text-blue-200 shrink-0';
@@ -29991,6 +29997,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     else if (bk) bk.remove();
                     return true;
                 }
+                { const ab = $('gs-ffb-abandon'); if (ab) ab.addEventListener('click', () => { if (!window.confirm("Abandon the match? It ends for good and can't be rejoined.")) return;
+                    const gs = $('game-settings'); if (gs) gs.classList.add('hidden'); abandon(ffbLast()); FREP.live.leave(); }); }
                 { const lb = $('gs-ffb-leave'); if (lb) lb.addEventListener('click', () => { if (window.confirm('Leave the match? (It carries on without you: you can come back in with the same details.)')) { const gs = $('game-settings'); if (gs) gs.classList.add('hidden'); FREP.live.leave(); } }); }
                 // Confirm on the set-up bar ends your FFB set-up (not the game's own match underneath)
                 document.addEventListener('click', e => { if (!document.body.classList.contains('fp-setup') || !e.target.closest || !e.target.closest('#btn-confirm-setup')) return; e.stopImmediatePropagation(); e.preventDefault();
@@ -30298,7 +30306,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (k === 'pass' && ballHeld(sel)) { b.push(['Target Pass', () => { act = 'pass'; declare(sel, 'pass', !!ap.jumping); redo(); }]); if (has(sel, 'Hail Mary Pass')) b.push(['Hail Mary', () => { act = 'hailMaryPass'; declare(sel, 'hailMaryPass', !!ap.jumping); redo(); }]); }
                     if (k === 'bomb' && has(sel, 'Hail Mary Pass')) b.push([act === 'hailMaryBomb' ? '✓ Hail Mary' : 'Hail Mary', () => { act = act === 'hailMaryBomb' ? 'throwBomb' : 'hailMaryBomb'; declare(sel, act, false); redo(); }]);
                     if (k === 'punt' && ballHeld(sel)) b.push(['Punt now', () => { act = 'punt'; declare(sel, 'punt', !!ap.jumping); redo(); }]);
-                    b.push(['End Activation', doneWithPlayer]);
+                    const acted = (ap.currentMove || 0) > 0 || ap.hasMoved || ap.hasBlocked || ap.hasPassed || ap.hasFouled || ap.standingUp;   // (v7.05: before that, FFB puts the player back unused)
+                    b.push([acted ? 'End Activation' : 'Cancel', doneWithPlayer]);
                     unit(sel, `${ap.jumping ? 'Jumping: ' : ''}${hint[0].toUpperCase() + hint.slice(1)}.`, b);
                 }
                 // ---- what the coach can do now ----
@@ -30727,6 +30736,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             let hubTeams = null;   // (the last list from the server, while the screen is open)
             let hubRaces = null;   // (the races the computer can coach, from the server's helper; [] = no helper there)
             // the server's helper (tools/vps/helper.js, beside FFB): copies teams onto it and starts the computer as a coach
+            // (v7.05) the last match played, for Rejoin; Abandon ends a computer match on the server (the helper's /stop) and forgets it
+            const ffbLast = () => { try { return JSON.parse(localStorage.getItem('bb-ffb-last') || 'null'); } catch (e) { return null; } };
+            async function abandon(last) {
+                try { localStorage.removeItem('bb-ffb-last'); } catch (e) {} document.body.classList.remove('fp-vsai');
+                if (last && /^ai-/.test(last.name || '')) { try { await ask(login(), 'stop', { game: last.name }); } catch (e) {} }
+            }
             const helper = sv => { const m = /^(wss?):\/\/([^/:]+)(:\d+)?/i.exec(sv || ''); return !m ? '' : m[1].toLowerCase() === 'wss' ? 'https://' + m[2] + '/bb' : 'http://' + m[2] + ':8790/bb'; };
             async function ask(L, what, o) {
                 let r; try { r = await fetch(helper(L.server) + '/' + what, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ coach: L.coach, key: L.key }, o)) }); }
@@ -30796,10 +30811,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 };
                 const copyBtn = btn('Copy a BludBowl team here…', 'pg-btn', () => { if (copyBox.classList.toggle('hidden')) return; paintCopy(); });
                 const paintList = () => { list.innerHTML = ''; (hubTeams || []).forEach(t => list.appendChild(el('div', { className: 'fl-trow' }, [el('b', { textContent: t.name }), el('span', { textContent: (t.race || '') + (t.tv ? ' · ' + Math.round(t.tv / 1000).toLocaleString('en-GB') + 'k' : '') })]))); };
-                const last = (() => { try { const j = JSON.parse(localStorage.getItem('bb-ffb-last') || 'null'); return j && j.game && Date.now() - j.t < 3 * 3600e3 ? j : null; } catch (e) { return null; } })();
+                const last = (() => { const j = ffbLast(); return j && j.game && Date.now() - j.t < (j.name && /^ai-/.test(j.name) ? 1800e3 : 3 * 3600e3) ? j : null; })();
                 box.append(loginLine(L, 'Logged in'));
-                if (last && live) box.append(card('Your last match', [dim(`Match ${last.game} may still be going (the computer waits up to 3 hours).`),
-                    el('div', { className: 'lg-cta' }, [btn('Rejoin match ' + last.game, '', () => { try { sessionStorage.setItem('bb-ffb-back', '1'); } catch (e) {} watch(Object.assign({}, L, { game: String(last.game), team: last.team })); })])]));
+                if (last && live) box.append(card('Your last match', [dim(`Match ${last.game} may still be going${/^ai-/.test(last.name || '') ? ' (the computer waits 30 minutes for you)' : ''}.`),
+                    el('div', { className: 'lg-cta' }, [btn('Rejoin match ' + last.game, '', () => { try { sessionStorage.setItem('bb-ffb-back', '1'); } catch (e) {} watch(Object.assign({}, L, { game: String(last.game), team: last.team })); }),
+                        btn('Abandon it', 'pg-btn', async () => { await abandon(last); hubPaint(); })])]));
                 box.append(
                     card('Play a match', [el('label', { className: 'fl-lab' }, ['Your team', tsel]),
                         aiBox,
@@ -40069,8 +40085,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 if (ss) new MutationObserver(paint).observe(ss, { attributes: true, attributeFilter: ['style'] });   // (a match starts or ends)
                 { const lu = document.getElementById('modal-lineup'); if (lu) new MutationObserver(paint).observe(lu, { attributes: true, attributeFilter: ['class'] }); }   // (the line-ups come first)
                 paint();
-                return { S, paint, set(k, v) { S[k] = v; try { localStorage.setItem('bb-menu-skin', JSON.stringify(S)); } catch (e) {} paint(); } };
+                return { S, paint, usable, set(k, v) { S[k] = v; try { localStorage.setItem('bb-menu-skin', JSON.stringify(S)); } catch (e) {} paint(); } };
             })();
+            window.SKIN = SKIN;   // (the turn banner darkens a pale kit the same way)
             const paintSkin = () => {
                 document.getElementById('st-skin').value = SKIN.S.pair;
                 document.getElementById('st-skin-own').classList.toggle('hidden', SKIN.S.pair !== 'custom');

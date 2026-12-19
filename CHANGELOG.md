@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.05 (19 Dec 2026)
+- FUMBBL matches: a tap on a dice window can no longer end your player's action, Abandon match (cog menu or the FUMBBL page)
+  frees the computer, no replay controls after a rejoin, and "Cancel" before a player moves. Turn banners for pale kits are readable.
+
 ## v7.04 (19 Dec 2026)
 - FUMBBL matches: set-up uses our normal set-up bar and Confirm button (no Auto set-up), and you pick your starting eleven on
   the same line-up screen as our matches. Leave the match is in the cog menu.
