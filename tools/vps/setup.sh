@@ -68,7 +68,10 @@ W=/home/bb/ffb
 as_bb "mkdir -p $W/logs $W/backup $W/redeploy && cd $W && { [ -d ffb ] || git clone -q --depth 1 https://github.com/christerk/ffb.git; } \
   && cp ~/BludBowl/tools/vps/ffb/TeamCache.java ffb/ffb-server/src/main/java/com/fumbbl/ffb/server/TeamCache.java \
   && cd ffb && mvn -B -q install -DskipTests -pl ffb-common,ffb-tools,ffb-server -am"
-systemctl enable --now mariadb >/dev/null
+# FFB keeps one database connection and never reconnects; MariaDB's default 8-hour idle cut-off
+# left logins failing after quiet nights (19 Dec). Keep idle connections for a year instead.
+printf '[mysqld]\nwait_timeout=31536000\ninteractive_timeout=31536000\n' > /etc/mysql/mariadb.conf.d/60-bludbowl.cnf
+systemctl enable mariadb >/dev/null && systemctl restart mariadb
 [ -f $KEYS ] || cat > $KEYS <<EOF
 # BludBowl VPS logins ($(date -u +%F)). FFB keys are compared as plain text.
 DB_PW=$(rnd 20)
