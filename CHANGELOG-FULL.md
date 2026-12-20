@@ -2,6 +2,16 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.18 (20 Dec 2026)
+- **Blitz target first** (the rules, and what FUMBBL matches already ask): tapping Blitz opens a pick banner ("Blitz: pick the
+  target") over the pitch. Every standing opponent can be picked; the ones the player can reach this turn glow. Tap one, then
+  "Blitz them" (or tap them again). Cancel declares nothing, so the Blitz is still there. Once named, the Blitz's block (or a
+  Stab, Chainsaw, Projectile Vomit, Breathe Fire or Chomp in its place) can only go on that player, who glows red until the
+  block is made. The match log names the target. Plain Blocks are not affected.
+- The computer names its plan's target as it declares the Blitz and blocks that player (checked over a whole computer match:
+  every Blitz block on its named target). The same in two-device play: the pick shows on the blitzing coach's own screen.
+- The coaching notes on blitzing mention naming the target. Test: `tools/ui-tests/blitz-target.js`; `net-live.js` checks a guest's Blitz.
+
 ## v7.17 (20 Dec 2026)
 - FUMBBL test-server matches: when the other coach's turn time runs out, a small grey "Their time's up · end their turn" link
   appears under the top bar. It asks first (End their turn / Let them carry on), then calls FFB's timeout, which ends their turn.

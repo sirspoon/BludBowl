@@ -538,6 +538,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- **v7.18: a Blitz names its target first in normal games** (Ivan's ask; FUMBBL matches already did). `pickBlitzTarget` (pitchPick
+  banner) runs before the declaration; `p.blitzTgt = { id, at: actStamp() }`, read by `blitzTarget(p)`; `getValidBlocks` keeps only
+  that target in a Blitz; `aiMark` gives a coach's own Blitz target the red glow. The computer: runPlan sets `state.aiBlitzTgt` from
+  plan.target (drefsante's later target choice in drOn2 overrides it: its bots don't name one first). Tests: blitz-target.js, net-live.js 4c.
 - **v6.97: set-up in FFB matches (Live now > Play) works like the game's own** (owner's ask after his first match on the VPS):
   eleven placed to start, tap to move / swap, reserves from the dugout, max 11, the checks before Done, the Formations box (FORMS
   `setExt`), the game's set-up and kick-off shading, movement squares via `MSQ` and drawPlan-style routes (`reach` in FLIVE).

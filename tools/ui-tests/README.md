@@ -52,3 +52,4 @@ Tips for new checks:
 - `?simtest` makes matches fast but pauses background work, so leave it off for anything with timers, networking (`?nettest`) or replays.
 - `?nettest` needs the page served over http (e.g. `python3 -m http.server`), not `file://`, for two tabs to talk.
 - To force dice, replace `Math.random` in the page for a moment (see `replays.js`).
+| `node tools/ui-tests/blitz-target.js` | A Blitz names its target first (v7.18): the pick banner, those in reach glowing, Cancel declaring nothing, only the named target blockable (and glowing red), plain Blocks unaffected, phone and desktop; then a computer match where every Blitz block is on its named target | ~3 min |

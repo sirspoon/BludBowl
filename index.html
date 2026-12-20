@@ -1698,7 +1698,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.17</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.18</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -10483,7 +10483,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             ];
             const BLITZ = () => `<ul class="ci-list"><li>A <b>Blitz</b> is the only way for a player to <b>move and block</b> in the same action.</li>
                     <li>Your team gets <b>one Blitz each turn</b>, so save it for the block that matters most, such as the ball carrier.</li>
-                    <li>You must <b>choose Blitz before the player moves</b>. A player who starts with Move can't decide to block halfway.</li>
+                    <li>You must <b>choose Blitz before the player moves</b>, and <b>name the opponent</b> you'll block. A player who starts with Move can't decide to block halfway.</li>
                     <li>The player moves as normal, then blocks an opponent next to them. The block uses up <b>one square of their movement</b> (it can
                     be a Rush if they have none left).</li>
                     <li>If the block goes well and your player is still standing, they can <b>carry on moving</b> with the movement they have left, for
@@ -10550,7 +10550,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             function blitzWin(p) {
                 if (!on() || !p || AI.isAI(p.team) || (state.coachSeen || []).includes('blitzwin')) return;
                 (state.coachSeen = state.coachSeen || []).push('blitzwin');
-                showWin(`${badge}<h2>Blitzing</h2>${BLITZ()}<p class="ci-dim">Now move your player next to the opponent you want to hit, then tap that opponent to block.</p>`, 'Got it →');
+                showWin(`${badge}<h2>Blitzing</h2>${BLITZ()}<p class="ci-dim">Now move your player next to the opponent you named (glowing red), then tap them to block.</p>`, 'Got it →');
             }
             // the screen, at the person's first turn: what's where, with the parts of the screen picked out
             function layoutWin() {
@@ -17611,7 +17611,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         const AIM_KINDS = ['block', 'blitz', 'foul', 'stab', 'chainsaw', 'vomit', 'chomp', 'gaze'];
         function aiMark() {
             if (!state.players || state.isGameOver || document.body.classList.contains('sim-max')) return null;
-            const tm = state.activeTeam; if (!AI.isOn(tm)) return null;
+            const tm = state.activeTeam;
+            if (!AI.isOn(tm)) {   // a coach's own Blitz: its named target glows red until the block is made
+                const b = state.selectedId != null ? getPlayerById(state.selectedId) : null, bt = b && b.team === tm && !b.hasActed && !b.hasBlocked ? blitzTarget(b) : null, q = bt != null ? getPlayerById(bt) : null;
+                return q && onPitchP(q) ? { p: b, q } : null;
+            }
             const f = AI.focus(), sel = state.selectedId != null ? getPlayerById(state.selectedId) : null;
             const p = (f && getPlayerById(f.pid)) || sel;
             // a block going on now (its dice, pushes, follow-up; not one finished, or left over from an earlier turn: state.combat stays set)
@@ -18809,7 +18813,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if(p && p.team !== player.team && !p.isDown) blocks.push(p.id); 
                 }
             }
-            return blocks;
+            const bt = blitzTarget(player);   // a Blitz: only the target named as it was declared
+            return bt != null ? blocks.filter(id => id === bt) : blocks;
         }
 
         function getValidFouls(player) {
@@ -27462,12 +27467,25 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         document.getElementById('btn-action-move').onclick = () => { let p = getPlayerById(state.selectedId); handleStandUp(p); p.actionTaken='move'; if (p.skills.includes('Sprint') && p.rushes === 2) p.rushes = 3; state.mode=MODES.ACTION_MOVE; if(!declareAction(p)) return; updateValidActions(p); };
         document.getElementById('btn-action-block').onclick = () => { let p = getPlayerById(state.selectedId); if (p.isDown && p.skills.includes('Jump Up')) { jumpUpBlock(p); return; } p.actionTaken='block'; state.mode=MODES.ACTION_BLOCK; if(!declareAction(p)) return; updateValidActions(p); };
         document.getElementById('btn-action-secure').onclick = () => { let p = getPlayerById(state.selectedId); handleStandUp(p); p.actionTaken='secure_ball'; state.mode=MODES.ACTION_SECURE_BALL; state.secureUsed=true; log(`  ${p.type} declares Secure Ball.`); if(!declareAction(p)) return; updateValidActions(p); };
-        document.getElementById('btn-action-blitz').onclick = () => { let p = getPlayerById(state.selectedId); COACH.blitzWin(p); handleStandUp(p); p.actionTaken='blitz'; state.mode=MODES.ACTION_BLITZ; state.blitzUsed=true; log(`  ${p.type} BLITZ!`, 'text-amber-400 font-bold');
+        // Declaring a Blitz names its target first (the rules: a standing opponent; FUMBBL asks the same): the Blitz's block (or a
+        // Stab, Chainsaw, Vomit... in its place) can then only go on that player. The computer names its plan's target (aiBlitzTgt).
+        const blitzTargets = p => state.players.filter(q => q.team !== p.team && onPitchP(q) && !q.isDown && !q.isStunned);
+        function blitzTarget(p) { const b = p && p.actionTaken === 'blitz' && p.blitzTgt; return b && b.at === actStamp() ? b.id : null; }
+        function pickBlitzTarget(p, go) {
+            if (AI.isAI(p.team)) { const id = state.aiBlitzTgt; state.aiBlitzTgt = null; go(id != null ? getPlayerById(id) : null); return; }
+            const ts = blitzTargets(p); if (!ts.length) { go(null); return; }
+            const reach = (p.isDown ? Math.max(0, p.ma - 3) : p.remainingMA) + (p.rushes || 0) + 1;
+            pitchPick({ title: 'BLITZ: PICK THE TARGET', team: p.team, hint: `Who is ${p.name || p.type} blitzing? Tap them (the glowing ones are in reach), then move.`,
+                cells: ts.map(q => ({ x: q.x, y: q.y, data: q, hint: cheb1(p, q) <= reach })), confirmLabel: 'Blitz them',
+                describe: c => `${c.data.name || c.data.type} (${c.data.type})${c.data.id === state.ball.carrierId ? ', has the ball' : ''}. Tap Blitz them, or tap them again.`,
+                onPick: q => go(q), onCancel: () => refreshSelection(p) });
+        }
+        document.getElementById('btn-action-blitz').onclick = () => { const p0 = getPlayerById(state.selectedId); if (!p0) return; pickBlitzTarget(p0, q => { let p = p0; COACH.blitzWin(p); handleStandUp(p); p.actionTaken='blitz'; p.blitzTgt = q ? { id: q.id, at: actStamp() } : null; state.mode=MODES.ACTION_BLITZ; state.blitzUsed=true; log(`  ${p.type} BLITZ!${q ? ` Target: ${q.name || q.type}${q.name ? ` (${q.type})` : ''}.` : ''}`, 'text-amber-400 font-bold');
             p.onCommit = onCommitFor(p, () => {
             if (starIs(p, 'glart') && starFree(p, 'rush' + state.half) && !p.skills.includes('Frenzy')) { starSpend(p, 'rush' + state.half, 'Frenzied Rush'); tempSkill(p, ['Frenzy'], ['Grab']); log(`  FRENZIED RUSH! Glart has Frenzy for this Blitz (no Grab this turn).`, 'text-yellow-300 font-bold'); }
             if (starIs(p, 'roxanna') && starFree(p, 'nails' + state.half) && !p.skills.includes('Claws')) { starSpend(p, 'nails' + state.half, 'Slashing Nails'); p.skills.push('Claws'); p.tempClaws = true; log(`  SLASHING NAILS! Roxanna has Claws for this Blitz.`, 'text-yellow-300 font-bold'); }
             });
-            if(!declareAction(p)) return; updateValidActions(p); };
+            if(!declareAction(p)) return; updateValidActions(p); }); };
         document.getElementById('btn-action-razzle').onclick = () => { const p = getPlayerById(state.selectedId); if (!p || !dmAvail(p.team, 2) || p.razzle) return; dmUse(p.team, 2, `${p.name || p.type} will take two Actions`); p.razzle = 'armed'; updateValidActions(p); };
         document.getElementById('btn-action-foul').onclick = () => { let p = getPlayerById(state.selectedId); handleStandUp(p); p.actionTaken='foul'; state.mode=MODES.ACTION_FOUL; p.foulPrev = { used: state.foulUsed, n: (state.foulers || []).length }; if (state.foulUsed && dmAvail(p.team, 4) && !(starIs(p, 'blackgobbo') && (state.foulers || []).length < 2)) { p.onCommit = onCommitFor(p, () => { dmUse(p.team, 4, `${p.name || p.type} fouls again, and can't be Sent-off for it`); p.grudge = true; }); } else if (state.foulUsed) log(`  SNEAKIEST OF THE LOT! A second Foul this turn.`, 'text-yellow-300 font-bold'); state.foulUsed=true; (state.foulers = state.foulers || []).push(p.id); log(`  ${p.type} declares a FOUL!`, 'text-stone-400 font-bold'); if(!declareAction(p)) return; updateValidActions(p); };
         document.getElementById('btn-action-pass').onclick = () => { let p = getPlayerById(state.selectedId); COACH.passWin(p); handleStandUp(p); p.actionTaken='pass'; state.mode=MODES.ACTION_PASS; state.passUsed=true; log(`  ${p.type} declares a Pass Action.`); if(!declareAction(p)) return; updateValidActions(p); };
@@ -38569,6 +38587,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 if (plan.step === 0) {
                     tried.add(p.id);
                     if (plan.kind === 'gaze') state.aiGaze = plan.target;   // which marker to stare down
+                    state.aiBlitzTgt = plan.kind === 'blitz' ? plan.target : null;   // the Blitz's target, named as it's declared
                     act(() => {
                         starAI(p);
                         refreshSelection(p);
@@ -39450,7 +39469,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             function drOn2(p, r) {
                 if (!r || (plan.more = (plan.more || 0) + 1) > 6) return false;
                 plan.open = !r.closed;
-                if (r.target != null && plan.kind === 'blitz' && !p.hasBlocked) plan.target = r.target;
+                if (r.target != null && plan.kind === 'blitz' && !p.hasBlocked) { plan.target = r.target; if (p.blitzTgt) p.blitzTgt.id = r.target; }   // (drefsante's bots don't name a target first: its later choice stands)
                 if (r.receiver != null && (plan.kind === 'pass' || plan.kind === 'handoff')) plan.receiver = r.receiver;
                 if (r.sqs.length) {
                     const path = []; let px = p.x, py = p.y;

@@ -33,7 +33,8 @@ const { chromium, OUT, check, done, openGame } = require('./lib');
       state.rr[0] = 0; window.__q = [];
       return got;
     };
-    window.__declare = (p, btn) => { state.selectedId = p.id; refreshSelection(p); document.getElementById(btn).onclick(); };
+    window.__declare = (p, btn) => { state.selectedId = p.id; refreshSelection(p); document.getElementById(btn).onclick();
+      if (state.pitchPick) { const c = state.pitchPick.cells[0]; pitchPickTap(c.x, c.y); pitchPickTap(c.x, c.y); } };   // (a Blitz names its target first: the first one offered)
   });
   const S = (fn, arg) => page.evaluate(fn, arg);
 

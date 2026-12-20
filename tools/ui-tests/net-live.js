@@ -101,6 +101,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check(moved(camG0, camG1), "v6.65: the guest's view brings their rolling player into sight", [camG0, camG1].map(c => c.map(Math.round)));
   for (const [p, c] of [[H, orig[0]], [G, orig[1]]]) await ev(p, c => Object.assign(state.camera, c), c);   // (back as they were)
   for (let i = 0; i < 6 && await ev(H, () => state.mode !== MODES.IDLE); i++) await clickEl(G, '#btn-cancel-action, #btn-end-action', 800);
+  // 4c. a guest Blitz names its target first (v7.18): the pick banner on the guest's screen, the guest's taps pick, the host holds it
+  const bz = await ev(H, () => {
+    const a = state.players.find(p => p.team === 1 && p.x >= 0 && /Lineman/.test(p.type)), ds = state.players.filter(p => p.team === 0 && p.x >= 0 && /Lineman/.test(p.type)).slice(0, 2);
+    state.players.filter(p => p.x >= 0 && p !== a && !ds.includes(p)).forEach((p, i) => { p.x = p.team ? 22 + (i % 3) : 2 + (i % 3); p.y = 1 + (i % 13); });
+    a.x = 14; a.y = 7; ds[0].x = 12; ds[0].y = 7; ds[1].x = 12; ds[1].y = 8; a.hasActed = false; a.actionTaken = null; a.remainingMA = a.ma; a.isDown = false; ds.forEach(d => d.isDown = false);
+    state.blitzUsed = false; state.ball.carrierId = null; state.ball.x = 18; state.ball.y = 12; render();
+    return { a: a.id, d0: ds[0].id, d1: ds[1].id };
+  });
+  await sleep(800);
+  await tap(G, 14, 7, 900); await clickEl(G, '#btn-action-blitz', 900);
+  check(await until(G, () => { const b = document.getElementById('pick-banner'); return b && !b.classList.contains('hidden') && b.getBoundingClientRect().height > 0; }, 3000), "v7.18: the guest's Blitz shows the target pick on the guest's screen");
+  await shot(G, '03a-blitz-pick-guest');
+  await tap(G, 12, 8, 600); await tap(G, 12, 8, 1200);
+  const bt = await ev(H, b => { const p = getPlayerById(b.a); return { tgt: blitzTarget(p), act: p.actionTaken }; }, bz);
+  check(bt.act === 'blitz' && bt.tgt === bz.d1, "v7.18: the guest's tap names the Blitz target on the host", bt);
+  await tap(G, 13, 7, 600); await tap(G, 13, 7, 1500);
+  const bv = await ev(H, b => { const p = getPlayerById(b.a); return { at: [p.x, p.y], blocks: getValidBlocks(p) }; }, bz);
+  check(bv.at[0] === 13 && bv.blocks.length === 1 && bv.blocks[0] === bz.d1, 'v7.18: next to two, the Blitz can only block its target', bv);
+  await shot(G, '03b-blitz-target-guest');
+  for (let i = 0; i < 6 && await ev(H, () => state.mode !== MODES.IDLE); i++) await clickEl(G, '#btn-undo-action, #btn-cancel-action, #btn-end-action', 800);
   // 5. a guest block: dice roll on both, red glow on the dice that would knock the guest's own player down
   const blk = await ev(H, () => {   // a clean 1-die block in open space: Orc Lineman v Human Lineman
     const a = state.players.find(p => p.team === 1 && p.x >= 0 && /Lineman/.test(p.type)), d = state.players.find(p => p.team === 0 && p.x >= 0 && /Lineman/.test(p.type));

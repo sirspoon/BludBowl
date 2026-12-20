@@ -40,7 +40,7 @@ const { chromium, check, done, openGame, OUT } = require('./lib');
   check(r.x === 10 && r.y === 7 && r.ma === set.ma && r.act === null && r.mode === r.idle, 'back on the start square with full MA and no action', r);
   check(r.blitz && r.ball, 'Blitz can be picked again, still holding the ball', r);
   // 2. Blitz this time, then walk: Undo frees the Blitz for the turn again
-  await page.evaluate(() => document.querySelector('#btn-action-blitz').click());
+  await page.evaluate(() => { document.querySelector('#btn-action-blitz').click(); const c = state.pitchPick && state.pitchPick.cells[0]; if (c) { pitchPickTap(c.x, c.y); pitchPickTap(c.x, c.y); } });   // (names its target first)
   await walk(12, 7);
   await page.evaluate(() => document.querySelector('#btn-undo-action').click());
   r = await page.evaluate(() => ({ used: state.blitzUsed }));
