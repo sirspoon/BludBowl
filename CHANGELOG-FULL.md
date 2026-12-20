@@ -2,6 +2,10 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.15 (20 Dec 2026)
+- FUMBBL test-server matches: when your player is blocked and has Dodge, it's used without a "Use Dodge?" question, as in
+  the normal game (audit item 60).
+
 ## v7.14 (20 Dec 2026)
 FUMBBL test-server matches, from round 5 of the audit:
 - **Roll Failed!** shows 6+ where FFB's sum is higher ("Needed a 8+" before), with the right chance, as in the game.

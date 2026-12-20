@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.15 (20 Dec 2026)
+- FUMBBL matches: Dodge against a block is used without asking, as in the game.
+
 ## v7.14 (20 Dec 2026)
 - FUMBBL matches: Roll Failed! never asks for more than 6+, follow-ups always on the pitch, players named as in the notices.
 

@@ -1689,7 +1689,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.14</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.15</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -30328,7 +30328,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                                 if (cand[0]) follow.from = cand[0]; }
                             if (follow.from && a && !at(follow.from[0], follow.from[1])) { follow.on = true; follow.yes = yes; follow.no = no; unit(a, '', [['Stay Put', no]]); return true; }
                             yesNo('Follow up?', yes, no, 'Follow up', 'Stay'); return true; }
-                        case 'skillUse': yesNo(`${nameOf(d.playerId)} can use ${d.skill}. Use it?`, () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: true, playerId: d.playerId }), () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: false, playerId: d.playerId }), 'Use it'); return true;
+                        case 'skillUse': if (/^dodge$/i.test(String(d.skill || ''))) { cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: true, playerId: d.playerId }); return true; }   // (v7.14: Dodge against a block is just used, as in the game)
+                        yesNo(`${nameOf(d.playerId)} can use ${d.skill}. Use it?`, () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: true, playerId: d.playerId }), () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: false, playerId: d.playerId }), 'Use it'); return true;
                         case 'kickSkill': yesNo(`${nameOf(d.playerId)} has Kick: halve how far the ball scatters?`, () => cmd({ netCommandId: 'clientUseSkill', skill: 'Kick', skillUsed: true, playerId: d.playerId }), () => cmd({ netCommandId: 'clientUseSkill', skill: 'Kick', skillUsed: false, playerId: d.playerId }), 'Use Kick'); return true;
                         case 'pilingOn': yesNo(`${nameOf(d.playerId)}: Piling On (re-roll the ${d.reRollInjury ? 'injury' : 'armour'} roll, and go down)?${d.usesATeamReroll ? ' It costs a team re-roll.' : ''}`,
                             () => cmd({ netCommandId: 'clientUseSkill', skill: 'Piling On', skillUsed: true, playerId: d.playerId }), () => cmd({ netCommandId: 'clientUseSkill', skill: 'Piling On', skillUsed: false, playerId: d.playerId }), 'Pile on'); return true;
