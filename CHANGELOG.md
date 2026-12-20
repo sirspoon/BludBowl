@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.17 (20 Dec 2026)
+- FUMBBL matches: when the other coach runs out of turn time, a small button lets you end their turn.
+
 ## v7.16 (20 Dec 2026)
 - FUMBBL matches: no half-time show, chat with the other coach (double-tap the match log), and the turn timer flashes in your
   turn's last minute.

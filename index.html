@@ -799,6 +799,9 @@
             background: #7f1d1d; border: 2px solid #f87171; color: #fff; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; pointer-events: none; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
         #fp-timer.hidden { display: none; }
         body:not(.fp-on) #fp-timer, body.fp-over #fp-timer { display: none; }
+        #fp-callTime { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 58px); padding: 2px 10px; border-radius: 999px;
+            background: rgba(15,23,42,.75); border: 1px solid #475569; color: #94a3b8; font-size: 11px; cursor: pointer; }
+        #fp-callTime.hidden, body:not(.fp-on) #fp-callTime, body.fp-over #fp-callTime { display: none; }
         #fp-timer.fl { animation: fpTimerFl 1s steps(2, start) infinite; }
         @keyframes fpTimerFl { 50% { background: #dc2626; border-color: #fff; } }
         #fp-clock { position: absolute; right: 9px; top: 5px; font-size: 11px; color: #94a3b8; font-variant-numeric: tabular-nums; }
@@ -1695,7 +1698,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.16</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.17</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -30085,6 +30088,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             case 'gameSetThrowerId': g.throwerId = key; break;
                             case 'gameSetPassCoordinate': g.passCoordinate = v; break;
                             case 'gameSetConcessionPossible': g.concessionPossible = v; break;
+                            case 'gameSetTimeoutPossible': g.timeoutPossible = v; break;
+                            case 'gameSetTimeoutEnforced': g.timeoutEnforced = v; break;
                             case 'playerSetUsedSkill': case 'playerMarkSkillUsed': { const p = info(key); if (p.playerId) (p.usedSkills = p.usedSkills || []).push(v); break; }
                             case 'playerMarkSkillUnused': { const p = info(key); if (p.playerId) p.usedSkills = (p.usedSkills || []).filter(s => s !== v); break; }
                             default:
@@ -30910,8 +30915,14 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     let el = $('fp-timer'); if (!el) { el = document.createElement('div'); el.id = 'fp-timer'; el.className = 'hidden'; el.setAttribute('role', 'timer'); document.body.appendChild(el); }
                     const g = G() || {}, o = (((g.gameOptions || {}).gameOptionArray) || []).find(x => x && x.gameOptionId === 'turntime'), lim = o ? parseInt(o.gameOptionValue, 10) : 240;
                     const left = Math.ceil(lim - ms / 1000), on = ms >= 0 && lim > 0 && left <= 60 && !!g.homePlaying && !g.finished && /^(regular|blitz)$/i.test(String(g.turnMode || '')) && document.body.classList.contains('fp-on');
-                    el.classList.toggle('hidden', !on); el.classList.toggle('fl', on && left > 0); if (!on) return;
-                    el.textContent = left > 0 ? `⏱ ${left}s left this turn` : "⏱ Time's up: the other coach can end your turn";
+                    el.classList.toggle('hidden', !on); el.classList.toggle('fl', on && left > 0);
+                    if (on) el.textContent = left > 0 ? `⏱ ${left}s left this turn` : "⏱ Time's up: the other coach can end your turn";
+                    // (v7.17) their turn ran over: FFB lets the waiting coach call time (clientIllegalProcedure while timeoutPossible). A small grey link, so nobody thinks they're meant to press it.
+                    let b = $('fp-callTime'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'fp-callTime'; b.className = 'hidden'; b.textContent = "Their time's up · end their turn"; document.body.appendChild(b);
+                        b.onclick = () => { const m = $('modal-choice'); try { sfx('menuClick'); } catch (e) {}
+                            askOptions('TIME OUT', "The other coach has used up their turn time. You may end their turn now, or let them carry on.", [{ label: 'End their turn', fn: () => { const g2 = G() || {}; if (g2.timeoutPossible && !g2.homePlaying) cmd({ netCommandId: 'clientIllegalProcedure' }); } }, { label: 'Let them carry on', fn: null }]);
+                            if (m) { m.classList.add('fp-own'); const t = setInterval(() => { if (m.classList.contains('hidden')) { m.classList.remove('fp-own'); clearInterval(t); } }, 300); } }; }
+                    b.classList.toggle('hidden', !(g.timeoutPossible && !g.homePlaying && !g.finished && document.body.classList.contains('fp-on')));
                 }
                 return { apply, think, tap, dugTap, draw, clock, bwClose, autoSetup, follow: () => following() ? follow.from : null, rrWin, reset: () => { bwClose(true); shopClose(); unitOff(); setupOff(); lineupClose(); follow.on = false; sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; autoAns = ''; FORMS.setExt(null); pickDug(null); } };
             })();

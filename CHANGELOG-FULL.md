@@ -2,6 +2,10 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.17 (20 Dec 2026)
+- FUMBBL test-server matches: when the other coach's turn time runs out, a small grey "Their time's up · end their turn" link
+  appears under the top bar. It asks first (End their turn / Let them carry on), then calls FFB's timeout, which ends their turn.
+
 ## v7.16 (20 Dec 2026)
 FUMBBL test-server matches:
 - **No cheerleaders' half-time show**: it's long, and the server and the other coach don't wait for it. The HALF TIME notice stays.

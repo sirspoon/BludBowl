@@ -46,7 +46,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   driveKicked after the kick; FFB hands back to the kicker before the kick), shown last in a frame, keyed in lv.suShown, re-shown
   from jump(). FLIVE setupAnn only gates your set-up. Injury reports deduped per command (FFB sends each twice).
   v7.16: FFB: no CHEER.show at half time (Ivan), chat (clientTalk; FLIVE chatBox/#fp-chat, server echoes to both), turn timer #fp-timer
-  (gameOptions turntime, default 240) in P.clock. Not done: claiming a timeout when they run over (timeoutPossible), markers.
+  (gameOptions turntime, default 240) in P.clock. v7.17: #fp-callTime (their turn, g.timeoutPossible) sends clientIllegalProcedure = FFB's timeout. Not done: markers.
   v7.14: FLIVE nameOf uses FREP.live.who (pos #nr); follow-up square fallback from attacker/defender coords; Roll Failed! target clamped 2-6.
   v7.13: FREP `GM()` keeps per-match memory (set-up notices shown, close-ups played, intro, full time) across reconnects (a
   rejoin makes a new lv). quickNotes `once()` dedupes removal notices / pop-ups. play-test now fails on FREP/FLIVE console errors.
