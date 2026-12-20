@@ -22,6 +22,9 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   await page.evaluate(g => { document.getElementById('frep-ask').classList.remove('hidden');
     FLIVE.watch({ server: 'ws://127.0.0.1:22227/command', coach: 'Kalimar', key: 'f14bcf4b9ce4dd76dcc324a034dcabb6', game: g[0], team: g[1] }); }, [game, TEAM]);
   await page.waitForTimeout(1500);
+  await page.evaluate(() => {   // (v7.09: the game's notices and sounds, as in a normal match)
+    window.__ann = []; const an = window.announce; window.announce = function (t) { window.__ann.push(String(t)); return an.apply(this, arguments); };
+    window.__sfx = {}; const sf = SFX.play; SFX.play = function (k) { window.__sfx[k] = (window.__sfx[k] || 0) + 1; return sf.apply(this, arguments); }; });
   // OPP=ai: BludBowl's own AI coaches the Orcs instead of the robot (ai-coach.js, through tools/bridge-server.js)
   const bot = spawn('node', [path.join(__dirname, process.env.OPP === 'ai' ? 'ai-coach.js' : 'robot.js'), 'BattleLore', '77acbde639f9676910987a94227d1192', game, 'teamOrcBattleLore', '/tmp/' + game + '-bot.log'],
     { stdio: ['ignore', fs.openSync('/tmp/' + game + '-bot.out', 'w'), 'inherit'], env: Object.assign({ AI_PACE: '0' }, process.env, { TURN_MS: '2500' }) });
@@ -46,6 +49,10 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
       { const r0 = document.getElementById('modal-roll'); if (r0.classList.contains('fp-own') && !r0.classList.contains('hidden')) { window.__rolltap = (window.__rolltap || 0) + 1; return { msg: 'Roll Dice window: ' + document.getElementById('roll-title').textContent, btns: ['Roll Dice'], tm: g && g.turnMode, hp: g && g.homePlaying, turn: null, fin: g && g.finished, score: null }; } }   // (v7.07: your own roll waits for the tap)
       { const rm = document.getElementById('modal-team-reroll'); if (rm.classList.contains('fp-own') && !rm.classList.contains('hidden')) { window.__rrw = (window.__rrw || 0) + 1; return { msg: 'Re-roll window: ' + document.getElementById('trr-desc').textContent, btns: ['Accept Failure', 'Use Reroll'], tm: g && g.turnMode, hp: g && g.homePlaying, turn: null, fin: g && g.finished, score: null }; } }   // (v7.06: the game's Roll Failed! window)
       { const fq = FLIVE.debug().P.follow(); if (fq) { window.__fsq = fq; window.__fol = (window.__fol || 0) + 1; return { msg: 'Follow up? (on the pitch)', btns: ['Follow up', 'Stay'], tm: g && g.turnMode, hp: g && g.homePlaying, turn: null, fin: g && g.finished, score: null }; } }   // (v7.06: as in the game)
+      if (document.body.classList.contains('fp-unit') && document.body.dataset.fpTurn) {   // (v7.09: the other side's turn, in the unit panel too)
+        window.__their = (window.__their || 0) + 1; const ab = document.getElementById('act-banner'); if (!ab.classList.contains('hidden') && !FREP.live.busy()) { window.__theirBanner = (window.__theirBanner || 0) + 1; window.__tbText = ab.textContent; }
+        if (!/Computer|Their turn/.test(document.getElementById('btn-end-turn').textContent)) window.__theirLabel = (window.__theirLabel || 0) + 1;
+        return { msg: 'Their turn: ' + document.getElementById('stats-panel').textContent.replace(/\s+/g, ' ').trim().slice(0, 60), btns: [], tm: g && g.turnMode, hp: g && g.homePlaying, turn: null, fin: g && g.finished, score: null }; }
       if (document.body.classList.contains('fp-unit')) {   // (v7.01: your turn in the game's own unit panel; End Turn in the top bar)
         const bs = [...document.querySelectorAll('#action-toolbar .fpa')].map(b => (b.disabled ? '-' : '') + b.textContent), h = (document.querySelector('#action-toolbar .fpa-hint') || {}).textContent || '';
         const msg = h ? 'Player: tap ' + h : bs.length ? 'Player: what do they do?' : 'Your turn: tap a player.';   // (v7.06: an action under way has a hint; picking one has none)
@@ -164,7 +171,12 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   if (TEAM !== 'teamHumanKalimar') check(stats.bombs + stats.ttm + stats.special + stats.jumps > 0, 'tried special actions', stats);
   check(!stats.dice || stats.bwin === stats.dice, 'block dice picked in the block window', stats);
   check(!stats.bwin || stats.clash > 0, 'the block animation plays after your pick', stats);
-  const ex = await page.evaluate(() => ({ tumbles: window.__tum, unit: window.__unit || 0, snd: window.__snd, bw2: window.__bw2 }));
+  const ex = await page.evaluate(() => ({ tumbles: window.__tum, unit: window.__unit || 0, snd: window.__snd, bw2: window.__bw2, their: window.__their || 0, theirBanner: window.__theirBanner || 0, theirLabel: window.__theirLabel || 0, ann: window.__ann, sfx: window.__sfx }));
+  console.log('notices:', JSON.stringify(ex.ann)); console.log('sounds:', JSON.stringify(ex.sfx));
+  check(ex.their > 0 && !ex.theirLabel, "the other side's turn uses the unit panel, End Turn reads Computer…", [ex.their, ex.theirLabel]);
+  check(!ex.theirBanner, "no action banner on the other side's turn", [ex.theirBanner, await page.evaluate(() => window.__tbText)]);
+  check((L => new Set(L).size === 2 && L.every((t, i) => i < 2 || t !== L[i - 1] || t !== L[i - 2]))(ex.ann.filter(t => / SETUP$/.test(t))), 'the set-up notices show for both teams, once each', ex.ann.filter(t => / SETUP$/.test(t)));
+  check(!ex.ann.some(t => t === 'TURNOVER!') || (ex.sfx.turnover > 0), 'a turnover makes its sound', ex.sfx.turnover);
   console.log('unit panel / dice sounds / block windows:', JSON.stringify(ex));
   check(ex.unit > 0, 'your turn uses the unit panel', ex.unit);
   check(await page.evaluate(() => window.__lineup > 0), 'the line-up screen opens at set-up');

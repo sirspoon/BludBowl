@@ -791,6 +791,7 @@
         #frep-bar #frep-live.hidden { display: none; }
         /* playing on an FFB server (FLIVE): the panel of moves takes the replay controls' place */
         body.fp-on #frep-bar { display: none !important; }
+        body.fp-over #frep-bar { display: none !important; }   /* (v7.09: a match you coached is over: the full-time board, not the replay controls) */
         #fp { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(8px, env(safe-area-inset-bottom)); z-index: 46; width: min(460px, calc(100vw - 16px));
             background: rgba(2,6,23,.92); border: 1px solid #475569; border-radius: 14px; padding: 7px 8px 6px; box-shadow: 0 6px 24px rgba(0,0,0,.5); color: #e2e8f0; }
         #fp-clock { position: absolute; right: 9px; top: 5px; font-size: 11px; color: #94a3b8; font-variant-numeric: tabular-nums; }
@@ -1687,7 +1688,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.08</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.09</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -28808,15 +28809,22 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if ((k === 'block' || k === 'foul' || k === 'selectBlitzTarget') && ix.has(String(r.defenderId))) tgt = ix.get(String(r.defenderId));
                     if (k === 'handOver' && ix.has(String(r.catcherId))) tgt = ix.get(String(r.catcherId));
                     if (k === 'turnEnd') { if (toFail && !r.playerIdTouchdown) fx.push({ t: 'turnover', why: toFail.why, side: homePlaying ? 0 : 1 }); toFail = null; }
-                    if (k === 'injury' && act >= 0 && String(r.defenderId) === roster[act].fid && /^block/.test(String(r.injuryType))) toFail = { p: r.defenderId, why: 'Player knocked down!' };
+                    if (k === 'injury' && act >= 0 && String(r.defenderId) === roster[act].fid && /^block/.test(String(r.injuryType))) toFail = { p: r.defenderId, why: 'Attacker Down!' };
                     if (k === 'startHalf' && r.half > 1) fx.push({ t: 'half', half: r.half });
+                    if (k === 'turnEnd' && Array.isArray(r.knockoutRecoveryArray) && r.knockoutRecoveryArray.length) {   // (v7.09: the KO recovery between drives, as in the game)
+                        const L = r.knockoutRecoveryArray.filter(x => x && P(x.playerId));
+                        add(-1, `Checking recovery for ${L.length} Knocked Out player(s) (4+ needed)...`, 'info');
+                        L.forEach(x => add(sideOf(x.playerId), `${who(x.playerId)} rolled ${x.roll} -> ${x.recovering ? '<b>RECOVERED!</b>' : "Still KO'd."}`, x.recovering ? 'ok' : 'info'));
+                        fx.push({ t: 'korec', names: L.filter(x => x.recovering).map(x => { const q = P(x.playerId); return `${String(teams[q.side].name || '').substring(0, 3)} ${plain(q.pos)} #${q.nr}`; }) });
+                    }
                     if (k === 'weather' && r.weather) fx.push({ t: 'weather', w: W[String(r.weather).toUpperCase().replace(/ /g, '_')] || null, name: plain(r.weather) });
                     if (k === 'secretWeaponBan') fx.push({ t: 'swban', names: (r.playerIds || []).map(id => { const q = P(id); return q ? `${q.pos} #${q.nr}` : ''; }).filter(Boolean) });
                     // a skill that needs a roll (Steady Footing, Regeneration...) only pops up if the roll works, as in the game
                     if (k === 'skillUse' && r.used && r.skill) { const e = { t: 'skill', skill: plain(r.skill), need: r.confirmed ? null : SKILL_ROLL[r.skill] || null, p: r.playerId, ok: null }; fx.push(e); if (e.need) skillWait.push(e); }
                     if (ROLLS[k] !== undefined && r.playerId != null) skillWait = skillWait.filter(e => { if (e.need !== k || String(e.p) !== String(r.playerId)) return true; e.ok = !!r.successful; return false; });
                     if (k === 'playerAction' || k === 'turnEnd') skillWait = [];
-                    if (k === 'referee' && r.foulingPlayerBanned && act >= 0) fx.push({ t: 'sentoff', p: act });
+                    if (k === 'referee' && r.foulingPlayerBanned && act >= 0) { fx.push({ t: 'sentoff', p: act }); toFail = { p: null, why: 'Player Sent Off for Fouling!' }; }
+                    if (k === 'interceptionRoll' && r.successful) toFail = { p: null, why: 'Pass Intercepted!' };
                     if (ROLLS[k] !== undefined && r.playerId != null && r.roll != null) {
                         lastRoll = { p: ix.get(String(r.playerId)), roll: r.roll };
                         const rn = k === 'confusionRoll' ? (r.confusionSkill || 'Bone Head') : k === 'passRoll' && r.bomb ? 'Bomb' : ROLLS[k];
@@ -29013,7 +29021,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             const SKILL_ROLL = { 'Steady Footing': 'steadyFootingRoll', 'Regeneration': 'regenerationRoll', 'Dauntless': 'dauntlessRoll', 'Foul Appearance': 'foulAppearanceRoll',
                 'Jump Up': 'jumpUpRoll', 'Leap': 'leapRoll', 'Pogo Stick': 'leapRoll', 'Shadowing': 'tentaclesShadowingRoll', 'Tentacles': 'tentaclesShadowingRoll', 'Hypnotic Gaze': 'hypnoticGazeRoll',
                 'Bloodlust': 'bloodLustRoll', 'Animosity': 'animosityRoll', 'Always Hungry': 'alwaysHungryRoll', 'Chainsaw': 'chainsawRoll', 'Projectile Vomit': 'projectileVomit', 'Breathe Fire': 'breatheFire' };
-            const TO_ROLLS = { dodgeRoll: 'Failed Dodge!', goForItRoll: 'Failed Rush!', pickUpRoll: 'Failed pick-up!', catchRoll: 'The ball was not caught!', passRoll: 'Failed pass!', leapRoll: 'Failed Leap!' };
+            const TO_ROLLS = { dodgeRoll: 'Failed Dodge!', goForItRoll: 'Tripped while Rushing!', pickUpRoll: 'Failed Pickup!', catchRoll: 'The ball was not caught!', passRoll: 'Fumbled Pass!', leapRoll: 'Failed Leap!' };   // (v7.09: the game's own words)
             // the game's own roll window titles
             const ROLL_TITLE = { dodgeRoll: 'DODGE', goForItRoll: 'RUSH', pickUpRoll: 'PICKUP', catchRoll: 'CATCH', passRoll: 'PASS', interceptionRoll: 'INTERCEPT', rightStuffRoll: 'LANDING',
                 throwTeamMateRoll: 'THROW TEAMMATE', leapRoll: 'LEAP', jumpUpRoll: 'JUMP UP', standUpRoll: 'STAND UP' };
@@ -29215,7 +29223,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 if (e.drop || e.choice == null || e.kind === 'follow' || e.kind === 'coin') return null;
                 if (e.kind === 'receive') {
                     const t = teamOf(e.side);
-                    return annWin('COIN TOSS', `${t} win the toss & choose to ${e.choice === 0 ? 'receive' : 'kick'}!`, 'bg-amber-800/90', 3000);
+                    return annWin('COIN TOSS', `${t} win the toss & choose to ${e.choice === 0 ? 'receive' : 'kick'}! ${teamOf(e.choice === 0 ? 1 - e.side : e.side)} deploy first.`, 'bg-amber-800/90', 3000);   // (v7.09: as in the game)
                 }
                 if (e.kind === 'reroll' && e.trr) {
                     const T = Math.max(450, 1000 / speed);
@@ -29266,10 +29274,13 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     later(() => clashPlay(e.dice[e.pick] || 3, () => {}), T1);
                 }, close: () => $('modal-dice').classList.add('hidden') };
             }
-            function annWin(title, sub, cls, ms) {
+            function annWin(title, sub, cls, ms, then) {
                 const T = Math.max(900, ms / speed);
-                return { ms: T, open: () => announce(title, sub, cls, null, T), close: () => { const m = $('modal-announce'); if (m) m.classList.add('hidden'); } };
+                return { ms: T, open: () => { announce(title, sub, cls, null, T); if (then) try { then(); } catch (e) {} }, close: () => { const m = $('modal-announce'); if (m) m.classList.add('hidden'); } };
             }
+            // (v7.09) one of the game's shows, holding the match up until it's done (or skipped): the match intro, the half-time show
+            const showWin = run => ({ wait: done => { let k = false; const go = () => { if (!k) { k = true; done(); } }; try { run(go); } catch (e) { go(); } setTimeout(go, 40000); }, open: () => {}, close: () => {} });
+            const playing_ = () => !!(lv && document.body.classList.contains('fp-on'));   // (coaching an FFB match, rather than watching)
             function noticeOf(e) {   // the windows this step brings, in the order the game shows them
                 const out = [], fx = e.fx || [];
                 fx.filter(x => x.t === 'roll').forEach(x => out.push(rollWin(x)));
@@ -29277,10 +29288,18 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 fx.filter(x => x.t === 'block').forEach(x => out.push(blockWin(x)));
                 fx.filter(x => x.t === 'ask' && x.kind !== 'reroll').forEach(x => out.push(askWin(x)));
                 fx.forEach(x => {
-                    if (x.t === 'td') out.push(annWin('TOUCHDOWN!', `${teamOf(D.roster[x.p] ? D.roster[x.p].side : 0)} score!`, 'bg-amber-600/90', 2500));
+                    if (x.t === 'td') { const sd = D.roster[x.p] ? D.roster[x.p].side : 0;   // (v7.09, coaching: the scoring team's cheerleaders on the notice, as in the game)
+                        out.push(playing_() ? annWin('TOUCHDOWN!', `${teamOf(sd)} score!`, 'bg-amber-600/90', 3500, () => CHEER.td(sd)) : annWin('TOUCHDOWN!', `${teamOf(sd)} score!`, 'bg-amber-600/90', 2500)); }
                     else if (x.t === 'turnover') out.push(annWin('TURNOVER!', x.why, 'bg-red-900/80', 2500));
+                    else if (x.t === 'korec') out.push(annWin('KO RECOVERY', `Recovered: ${x.names.length ? x.names.join(', ') : 'None'}.`, 'bg-amber-900/90', 3500));
+                    else if (x.t === 'half' && x.half < 3 && playing_()) {   // (v7.09: the game's half time: gong, whistle, applause, then the cheerleaders' show)
+                        out.push(annWin('HALF TIME', 'Both teams stay at their ends. Processing Reserves and KO recoveries...', 'bg-blue-900/90', 2500, () => { sfx('gong'); sfx('whistle2', 300); sfx('applause', 600); }));
+                        out.push(showWin(done => CHEER.show(done)));
+                    }
                     else if (x.t === 'half') out.push(x.half >= 3 ? annWin('EXTRA TIME', 'Level after two halves! Sudden death: the first touchdown wins.', 'bg-red-900/90', 4000) : annWin('HALF TIME', 'Second half coming up!', 'bg-blue-900/90', 2500));
-                    else if (x.t === 'weather') { const w = WEATHER_TABLE[x.w] || null; out.push(annWin(w ? `${w.icon} ${w.name.toUpperCase()}` : x.name.toUpperCase(), w ? w.desc : '', x.w === 'perfect' ? 'bg-sky-900/90' : 'bg-indigo-900/90', 4000)); }
+                    else if (x.t === 'weather') {
+                        if (playing_() && !lv.vsi && state.half <= 1 && !(e.score && e.score[0] + e.score[1]) && D.frames.length - at < 60) { lv.vsi = true; out.push(showWin(done => VSINTRO.show(done))); }   // (v7.09: the match intro first, as in the game)
+                        const w = WEATHER_TABLE[x.w] || null; out.push(annWin(w ? `${w.icon} ${w.name.toUpperCase()}` : x.name.toUpperCase(), w ? w.desc : '', x.w === 'perfect' ? 'bg-sky-900/90' : 'bg-indigo-900/90', 4000)); }
                     else if (x.t === 'kevent') {   // the game's own kick-off announcement: the event's name and colour, the roll and what it means
                         const ev = KICKOFF_EVENTS[x.total] || null;
                         out.push(annWin((ev ? ev.name : x.name).toUpperCase(), `Roll ${x.total || '?'}: ${(ev && ev.intro) || KICK_TXT[x.total] || x.name}`, ev ? ev.color : 'bg-fuchsia-900/90', 3400));
@@ -29327,14 +29346,16 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                                 // the pictures only (the positions already moved): the attacker lunges in, the defender rocks back
                                 pitchBump(a, d.x, d.y, 0.32); pitchBump(d, d.x + (d.x - a.x), d.y + (d.y - a.y), 0.16, 110);
                                 if (e.t === 'block' && speed > 2) showDice(e);
-                                sfx(e.res === 'POW' || e.res === 'POW/PUSH' ? 'bigHit' : 'blockHit');
+                                sfx('blockHit');   // (v7.09: as in the game; the big hit is Mighty Blow's)
                                 floater(e.res === 'SKULL' ? a : d, RES[e.res] || e.res);
                             }
                         } else if (e.t === 'hurt') {
                             const d = P(e.d); if (!d) return;
-                            if (e.inj >= 5) { if (d.x >= 0) addBloodSplatter(d.x, d.y); sfx(e.inj >= 6 ? 'squish' : 'bigHit'); sfx(e.inj >= 6 ? 'crowdBig' : 'crowdOoooh', 150);
+                            // (v7.09: the game's sounds: the armour breaking or holding; a casualty's groan, the crowd's "ahh", and "'ave it!" from the other side's fans)
+                            if (e.ar && e.ar.length) sfx(e.broken ? 'armourBreak' : 'armourHolds', 250);
+                            if (e.inj >= 5) { if (d.x >= 0) addBloodSplatter(d.x, d.y);
+                                if (e.inj >= 6) { try { sfxVoice('oofLong', d); } catch (er) {} sfx('crowdAhh', 300); if (d.team !== state.activeTeam) sfx('aveIt', 900); }
                                 floater(d, e.inj === 5 ? 'KO' : e.inj === 8 ? 'DEAD' : 'CAS'); }
-                            else sfx(e.broken ? 'armourBreak' : 'armourHolds');
                             if (document.body.classList.contains('fp-on')) try {   // (coaching an FFB match: the armour / injury dice at the top, as in our own matches when that's switched on)
                                 const col = DICEFX.colFor(1 - d.team);
                                 if (e.ar && e.ar.length === 2) DICEFX.toast(e.ar, { col, title: 'Armour roll…', label: `Armour ${e.ar[0] + e.ar[1]}: ${e.broken ? 'broken' : 'holds'}`, cls: e.broken ? 'bad' : 'ok' });
@@ -29347,10 +29368,13 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             else if (!e.ok && speed > 2) sfx('rollFail');
                         } else if (e.t === 'reroll') { if (e.team) sfx('teamReroll'); }
                         else if (e.t === 'boom') { bombFx.blasts.push({ x: e.x, y: e.y, t0: performance.now() }); sfx('boom'); sfx('crowdOoooh', 400); }
-                        else if (e.t === 'kick') sfx('kickOff');
+                        else if (e.t === 'kick') { sfx('whistle'); sfx('kickOff', 700); }   // (v7.09: the whistle, then the boot, as in the game)
+                        else if (e.t === 'turnover') { sfx('turnover'); sfx('crowdBoo', 200); }
+                        else if (e.t === 'skill' && e.skill === 'Mighty Blow') sfx('bigHit');
                         else if (e.t === 'whistle') sfx('whistle');
                         else if (e.t === 'ask') { /* (the game's own windows: runWindows) */ }
-                        else if (e.t === 'td') { sfx('touchdown'); sfx('crowdHuge', 200); floater(P(e.p), 'TOUCHDOWN!'); }
+                        else if (e.t === 'td') { sfx('touchdown'); sfx('crowdBig', 150); sfx('applause', 400); sfx('whistle', 900); floater(P(e.p), 'TOUCHDOWN!');   // (v7.09: the game's sounds, and the crowd's song)
+                            const p = P(e.p); if (p && lv && document.body.classList.contains('fp-on')) try { if (MUSIC.crowd('one', 4.2)) log(`  The crowd sings: "There's only one ${plain(D.roster[e.p].name) || plain(D.roster[e.p].pos)}!"`, 'text-sky-300'); } catch (er) {} }
                     } catch (er) { console.error('FREP fx', er); }
                 });
                 if (F._carry) {   // a player flying with the ball (drawn in their hands by the flight layer)
@@ -29432,8 +29456,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 if (at >= D.frames.length - 1) {
                     if (lv && !lv.ended) { playing = false; clearTimeout(timer); timer = null; lv.wait = true; paintBar(); return; }   // (live: caught up, until the next move comes in)
                     stop(); log(lv ? '— End of the live feed —' : '— End of the replay —', 'text-amber-400 font-bold');
-                    const F = D.frames[at]; try { announce('FULL TIME', `Final Score: ${teamOf(0)} ${F.score[0]} - ${F.score[1]} ${teamOf(1)}`, 'bg-black/90', null, 5000); } catch (e) {}
-                    return;
+                    fullTime(); return;
                 }
                 at++; show(at, true);
                 const F = D.frames[at], behind = lv ? D.frames.length - 1 - at : 0;   // (live and well behind: catch up at 4x, no close-ups)
@@ -29480,7 +29503,19 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 if (lv.wait && at < D.frames.length - 1) { lv.wait = false; playing = true; clearTimeout(timer); timer = setTimeout(tick, 60); }
                 paintBar();
             }
-            function liveEnd(txt) { if (!lv) return; lv.ended = true; lv.endTxt = txt || ''; if (lv.wait) { lv.wait = false; log('— End of the live feed —', 'text-amber-400 font-bold'); } paintBar(); }
+            function liveEnd(txt, played) { if (!lv) return; lv.ended = true; lv.endTxt = txt || ''; if (played) lv.played = true; if (lv.wait) { lv.wait = false; log('— End of the live feed —', 'text-amber-400 font-bold'); fullTime(); } paintBar(); }
+            function fullTime() {
+                const F = D.frames[at]; if (!F) return;
+                const fin = `Final Score: ${teamOf(0)} ${F.score[0]} - ${F.score[1]} ${teamOf(1)}`;
+                if (!(lv && lv.played)) { try { announce('FULL TIME', fin, 'bg-black/90', null, 5000); } catch (e) {} return; }
+                // (v7.09, a match you coached: as in the game, the gong and whistle, the celebrations, then the full-time board; Leave goes back)
+                document.body.classList.add('fp-over');
+                sfx('gong'); sfx('whistle', 300); sfx('crowdHuge', 500);
+                log('  FULL TIME! The match has concluded.', 'text-amber-400 font-bold');
+                const board = () => { try { announce('FULL TIME', fin, 'bg-black/90', null, 0, true);
+                    const b = $('btn-announce-reload'); if (b) { b.textContent = 'Leave'; b.onclick = e => { e.stopPropagation(); $('modal-announce').classList.add('hidden'); leave(); }; } } catch (e) {} };
+                try { state.score = F.score.slice(); FULLTIME.show(board); } catch (e) { board(); }
+            }
 
             // ---- opening and leaving ----
             function start(data, opts) {
@@ -29551,7 +29586,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             let bannerKey = '';
             function paintActor() {
                 const el = $('act-banner'); if (!el || !D) return;
-                const F = D.frames[at], f = F && F.act >= 0 ? D.roster[F.act] : null, b = f && F.action ? (BANNER[F.action] || ['move', actionName(F.action)]) : null;
+                const F = D.frames[at], f = F && F.act >= 0 ? D.roster[F.act] : null; let b = f && F.action ? (BANNER[F.action] || ['move', actionName(F.action)]) : null;
+                if (b && lv && document.body.classList.contains('fp-on') && (f.side !== 0 || b[0] === 'move')) b = null;   // (v7.09, coaching an FFB match: as in the game, only your own Block / Blitz / Foul / Pass / Hand-off)
                 const key = b ? F.act + '|' + F.action : '';
                 if (key === bannerKey) return; bannerKey = key;
                 if (!b) { el.className = 'hidden'; return; }
@@ -29839,7 +29875,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 S.again = false; S.tries = 0;
                 if (list.some(ends)) done();
             }
-            function done() { if (!S || S.closed) return; try { localStorage.removeItem('bb-ffb-last'); } catch (e) {} FREP.live.end('Full time: the match is over'); if (S.play) { P.think(); setTimeout(close, 3000); return; } close(); }
+            function done() { if (!S || S.closed) return; try { localStorage.removeItem('bb-ffb-last'); } catch (e) {} FREP.live.end('Full time: the match is over', !!S.play); if (S.play) { P.think(); setTimeout(close, 3000); return; } close(); }
             function handle(c) {
                 const s = S;
                 switch (c.netCommandId) {
@@ -30009,13 +30045,15 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 function unitOff() { if (!document.body.classList.contains('fp-unit')) return; document.body.classList.remove('fp-unit'); unitKey = ''; const tb = $('action-toolbar'); if (tb) tb.querySelectorAll('.fpa, .fpa-hint').forEach(e => e.remove()); try { FREP.live.inspect(null); } catch (e) {} }
                 // (v7.05) while a dice or question window is up the action buttons wait, so a tap meant for it can't end the player's activation
                 const busyWin = () => ['modal-roll', 'modal-team-reroll', 'modal-choice'].some(id => { const m = $(id); return m && !m.classList.contains('hidden'); });
-                function unit(id, hint, btns) {
-                    const tb = $('action-toolbar'); if (!tb) { show(hint, btns.concat([['End turn', endTurn, false, 'fp-end']])); return; }
+                let unitSide = null;
+                function unit(id, hint, btns, idle) {   // (idle: the other side's turn, with this line when nobody of theirs is acting)
+                    const tb = $('action-toolbar'); if (!tb) { show(hint || idle || '', btns.concat(idle ? [leaveBtn] : [['End turn', endTurn, false, 'fp-end']])); return; }
                     setupOff(); panel(); document.body.classList.add('fp-unit'); lastKey = '';   // (panel(): fp-on even when a rejoin starts on your own turn)
                     const eb = $('btn-end-turn'); if (eb) eb.style.setProperty('--tm', 'var(--red)');
+                    const side = idle ? 'them' : 'me'; if (side !== unitSide) { unitSide = side; try { FREP.live.inspect(null); } catch (e) {} }   // (v7.09: a new side's turn starts with nobody picked)
                     if (id != null) { try { FREP.live.inspect(id); } catch (e) {} }
-                    else if (!(() => { try { return FREP.live.inspecting(); } catch (e) { return false; } })()) { const sp = $('stats-panel'); if (sp) sp.innerHTML = '<div class="text-[10px] text-slate-400 text-center italic">Your turn: tap a player</div>'; }
-                    const key = id + '|' + hint + '|' + btns.map(b => b[0] + (b[2] ? '!' : '')).join(',');
+                    else if (!(() => { try { return FREP.live.inspecting(); } catch (e) { return false; } })()) { const sp = $('stats-panel'); if (sp) sp.innerHTML = `<div class="text-[10px] text-slate-400 text-center italic">${idle || 'Your turn: tap a player'}</div>`; }
+                    const key = id + '|' + hint + '|' + idle + '|' + btns.map(b => b[0] + (b[2] ? '!' : '')).join(',');
                     if (key === unitKey) return; unitKey = key;
                     tb.querySelectorAll('.fpa, .fpa-hint').forEach(e => e.remove()); tb.classList.remove('hidden');
                     if (hint) { const h = document.createElement('div'); h.className = 'fpa-hint'; h.textContent = hint; tb.appendChild(h); }
@@ -30024,7 +30062,29 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         b.addEventListener('click', () => { if (busyWin()) return; try { sfx('menuClick'); } catch (e) {} try { fn(); } catch (e) { console.error('FPLAY', e); } }); tb.appendChild(b); });
                 }
                 // End Turn in the top bar ends your FFB turn (not the game's own match underneath)
-                document.addEventListener('click', e => { if (!document.body.classList.contains('fp-unit') || !e.target.closest || !e.target.closest('#btn-end-turn')) return; e.stopImmediatePropagation(); e.preventDefault(); endTurn(); }, true);
+                document.addEventListener('click', e => { if (!document.body.classList.contains('fp-unit') || !e.target.closest || !e.target.closest('#btn-end-turn')) return; e.stopImmediatePropagation(); e.preventDefault(); if (document.body.dataset.fpTurn) return; endTurn(); }, true);   // (not on the other side's turn: it says Computer… then)
+                // (v7.09) the other side's turn, as in the game: the unit panel with their acting player's card, and Computer… / Their turn… on the End Turn button
+                function theirTurn(g, idle) {
+                    sel = act = route = alt = null; armed = null;
+                    document.body.dataset.fpTurn = document.body.classList.contains('fp-vsai') ? 'cpu' : 'away';
+                    const ap = g.actingPlayer || {};
+                    unit(ap.playerId && !mine(ap.playerId) ? ap.playerId : null, '', [], idle || (document.body.dataset.fpTurn === 'cpu' ? "The computer's turn" : "The other coach's turn"));
+                }
+                // (v7.09) "ORCS SETUP: Kicking Team deploys!", as in the game, once per drive for each side (after whatever the pitch is still showing)
+                const setupAnnSeen = new Set();
+                function setupAnn(g, me, force) {
+                    const r = g.gameResult || {}, k = (g.half || 1) + ':' + (((r.teamResultHome || {}).score || 0) + ((r.teamResultAway || {}).score || 0)) + ':' + me;
+                    if (setupAnnSeen.has(k)) return false;
+                    if (!force && (() => { try { return FREP.live.busy(); } catch (e) { return false; } })()) {   // (the pitch first: then this notice, even if their set-up is done by then)
+                        if (me) { clearTimeout(think.sa); think.sa = setTimeout(redo, 400); return true; }
+                        if (!setupAnn.t) setupAnn.t = setInterval(() => { let b = false; try { b = FREP.live.busy(); } catch (e) {} if (b && Date.now() - setupAnn.t0 < 15000) return; clearInterval(setupAnn.t); setupAnn.t = null; setupAnn(G() || g, false, true); }, 300), setupAnn.t0 = Date.now();
+                        return false;
+                    }
+                    setupAnnSeen.add(k);
+                    const nm = String((me ? myTeam() : theirTeam()).teamName || (me ? 'Your team' : 'Their team'));
+                    try { announce(`${nm.toUpperCase()} SETUP`, `${g.setupOffense ? 'Receiving Team' : 'Kicking Team'} deploys! Click players to reposition.`, me ? 'bg-blue-900/90' : 'bg-green-900/90', null, 2500); } catch (e) {}
+                    return false;
+                }
                 // the game's own set-up bar (#setup-controls-container): the team, kicking or receiving, the counts in green or red, Confirm
                 let setupKey = '';
                 function setupOff() { if (!document.body.classList.contains('fp-setup')) return; document.body.classList.remove('fp-setup'); setupKey = ''; try { FREP.live.inspect(null); } catch (e) {} const x = $('fp-setup-back'); if (x) x.remove(); }
@@ -30410,6 +30470,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 }
                 function think() {
                     const g = G(); if (!g || !S || !S.started) return;
+                    delete document.body.dataset.fpTurn;
                     if (document.body.classList.contains('fp-wait')) { clearTimeout(think.t); think.t = setTimeout(() => { lastKey = ''; think(); }, 300); return; }   // (v7.07: your Roll Dice first, then what comes of it)
                     { const ids = g.homePlaying && !['setup', 'kickoff', 'startGame'].includes(g.turnMode) ? myTeam().playerArray.map(p => p.playerId).filter(id => { const s0 = st(id) || 0, b0 = s0 & 0xff; return onPitch(coord(id)) && [1, 2, 3].includes(b0) && !(s0 & 0x100) && id !== (g.actingPlayer || {}).playerId; }) : [];   // (v7.07: no ACTIVE bit = had their go)
                         const k = ids.join(); if (k !== actedKey) { actedKey = k; try { FREP.live.acted(new Set(ids)); } catch (e) {} } }
@@ -30421,14 +30482,14 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (!(d && /Inducements$/.test(d.dialogId) && forMe(d))) shopClose();
                     if ((d && forMe(d)) || (!d && g.homePlaying)) FREP.live.catchUp();   // (our move: show the pitch as it is now)
                     if (d && forMe(d) && ask(d)) return;
-                    if (d && !forMe(d) && !SHOW_ONLY[d.dialogId]) { show('Waiting for the other coach…', [leaveBtn]); return; }
+                    if (d && !forMe(d) && !SHOW_ONLY[d.dialogId]) { theirTurn(g, document.body.classList.contains('fp-vsai') ? 'The computer is thinking…' : 'Waiting for the other coach…'); return; }
                     const tm = g.turnMode, me = !!g.homePlaying, ap = g.actingPlayer || {};
                     // (FFB hands a few moments to the side whose turn it isn't: the receiving team's touchback, interceptions, a dump-off)
                     if (!me && tm === 'touchback') { armed = 'touchback'; show('Touchback: tap one of your players to give them the ball.', [leaveBtn]); return; }
                     if (!me && tm === 'interception' && (g.throwerAction || '') !== 'dumpOff') { armed = 'intercept'; show('Interception: tap one of your players in the way to try, or let it go.',
                         [['No interception', () => { armed = null; cmd({ netCommandId: 'clientInterceptorChoice', interceptorId: null, skill: null }); }, false, 'fp-go']]); return; }
                     if (!me && tm === 'dumpOff') { armed = 'dumpOff'; show(`Dump-off: ${ap.playerId ? nameOf(ap.playerId) : 'your player'} may throw the ball away first: tap a square or team-mate (quick pass).`, [leaveBtn]); return; }
-                    if (!me) { sel = act = route = alt = null; armed = null; show(tm === 'setup' ? 'The other coach is setting up…' : "The other coach's turn.", [leaveBtn]); return; }
+                    if (!me) { if (tm === 'setup') setupAnn(g, false); theirTurn(g, tm === 'setup' ? (document.body.classList.contains('fp-vsai') ? 'The computer is setting up…' : 'The other coach is setting up…') : null); return; }
                     const pbs = (FM().pushbackSquareArray || []).filter(q => q.homeChoice && !q.locked);
                     if (pbs.length) { armed = 'push'; show('Push: tap one of the red squares', [leaveBtn]); return; }
                     if (SETUPISH[tm]) {
@@ -30439,6 +30500,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             if (!on.length && res.length && !autoSent && (() => { try { return FREP.live.busy(); } catch (e) { return false; } })()) { clearTimeout(think.lu); think.lu = setTimeout(redo, 400); return; }   // (v7.07: a touchdown's banner first)
                             if (!on.length && res.length && !autoSent) { autoSent = true; lineup(!squad); return; }   // (v7.04: the game's line-up screen, then the usual formation)
                             if (lineupOpen) return;
+                            if (setupAnn(g, true)) return;
                             const v = check(), side = VIEW.vert ? ['Left', 'Right'] : ['Top', 'Bottom'];
                             if (setupBar(g, v, side)) return;   // (v7.04: the game's own set-up bar)
                             const b = [];
@@ -39812,7 +39874,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             let lastLabel = null;
             function paintTurnButton() {
                 const b = document.getElementById('btn-end-turn'); if (!b) return;
-                const cpu = started && isAI(state.activeTeam) && !state.isGameOver, away = NET.theirTurn();
+                const ft = document.body.classList.contains('fp-on') ? document.body.dataset.fpTurn : '';   // (v7.09: an FFB match, the other side's turn)
+                const cpu = (started && isAI(state.activeTeam) && !state.isGameOver) || ft === 'cpu', away = NET.theirTurn() || ft === 'away';
                 const label = cpu ? 'Computer…' : away ? 'Their turn…' : 'End Turn';
                 if (label !== lastLabel) { lastLabel = label; b.textContent = label; b.style.opacity = cpu || away ? '0.6' : ''; b.title = cpu ? 'The computer is playing this turn' : away ? 'The other player is playing this turn' : ''; }
             }

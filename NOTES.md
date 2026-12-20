@@ -31,7 +31,12 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   (FLIVE actedKey -> FREP.live.acted). v7.08: live jump() appends to the log (no rebuild), FREP.live.busy() holds the line-up
   screen until the TD banner is done, KO/CAS fade (STADIUM.removal), own dodge/rush mover held on the old square (`lv.held`)
   until the dice land, DISTRACTED notice, reach() tie-break (fewest turns, then straightest). Own Roll Dice still not seen in a
-  real dodge in tests (play-test's dodge plan gets no roll window).
+  real dodge in tests (play-test's dodge plan gets no roll window). (Seen in v7.09's test: rollTap 1.)
+  v7.09: FREP `playing_()` (lv + fp-on) gates the shows: `showWin` (a wait window: VSINTRO before the first weather, CHEER.show
+  after HALF TIME), TD notice with CHEER.td, `fullTime()` (lv.played from FLIVE done(): FULLTIME.show then the board, body.fp-over
+  hides #frep-bar), 'korec' fx from turnEnd knockoutRecoveryArray. FLIVE `theirTurn()` (unit panel, body.dataset.fpTurn read by
+  AI paintTurnButton; End Turn capture ignores it) and `setupAnn()` (once per half:score:side, after FREP.live.busy()).
+  Audit round 2 (items 29-40 in ffb-audit/differences-v7.07.md) still to do.
   19 Dec audit (v7.07): a recorder logged every banner/window/sound/skill pop in a whole FFB match v a normal match; 28 differences
   (no VS intro, set-up notices, TD/half-time/full-time cheerleader shows, full-time board, KO recovery, skill pops, footsteps,
   turnover sound; #fp panel on the opponent's turn; many prompts still in #fp...). List + recorder: project files ffb-audit/

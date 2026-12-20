@@ -2,6 +2,23 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.09 (20 Dec 2026)
+FUMBBL test-server matches, from the audit of a whole FFB match against a normal one:
+- **Match intro**: the VS intro plays before the weather, as in the game.
+- **Set-up**: "KALIMAR'S HUMANS SETUP · Kicking Team deploys!" for each side, once a drive; the coin toss says who deploys first.
+- **Touchdown**: the scoring team's cheerleaders on the notice, the game's sounds (crowd, applause, whistle) and the crowd's
+  "There's only one…" song.
+- **Half time**: gong, whistle and applause, the game's own text, then the cheerleaders' half-time show.
+- **Full time**: gong and whistle, the full-time celebrations, then the FULL TIME board (with Leave) instead of the replay controls.
+- **KO recovery** notice between drives, with each roll in the match log.
+- **The other side's turn**: the unit panel with their acting player's card (not FUMBBL's own text panel), and End Turn reads
+  "Computer…" (or "Their turn…"). The action banner only shows for your own Block, Blitz, Foul, Pass and Hand-off.
+- **Sounds as in the game**: whistle before the kick, the turnover sound and boos, armour breaking or holding, a casualty's
+  groan with "'ave it!", the big hit only for Mighty Blow.
+- **Turnover wording** as in the game ("Attacker Down!", "Failed Pickup!", "Tripped while Rushing!", "Fumbled Pass!"), plus
+  turnovers FFB didn't mark: a fouler sent off, a pass intercepted.
+- Tests: tools/ffb-test/play-test.js checks the other side's turn, the set-up notices and the turnover sound.
+
 ## v7.08 (19 Dec 2026)
 FUMBBL test-server matches (owner's evening of play):
 - **Injuries and carry-offs** as in our matches: a KO'd, injured or sent-off player fades off the pitch with blood and the

@@ -2,6 +2,11 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.09 (20 Dec 2026)
+- FUMBBL matches get the normal game's show: the match intro, "X SETUP" notices, touchdown cheerleaders and crowd, the
+  half-time show, the full-time celebrations and board, KO recovery, and the game's sounds and turnover wording. On the
+  other side's turn the unit panel shows their player and End Turn reads "Computer…".
+
 ## v7.08 (19 Dec 2026)
 - FUMBBL matches: injured players fade off with the stretcher, a dodge or rush waits for its dice, the simplest route is shown,
   the match log no longer starts again, touchdowns get their banner, and a Bone Head shows the normal DISTRACTED notice.
