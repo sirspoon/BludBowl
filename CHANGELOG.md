@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.11 (20 Dec 2026)
+- FUMBBL matches: the server's questions (skill use, apothecary, chainsaw, argue the call, bribes…) open the game's own
+  question window with its words; the block window says "HUMANS CHOOSES" with Use Team Reroll above the dice.
+
 ## v7.10 (20 Dec 2026)
 - FUMBBL matches: one pass close-up, after you roll; a re-roll rolls straight away; no question cards after the fact; the
   dice strip and kick-off notices keep up; Mighty Blow, Claws and Thick Skull pop up. Two stalls fixed (half-time set-up,

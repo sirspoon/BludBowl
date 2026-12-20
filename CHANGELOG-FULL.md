@@ -2,6 +2,16 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.11 (20 Dec 2026)
+FUMBBL test-server matches:
+- **Questions in the game's own window**: skill use (titled with the skill, e.g. STAND FIRM), APOTHECARY (the game's text, Use
+  Apothecary / Not now), CHAINSAW (Use Chainsaw / Just the boot), ARGUE THE CALL?, USE A BRIBE? (Use Bribe / Accept Send-off),
+  Kick, Piling On, Bloodlust, pick-up, punt, kick-off result, Igor / Mortuary Assistant. They were FUMBBL-style lines in a panel
+  at the bottom.
+- **Block window**: the game's heading ("HUMANS CHOOSES", red with DANGER! when the defender picks), "Tap a die to select", and
+  Use Team Reroll above the dice as in the game.
+- **Leave** (in the panel) opens the game's exit window instead of the browser's confirm box.
+
 ## v7.10 (20 Dec 2026)
 FUMBBL test-server matches, from round 2 of the audit (your own turn):
 - **Pass close-up**: plays once, after your Roll Dice (it started under the roll window, then played again over your next action).
