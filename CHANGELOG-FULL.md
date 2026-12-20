@@ -2,6 +2,17 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.13 (20 Dec 2026)
+FUMBBL test-server matches, from round 4 of the audit:
+- **Each removal notice and skill pop-up once** (KO / casualty notices and Mighty Blow came twice at the same moment).
+- **Full time**: the celebrations play out before the FULL TIME board (a second end-of-match signal cut them short), and no
+  "X SETUP" notice after the last touchdown.
+- **After a reconnect** the match remembers what it has already shown (set-up notices, close-ups, the intro), so nothing repeats
+  or goes missing.
+- **Throw Team-mate's Roll Failed!** shows the roll that failed (it said "rolled ?").
+- **Using an inducement mid-match** (e.g. Throw a Rock) is asked in the game's own window, with its proper name.
+- **The top bar** stays on your turn while the other coach answers something during it (it said "Their turn…").
+
 ## v7.12 (20 Dec 2026)
 FUMBBL test-server matches, from round 3 of the audit:
 - **Set-up notices**: both teams' "X SETUP" every drive (not only at the start of a half), with the right Kicking / Receiving

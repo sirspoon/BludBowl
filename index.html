@@ -1689,7 +1689,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.12</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.13</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -29292,6 +29292,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             // (v7.09) one of the game's shows, holding the match up until it's done (or skipped): the match intro, the half-time show
             const showWin = run => ({ wait: done => { let k = false; const go = () => { if (!k) { k = true; done(); } }; try { run(go); } catch (e) { go(); } setTimeout(go, 40000); }, open: () => {}, close: () => {} });
             const playing_ = () => !!(lv && document.body.classList.contains('fp-on'));   // (coaching an FFB match, rather than watching)
+            // (v7.13) what's been shown in this match - set-up notices, close-ups, the intro, full time - kept across a reconnect (which starts a new lv)
+            let gmem = null;
+            const GM = () => { const id = lv && lv.data && lv.data.game ? String(lv.data.game.gameId || '') : ''; if (!gmem || gmem.id !== id) gmem = { id, su: new Set(), reps: new Set(), vsi: false, ft: false }; return gmem; };
             const suKey = (F, x) => [F.half, F.score && F.score.join('-'), x.side].join(':');   // (a set-up notice: once each)
             function noticeOf(e) {   // the windows this step brings, in the order the game shows them
                 const out = [], fx = e.fx || [], late = [], last = [];   // (late: KO recovery, after the touchdown / half time; last: the next set-up)
@@ -29303,8 +29306,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (x.t === 'td') { const sd = D.roster[x.p] ? D.roster[x.p].side : 0;   // (v7.09, coaching: the scoring team's cheerleaders on the notice, as in the game)
                         out.push(playing_() ? annWin('TOUCHDOWN!', `${teamOf(sd)} score!`, 'bg-amber-600/90', 3500, () => CHEER.td(sd)) : annWin('TOUCHDOWN!', `${teamOf(sd)} score!`, 'bg-amber-600/90', 2500)); }
                     else if (x.t === 'turnover') out.push(annWin('TURNOVER!', x.why, 'bg-red-900/80', 2500));
-                    else if (x.t === 'setup' && playing_()) { const k = suKey(e, x); if (!(lv.suShown = lv.suShown || new Set()).has(k))
-                        last.push(annWin(`${String(teamOf(x.side)).toUpperCase()} SETUP`, `${x.kick ? 'Kicking Team' : 'Receiving Team'} deploys! Click players to reposition.`, x.side === 0 ? 'bg-blue-900/90' : 'bg-green-900/90', 2500, () => lv.suShown.add(k))); }
+                    else if (x.t === 'setup' && playing_() && !(e.half >= 2 && e.turn[0] >= 8 && e.turn[1] >= 8) && !(lv && lv.ended && at >= D.frames.length - 3)) { const k = suKey(e, x);   // (v7.13: none after the last touchdown) if (!GM().su.has(k))
+                        { const w = annWin(`${String(teamOf(x.side)).toUpperCase()} SETUP`, `${x.kick ? 'Kicking Team' : 'Receiving Team'} deploys! Click players to reposition.`, x.side === 0 ? 'bg-blue-900/90' : 'bg-green-900/90', 2500), o = w.open;
+                          w.open = () => { if (GM().su.has(k)) { w.skip = true; return; } GM().su.add(k); o(); }; const c = w.close; w.close = () => { if (!w.skip) c(); }; last.push(w); } }   // (checked again as it opens: once each)
                     else if (x.t === 'korec' && !(e.half >= 2 && e.turn[0] >= 8 && e.turn[1] >= 8)) late.push(annWin('KO RECOVERY', `Recovered: ${x.names.length ? x.names.join(', ') : 'None'}.`, 'bg-amber-900/90', 3500));   // (v7.12: after the touchdown or half time, as in the game; none at full time)
                     else if (x.t === 'half' && x.half < 3 && playing_()) {   // (v7.09: the game's half time: gong, whistle, applause, then the cheerleaders' show)
                         out.push(annWin('HALF TIME', 'Both teams stay at their ends. Processing Reserves and KO recoveries...', 'bg-blue-900/90', 2500, () => { sfx('gong'); sfx('whistle2', 300); sfx('applause', 600); }));
@@ -29312,7 +29316,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     }
                     else if (x.t === 'half') out.push(x.half >= 3 ? annWin('EXTRA TIME', 'Level after two halves! Sudden death: the first touchdown wins.', 'bg-red-900/90', 4000) : annWin('HALF TIME', 'Second half coming up!', 'bg-blue-900/90', 2500));
                     else if (x.t === 'weather') {
-                        if (playing_() && !lv.vsi && state.half <= 1 && !(e.score && e.score[0] + e.score[1]) && D.frames.length - at < 60) { lv.vsi = true; out.push(showWin(done => VSINTRO.show(done))); }   // (v7.09: the match intro first, as in the game)
+                        if (playing_() && !GM().vsi && state.half <= 1 && !(e.score && e.score[0] + e.score[1]) && D.frames.length - at < 60) { GM().vsi = true; out.push(showWin(done => VSINTRO.show(done))); }   // (v7.09: the match intro first, as in the game)
                         const w = WEATHER_TABLE[x.w] || null; out.push(annWin(w ? `${w.icon} ${w.name.toUpperCase()}` : x.name.toUpperCase(), w ? w.desc : '', x.w === 'perfect' ? 'bg-sky-900/90' : 'bg-indigo-900/90', 4000)); }
                     else if (x.t === 'kevent') {   // the game's own kick-off announcement: the event's name and colour, the roll and what it means
                         const ev = KICKOFF_EVENTS[x.total] || null;
@@ -29337,16 +29341,18 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 winMs = t;
             }
             const HURT_POPS = ['Mighty Blow', 'Claws', 'Dirty Player', 'Thick Skull', 'Iron Hard Skin'];
+            const recent = new Map();   // (v7.13: each notice and pop-up once, however many times FFB reports it)
+            const once = (k, ms) => { const t = performance.now(), w = recent.get(k); if (w && t - w < (ms || 4000)) return false; recent.set(k, t); if (recent.size > 200) recent.clear(); return true; };
             function quickNotes(F) {   // the ones that don't hold the replay up
                 (F.fx || []).forEach(e => {
                     try {
                         if (e.t === 'hurt' && e.inj >= 5) {
-                            const f = D.roster[e.d]; if (!f) return;
+                            const f = D.roster[e.d]; if (!f || !once('rm' + e.d + ':' + e.inj)) return;
                             const desc = e.inj === 5 ? "KO'd - Stretchered to Dugout" : e.inj === 8 ? 'Dead - R.I.P.' : e.inj === 6 ? 'Badly Hurt' : (e.si || 'Seriously Injured');
                             showRemovalNotice(e.inj === 5 ? 'KNOCKED OUT' : 'CASUALTY', `${teamOf(f.side)} ${plain(f.pos)} #${f.nr}: ${desc}`);
                         } else if (e.t === 'sentoff') { const f = D.roster[e.p]; if (f) showRemovalNotice('SENT OFF', `${teamOf(f.side)} ${plain(f.pos)} #${f.nr}: sent off for fouling`); }
-                        else if (e.t === 'skill' && (!e.need || e.ok)) skillPop(e.skill);
-                        if (e.t === 'hurt') (e.mods || []).forEach(m => { const k = HURT_POPS.find(x => m.indexOf(x) === 0); if (k && (k !== 'Thick Skull' || (e.inj < 5 && (e.ir || []).reduce((a, b) => a + b, 0) === 8))) skillPop(k); });   // (v7.09: the skills FFB lists on the armour / injury roll rather than as used: they pop up as in the game)
+                        else if (e.t === 'skill' && (!e.need || e.ok) && once('sk' + e.skill, 1500)) skillPop(e.skill);
+                        if (e.t === 'hurt') (e.mods || []).forEach(m => { const k = HURT_POPS.find(x => m.indexOf(x) === 0); if (k && (k !== 'Thick Skull' || (e.inj < 5 && (e.ir || []).reduce((a, b) => a + b, 0) === 8)) && once('sk' + k, 1500)) skillPop(k); });   // (v7.09: the skills FFB lists on the armour / injury roll rather than as used: they pop up as in the game)
                         else if (e.t === 'roll' && e.k === 'confusionRoll' && !e.ok && document.body.classList.contains('fp-on')) { const f = D.roster[e.p]; if (f) {   // (v7.07: as in the game, Bone Head / Really Stupid failing)
                             showRemovalNotice('DISTRACTED', `${teamOf(f.side)} ${plain(f.pos)} #${f.nr} loses track of what they were doing. No Tackle Zone until their next turn.`); try { sfxVoice('duh', state.players[e.p], 200); } catch (er) {} } }
                     } catch (er) {}
@@ -29481,9 +29487,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 // a pass, thrown team-mate or bomb: the game's close-up replay (when Replays is on and the speed is 2x or less), then on
                 // (v7.09, live: each close-up once - a re-read of the match can move it to a later step - and after your Roll Dice)
                 const rk = F.replay && lv ? [F.replay.kind, F.replay.thr, F.replay.tgt && F.replay.tgt.x, F.replay.tgt && F.replay.tgt.y, F.half, F.turn[F.side]].join(':') : '';
-                if (rk && (lv.reps = lv.reps || new Set()).has(rk)) { timer = setTimeout(tick, delay(F) / (behind > 12 ? 4 : 1)); return; }
+                if (rk && GM().reps.has(rk)) { timer = setTimeout(tick, delay(F) / (behind > 12 ? 4 : 1)); return; }
                 if (F.replay && speed <= 2 && behind <= 12 && REPLAY.enabled() && (F.replay.kind !== 'kick' || REPLAY.kickEnabled())) {
-                    if (rk) lv.reps.add(rk);
+                    if (rk) GM().reps.add(rk);
                     const gap = winMs + 250, R = F.replay;
                     const held = () => document.body.classList.contains('fp-wait') || document.body.classList.contains('fp-bw') || [...document.querySelectorAll('#modal-team-reroll.fp-own, #modal-choice.fp-own, #modal-roll.fp-own')].some(m => !m.classList.contains('hidden'));   // (v7.12: and any window of yours, e.g. the Landing re-roll)
                     const go = () => { if (held()) { later(go, 200); return; } try { PASSFX.play(R, R.kind === 'kick' ? 1 - R.team : R.team, () => { if (playing) { clearTimeout(timer); timer = setTimeout(tick, 250); } }); } catch (e) { if (playing) timer = setTimeout(tick, 250); } };
@@ -29497,7 +29503,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             function jump(i) { if (!D) return; const was = at; at = Math.max(0, Math.min(D.frames.length - 1, i)); try { state.ballAnimation.active = false; } catch (e) {} { const t = $('frep-dice'); if (t) t.classList.add('hidden'); const c = $('frep-askcard'); if (c) c.classList.add('hidden'); askT.forEach(clearTimeout); }
                 show(at, false); if (lv && at > was) { for (let f = was + 1; f <= at; f++) logFrame(D.frames[f]); } else logTurn(at);   // (v7.07: live, the log carries on rather than starting again)
                 if (lv && at > was && playing_()) {   // (v7.12: a set-up skipped over while catching up still gets its notice: the newest one)
-                    const done = lv.suShown || new Set(), su = [];   // (each not yet shown, the one cut short by the jump too)
+                    const done = GM().su, su = [];   // (each not yet shown, the one cut short by the jump too)
                     for (let f = Math.max(0, was); f <= at; f++) (D.frames[f].fx || []).forEach(x => { if (x.t === 'setup' && !done.has(suKey(D.frames[f], x))) su.push([f, x]); });
                     const F0 = su.length ? D.frames[su[su.length - 1][0]] : null;
                     if (su.length) try { clearWindows(); runWindows(Object.assign({}, F0, { fx: su.slice(-2).map(s => s[1]) })); } catch (e) {} }
@@ -29537,6 +29543,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             function liveEnd(txt, played) { if (!lv) return; lv.ended = true; lv.endTxt = txt || ''; if (played) lv.played = true; if (lv.wait) { lv.wait = false; log('— End of the live feed —', 'text-amber-400 font-bold'); fullTime(); } paintBar(); }
             function fullTime() {
                 const F = D.frames[at]; if (!F) return;
+                if (lv) { if (GM().ft) return; GM().ft = true; }   // (v7.13: once: a second call cut the celebrations short and put the board up at once)
                 const fin = `Final Score: ${teamOf(0)} ${F.score[0]} - ${F.score[1]} ${teamOf(1)}`;
                 if (!(lv && lv.played)) { try { announce('FULL TIME', fin, 'bg-black/90', null, 5000); } catch (e) {} return; }
                 // (v7.09, a match you coached: as in the game, the gong and whistle, the celebrations, then the full-time board; Leave goes back)
@@ -29811,7 +29818,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 lastRoll: () => lv && lv.lastRoll,
                 // (v7.12) the newest roll of that player in the match so far (not the one the pitch is showing): for the Roll Failed! window
                 rollOf: fid => { if (!D) return null; const j = D.roster.findIndex(f => f.fid === String(fid)); if (j < 0) return null;
-                    for (let i = D.frames.length - 1; i >= Math.max(0, D.frames.length - 40); i--) { const r = (D.frames[i].fx || []).filter(x => x.t === 'roll' && x.p === j).pop(); if (r) return r; } return null; },
+                    for (let i = D.frames.length - 1; i >= Math.max(0, D.frames.length - 6); i--) { const r = (D.frames[i].fx || []).filter(x => x.t === 'roll' && x.p === j && !x.ok).pop(); if (r) return r; }
+                    for (let i = D.frames.length - 1; i >= Math.max(0, D.frames.length - 6); i--) { const r = (D.frames[i].fx || []).filter(x => x.t === 'roll' && !x.ok && D.roster[x.p] && D.roster[x.p].side === 0).pop(); if (r) return r; }   // (v7.13: Throw Team-mate: the thrower's roll, asked about the thrown player)
+                    return null; },
                 busy: () => !!(lv && D && (winT.length || document.body.classList.contains('fp-wait') || (playing && at < D.frames.length - 1))),   // (the pitch still showing what happened)
                 acted: set => { if (!lv || !D) return; lv.acted = set; state.players.forEach((p, j) => { p.hasActed = !!(set && D.roster[j] && set.has(String(D.roster[j].fid))); }); },
                 inspect: fid => { if (!D) return; const i = fid == null ? -1 : D.roster.findIndex(f => f.fid === String(fid)); const was = inspect; inspect = i >= 0 ? i : null; if (was !== inspect || inspect != null) paintInfo(); },
@@ -30343,8 +30352,10 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         case 'bribes': ffbAsk('USE A BRIBE?', `${(d.playerIds || []).map(nameOf).join(', ')} ${(d.playerIds || []).length > 1 ? 'have' : 'has'} been Sent-off! Use one of your ${d.maxNrOfBribes || 1} Bribe(s)? On a 2+ the ref looks away. On a 1 the Bribe is wasted.`,
                             (d.playerIds || []).map(pid => [(d.playerIds.length > 1 ? 'Bribe for ' + nameOf(pid) : 'Use Bribe'), () => cmd({ netCommandId: 'clientUseInducement', inducementType: 'bribes', playerIds: [pid] })])
                             .concat([['Accept Send-off', () => cmd({ netCommandId: 'clientUseInducement', inducementType: 'bribes', playerIds: [] })]])); return true;
-                        case 'useInducement': show('Use an inducement now?', (d.inducementTypeArray || []).map(t => ['Use ' + (INDUCEMENTS[t] ? INDUCEMENTS[t][0] : t), () => cmd({ netCommandId: 'clientUseInducement', inducementType: t, playerIds: d.playerId ? [d.playerId] : [] }), false, 'fp-go'])
-                            .concat([['Not now', () => cmd({ netCommandId: 'clientUseInducement', inducementType: null, playerIds: [] })]])); return true;
+                        case 'useInducement': {   // (v7.13: in the game's window, with the inducement's real name)
+                            const nm = t => INDUCEMENTS[t] ? INDUCEMENTS[t][0] : String(t).replace(/([A-Z])/g, ' $1').trim().replace(/^./, c => c.toUpperCase()).replace(/ A /g, ' a ');
+                            ffbAsk('INDUCEMENT', `Use ${(d.inducementTypeArray || []).map(nm).join(' or ')} now?`, (d.inducementTypeArray || []).map(t => ['Use ' + nm(t), () => cmd({ netCommandId: 'clientUseInducement', inducementType: t, playerIds: d.playerId ? [d.playerId] : [] })])
+                                .concat([['Not now', () => cmd({ netCommandId: 'clientUseInducement', inducementType: null, playerIds: [] })]])); return true; }
                         case 'pileDriver': show('Pile Driver: foul one of them for free?', (d.playerIds || []).map(pid => [nameOf(pid), () => cmd({ netCommandId: 'clientPileDriver', playerId: pid }), false, 'fp-go']).concat([['No', () => cmd({ netCommandId: 'clientPileDriver', playerId: null })]])); return true;
                         case 'selectWeather': show('Weather Mage: pick the weather', Object.keys(d.weatherOptions || {}).map(w => [w, () => cmd({ netCommandId: 'clientSelectWeather', modifier: d.weatherOptions[w], name: w })])); return true;
                         case 'selectSkill': show(`${nameOf(d.playerId)}: pick a skill`, (d.skillArray || []).map(s => [s, () => cmd({ netCommandId: 'clientPrayerSelection', playerId: d.playerId, skill: s })])); return true;
@@ -30541,6 +30552,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (!(d && /Inducements$/.test(d.dialogId) && forMe(d))) shopClose();
                     if ((d && forMe(d)) || (!d && g.homePlaying)) FREP.live.catchUp();   // (our move: show the pitch as it is now)
                     if (d && forMe(d) && ask(d)) return;
+                    if (d && !forMe(d) && !SHOW_ONLY[d.dialogId] && g.homePlaying) { armed = null; unit(null, '', []); return; }   // (v7.13: the other coach answering something in your turn: still your turn, as in the game)
                     if (d && !forMe(d) && !SHOW_ONLY[d.dialogId]) { theirTurn(g, document.body.classList.contains('fp-vsai') ? 'The computer is thinking…' : 'Waiting for the other coach…'); return; }
                     const tm = g.turnMode, me = !!g.homePlaying, ap = g.actingPlayer || {};
                     // (FFB hands a few moments to the side whose turn it isn't: the receiving team's touchback, interceptions, a dump-off)

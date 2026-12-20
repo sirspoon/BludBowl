@@ -11,7 +11,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   const b = await chromium.launch();
   const { ctx, page, errors } = await openGame(b, { viewport: { width: 412, height: 860 } });
   await ctx.route('https://cdnjs.cloudflare.com/ajax/libs/lz-string/**', r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(require.resolve('lz-string/libs/lz-string.min.js'), 'utf8') }));
-  page.on('console', m => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 300)); });
+  const conErr = []; page.on('console', m => { if (m.type() === 'error') { console.log('console:', m.text().slice(0, 300)); if (/FREP|FPLAY|FLIVE/.test(m.text())) conErr.push(m.text().slice(0, 120)); } });
   await page.waitForTimeout(3000);
   await page.evaluate(() => { localStorage.setItem('bb-dice-anim-block', '1'); localStorage.setItem('bb-dice-anim-other', '1'); localStorage.setItem('bb-dice-anim-arm', '1'); });
   await page.evaluate(() => { window.__rw = { open: 0, dice: 0 }; const m = document.getElementById('modal-roll'); new MutationObserver(() => { if (!m.classList.contains('hidden')) { window.__rw.open++; setTimeout(() => { if (document.querySelector('#roll-dfx .dfx-tray')) window.__rw.dice++; }, 100); } }).observe(m, { attributes: true, attributeFilter: ['class'] }); });   // (the rolling block dice, as a person gets them)
@@ -197,6 +197,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   check(!stats.dropped || stats.rejoined === stats.dropped, 'a lost connection rejoins the same match', [stats.dropped, stats.rejoined]);
   check(!stats.dice || (ex.snd && ex.snd.group + ex.snd.rattle > 0), 'the dice make their sounds', ex.snd);
   check(!errors.length, 'no page errors', errors);
+  check(!conErr.length, 'no errors from the FUMBBL play code', conErr.slice(0, 3));
   bot.kill();
   await done(b);
 })();

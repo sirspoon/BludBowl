@@ -45,7 +45,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   v7.12: set-up notices are FREP fx 't:setup' (parser: tmode/homePlaying, once per side per drive: driveOver on TD/startHalf,
   driveKicked after the kick; FFB hands back to the kicker before the kick), shown last in a frame, keyed in lv.suShown, re-shown
   from jump(). FLIVE setupAnn only gates your set-up. Injury reports deduped per command (FFB sends each twice).
-  Audit round 3 open: 48 (act-banner on the computer's TTM, not reproduced), 51 (acting while their notices replay).
+  v7.13: FREP `GM()` keeps per-match memory (set-up notices shown, close-ups played, intro, full time) across reconnects (a
+  rejoin makes a new lv). quickNotes `once()` dedupes removal notices / pop-ups. play-test now fails on FREP/FLIVE console errors.
   19 Dec audit (v7.07): a recorder logged every banner/window/sound/skill pop in a whole FFB match v a normal match; 28 differences
   (no VS intro, set-up notices, TD/half-time/full-time cheerleader shows, full-time board, KO recovery, skill pops, footsteps,
   turnover sound; #fp panel on the opponent's turn; many prompts still in #fp...). List + recorder: project files ffb-audit/

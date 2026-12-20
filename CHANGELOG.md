@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.13 (20 Dec 2026)
+- FUMBBL matches: removal notices and skill pop-ups once, the full-time celebrations before the board, no set-up notice after
+  the last touchdown, notices kept straight after a reconnect, inducement questions in the game's window.
+
 ## v7.12 (20 Dec 2026)
 - FUMBBL matches: set-up notices for both teams every drive, notices in the game's order, injuries shown once, footsteps and
   foul sounds, correct Roll Failed! numbers, close-ups that wait for your windows, more follow-ups on the pitch.
