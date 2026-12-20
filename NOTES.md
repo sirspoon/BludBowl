@@ -538,6 +538,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- **v7.19: FFB matches use the same Blitz target pick** (FLIVE `blitzPick`: pitchPick tagged `.ffb`, closed by `blitzPickOff` when the
+  turn mode moves on; handleGridClick checks pitchPickTap before FLIVE.tap). FFB cancels a target pick by `targetSelected` with the
+  acting player's own id. Gaze target still uses the old unit-panel Cancel (doneWithPlayer), which likely leaves FFB waiting too.
 - **v7.18: a Blitz names its target first in normal games** (Ivan's ask; FUMBBL matches already did). `pickBlitzTarget` (pitchPick
   banner) runs before the declaration; `p.blitzTgt = { id, at: actStamp() }`, read by `blitzTarget(p)`; `getValidBlocks` keeps only
   that target in a Blitz; `aiMark` gives a coach's own Blitz target the red glow. The computer: runPlan sets `state.aiBlitzTgt` from

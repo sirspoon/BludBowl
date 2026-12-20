@@ -128,6 +128,38 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
         const open = await page.evaluate(() => { const c = document.getElementById('fp-chat'); return !!c && !c.classList.contains('hidden'); });
         if (open) { await page.keyboard.type('Good luck, have fun'); await page.keyboard.press('Enter'); await page.waitForTimeout(2500); }
         stats.chat = { open, back: await page.evaluate(() => /Good luck, have fun/.test(document.getElementById('message-log').textContent)) }; }
+      if (st.tm === 'regular' && st.hp && !stats.blitz) {   // (v7.19: the Blitz target is picked with the game's own pick banner, then it glows red)
+        const bp = await page.evaluate(() => { const g = FLIVE.debug().S.cur, me = new Set(g.teamHome.playerArray.map(p => p.playerId)), D = g.fieldModel.playerDataArray;
+          const on = d => d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26, adj = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) === 1;
+          if (g.turnDataHome.blitzUsed) return null;
+          const opp = D.filter(d => !me.has(d.playerId) && on(d) && (d.playerState & 255) === 1), p = D.find(d => me.has(d.playerId) && on(d) && (d.playerState & 255) === 1 && (d.playerState & 0x100) && !opp.some(o => adj(o.playerCoordinate, d.playerCoordinate)));
+          return p ? { p: p.playerCoordinate, n: opp.length } : null; });
+        if (bp) {
+          const pickNow = () => page.evaluate(() => { const pp = state.pitchPick, b = document.getElementById('pick-banner'); return { open: !!pp && pp.ffb != null, n: pp ? pp.cells.length : 0, glow: pp ? pp.cells.filter(c => c.hint).length : 0, banner: !!b && !b.classList.contains('hidden'), tm: FLIVE.debug().S.cur.turnMode }; });
+          await tapSq(bp.p); await page.waitForTimeout(600);
+          const menuB = await page.evaluate(() => [...document.querySelectorAll('#fp-btns button, #action-toolbar .fpa')].filter(b => !b.disabled).map(b => b.textContent));
+          const pressed = await press('Blitz');
+          if (!pressed) { stats.blitzTries = (stats.blitzTries || 0) + 1; if (stats.blitzTries > 4) stats.blitz = { gaveUp: menuB }; else { await tapSq(bp.p); await page.waitForTimeout(300); } }
+          if (pressed) {
+          for (let i = 0; i < 20 && !(await pickNow()).open; i++) await page.waitForTimeout(250);
+          stats.blitz = { first: await pickNow(), standing: bp.n, menuB, pressed };
+          if (process.env.DEBUG) console.log('blitz', JSON.stringify(stats.blitz), JSON.stringify(bp));
+          if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/ffb-blitz-pick.png' });
+          await page.evaluate(() => document.querySelector('#pick-banner .pb-cancel').click()); await page.waitForTimeout(1500);
+          stats.blitz.cancel = await pickNow(); stats.blitz.cancelAct = await page.evaluate(() => { const g = FLIVE.debug().S.cur; return g.actingPlayer && g.actingPlayer.playerId || null; });
+          await tapSq(bp.p); await page.waitForTimeout(400); await press('Blitz');
+          for (let i = 0; i < 20 && !(await pickNow()).open; i++) await page.waitForTimeout(250);
+          const t = await page.evaluate(() => { const c = state.pitchPick && state.pitchPick.cells.find(c => c.hint) || (state.pitchPick && state.pitchPick.cells[0]); return c ? { x: c.x, y: c.y, id: c.data } : null; });
+          if (t) { await page.evaluate(t => { handleGridClick(t.x, t.y); }, t); await page.waitForTimeout(200); await page.evaluate(t => { handleGridClick(t.x, t.y); }, t); }
+          for (let i = 0; i < 20 && (await pickNow()).tm === 'selectBlitzTarget'; i++) await page.waitForTimeout(250);
+          await page.waitForTimeout(800);
+          stats.blitz.after = await pickNow(); stats.blitz.glow = await page.evaluate(id => { const m = markNow(); return { q: m && m.q ? m.q.id : null, want: id, who: m && m.q ? (FREP.live.who && FREP.live.who(id)) : null }; }, t && t.id);
+          if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/ffb-blitz-target.png' });
+          if (!(await press('End Activation'))) await press('Cancel');
+          await page.waitForTimeout(1200); if (process.env.BLITZONLY) break; continue;
+          }
+        }
+      }
       if (moved >= 2) { await press('End turn'); continue; }
       // pick a player: one next to an opponent blocks; otherwise one moves 2 squares forward
       const plan = await page.evaluate(() => { const g = FLIVE.debug().S.cur, me = new Set(g.teamHome.playerArray.map(p => p.playerId)), D = g.fieldModel.playerDataArray;
@@ -211,6 +243,11 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   check(stats.backUi && stats.backUi.fpOn && stats.backUi.bar === 'none', 'after a rejoin: still playing, no replay controls', JSON.stringify(stats.backUi));
   check(!stats.dropped || stats.rejoined === stats.dropped, 'a lost connection rejoins the same match', [stats.dropped, stats.rejoined]);
   check(!stats.dice || (ex.snd && ex.snd.group + ex.snd.rattle > 0), 'the dice make their sounds', ex.snd);
+  const bz = stats.blitz || {};
+  check(bz.first && bz.first.open && bz.first.banner && bz.first.n === bz.standing && bz.first.tm === 'selectBlitzTarget', "Blitz: the game's target pick banner over every standing opponent", bz.first);
+  check(bz.cancel && !bz.cancel.open && !bz.cancelAct, 'Blitz: Cancel closes the pick and takes the declaration back', [bz.cancel, bz.cancelAct]);
+  check(bz.after && !bz.after.open && bz.after.tm !== 'selectBlitzTarget', 'Blitz: picking a target sends it to FFB and closes the pick', bz.after);
+  check(bz.glow && bz.glow.q != null && bz.glow.who, 'Blitz: the picked target glows red', bz.glow);
   check(!errors.length, 'no page errors', errors);
   check(!conErr.length, 'no errors from the FUMBBL play code', conErr.slice(0, 3));
   bot.kill();

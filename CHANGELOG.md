@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.19 (20 Dec 2026)
+- FUMBBL matches: the Blitz target is picked the same way as in normal games (the pick banner, then a red glow).
+
 ## v7.18 (20 Dec 2026)
 - A Blitz names its target first, as the rules ask: tap Blitz, then the opponent you're going for (they glow red), then move.
 

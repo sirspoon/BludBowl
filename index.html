@@ -676,6 +676,7 @@
         #pick-banner { position: fixed; z-index: 35; left: 50%; top: 4.8rem; transform: translateX(-50%); width: min(92vw, 520px); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; border-radius: 10px;
             background: rgba(15, 23, 42, .95); border: 1px solid #f59e0b; box-shadow: 0 8px 24px rgba(0,0,0,.5); font-family: Inter, system-ui, sans-serif; color: #e2e8f0; }
         #pick-banner.hidden { display: none; }
+        body:has(#pick-banner:not(.hidden)) #act-banner { visibility: hidden; }   /* (an FFB match declares the Blitz before its target is picked: the pick goes first) */
         #pick-banner .pb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
         #pick-banner .pb-title { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #fbbf24; }
         #pick-banner .pb-hint { font-size: 12.5px; line-height: 1.35; color: #cbd5e1; }
@@ -1698,7 +1699,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.18</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.19</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -26925,7 +26926,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         }
         // a tap on a pitch square (people via the canvas, the computer coach directly)
         function handleGridClick(x, y) {
-            if (FREP.on()) { if (FLIVE.tap(x, y)) return; FREP.tap(x, y); return; }   // (watching a FUMBBL replay: a tap shows that player's card; playing on an FFB server: FLIVE's)
+            if (FREP.on()) { if (state.pitchPick && pitchPickTap(x, y)) return; if (FLIVE.tap(x, y)) return; FREP.tap(x, y); return; }   // (an FFB match's Blitz target pick first; watching a FUMBBL replay: a tap shows that player's card; playing on an FFB server: FLIVE's)
             if (COACH.holding()) { COACH.nudge(); return; }   // (training: OK the coach's note first)
             if(x<-1 || x>CFG.cols || y<-1 || y>CFG.rows) return; 
             if (pitchPickTap(x, y)) return;   // picking a square or player for a spell or ability
@@ -30235,7 +30236,20 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const endTurn = () => { sel = act = route = armed = alt = null; cmd({ netCommandId: 'clientEndTurn', turnMode: G().turnMode, playersAtCoordinates: null }); };
                 const declare = (id, a, leaping) => cmd({ netCommandId: 'clientActingPlayer', playerId: id, playerAction: a, leaping: !!leaping });
                 const doneWithPlayer = () => { declare(null, null, false); sel = act = route = alt = null; redo(); };
-                const leaveBtn = ['✕ Leave', () => exitMenu(), false, 'fp-quiet'];   // (v7.10: the game's own exit window, not the browser's)
+                const leaveBtn = ['✕ Leave', () => exitMenu(), false, 'fp-quiet'];
+                // (v7.19) the Blitz's target, picked as in our own matches (pickBlitzTarget): the pick banner over the standing opponents (those in
+                // reach glow), Blitz them / tap again sends FFB's targetSelected, Cancel sends the Blitzer himself (FFB's way to call it off). Closed if the server moves on.
+                function blitzPick(pid) {
+                    if (state.pitchPick && state.pitchPick.ffb === pid) return;
+                    const me = coord(pid), reach = (+(info(pid).movement || posOf(pid).movement) || 6) + 3;
+                    const ids = theirTeam().playerArray.map(p => p.playerId).filter(id => standing(id) && onPitch(coord(id)));
+                    pitchPick({ title: 'BLITZ: PICK THE TARGET', hint: `Who is ${nameOf(pid)} blitzing? Tap them (the glowing ones are in reach), then move.`, confirmLabel: 'Blitz them',
+                        cells: ids.map(id => { const c = coord(id); return { x: c[0], y: c[1], data: id, hint: !onPitch(me) || dist(me, c) <= reach }; }),
+                        describe: c => `${nameOf(c.data)}${ballHeld(c.data) ? ', has the ball' : ''}. Tap Blitz them, or tap them again.`,
+                        onPick: id => cmd({ netCommandId: 'targetSelected', playerId: id }), onCancel: () => { cmd({ netCommandId: 'targetSelected', playerId: pid }); sel = act = route = alt = null; } });   // (FFB: the acting player as the target calls the Blitz off)
+                    if (state.pitchPick) state.pitchPick.ffb = pid;
+                }
+                const blitzPickOff = () => { if (state.pitchPick && state.pitchPick.ffb != null) endPitchPick(); };   // (v7.10: the game's own exit window, not the browser's)
                 // (v7.10) a question from the server in the game's own question window (CAPS title, the game's words), as in our matches
                 let pickKey = '', askId = '', askD = null, pickFor = '';
                 function ffbAsk(title, text, opts) {
@@ -30604,6 +30618,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     { const m = $('modal-choice'); if (m && m.dataset.fpPick && JSON.stringify(g.dialogParameter || null) !== pickFor) pickClose(); }   // (v7.10: the server has moved on from that question)
                     if (!(g.dialogParameter && /^reRoll(Properties|ModifierChoice)?$/.test(g.dialogParameter.dialogId)) && !(($('modal-choice') || {}).dataset || {}).fpPick) { rrClose(); const f = $('fp'); if (f && f.style.display === 'none') f.style.display = ''; }
                     if (!(g.homePlaying && g.turnMode === 'setup')) { FORMS.setExt(null); autoSent = false; }
+                    if (!(g.homePlaying && g.turnMode === 'selectBlitzTarget')) blitzPickOff();
                     if (g.finished) { show('Full time.', [leaveBtn]); return; }
                     const d = g.dialogParameter;
                     { const pb = FM().pushbackSquareArray || [];   // (v7.12: the defender's square while the block is still on, for the FOLLOW UP square, whoever picks the die or the push)
@@ -30648,7 +30663,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     }
                     if (tm === 'kickoff') { armed = 'kick'; show('Kick-off: tap a square in their half to aim the kick.', [leaveBtn]); return; }
                     if (tm === 'touchback' || tm === 'interception' || tm === 'dumpOff') { armed = null; show('Waiting for the other coach…', [leaveBtn]); return; }
-                    if (tm === 'selectBlitzTarget' || tm === 'selectGazeTarget') { armed = 'target'; unit(ap.playerId || null, tm === 'selectBlitzTarget' ? 'Who are you blitzing? Tap them, then move. (FUMBBL asks for the target first.)' : 'Tap the opponent to gaze at.', [['Cancel', doneWithPlayer]]); return; }
+                    if (tm === 'selectBlitzTarget') { armed = 'target'; unit(ap.playerId || null, 'Blitz: pick the target on the pitch.', []); blitzPick(ap.playerId); return; }   // (v7.19: the game's own Blitz target pick)
+                    if (tm === 'selectGazeTarget') { armed = 'target'; unit(ap.playerId || null, 'Tap the opponent to gaze at.', [['Cancel', doneWithPlayer]]); return; }
                     if (/^bomb(Home|Away)/.test(tm)) { armed = 'bombOn'; show(`${ap.playerId ? nameOf(ap.playerId) : 'Your player'} caught the bomb: tap a square to throw it on (it has to go: FFB's server waits for a throw).`, [leaveBtn]); return; }
                     if (tm === 'safePairOfHands' || tm === 'placeCarriedPlayer') { armed = 'place'; show(tm === 'safePairOfHands' ? 'Safe Pair of Hands: tap a square next to them to put the ball down.' : 'Tap a square to put the carried player down.', [leaveBtn]); return; }
                     if (tm === 'kickoffReturn' || tm === 'passBlock' || tm === 'dumpOffPassBlock') {

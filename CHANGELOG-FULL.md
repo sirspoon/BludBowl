@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.19 (20 Dec 2026)
+- FUMBBL test-server matches pick the Blitz target the way normal games do (v7.18): the "Blitz: pick the target" banner over
+  every standing opponent (those in reach glow), "Blitz them" or a second tap sends it to the server, and the target glows red
+  while the Blitzer moves. Cancel now really calls the Blitz off (FFB wants the Blitzer himself sent as the target; the old
+  Cancel button in the unit panel left FFB still waiting). The BLITZ banner waits while the pick is open, so it doesn't cover it.
+  Test: `tools/ffb-test/play-test.js` (Blitz checks; `BLITZONLY=1` stops the match once they're done).
+
 ## v7.18 (20 Dec 2026)
 - **Blitz target first** (the rules, and what FUMBBL matches already ask): tapping Blitz opens a pick banner ("Blitz: pick the
   target") over the pitch. Every standing opponent can be picked; the ones the player can reach this turn glow. Tap one, then
