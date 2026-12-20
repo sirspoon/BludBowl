@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.21 (20 Dec 2026)
+- Movement squares, Zones style: the dark-outlined coloured border lines between the risk areas are gone. Each edge is now a
+  soft fade in the riskier area's colour; the area fills are a touch stronger and the rush hatching a touch lighter, so the
+  areas still read.
+- A Blitz's named target gets a red box on its square (in place of the move zone's edge round the player), in every
+  movement-square style.
+
 ## v7.20 (20 Dec 2026)
 - Fixed: taps on the pitch were ignored while the game asked you to pick a player or square there (the pick banner: the Blitz
   target from v7.18, Hypnotic Gaze, Zoat, Swarming, Trickster, spells and the rest). The pick locks the game, and the pitch

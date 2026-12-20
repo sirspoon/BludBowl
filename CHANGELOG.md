@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.21 (20 Dec 2026)
+- Zones movement squares: no hard border lines any more, just a soft edge. A Blitz target gets a red box.
+
 ## v7.20 (20 Dec 2026)
 - Fixed: tapping a Blitz target (or any player or square the game asks you to pick on the pitch) did nothing.
 

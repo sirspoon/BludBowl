@@ -1699,7 +1699,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.20</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.21</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -26731,6 +26731,13 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 c.fillStyle = INK; rr(c, cx - w / 2, cy - h / 2, w, h, h / 2); c.fill(); c.lineWidth = ts * .03; c.strokeStyle = col; c.stroke();
                 c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, cx, cy + ts * .01); c.restore();
             }
+            // a coach's own Blitz: its named target (v7.21, the owner: a red box round it, not the move zone's edge)
+            const blitzQ = () => { const b = state.selectedId != null ? getPlayerById(state.selectedId) : null, id = b && !b.hasBlocked ? blitzTarget(b) : null, q = id != null ? getPlayerById(id) : null; return q && onPitchP(q) ? q : null; };
+            function blitzBox(c, ts) {
+                const q = blitzQ(); if (!q) return; const X = q.x * ts, Y = q.y * ts, i = ts * .05, r = ts * .14;
+                c.save(); c.strokeStyle = '#ef4444'; [[ts * .2, .14], [ts * .1, .25]].forEach(([w, a]) => { c.globalAlpha = a; c.lineWidth = w; rr(c, X + i, Y + i, ts - 2 * i, ts - 2 * i, r); c.stroke(); });
+                c.globalAlpha = .95; c.lineWidth = ts * .05; rr(c, X + i, Y + i, ts - 2 * i, ts - 2 * i, r); c.stroke(); c.restore();
+            }
             const pop = () => 1;   // (v6.75, the owner: the squares just appear - no growing out from the player)
             function tiles(c, moves, ts, now, from) {
                 const sweep = ((now / 1000) % 4) / 4 * (CFG.cols + CFG.rows + 8) - 4;
@@ -26759,21 +26766,21 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 state.players.forEach(p => { if (p.x < 0 || p.y < 0 || p.x >= CFG.cols || p.y >= CFG.rows || p.isReserve || p.isKO || p.isCasualty || grp.has(key(p.x, p.y))) return;
                     const n = [0, 0, 0, 0]; [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a, b]) => { const k = grp.get(key(p.x + a, p.y + b)); if (k != null) n[k]++; });
                     const most = Math.max(...n); if (most >= 4) grp.set(key(p.x, p.y), n.indexOf(most)); });
-                const fade = 1, lw = ts * .06, sweep = ((now / 1000) % 4) / 4 * (CFG.cols + CFG.rows + 8) - 4;
+                const fade = 1, sweep = ((now / 1000) % 4) / 4 * (CFG.cols + CFG.rows + 8) - 4;
                 c.save();
-                grp.forEach((k, s) => { const [x, y] = s.split(',').map(Number), X = x * ts, Y = y * ts; c.globalAlpha = fade * (k ? .24 : .15); c.fillStyle = BC[k]; c.fillRect(X, Y, ts, ts);
-                    if (rush.has(s)) { c.save(); c.beginPath(); c.rect(X, Y, ts, ts); c.clip(); c.globalAlpha = fade * .5; c.strokeStyle = BC[k]; c.lineWidth = ts * .06; for (let q = -ts; q < ts * 2; q += ts / 4) { c.beginPath(); c.moveTo(X + q, Y + ts); c.lineTo(X + q + ts, Y); c.stroke(); } c.restore(); }
+                grp.forEach((k, s) => { const [x, y] = s.split(',').map(Number), X = x * ts, Y = y * ts; c.globalAlpha = fade * (k ? .27 : .16); c.fillStyle = BC[k]; c.fillRect(X, Y, ts, ts);
+                    if (rush.has(s)) { c.save(); c.beginPath(); c.rect(X, Y, ts, ts); c.clip(); c.globalAlpha = fade * .4; c.strokeStyle = BC[k]; c.lineWidth = ts * .06; for (let q = -ts; q < ts * 2; q += ts / 4) { c.beginPath(); c.moveTo(X + q, Y + ts); c.lineTo(X + q + ts, Y); c.stroke(); } c.restore(); }
                     const sh = Math.max(0, 1 - Math.abs(x + y - sweep) / 2.2); if (sh) { c.globalAlpha = fade * sh * .2; c.fillStyle = '#fff'; c.fillRect(X, Y, ts, ts); } });
-                const segs = [];
+                const segs = [], bq = blitzQ(), tgt = bq ? key(bq.x, bq.y) : null;   // (the Blitz target gets its own red box: no zone edge round it)
                 grp.forEach((k, s) => { const [x, y] = s.split(',').map(Number), X = x * ts, Y = y * ts;
                     [[0, -1, X, Y, X + ts, Y], [0, 1, X, Y + ts, X + ts, Y + ts], [-1, 0, X, Y, X, Y + ts], [1, 0, X + ts, Y, X + ts, Y + ts]].forEach(([dx, dy, a, b, cc, e]) => {
-                        const n = grp.get(key(x + dx, y + dy)); if (n == null || n < k) segs.push([a, b, cc, e, BC[k]]); }); });
-                const line = ([a, b, cc, e], dx = 0, dy = 0) => { c.beginPath(); c.moveTo(a + dx, b + dy); c.lineTo(cc + dx, e + dy); c.stroke(); };
-                c.lineCap = 'round'; c.globalAlpha = fade;
-                c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = lw + ts * .05; segs.forEach(s => line(s, ts * .02, ts * .04));
-                c.strokeStyle = INK; segs.forEach(s => line(s));
-                c.lineWidth = lw; segs.forEach(s => { c.strokeStyle = s[4]; line(s); });
-                c.lineWidth = lw * .45; c.strokeStyle = '#fff'; segs.forEach(s => { const sh = Math.max(0, 1 - Math.abs((s[0] + s[2]) / 2 / ts + (s[1] + s[3]) / 2 / ts - sweep) / 1.6); if (!sh) return; c.globalAlpha = fade * sh * .8; line(s); });
+                        if (key(x + dx, y + dy) === tgt) return; const n = grp.get(key(x + dx, y + dy)); if (n == null || n < k) segs.push([a, b, cc, e, BC[k]]); }); });
+                // (v7.21, the owner: the hard borders were in your face) no outline: a soft feathered edge in the riskier area's colour, one path per
+                // colour so corners don't double up
+                const byCol = new Map(); segs.forEach(sg => { if (!byCol.has(sg[4])) byCol.set(sg[4], []); byCol.get(sg[4]).push(sg); });
+                c.lineCap = 'round'; c.lineJoin = 'round';
+                [[ts * .22, .1], [ts * .1, .16], [ts * .03, .32]].forEach(([w, a]) => { c.lineWidth = w; c.globalAlpha = fade * a;
+                    byCol.forEach((l, col) => { c.strokeStyle = col; c.beginPath(); l.forEach(([a1, b1, c1, e1]) => { c.moveTo(a1, b1); c.lineTo(c1, e1); }); c.stroke(); }); });
                 c.restore();
                 moves.forEach(m => { if (m.path && m.path.length && m.path[m.path.length - 1].jump) J(c, m.x * ts + ts * .78, m.y * ts + ts * .25, ts); });
             }
@@ -26803,7 +26810,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const cv = c.canvas; if (!layer || layer.width !== cv.width || layer.height !== cv.height) { layer = document.createElement('canvas'); layer.width = cv.width; layer.height = cv.height; }
                     const L = layer.getContext('2d'); L.setTransform(1, 0, 0, 1, 0, 0); L.clearRect(0, 0, layer.width, layer.height); L.setTransform(c.getTransform());
                     const onRoute = m => !!(PL && PL.steps.some(st => st.x === m.x && st.y === m.y));
-                    if (style === 'classic') classic(L, moves, ts, onRoute); else if (style === 'zone') zone(L, moves, ts, now, from); else tiles(L, moves, ts, now, from);
+                    if (style === 'classic') classic(L, moves, ts, onRoute); else if (style === 'zone') zone(L, moves, ts, now, from); else tiles(L, moves, ts, now, from); blitzBox(L, ts);
                     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = opa * (PL ? .55 + .45 * (1 - opa) / .6 : 1); c.drawImage(layer, 0, 0); c.restore();
                 },
             };
