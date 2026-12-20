@@ -1689,7 +1689,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.13</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.14</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -29240,7 +29240,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const T = Math.max(450, 1000 / speed);
                     return { ms: T, open: () => {
                         $('trr-title').textContent = 'Roll Failed!'; $('trr-desc').innerHTML = e.sub || 'Action failed!';
-                        $('trr-target').textContent = e.min != null ? e.min + '+' : '?'; $('trr-roll').textContent = e.roll != null ? e.roll : '?';
+                        $('trr-target').textContent = e.min != null ? Math.min(6, Math.max(2, e.min)) + '+' : '?';   // (v7.14: FFB's target before a 6 always succeeds, e.g. 8+, shows as 6+ as in the game)
+                         $('trr-roll').textContent = e.roll != null ? e.roll : '?';
                         $('trr-odds').textContent = e.min != null ? `${pct(e.min)}% Chance of Success on Reroll` : '';
                         const mb = $('trr-meaning-box'); if (mb) mb.classList.add('hidden');
                         try { DICEFX.clearBox($('trr-dfx')); } catch (er) {} $('modal-team-reroll').classList.remove('hidden');
@@ -29816,6 +29817,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 player: fid => { if (!D) return null; const i = D.roster.findIndex(f => f.fid === String(fid)); return i >= 0 ? state.players[i] : null; },
                 inspecting: () => inspect != null,
                 lastRoll: () => lv && lv.lastRoll,
+                who: fid => { if (!D) return null; const f = D.roster.find(f => f.fid === String(fid)); return f && f.pos ? `${f.pos} #${f.nr}` : null; },   // (v7.14: names as the notices give them)
                 // (v7.12) the newest roll of that player in the match so far (not the one the pitch is showing): for the Roll Failed! window
                 rollOf: fid => { if (!D) return null; const j = D.roster.findIndex(f => f.fid === String(fid)); if (j < 0) return null;
                     for (let i = D.frames.length - 1; i >= Math.max(0, D.frames.length - 6); i--) { const r = (D.frames[i].fx || []).filter(x => x.t === 'roll' && x.p === j && !x.ok).pop(); if (r) return r; }
@@ -30013,7 +30015,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const myTeam = () => (G() && G().teamHome) || { playerArray: [] }, theirTeam = () => (G() && G().teamAway) || { playerArray: [] };
                 const mine = id => myTeam().playerArray.some(p => p.playerId === id);
                 const info = id => myTeam().playerArray.concat(theirTeam().playerArray).find(p => p.playerId === id) || {};
-                const nameOf = id => { const p = info(id); return (p.playerName || '?') + ' #' + (p.playerNr || '?'); };
+                const nameOf = id => { try { const w = FREP.live.who(id); if (w) return w; } catch (e) {} const p = info(id); return (p.playerName || '?') + ' #' + (p.playerNr || '?'); };   // (v7.14: "Goblin #12", as every notice says, not FFB's "Goblin6 #12")
                 const posOf = id => { const p = info(id); for (const t of [myTeam(), theirTeam()]) { const q = ((t.roster || {}).positionArray || []).find(q => q.positionId === p.positionId); if (q) return q; } return {}; };
                 const has = (id, sk) => { const p = info(id); return (p.skillArray || []).includes(sk) || (posOf(id).skillArray || []).includes(sk) || Object.keys(p.temporarySkillsMap || {}).some(k => (p.temporarySkillsMap[k] || []).includes && p.temporarySkillsMap[k].includes(sk)); };
                 const at = (x, y) => { const d = pdArr().find(d => d.playerCoordinate && d.playerCoordinate[0] === x && d.playerCoordinate[1] === y && ![5, 6, 7, 8, 9, 10, 13, 14].includes((d.playerState || 0) & 0xff)); return d ? d.playerId : null; };
@@ -30300,7 +30302,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             if (d.skill) b.push(['Use ' + d.skill, () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: true, playerId: d.playerId, reRolledAction: d.reRolledAction })]);
                             b.push(['No re-roll', () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: d.reRolledAction, reRollSource: null })]);
                             if (rrWin(d, b)) return true;   // (v7.06: the game's own "Roll Failed!" window)
-                            show(`${nameOf(d.playerId)}: ${String(d.reRolledAction || 'roll').split('.').pop().replace(/([a-z])([A-Z])/g, '$1 $2')} failed${d.minimumRoll ? ' (needed ' + d.minimumRoll + '+)' : ''}. Re-roll?`, b); return true; }
+                            show(`${nameOf(d.playerId)}: ${String(d.reRolledAction || 'roll').split('.').pop().replace(/([a-z])([A-Z])/g, '$1 $2')} failed${d.minimumRoll ? ' (needed ' + Math.min(6, Math.max(2, d.minimumRoll)) + '+)' : ''}. Re-roll?`, b); return true; }
                         case 'reRollForTargets': case 'reRollForTargetsProperties': {   // (one failed roll each for several players, e.g. Dauntless on two targets)
                             const b = [];
                             (d.playerIds || []).forEach(pid => { if ((d.reRollProperties || ['TRR']).includes('TRR') || d.teamReRollOption) b.push(['Re-roll ' + nameOf(pid), () => cmd({ netCommandId: 'clientUseReRollForTarget', reRolledAction: d.reRolledAction, reRollSource: 'Team ReRoll', playerId: pid }), false, 'fp-go']); });
@@ -30318,6 +30320,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         case 'followupChoice': {
                             const yes = () => { follow.on = false; cmd({ netCommandId: 'clientFollowupChoice', choiceFollowup: true }); }, no = () => { follow.on = false; cmd({ netCommandId: 'clientFollowupChoice', choiceFollowup: false }); };
                             const a = follow.atk || (G().actingPlayer || {}).playerId;
+                            if (a && (!follow.from || at(follow.from[0], follow.from[1]))) {   // (v7.14: square not caught at the block: the empty one next to both the attacker and where the defender went)
+                                const ac = coord(a), dc = G().defenderId ? coord(G().defenderId) : null, cand = [];
+                                if (onPitch(ac) && onPitch(dc)) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const x = ac[0] + dx, y = ac[1] + dy;
+                                    if ((dx || dy) && Math.max(Math.abs(x - dc[0]), Math.abs(y - dc[1])) === 1 && onPitch([x, y]) && !at(x, y)) cand.push([x, y]); }
+                                cand.sort((p, q) => Math.hypot(2 * p[0] - ac[0] - dc[0], 2 * p[1] - ac[1] - dc[1]) - Math.hypot(2 * q[0] - ac[0] - dc[0], 2 * q[1] - ac[1] - dc[1]));
+                                if (cand[0]) follow.from = cand[0]; }
                             if (follow.from && a && !at(follow.from[0], follow.from[1])) { follow.on = true; follow.yes = yes; follow.no = no; unit(a, '', [['Stay Put', no]]); return true; }
                             yesNo('Follow up?', yes, no, 'Follow up', 'Stay'); return true; }
                         case 'skillUse': yesNo(`${nameOf(d.playerId)} can use ${d.skill}. Use it?`, () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: true, playerId: d.playerId }), () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: false, playerId: d.playerId }), 'Use it'); return true;
@@ -30519,7 +30527,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const bomb = /bomb/i.test(String((G().actingPlayer || {}).playerAction || '')), ty = { dodge: 'DODGE', goforit: 'RUSH', rush: 'RUSH', pickup: 'PICKUP', catch: 'CATCH', pass: 'PASS', leap: 'JUMP', jump: 'JUMP', interception: 'INTERCEPT', rightstuff: 'LANDING', throwteammate: 'THROW TEAM-MATE', kickteammate: 'KICK TEAM-MATE', bonehead: 'BONE HEAD', reallystupid: 'REALLY STUPID', alwayshungry: 'ALWAYS HUNGRY', takeroot: 'TAKE ROOT', standfirm: 'STAND FIRM' }[String(d.reRolledAction || '').split('.').pop().toLowerCase().replace(/[^a-z]/g, '')];
                     $('trr-title').textContent = 'Roll Failed!'; $('trr-desc').textContent = (bomb && (!ty || ty === 'PASS')) ? 'BOMB FAILED!' : ty ? `${ty} FAILED!` : `${String(what).toUpperCase()} FAILED!`;
                     const lr0 = (() => { try { return FREP.live.rollOf(d.playerId); } catch (e) { return null; } })(), lr = lr0 && !lr0.ok ? lr0 : null, rv = d.roll != null ? d.roll : lr && lr.roll;   // (only a failed roll: the one being re-rolled)
-                    const need = lr && lr.min ? lr.min : d.minimumRoll;
+                    const need0 = lr && lr.min ? lr.min : d.minimumRoll, need = need0 ? Math.min(6, Math.max(2, need0)) : need0;   // (v7.14: 8+ shows as 6+, as in the game)
                     $('trr-target').textContent = need ? need + '+' : '?'; $('trr-roll').textContent = rv != null ? rv : '?';
                     $('trr-odds').textContent = need ? `${Math.round(Math.max(1, Math.min(5, 7 - need)) / 6 * 100)}% Chance of Success on Reroll` : '';
                     { const mb = $('trr-meaning-box'); if (mb) mb.classList.add('hidden'); const pb = $('btn-trr-pro'); if (pb) pb.classList.add('hidden'); const box = $('trr-dfx'); try { DICEFX.clearBox(box); } catch (e) {}

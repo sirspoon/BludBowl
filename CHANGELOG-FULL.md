@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.14 (20 Dec 2026)
+FUMBBL test-server matches, from round 5 of the audit:
+- **Roll Failed!** shows 6+ where FFB's sum is higher ("Needed a 8+" before), with the right chance, as in the game.
+- **Follow-ups** are always offered as the FOLLOW UP square on the pitch: when the square wasn't caught at the block, it's
+  worked out from where the attacker and the pushed player stand (it fell back to a Follow up? window).
+- **Player names** in the apothecary and other questions match the notices ("Goblin #12", not FFB's "Goblin6 #12").
+
 ## v7.13 (20 Dec 2026)
 FUMBBL test-server matches, from round 4 of the audit:
 - **Each removal notice and skill pop-up once** (KO / casualty notices and Mighty Blow came twice at the same moment).

@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.14 (20 Dec 2026)
+- FUMBBL matches: Roll Failed! never asks for more than 6+, follow-ups always on the pitch, players named as in the notices.
+
 ## v7.13 (20 Dec 2026)
 - FUMBBL matches: removal notices and skill pop-ups once, the full-time celebrations before the board, no set-up notice after
   the last touchdown, notices kept straight after a reconnect, inducement questions in the game's window.
