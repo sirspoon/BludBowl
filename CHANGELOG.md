@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.12 (20 Dec 2026)
+- FUMBBL matches: set-up notices for both teams every drive, notices in the game's order, injuries shown once, footsteps and
+  foul sounds, correct Roll Failed! numbers, close-ups that wait for your windows, more follow-ups on the pitch.
+
 ## v7.11 (20 Dec 2026)
 - FUMBBL matches: the server's questions (skill use, apothecary, chainsaw, argue the call, bribes…) open the game's own
   question window with its words; the block window says "HUMANS CHOOSES" with Use Team Reroll above the dice.

@@ -42,6 +42,10 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   v7.11: FLIVE `ffbAsk(title, text, opts)` puts a server question in #modal-choice (askChoice/askOptions, .fp-own, data-fp-pick);
   `yesNo` goes through it (titles from TITLES / the skill); think() closes it when the dialog changes (pickFor). Still in #fp: petty
   cash, inducement use, pick a skill / keyword / position, interception, touchback, kick-off aim, Solid Defence/Quick Snap lists.
+  v7.12: set-up notices are FREP fx 't:setup' (parser: tmode/homePlaying, once per side per drive: driveOver on TD/startHalf,
+  driveKicked after the kick; FFB hands back to the kicker before the kick), shown last in a frame, keyed in lv.suShown, re-shown
+  from jump(). FLIVE setupAnn only gates your set-up. Injury reports deduped per command (FFB sends each twice).
+  Audit round 3 open: 48 (act-banner on the computer's TTM, not reproduced), 51 (acting while their notices replay).
   19 Dec audit (v7.07): a recorder logged every banner/window/sound/skill pop in a whole FFB match v a normal match; 28 differences
   (no VS intro, set-up notices, TD/half-time/full-time cheerleader shows, full-time board, KO recovery, skill pops, footsteps,
   turnover sound; #fp panel on the opponent's turn; many prompts still in #fp...). List + recorder: project files ffb-audit/

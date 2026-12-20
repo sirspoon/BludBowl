@@ -2,6 +2,22 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.12 (20 Dec 2026)
+FUMBBL test-server matches, from round 3 of the audit:
+- **Set-up notices**: both teams' "X SETUP" every drive (not only at the start of a half), with the right Kicking / Receiving
+  words, in their place among the other notices (they now come from the match itself, and one skipped while the pitch catches
+  up is still shown).
+- **Order of notices**: KO RECOVERY after the touchdown or half time, as in the game, and none at full time.
+- **Injuries shown once**: FUMBBL sends each injury twice; the removal notice, the skill pop-up (e.g. Mighty Blow) and the log
+  line came twice.
+- **Sounds**: a footstep for each square moved, the foul's stomp (and a laugh when it hurts and the ref misses it), the throw
+  sound for every pass but a fumble.
+- **Roll Failed!**: the number needed and rolled are the failed roll's own ("THROW TEAM-MATE FAILED!", "BOMB FAILED!"), and a
+  bomb's roll window says BOMB.
+- **Close-ups** (Throw Team-mate too) wait until your re-roll or question window is answered.
+- **Follow-ups** on the pitch (FOLLOW UP square) when the other coach picked the die or the push as well.
+- **Half time**: your set-up stays hidden until the half-time show is over.
+
 ## v7.11 (20 Dec 2026)
 FUMBBL test-server matches:
 - **Questions in the game's own window**: skill use (titled with the skill, e.g. STAND FIRM), APOTHECARY (the game's text, Use

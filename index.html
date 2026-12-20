@@ -791,7 +791,8 @@
         #frep-bar #frep-live.hidden { display: none; }
         /* playing on an FFB server (FLIVE): the panel of moves takes the replay controls' place */
         body.fp-on #frep-bar { display: none !important; }
-        body.fp-over #frep-bar { display: none !important; }   /* (v7.09: a match you coached is over: the full-time board, not the replay controls) */
+        body.fp-over #frep-bar { display: none !important; }
+        body.fp-wait.fp-setup #setup-controls-container, body.fp-wait #modal-lineup { visibility: hidden !important; }   /* (v7.12: the half-time show first, then your set-up) */   /* (v7.09: a match you coached is over: the full-time board, not the replay controls) */
         #fp { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(8px, env(safe-area-inset-bottom)); z-index: 46; width: min(460px, calc(100vw - 16px));
             background: rgba(2,6,23,.92); border: 1px solid #475569; border-radius: 14px; padding: 7px 8px 6px; box-shadow: 0 6px 24px rgba(0,0,0,.5); color: #e2e8f0; }
         #fp-clock { position: absolute; right: 9px; top: 5px; font-size: 11px; color: #94a3b8; font-variant-numeric: tabular-nums; }
@@ -1688,7 +1689,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.11</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.12</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -28689,7 +28690,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const pos = new Int16Array(n * 2).fill(-99), st = new Uint8Array(n).fill(9);
                 let ball = null, inPlay = false, score = [0, 0], half = 1, turn = [0, 0], homePlaying = true, act = -1, rr = [T[0].reRolls || 0, T[1].reRolls || 0], weather = 'perfect';
                 const W = { NICE: 'perfect', NICE_WEATHER: 'perfect', VERY_SUNNY: 'sunny', POURING_RAIN: 'rain', BLIZZARD: 'blizzard', SWELTERING_HEAT: 'heat' };
-                const frames = [], turns = [], seenTurns = new Set(); let lines = [], fx = [], bombAt = null, blasted = false, prevCarrier = -1, prevBall = null, bombLive = false, thrownNow = -1, curAct = null, tgt = -1;
+                const frames = [], turns = [], seenTurns = new Set(); let lines = [], fx = [], bombAt = null, blasted = false, prevCarrier = -1, prevBall = null, bombLive = false, thrownNow = -1, curAct = null, tgt = -1, tmode = null, setupSide = -1, setupN = 0, setupDone = [], driveKicked = false, driveOver = true;
                 const UP = [1, 2, 12, 16, 21];   // standing (or moving, or being blocked), or picked up and in the air to be thrown: can hold the ball
                 // ---- the commentary: FUMBBL's reports as lines for the match log, [side, html, style] (names are escaped: they're
                 // whatever FUMBBL's coaches typed) ----
@@ -28857,7 +28858,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         if (k === 'passRoll' && r.bomb) name = 'Bomb';
                         const extra = r.passResult ? ` → ${words2(r.passResult)}` : '';
                         fx.push({ t: 'roll', ok: !!r.successful, k, p: ix.get(String(r.playerId)), thrown: r.thrownPlayerId != null ? ix.get(String(r.thrownPlayerId)) : null,
-                            min: r.minimumRoll, roll: r.roll, rr: !!r.reRolled, name: k === 'confusionRoll' ? plain(r.confusionSkill || 'Bone Head') : k === 'passRoll' && r.bomb ? 'Bomb' : ROLLS[k], mods: (r.rollModifiers || []).map(plain).join(', ') });
+                            min: r.minimumRoll, roll: r.roll, rr: !!r.reRolled, pres: r.passResult || null, name: k === 'confusionRoll' ? plain(r.confusionSkill || 'Bone Head') : k === 'passRoll' && r.bomb ? 'Bomb' : ROLLS[k], mods: (r.rollModifiers || []).map(plain).join(', ') });
                         // (a turnover: a failed dodge, Rush, pick-up, catch, pass or leap that the turn then ends on)
                         if (TO_ROLLS[k] && sideOf(r.playerId) === (homePlaying ? 0 : 1)) toFail = r.successful ? (toFail && toFail.p === r.playerId ? null : toFail) : { p: r.playerId, why: TO_ROLLS[k] };
                         if (r.thrownPlayerId != null && ix.has(String(r.thrownPlayerId))) thrownNow = ix.get(String(r.thrownPlayerId));
@@ -28975,13 +28976,19 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             case 'gameSetHalf': half = v; seen = true; break;
                             case 'turnDataSetTurnNr': turn[key === 'away' ? 1 : 0] = v; seen = true; break;
                             case 'gameSetHomePlaying': homePlaying = !!v; seen = true; break;
+                            case 'gameSetTurnMode': if (v === 'setup' && tmode !== 'setup' && driveOver) { setupN = 0; setupSide = -1; setupDone = []; driveKicked = false; driveOver = false; } else if (tmode === 'setup' && v !== 'setup') driveKicked = true; tmode = v; break;   // (a new drive: after a touchdown or a new half)
                             case 'turnDataSetReRolls': rr[key === 'away' ? 1 : 0] = v; break;
                             case 'actingPlayerSetPlayerId': act = v == null ? -1 : (ix.has(String(v)) ? ix.get(String(v)) : -1); break;
                             case 'fieldModelSetWeather': weather = W[v] || weather; seen = true; break;
                             case 'fieldModelSetBombCoordinate': if (Array.isArray(v)) { bombAt = v.slice(); if (ep && ep.kind === 'bomb') { const lg = ep.legs[ep.legs.length - 1]; if (lg && lg.res === 'inacc') lg.land = { x: v[0], y: v[1] }; } } break;
                         }
                     }
-                    for (const r of (c.reportList && c.reportList.reports) || []) { try { say(r); } catch (e) {} }
+                    // (v7.12) a team starts its set-up: the game's "X SETUP" notice, in its place among the others (the kicking team goes first)
+                    { const R = (c.reportList && c.reportList.reports) || []; if (R.some(r => r && /^kickoff(Result|Scatter)$/.test(r.reportId))) driveKicked = true;
+                      if (R.some(r => r && (r.reportId === 'startHalf' || (r.reportId === 'turnEnd' && r.playerIdTouchdown)))) { driveOver = true; if (tmode === 'setup') { setupN = 0; setupSide = -1; setupDone = []; driveKicked = false; driveOver = false; } } }
+                    if (tmode === 'setup' && !driveKicked && setupSide !== (homePlaying ? 0 : 1)) { setupSide = homePlaying ? 0 : 1; if (!setupDone.includes(setupSide)) { setupDone.push(setupSide); fx.push({ t: 'setup', side: setupSide, kick: setupN === 0 }); setupN++; seen = true; } }   // (once a side each drive: FFB hands back to the kicking team before the kick)
+                    { const once = new Set();   // (v7.12: FFB sends each injury report twice in the one step: it was shown, popped and logged twice)
+                      for (const r of (c.reportList && c.reportList.reports) || []) { if (r && r.reportId === 'injury') { const k = JSON.stringify(r); if (once.has(k)) continue; once.add(k); } try { say(r); } catch (e) {} } }
                     blasted = false;
                     if (seen || lines.length || fx.length) snap(moved.length === 1 ? 'move' : moved.length > 2 ? 'setup' : 'other', moved.length === 1 ? moved[0] : -1);
                     if (ownRep && frames.length) { frames[frames.length - 1].replay = ownRep; frames[frames.length - 1].ownRep = true; ownRep = null; }   // (a close-up on its own: it goes with the step it follows)
@@ -29181,7 +29188,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 if (speed > 2 || e.min == null || e.roll == null) return null;
                 if (document.body.classList.contains('fp-on') && !FP_WIN[e.k]) return null;   // (coaching an FFB match: a window only for the rolls our own matches show one for; Really Stupid etc. go in the log)
                 const dice = (() => { try { return document.body.classList.contains('fp-on') && DICEFX.S.other(); } catch (er) { return false; } })();   // (coaching an FFB match: the rolling dice)
-                const T1 = (dice ? 1250 : 700) / speed, T2 = (dice ? 800 : 500) / speed, type = ROLL_TITLE[e.k] || String(e.name || 'ROLL').toUpperCase();
+                const T1 = (dice ? 1250 : 700) / speed, T2 = (dice ? 800 : 500) / speed, type = e.name === 'Bomb' ? 'BOMB' : ROLL_TITLE[e.k] || String(e.name || 'ROLL').toUpperCase();   // (v7.12: a bomb's throw says BOMB)
                 if (lv) lv.lastRoll = { p: e.p, roll: e.roll, min: e.min };
                 const own = lv && document.body.classList.contains('fp-on') && D.roster[e.p] && D.roster[e.p].side === 0 && at >= D.frames.length - 3;   // (v7.07: your own roll, as it happens)
                 let tapGo = null;
@@ -29285,8 +29292,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             // (v7.09) one of the game's shows, holding the match up until it's done (or skipped): the match intro, the half-time show
             const showWin = run => ({ wait: done => { let k = false; const go = () => { if (!k) { k = true; done(); } }; try { run(go); } catch (e) { go(); } setTimeout(go, 40000); }, open: () => {}, close: () => {} });
             const playing_ = () => !!(lv && document.body.classList.contains('fp-on'));   // (coaching an FFB match, rather than watching)
+            const suKey = (F, x) => [F.half, F.score && F.score.join('-'), x.side].join(':');   // (a set-up notice: once each)
             function noticeOf(e) {   // the windows this step brings, in the order the game shows them
-                const out = [], fx = e.fx || [];
+                const out = [], fx = e.fx || [], late = [], last = [];   // (late: KO recovery, after the touchdown / half time; last: the next set-up)
                 fx.filter(x => x.t === 'roll').forEach(x => out.push(rollWin(x)));
                 fx.filter(x => x.t === 'ask' && x.kind === 'reroll').forEach(x => out.push(askWin(x)));
                 fx.filter(x => x.t === 'block').forEach(x => out.push(blockWin(x)));
@@ -29295,7 +29303,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (x.t === 'td') { const sd = D.roster[x.p] ? D.roster[x.p].side : 0;   // (v7.09, coaching: the scoring team's cheerleaders on the notice, as in the game)
                         out.push(playing_() ? annWin('TOUCHDOWN!', `${teamOf(sd)} score!`, 'bg-amber-600/90', 3500, () => CHEER.td(sd)) : annWin('TOUCHDOWN!', `${teamOf(sd)} score!`, 'bg-amber-600/90', 2500)); }
                     else if (x.t === 'turnover') out.push(annWin('TURNOVER!', x.why, 'bg-red-900/80', 2500));
-                    else if (x.t === 'korec') out.push(annWin('KO RECOVERY', `Recovered: ${x.names.length ? x.names.join(', ') : 'None'}.`, 'bg-amber-900/90', 3500));
+                    else if (x.t === 'setup' && playing_()) { const k = suKey(e, x); if (!(lv.suShown = lv.suShown || new Set()).has(k))
+                        last.push(annWin(`${String(teamOf(x.side)).toUpperCase()} SETUP`, `${x.kick ? 'Kicking Team' : 'Receiving Team'} deploys! Click players to reposition.`, x.side === 0 ? 'bg-blue-900/90' : 'bg-green-900/90', 2500, () => lv.suShown.add(k))); }
+                    else if (x.t === 'korec' && !(e.half >= 2 && e.turn[0] >= 8 && e.turn[1] >= 8)) late.push(annWin('KO RECOVERY', `Recovered: ${x.names.length ? x.names.join(', ') : 'None'}.`, 'bg-amber-900/90', 3500));   // (v7.12: after the touchdown or half time, as in the game; none at full time)
                     else if (x.t === 'half' && x.half < 3 && playing_()) {   // (v7.09: the game's half time: gong, whistle, applause, then the cheerleaders' show)
                         out.push(annWin('HALF TIME', 'Both teams stay at their ends. Processing Reserves and KO recoveries...', 'bg-blue-900/90', 2500, () => { sfx('gong'); sfx('whistle2', 300); sfx('applause', 600); }));
                         out.push(showWin(done => CHEER.show(done)));
@@ -29310,6 +29320,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     }
                     else if (x.t === 'swban' && x.names.length) out.push(annWin('SECRET WEAPONS', `Sent-off: ${x.names.join(', ')}`, 'bg-red-900/90', 3000));
                 });
+                out.push(...late, ...last);
                 return out.filter(Boolean);
             }
             function runWindows(F) {
@@ -29348,7 +29359,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         if (e.t === 'block' || e.t === 'foul') {
                             const a = P(e.a), d = P(e.d);
                             if (a && d && !a.isReserve && !d.isReserve) {
-                                if (e.t === 'foul') { pitchBump(a, d.x, d.y, 0.22); sfx('stompThump'); setTimeout(() => sfx('stompThump'), 180); return; }
+                                if (e.t === 'foul') { pitchBump(a, d.x, d.y, 0.22); sfx('foulStomp');   // (v7.12: the game's foul sounds: the stomp, and a laugh when it hurts and the ref misses it)
+                                    if (!(F.fx || []).some(x => x.t === 'sentoff') && (F.fx || []).some(x => x.t === 'hurt' && x.d === e.d && x.broken)) sfx('foulLaugh', 1100); return; }
                                 // the pictures only (the positions already moved): the attacker lunges in, the defender rocks back
                                 pitchBump(a, d.x, d.y, 0.32); pitchBump(d, d.x + (d.x - a.x), d.y + (d.y - a.y), 0.16, 110);
                                 if (e.t === 'block' && speed > 2) showDice(e);
@@ -29370,7 +29382,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         } else if (e.t === 'roll') {
                             if (e.k === 'pickUpRoll' && e.ok) sfx('pickUp');
                             else if (e.k === 'catchRoll' && e.ok) sfx('catch');
-                            else if (e.k === 'passRoll' || e.k === 'throwTeamMateRoll') sfx(e.ok ? 'passThrown' : 'fumble');
+                            else if (e.k === 'passRoll' || e.k === 'throwTeamMateRoll') { const fum = e.pres ? /FUMBLE/.test(e.pres) && !/SAVED/.test(e.pres) : !e.ok; sfx(fum ? 'fumble' : 'passThrown'); if (fum) sfx('crowdOoooh', 200); }   // (v7.12: every throw but a fumble, as in the game)
                             else if (!e.ok && speed > 2) sfx('rollFail');
                         } else if (e.t === 'reroll') { if (e.team) sfx('teamReroll'); }
                         else if (e.t === 'boom') { bombFx.blasts.push({ x: e.x, y: e.y, t0: performance.now() }); sfx('boom'); sfx('crowdOoooh', 400); }
@@ -29413,7 +29425,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const carried = animate && onP && wasOn && far >= 2 && hadBall && F.ball && F.ball[0] === x && F.ball[1] === y && !(F.fly && F.fly.kick);
                     if (carried || (animate && flown && onP && wasOn && far > 1)) { p.walkAnim = null; F._carry = { p, ox, oy, x, y, far }; }
                     else if (animate && F.walk && j === F.mover && onP && wasOn && far === 1) {   // a step of a walk: linear in the middle, easing in and out at the ends
-                        const d = walkMs(F);
+                        const d = walkMs(F); try { sfxVoice('step', p); } catch (e) {}   // (v7.12: a footstep for each square, as in the game)
                         p.walkAnim = { fx: ox, fy: oy, t0: performance.now(), dur: d, keep: true,
                             ease: F.walk === 'mid' ? (k => k) : F.walk === 'first' ? (k => k * k * 0.5 + k * 0.5) : (k => 1 - (1 - k) * (1 - k)) };
                     } else if (animate && onP && wasOn && far && (far <= 2 || flown)) slideTo(p, ox, oy, flown ? Math.min(900, 200 + far * 70) / speed : slideMs);
@@ -29473,7 +29485,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 if (F.replay && speed <= 2 && behind <= 12 && REPLAY.enabled() && (F.replay.kind !== 'kick' || REPLAY.kickEnabled())) {
                     if (rk) lv.reps.add(rk);
                     const gap = winMs + 250, R = F.replay;
-                    const go = () => { if (document.body.classList.contains('fp-wait')) { later(go, 200); return; } try { PASSFX.play(R, R.kind === 'kick' ? 1 - R.team : R.team, () => { if (playing) { clearTimeout(timer); timer = setTimeout(tick, 250); } }); } catch (e) { if (playing) timer = setTimeout(tick, 250); } };
+                    const held = () => document.body.classList.contains('fp-wait') || document.body.classList.contains('fp-bw') || [...document.querySelectorAll('#modal-team-reroll.fp-own, #modal-choice.fp-own, #modal-roll.fp-own')].some(m => !m.classList.contains('hidden'));   // (v7.12: and any window of yours, e.g. the Landing re-roll)
+                    const go = () => { if (held()) { later(go, 200); return; } try { PASSFX.play(R, R.kind === 'kick' ? 1 - R.team : R.team, () => { if (playing) { clearTimeout(timer); timer = setTimeout(tick, 250); } }); } catch (e) { if (playing) timer = setTimeout(tick, 250); } };
                     if (lv) { later(go, gap); return; }
                     later(() => { try { PASSFX.play(F.replay, F.replay.kind === 'kick' ? 1 - F.replay.team : F.replay.team, () => { if (playing) { clearTimeout(timer); timer = setTimeout(tick, 250); } }); } catch (e) { if (playing) timer = setTimeout(tick, 250); } }, winMs + 250);
                     return;
@@ -29483,6 +29496,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             function play() { if (!D) return; if (at >= D.frames.length - 1) { if (lv) { lv.wait = true; paintBar(); return; } at = 0; } playing = true; paintBar(); clearTimeout(timer); timer = setTimeout(tick, 150); }
             function jump(i) { if (!D) return; const was = at; at = Math.max(0, Math.min(D.frames.length - 1, i)); try { state.ballAnimation.active = false; } catch (e) {} { const t = $('frep-dice'); if (t) t.classList.add('hidden'); const c = $('frep-askcard'); if (c) c.classList.add('hidden'); askT.forEach(clearTimeout); }
                 show(at, false); if (lv && at > was) { for (let f = was + 1; f <= at; f++) logFrame(D.frames[f]); } else logTurn(at);   // (v7.07: live, the log carries on rather than starting again)
+                if (lv && at > was && playing_()) {   // (v7.12: a set-up skipped over while catching up still gets its notice: the newest one)
+                    const done = lv.suShown || new Set(), su = [];   // (each not yet shown, the one cut short by the jump too)
+                    for (let f = Math.max(0, was); f <= at; f++) (D.frames[f].fx || []).forEach(x => { if (x.t === 'setup' && !done.has(suKey(D.frames[f], x))) su.push([f, x]); });
+                    const F0 = su.length ? D.frames[su[su.length - 1][0]] : null;
+                    if (su.length) try { clearWindows(); runWindows(Object.assign({}, F0, { fx: su.slice(-2).map(s => s[1]) })); } catch (e) {} }
                 try { focusFrame(D.frames[at]); } catch (e) {} }
             function stepTurn(dir) {
                 const T = D.turns; if (!T.length) return;
@@ -29791,6 +29809,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 player: fid => { if (!D) return null; const i = D.roster.findIndex(f => f.fid === String(fid)); return i >= 0 ? state.players[i] : null; },
                 inspecting: () => inspect != null,
                 lastRoll: () => lv && lv.lastRoll,
+                // (v7.12) the newest roll of that player in the match so far (not the one the pitch is showing): for the Roll Failed! window
+                rollOf: fid => { if (!D) return null; const j = D.roster.findIndex(f => f.fid === String(fid)); if (j < 0) return null;
+                    for (let i = D.frames.length - 1; i >= Math.max(0, D.frames.length - 40); i--) { const r = (D.frames[i].fx || []).filter(x => x.t === 'roll' && x.p === j).pop(); if (r) return r; } return null; },
                 busy: () => !!(lv && D && (winT.length || document.body.classList.contains('fp-wait') || (playing && at < D.frames.length - 1))),   // (the pitch still showing what happened)
                 acted: set => { if (!lv || !D) return; lv.acted = set; state.players.forEach((p, j) => { p.hasActed = !!(set && D.roster[j] && set.has(String(D.roster[j].fid))); }); },
                 inspect: fid => { if (!D) return; const i = fid == null ? -1 : D.roster.findIndex(f => f.fid === String(fid)); const was = inspect; inspect = i >= 0 ? i : null; if (was !== inspect || inspect != null) paintInfo(); },
@@ -30088,7 +30109,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const setupAnnSeen = new Set();
                 function setupAnn(g, me, force) {
                     const r = g.gameResult || {}, k = (g.half || 1) + ':' + (((r.teamResultHome || {}).score || 0) + ((r.teamResultAway || {}).score || 0)) + ':' + me;
-                    if (setupAnnSeen.has(k)) return false;
+                    if (setupAnnSeen.has(k) || !me) return false;   // (v7.12: the notice itself comes from the pitch, in order; here your set-up only waits for it)
                     if (!force && (() => { try { return FREP.live.busy(); } catch (e) { return false; } })()) {   // (the pitch first: then this notice, even if their set-up is done by then)
                         if (me) { clearTimeout(think.sa); think.sa = setTimeout(redo, 400); return true; }
                         if (!setupAnn.t) setupAnn.t = setInterval(() => { let b = false; try { b = FREP.live.busy(); } catch (e) {} if (b && Date.now() - setupAnn.t0 < 15000) return; clearInterval(setupAnn.t); setupAnn.t = null; setupAnn(G() || g, false, true); }, 300), setupAnn.t0 = Date.now();
@@ -30096,8 +30117,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     }
                     setupAnnSeen.add(k);
                     const nm = String((me ? myTeam() : theirTeam()).teamName || (me ? 'Your team' : 'Their team'));
-                    try { announce(`${nm.toUpperCase()} SETUP`, `${g.setupOffense ? 'Receiving Team' : 'Kicking Team'} deploys! Click players to reposition.`, me ? 'bg-blue-900/90' : 'bg-green-900/90', null, 2500); } catch (e) {}
-                    return false;
+                    void nm; return false;
                 }
                 // the game's own set-up bar (#setup-controls-container): the team, kicking or receiving, the counts in green or red, Confirm
                 let setupKey = '';
@@ -30485,11 +30505,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     unitOff(); setupOff(); { const f = $('fp'); if (f) f.style.display = 'none'; }
                     const what = String(d.reRolledAction || 'roll').split('.').pop().replace(/([a-z])([A-Z])/g, '$1 $2');
                     // (v7.09: the game's "DODGE FAILED!"; a bomb's throw says BOMB, not PASS)
-                    const bomb = /bomb/i.test(String((G().actingPlayer || {}).playerAction || '')), ty = { dodge: 'DODGE', goforit: 'RUSH', rush: 'RUSH', pickup: 'PICKUP', catch: 'CATCH', pass: 'PASS', leap: 'JUMP', jump: 'JUMP', interception: 'INTERCEPT', rightstuff: 'LANDING' }[String(d.reRolledAction || '').split('.').pop().toLowerCase().replace(/[^a-z]/g, '')];
-                    $('trr-title').textContent = 'Roll Failed!'; $('trr-desc').textContent = (bomb && (!ty || ty === 'PASS')) ? 'BOMB FAILED!' : ty ? `${ty} FAILED!` : `${nameOf(d.playerId)}: ${what}`;
-                    const lr = (() => { try { return FREP.live.lastRoll(); } catch (e) { return null; } })(), rv = d.roll != null ? d.roll : lr && lr.roll;
-                    $('trr-target').textContent = d.minimumRoll ? d.minimumRoll + '+' : '?'; $('trr-roll').textContent = rv != null ? rv : '?';
-                    $('trr-odds').textContent = d.minimumRoll ? `${Math.round(Math.max(1, Math.min(5, 7 - d.minimumRoll)) / 6 * 100)}% Chance of Success on Reroll` : '';
+                    const bomb = /bomb/i.test(String((G().actingPlayer || {}).playerAction || '')), ty = { dodge: 'DODGE', goforit: 'RUSH', rush: 'RUSH', pickup: 'PICKUP', catch: 'CATCH', pass: 'PASS', leap: 'JUMP', jump: 'JUMP', interception: 'INTERCEPT', rightstuff: 'LANDING', throwteammate: 'THROW TEAM-MATE', kickteammate: 'KICK TEAM-MATE', bonehead: 'BONE HEAD', reallystupid: 'REALLY STUPID', alwayshungry: 'ALWAYS HUNGRY', takeroot: 'TAKE ROOT', standfirm: 'STAND FIRM' }[String(d.reRolledAction || '').split('.').pop().toLowerCase().replace(/[^a-z]/g, '')];
+                    $('trr-title').textContent = 'Roll Failed!'; $('trr-desc').textContent = (bomb && (!ty || ty === 'PASS')) ? 'BOMB FAILED!' : ty ? `${ty} FAILED!` : `${String(what).toUpperCase()} FAILED!`;
+                    const lr0 = (() => { try { return FREP.live.rollOf(d.playerId); } catch (e) { return null; } })(), lr = lr0 && !lr0.ok ? lr0 : null, rv = d.roll != null ? d.roll : lr && lr.roll;   // (only a failed roll: the one being re-rolled)
+                    const need = lr && lr.min ? lr.min : d.minimumRoll;
+                    $('trr-target').textContent = need ? need + '+' : '?'; $('trr-roll').textContent = rv != null ? rv : '?';
+                    $('trr-odds').textContent = need ? `${Math.round(Math.max(1, Math.min(5, 7 - need)) / 6 * 100)}% Chance of Success on Reroll` : '';
                     { const mb = $('trr-meaning-box'); if (mb) mb.classList.add('hidden'); const pb = $('btn-trr-pro'); if (pb) pb.classList.add('hidden'); const box = $('trr-dfx'); try { DICEFX.clearBox(box); } catch (e) {}
                         if (rv >= 1 && rv <= 6) try { if (DICEFX.S.other()) { box.classList.remove('hidden'); box.onclick = null; const T = DICEFX.tray(box, { n: 1, kind: 'd6', col: DICEFX.colFor(0), size: 46, gap: 14, height: 64 }); T.dice[0].v = rv; DICEFX.settle(T, [rv], null, () => {}); DICEFX.finish(T, true); } } catch (e) {} }   // (the failed die, as in the game)
                     const q = m.querySelector('p.text-sm.text-slate-300.font-bold'); if (q) q.textContent = rr.length > 1 ? 'Use a re-roll?' : 'Use ' + (rr[0] ? rr[0][0] : 'a re-roll') + '?';
@@ -30514,6 +30535,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (!(g.homePlaying && g.turnMode === 'setup')) { FORMS.setExt(null); autoSent = false; }
                     if (g.finished) { show('Full time.', [leaveBtn]); return; }
                     const d = g.dialogParameter;
+                    { const pb = FM().pushbackSquareArray || [];   // (v7.12: the defender's square while the block is still on, for the FOLLOW UP square, whoever picks the die or the push)
+                      if (g.defenderId && g.homePlaying && (pb.length || (d && /^block/.test(d.dialogId)))) { const c = coord(g.defenderId); if (onPitch(c)) { follow.from = c.slice(); follow.atk = (g.actingPlayer || {}).playerId || follow.atk; } } }
                     if (!(d && /^blockRoll/.test(d.dialogId) && forMe(d))) bwClose();
                     if (!(d && /Inducements$/.test(d.dialogId) && forMe(d))) shopClose();
                     if ((d && forMe(d)) || (!d && g.homePlaying)) FREP.live.catchUp();   // (our move: show the pitch as it is now)

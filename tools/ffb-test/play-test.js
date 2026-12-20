@@ -24,7 +24,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   await page.waitForTimeout(1500);
   await page.evaluate(() => {   // (v7.09: the game's notices and sounds, as in a normal match)
     window.__ann = []; const an = window.announce; window.announce = function (t) { window.__ann.push(String(t)); return an.apply(this, arguments); };
-    window.__sfx = {}; const sf = SFX.play; SFX.play = function (k) { window.__sfx[k] = (window.__sfx[k] || 0) + 1; return sf.apply(this, arguments); }; });
+    window.__sfx = {}; const sf = SFX.play; SFX.play = function (k) { window.__sfx[k] = (window.__sfx[k] || 0) + 1; return sf.apply(this, arguments); }; const sv = SFX.voice; if (sv) SFX.voice = function (k) { window.__sfx[k] = (window.__sfx[k] || 0) + 1; return sv.apply(this, arguments); }; });
   // OPP=ai: BludBowl's own AI coaches the Orcs instead of the robot (ai-coach.js, through tools/bridge-server.js)
   const bot = spawn('node', [path.join(__dirname, process.env.OPP === 'ai' ? 'ai-coach.js' : 'robot.js'), 'BattleLore', '77acbde639f9676910987a94227d1192', game, 'teamOrcBattleLore', '/tmp/' + game + '-bot.log'],
     { stdio: ['ignore', fs.openSync('/tmp/' + game + '-bot.out', 'w'), 'inherit'], env: Object.assign({ AI_PACE: '0' }, process.env, { TURN_MS: '2500' }) });
@@ -175,11 +175,16 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   if (TEAM !== 'teamHumanKalimar') check(stats.bombs + stats.ttm + stats.special + stats.jumps > 0, 'tried special actions', stats);
   check(!stats.dice || stats.bwin === stats.dice, 'block dice picked in the block window', stats);
   check(!stats.bwin || stats.clash > 0, 'the block animation plays after your pick', stats);
+  if (process.env.SETUPDBG) fs.writeFileSync(process.env.SETUPDBG, JSON.stringify(await page.evaluate(() => { const S = FLIVE.debug().S, out = [];
+    [...S.cmds.values()].sort((a, b) => a.commandNr - b.commandNr).forEach(c => { const ch = ((c.modelChangeList || {}).modelChangeArray || []).filter(m => /gameSetTurnMode|gameSetHomePlaying|gameSetHalf/.test(m.modelChangeId)).map(m => m.modelChangeId.replace('gameSet', '') + '=' + m.modelChangeValue);
+      const R = ((c.reportList || {}).reports || []).map(r => r.reportId).filter(r => /turnEnd|kickoff|startHalf/.test(r)); if (ch.length || R.length) out.push([c.commandNr, ch, R]); });
+    const D = FREP.debug().D; return { cmds: out, setups: D.frames.map((F, i) => [i, (F.fx || []).filter(x => x.t === 'setup')]).filter(x => x[1].length) }; })));
   const ex = await page.evaluate(() => ({ tumbles: window.__tum, unit: window.__unit || 0, snd: window.__snd, bw2: window.__bw2, their: window.__their || 0, theirBanner: window.__theirBanner || 0, theirLabel: window.__theirLabel || 0, ann: window.__ann, sfx: window.__sfx }));
-  console.log('notices:', JSON.stringify(ex.ann)); console.log('sounds:', JSON.stringify(ex.sfx));
+  console.log('notices:', JSON.stringify(ex.ann)); console.log('sounds:', JSON.stringify(ex.sfx)); check((ex.sfx.step || 0) > 0, 'footsteps as players move', ex.sfx.step);
   check(ex.their > 0 && ex.theirLabel <= 2, "the other side's turn uses the unit panel, End Turn reads Computer…", [ex.their, ex.theirLabel]);
+  check(!ex.ann.some((t, i) => t === 'KO RECOVERY' && ['TOUCHDOWN!', 'HALF TIME'].includes(ex.ann[i + 1])), 'KO recovery comes after the touchdown or half time', ex.ann);
   check(!ex.theirBanner, "no action banner on the other side's turn", [ex.theirBanner, await page.evaluate(() => window.__tbText)]);
-  check((L => new Set(L).size === 2 && L.every((t, i) => i < 2 || t !== L[i - 1] || t !== L[i - 2]))(ex.ann.filter(t => / SETUP$/.test(t))), 'the set-up notices show for both teams, once each', ex.ann.filter(t => / SETUP$/.test(t)));
+  check((L => new Set(L).size === 2 && L.length >= 2 * (ex.ann.filter(t => t === 'TOUCHDOWN!' || t === 'HALF TIME').length) && L.every((t, i) => i < 2 || t !== L[i - 1] || t !== L[i - 2]))(ex.ann.filter(t => / SETUP$/.test(t))), 'the set-up notices show for both teams, once each', ex.ann.filter(t => / SETUP$/.test(t)));
   check(!ex.ann.some(t => t === 'TURNOVER!') || (ex.sfx.turnover > 0), 'a turnover makes its sound', ex.sfx.turnover);
   console.log('unit panel / dice sounds / block windows:', JSON.stringify(ex));
   check(ex.unit > 0, 'your turn uses the unit panel', ex.unit);
