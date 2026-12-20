@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.20 (20 Dec 2026)
+- Fixed: tapping a Blitz target (or any player or square the game asks you to pick on the pitch) did nothing.
+
 ## v7.19 (20 Dec 2026)
 - FUMBBL matches: the Blitz target is picked the same way as in normal games (the pick banner, then a red glow).
 

@@ -5,8 +5,9 @@
 const { chromium, check, done, openGame, OUT } = require('./lib');
 (async () => {
   const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'chrome' : undefined });
-  for (const vp of [{ width: 412, height: 860, tag: 'phone' }, { width: 1280, height: 860, tag: 'desktop' }]) {
+  for (const vp of [{ width: 412, height: 860, tag: 'phone' }, { width: 412, height: 860, tag: 'phone-vert', vert: true }, { width: 1280, height: 860, tag: 'desktop' }]) {
     const { ctx, page, errors } = await openGame(browser, { viewport: vp, query: '?simtest' });
+    if (vp.vert) await page.evaluate(() => { VIEW.set('auto'); resizeCanvas(); });
     const wait = ms => page.waitForTimeout(ms);
     await page.evaluate(() => { try { localStorage.setItem('bb-replays', '0'); } catch (e) {}
       window.AIP = [{ brain: 'x' }, { brain: 'x' }]; AI.set(0, true); AI.set(1, true); window.launchMatch('classic:human', 'classic:orc', { replaceOk: true, exhibition: true }); });
@@ -44,7 +45,11 @@ const { chromium, check, done, openGame, OUT } = require('./lib');
     check(r.act == null && !r.used && r.idle && r.btn, 'Cancel: no Blitz declared, the button still there', r);
     // 2. Blitz again, tap T1 (select) then Blitz them: declared with T1 as target
     await page.evaluate(() => document.querySelector('#btn-action-blitz').click());
-    await page.evaluate(t => { const q = getPlayerById(t); handleGridClick(q.x, q.y); }, set.t1);
+    // a real tap on the canvas (v7.20: the pick's taps were dropped by the canvas while the game was locked for it)
+    await wait(900);   // (the view glides to the targets first)
+    const at = await page.evaluate(t => { const q = getPlayerById(t), r = canvas.getBoundingClientRect(), z = CFG.tileSize * state.camera.zoom, o = VIEW.out(state.camera.x + (q.x + 0.5) * z, state.camera.y + (q.y + 0.5) * z); return [r.left + o.x, r.top + o.y, (e => e ? (e.id || e.tagName + '.' + e.className + ' < ' + (e.parentElement && (e.parentElement.id || e.parentElement.className))) : null)(document.elementFromPoint(r.left + o.x, r.top + o.y))]; }, set.t1);
+    if (at[2] !== 'gameCanvas') console.log('tap lands on', at);
+    await page.mouse.click(at[0], at[1]); await wait(300);
     check(await vis('#pick-banner .pb-go'), 'a first tap selects the target, Blitz them appears');
     await page.evaluate(() => document.querySelector('#pick-banner .pb-go').click());
     r = await page.evaluate(([id, t1]) => { const p = getPlayerById(id); return { act: p.actionTaken, tgt: blitzTarget(p) === t1, used: state.blitzUsed, mode: state.mode === MODES.ACTION_BLITZ, log: [...document.querySelectorAll('#game-log div, #log div')].slice(-6).map(d => d.textContent).join(' | ').slice(-300) }; }, [set.id, set.t1]);

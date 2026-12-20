@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.20 (20 Dec 2026)
+- Fixed: taps on the pitch were ignored while the game asked you to pick a player or square there (the pick banner: the Blitz
+  target from v7.18, Hypnotic Gaze, Zoat, Swarming, Trickster, spells and the rest). The pick locks the game, and the pitch
+  dropped every tap while it was locked. Only the pick's own buttons worked. `tools/ui-tests/blitz-target.js` now taps the
+  pitch itself (phone across and up-and-down, desktop).
+
 ## v7.19 (20 Dec 2026)
 - FUMBBL test-server matches pick the Blitz target the way normal games do (v7.18): the "Blitz: pick the target" banner over
   every standing opponent (those in reach glow), "Blitz them" or a second tap sends it to the server, and the target glows red
