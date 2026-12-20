@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.16 (20 Dec 2026)
+- FUMBBL matches: no half-time show, chat with the other coach (double-tap the match log), and the turn timer flashes in your
+  turn's last minute.
+
 ## v7.15 (20 Dec 2026)
 - FUMBBL matches: Dodge against a block is used without asking, as in the game.
 

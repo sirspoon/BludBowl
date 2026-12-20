@@ -112,10 +112,18 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
         stats.rejoined = await page.evaluate(() => { const d = FLIVE.debug(); return d.S && d.S.cur && d.ws && d.ws.readyState === 1 ? d.S.cur.gameId : null; });
         await page.waitForTimeout(2500); stats.backUi = await page.evaluate(() => ({ fpOn: document.body.classList.contains('fp-on'), bar: getComputedStyle(document.getElementById('frep-bar')).display }));   // (v7.05: no replay controls after a rejoin)
         continue; }
-      if (!stats.exitMenu) { stats.exitMenu = await page.evaluate(async () => { const b = document.getElementById('btn-saveexit'); if (!b || getComputedStyle(b).display === 'none') return 'hidden';   // (v7.06: the game's exit button)
+      if (st.tm === 'regular' && st.hp && !stats.exitMenu) { stats.exitMenu = await page.evaluate(async () => { const b = document.getElementById('btn-saveexit'); if (!b || getComputedStyle(b).display === 'none') return 'hidden';   // (v7.06: the game's exit button)
           b.click(); await new Promise(r => setTimeout(r, 300)); const m = document.getElementById('modal-choice'), o = [...document.querySelectorAll('#choice-options button')].map(x => x.textContent);
           const k = [...document.querySelectorAll('#choice-options button')].find(x => x.textContent === 'Keep playing'); if (k) k.click(); await new Promise(r => setTimeout(r, 300));
           return { open: o, closed: m.classList.contains('hidden') }; }); }
+      if (st.tm === 'regular' && st.hp && !stats.timer) { stats.timer = await page.evaluate(() => { const P = FLIVE.debug().P; P.clock(200000); const el = document.getElementById('fp-timer'), r = { shown: !!el && getComputedStyle(el).display !== 'none', text: el && el.textContent, fl: !!el && el.classList.contains('fl') }; return r; });   // (v7.16: the turn timer's last minute)
+        if (process.env.SHOTS) await page.screenshot({ path: '/tmp/fp-timer.png' });
+        stats.timer.after = await page.evaluate(() => { FLIVE.debug().P.clock(1000); const el = document.getElementById('fp-timer'); return getComputedStyle(el).display === 'none'; }); }
+      if (st.tm === 'regular' && st.hp && !stats.chat) { const b = await page.evaluate(() => { const r = document.getElementById('message-log').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(20, r.height / 2) }; });   // (v7.16: chat by double-tapping the log)
+        await page.mouse.click(b.x, b.y); await page.waitForTimeout(120); await page.mouse.click(b.x, b.y); await page.waitForTimeout(300);
+        const open = await page.evaluate(() => { const c = document.getElementById('fp-chat'); return !!c && !c.classList.contains('hidden'); });
+        if (open) { await page.keyboard.type('Good luck, have fun'); await page.keyboard.press('Enter'); await page.waitForTimeout(2500); }
+        stats.chat = { open, back: await page.evaluate(() => /Good luck, have fun/.test(document.getElementById('message-log').textContent)) }; }
       if (moved >= 2) { await press('End turn'); continue; }
       // pick a player: one next to an opponent blocks; otherwise one moves 2 squares forward
       const plan = await page.evaluate(() => { const g = FLIVE.debug().S.cur, me = new Set(g.teamHome.playerArray.map(p => p.playerId)), D = g.fieldModel.playerDataArray;
@@ -192,6 +200,8 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   console.log('roll taps', stats.rollTap || 0, 're-roll windows', stats.rrWin || 0, 'follow-ups on the pitch', stats.followPitch || 0);
   check((await page.evaluate(() => [...document.querySelectorAll('#modal-roll')].every(m => m.classList.contains('hidden')))), 'no roll window left open at the end');
   check(!stats.follow || stats.followPitch === stats.follow, 'follow-ups are asked on the pitch (FOLLOW UP square), as in the game', stats.followPitch + '/' + stats.follow);
+  check(stats.timer && stats.timer.shown && /40s left/.test(stats.timer.text) && stats.timer.fl && stats.timer.after, 'the turn timer shows and flashes in the last minute, then goes', stats.timer);
+  check(stats.chat && stats.chat.open && stats.chat.back, 'a double-tap on the log sends the other coach a message, and it shows in the log', stats.chat);
   check(stats.exitMenu && stats.exitMenu.open && stats.exitMenu.open.includes('Leave for now') && stats.exitMenu.open.includes('Keep playing') && stats.exitMenu.closed, 'the top bar exit button opens Leave / Keep playing', JSON.stringify(stats.exitMenu));
   check(stats.backUi && stats.backUi.fpOn && stats.backUi.bar === 'none', 'after a rejoin: still playing, no replay controls', JSON.stringify(stats.backUi));
   check(!stats.dropped || stats.rejoined === stats.dropped, 'a lost connection rejoins the same match', [stats.dropped, stats.rejoined]);

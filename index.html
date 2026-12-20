@@ -795,6 +795,12 @@
         body.fp-wait.fp-setup #setup-controls-container, body.fp-wait #modal-lineup { visibility: hidden !important; }   /* (v7.12: the half-time show first, then your set-up) */   /* (v7.09: a match you coached is over: the full-time board, not the replay controls) */
         #fp { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(8px, env(safe-area-inset-bottom)); z-index: 46; width: min(460px, calc(100vw - 16px));
             background: rgba(2,6,23,.92); border: 1px solid #475569; border-radius: 14px; padding: 7px 8px 6px; box-shadow: 0 6px 24px rgba(0,0,0,.5); color: #e2e8f0; }
+        #fp-timer { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 56px); padding: 5px 12px; border-radius: 999px;
+            background: #7f1d1d; border: 2px solid #f87171; color: #fff; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; pointer-events: none; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+        #fp-timer.hidden { display: none; }
+        body:not(.fp-on) #fp-timer, body.fp-over #fp-timer { display: none; }
+        #fp-timer.fl { animation: fpTimerFl 1s steps(2, start) infinite; }
+        @keyframes fpTimerFl { 50% { background: #dc2626; border-color: #fff; } }
         #fp-clock { position: absolute; right: 9px; top: 5px; font-size: 11px; color: #94a3b8; font-variant-numeric: tabular-nums; }
         #fp-msg { font-size: 13px; font-weight: 600; line-height: 1.3; text-align: center; padding: 0 34px; color: #fde68a; margin-bottom: 5px; }
         #fp-btns { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; max-height: 40vh; overflow-y: auto; }
@@ -1303,11 +1309,11 @@ ol.ci-steps li::marker { content: none; }
 #net-lobby .nl-check input { width: 18px; height: 18px; accent-color: #38bdf8; flex: none; }
 #net-lobby #nl-fixture { margin: 0; font-size: 14px; color: #fde68a; } #net-lobby[data-league="1"] .nl-own { display: none; }
 #net-lobby .nl-name { display: flex; align-items: center; gap: 8px; } #net-lobby .nl-name input { flex: 1; text-transform: none; letter-spacing: 0; }
-#net-chat { position: fixed; z-index: 70; display: flex; gap: 6px; padding: 6px; border-radius: 10px; background: #0b1220; border: 1px solid #38bdf8; box-shadow: 0 6px 24px rgba(0,0,0,.6); font-family: Inter, system-ui, sans-serif; }
-#net-chat.hidden { display: none; }
-#net-chat input { flex: 1; min-width: 0; background: #111a2e; border: 1px solid #475569; color: #e2e8f0; border-radius: 7px; padding: 7px 9px; font-size: 16px; }
-#net-chat button { border-radius: 7px; border: 1px solid #475569; background: #1e293b; color: #e2e8f0; font-weight: 700; padding: 0 10px; cursor: pointer; }
-#net-chat .nc-send { background: #075985; border-color: #38bdf8; }
+#net-chat, #fp-chat { position: fixed; z-index: 70; display: flex; gap: 6px; padding: 6px; border-radius: 10px; background: #0b1220; border: 1px solid #38bdf8; box-shadow: 0 6px 24px rgba(0,0,0,.6); font-family: Inter, system-ui, sans-serif; }
+#net-chat.hidden, #fp-chat.hidden { display: none; }
+#net-chat input, #fp-chat input { flex: 1; min-width: 0; background: #111a2e; border: 1px solid #475569; color: #e2e8f0; border-radius: 7px; padding: 7px 9px; font-size: 16px; }
+#net-chat button, #fp-chat button { border-radius: 7px; border: 1px solid #475569; background: #1e293b; color: #e2e8f0; font-weight: 700; padding: 0 10px; cursor: pointer; }
+#net-chat .nc-send, #fp-chat .nc-send { background: #075985; border-color: #38bdf8; }
 #net-lobby .nl-join { display: flex; gap: 6px; flex: 1 1 200px; }
 #net-lobby input, #net-lobby select { background: #0b1220; border: 1px solid #475569; color: #e2e8f0; border-radius: 8px; padding: 8px 10px; font-size: 16px; min-width: 0; }
 #net-lobby input { flex: 1; text-transform: uppercase; letter-spacing: .08em; }
@@ -1689,7 +1695,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.15</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.16</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -29311,9 +29317,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         { const w = annWin(`${String(teamOf(x.side)).toUpperCase()} SETUP`, `${x.kick ? 'Kicking Team' : 'Receiving Team'} deploys! Click players to reposition.`, x.side === 0 ? 'bg-blue-900/90' : 'bg-green-900/90', 2500), o = w.open;
                           w.open = () => { if (GM().su.has(k)) { w.skip = true; return; } GM().su.add(k); o(); }; const c = w.close; w.close = () => { if (!w.skip) c(); }; last.push(w); } }   // (checked again as it opens: once each)
                     else if (x.t === 'korec' && !(e.half >= 2 && e.turn[0] >= 8 && e.turn[1] >= 8)) late.push(annWin('KO RECOVERY', `Recovered: ${x.names.length ? x.names.join(', ') : 'None'}.`, 'bg-amber-900/90', 3500));   // (v7.12: after the touchdown or half time, as in the game; none at full time)
-                    else if (x.t === 'half' && x.half < 3 && playing_()) {   // (v7.09: the game's half time: gong, whistle, applause, then the cheerleaders' show)
+                    else if (x.t === 'half' && x.half < 3 && playing_()) {   // (v7.09: the game's half time: gong, whistle, applause)
                         out.push(annWin('HALF TIME', 'Both teams stay at their ends. Processing Reserves and KO recoveries...', 'bg-blue-900/90', 2500, () => { sfx('gong'); sfx('whistle2', 300); sfx('applause', 600); }));
-                        out.push(showWin(done => CHEER.show(done)));
+                        // (v7.16: no cheerleaders' show in FFB matches: Ivan, it's long and the server doesn't wait for it)
                     }
                     else if (x.t === 'half') out.push(x.half >= 3 ? annWin('EXTRA TIME', 'Level after two halves! Sudden death: the first touchdown wins.', 'bg-red-900/90', 4000) : annWin('HALF TIME', 'Second half coming up!', 'bg-blue-900/90', 2500));
                     else if (x.t === 'weather') {
@@ -29870,6 +29876,28 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const n = $(noteAt) || $('frep-note'); if (n) { n.textContent = t; n.style.color = bad ? '#fca5a5' : '#94a3b8'; }
             };
             function send(o) { if (ws && ws.readyState === 1) { ws.send(window.LZString.compressToUTF16(JSON.stringify(o))); return true; } return false; }   // (false: the line is down, nothing went)
+            // (v7.16) chat with the other coach, as in two-device play: double-tap the match log, type, Send. FFB sends it back to both coaches.
+            function chatSay(text) { text = String(text || '').replace(/\s+/g, ' ').trim().replace(/^\/+/, '').slice(0, 200); if (text && S && S.play) send({ netCommandId: 'clientTalk', talk: text }); }   // (a leading / would be a server command)
+            function chatBox() {
+                let el = document.getElementById('fp-chat');
+                if (!el) {
+                    el = document.createElement('div'); el.id = 'fp-chat'; el.className = 'hidden';
+                    el.innerHTML = `<input type="text" maxlength="200" enterkeyhint="send" aria-label="Message"><button type="button" class="nc-send">Send</button><button type="button" class="nc-x" aria-label="Close">✕</button>`;
+                    document.body.appendChild(el);
+                    const inp = el.querySelector('input'), shut = () => { el.classList.add('hidden'); inp.blur(); }, go = () => { chatSay(inp.value); inp.value = ''; shut(); };
+                    el.querySelector('.nc-send').onclick = go; el.querySelector('.nc-x').onclick = shut;
+                    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } else if (e.key === 'Escape') shut(); });
+                }
+                const box = (document.getElementById('panel-log-container') || document.body).getBoundingClientRect(), z = (typeof uiScale === 'function' ? uiScale() : 1) || 1, w = Math.max(260, Math.min(420, box.width));
+                el.style.left = (Math.max(8, Math.min(innerWidth - w - 8, box.left)) / z) + 'px'; el.style.width = (w / z) + 'px'; el.style.bottom = (Math.max(8, innerHeight - box.bottom + 8) / z) + 'px';
+                const inp = el.querySelector('input'); inp.placeholder = 'Message to the other coach'; el.classList.remove('hidden'); inp.focus();
+            }
+            { let lastT = 0, lastX = 0, lastY = 0;
+              document.addEventListener('pointerup', e => {
+                if (!(S && S.play && document.body.classList.contains('fp-on')) || !e.target.closest || !e.target.closest('#message-log')) return;
+                const t = performance.now(), near = Math.hypot(e.clientX - lastX, e.clientY - lastY) < 30;
+                if (t - lastT < 380 && near) { lastT = 0; chatBox(); return; }
+                lastT = t; lastX = e.clientX; lastY = e.clientY; }); }
             function decode(data) {   // (FFB sends its squeezed text as bytes; a server without squeezing sends plain JSON)
                 const t = typeof data === 'string' ? data : new TextDecoder().decode(data);
                 let s = null; try { s = window.LZString.decompressFromUTF16(t); } catch (e) {}
@@ -29965,7 +29993,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         break;
                     case 'serverGameTime': if (s.play) P.clock(c.turnTime); break;
                     case 'serverTalk':
-                        if (s.started && Array.isArray(c.talks)) c.talks.forEach(t => FREP.live.say('💬 ' + esc(c.coach ? c.coach + ': ' : '') + esc(t), 'text-sky-200'));
+                        if (s.started && Array.isArray(c.talks)) c.talks.forEach(t => { FREP.live.say('💬 ' + esc(c.coach ? c.coach + ': ' : '') + esc(t), c.coach && c.coach === s.o.coach ? 'text-amber-200' : 'text-sky-200'); if (s.play && c.coach !== s.o.coach) try { sfx('menuClick'); } catch (e) {} });
                         break;
                 }
             }
@@ -30876,7 +30904,15 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     }
                     c.restore();
                 }
-                function clock(ms) { const el = $('fp-clock'); if (!el || !(ms >= 0)) return; const t = Math.floor(ms / 1000); el.textContent = '⏱ ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+                function clock(ms) { const el = $('fp-clock'); if (el && ms >= 0) { const t = Math.floor(ms / 1000); el.textContent = '⏱ ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); } timer(ms); }
+                // (v7.16) the turn timer: FFB's turn time (option turntime, 240 s unless the match says otherwise) shows and flashes in your turn's last minute
+                function timer(ms) {
+                    let el = $('fp-timer'); if (!el) { el = document.createElement('div'); el.id = 'fp-timer'; el.className = 'hidden'; el.setAttribute('role', 'timer'); document.body.appendChild(el); }
+                    const g = G() || {}, o = (((g.gameOptions || {}).gameOptionArray) || []).find(x => x && x.gameOptionId === 'turntime'), lim = o ? parseInt(o.gameOptionValue, 10) : 240;
+                    const left = Math.ceil(lim - ms / 1000), on = ms >= 0 && lim > 0 && left <= 60 && !!g.homePlaying && !g.finished && /^(regular|blitz)$/i.test(String(g.turnMode || '')) && document.body.classList.contains('fp-on');
+                    el.classList.toggle('hidden', !on); el.classList.toggle('fl', on && left > 0); if (!on) return;
+                    el.textContent = left > 0 ? `⏱ ${left}s left this turn` : "⏱ Time's up: the other coach can end your turn";
+                }
                 return { apply, think, tap, dugTap, draw, clock, bwClose, autoSetup, follow: () => following() ? follow.from : null, rrWin, reset: () => { bwClose(true); shopClose(); unitOff(); setupOff(); lineupClose(); follow.on = false; sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; autoAns = ''; FORMS.setExt(null); pickDug(null); } };
             })();
             // ---- a login key from FUMBBL: the coach's own OAuth app (made at fumbbl.com/p/oauth) asks for one, the way Christer's

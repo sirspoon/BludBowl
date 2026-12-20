@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.16 (20 Dec 2026)
+FUMBBL test-server matches:
+- **No cheerleaders' half-time show**: it's long, and the server and the other coach don't wait for it. The HALF TIME notice stays.
+- **Chat**: double-tap the match log to send the other coach a message, as in two-device play. Both coaches' messages show
+  in the log (yours amber, theirs blue).
+- **Turn timer**: in your turn's last minute a red pill under the top bar counts down and flashes ("40s left this turn"),
+  using the match's turn time (4 minutes unless set otherwise); at zero it says the other coach can end your turn.
+
 ## v7.15 (20 Dec 2026)
 - FUMBBL test-server matches: when your player is blocked and has Dodge, it's used without a "Use Dodge?" question, as in
   the normal game (audit item 60).
