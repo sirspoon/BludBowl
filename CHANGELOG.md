@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.22 (20 Dec 2026)
+- Blitz: one tap picks the target (no confirm), and until the Blitzer moves you can tap another opponent to switch. Also in FUMBBL matches.
+
 ## v7.21 (20 Dec 2026)
 - Zones movement squares: no hard border lines any more, just a soft edge. A Blitz target gets a red box.
 

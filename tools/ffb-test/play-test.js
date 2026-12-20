@@ -150,11 +150,17 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
           await tapSq(bp.p); await page.waitForTimeout(400); await press('Blitz');
           for (let i = 0; i < 20 && !(await pickNow()).open; i++) await page.waitForTimeout(250);
           const t = await page.evaluate(() => { const c = state.pitchPick && state.pitchPick.cells.find(c => c.hint) || (state.pitchPick && state.pitchPick.cells[0]); return c ? { x: c.x, y: c.y, id: c.data } : null; });
-          if (t) { await page.evaluate(t => { handleGridClick(t.x, t.y); }, t); await page.waitForTimeout(200); await page.evaluate(t => { handleGridClick(t.x, t.y); }, t); }
+          if (t) await page.evaluate(t => { handleGridClick(t.x, t.y); }, t);   // (v7.22: one tap picks)
           for (let i = 0; i < 20 && (await pickNow()).tm === 'selectBlitzTarget'; i++) await page.waitForTimeout(250);
           await page.waitForTimeout(800);
           stats.blitz.after = await pickNow(); stats.blitz.glow = await page.evaluate(id => { const m = markNow(); return { q: m && m.q ? m.q.id : null, want: id, who: m && m.q ? (FREP.live.who && FREP.live.who(id)) : null }; }, t && t.id);
           if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/ffb-blitz-target.png' });
+          // (v7.22) a tap on another opponent before the first step switches the target (FFB: called off and declared again)
+          const t2 = await page.evaluate(id => { const g = FLIVE.debug().S.cur, me = new Set(g.teamHome.playerArray.map(p => p.playerId)); const d = g.fieldModel.playerDataArray.find(d => !me.has(d.playerId) && d.playerId !== id && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 255) === 1); return d ? { x: d.playerCoordinate[0], y: d.playerCoordinate[1], id: d.playerId } : null; }, t && t.id);
+          if (t2) { await page.evaluate(t => { handleGridClick(t.x, t.y); }, t2);
+            for (let i = 0; i < 40; i++) { await page.waitForTimeout(250); const ok = await page.evaluate(id => { const m = markNow(); return !!(m && m.q && FREP.live.who && m.q.name === undefined ? FREP.live.who(id) && document.getElementById('message-log').textContent.includes('blitz target: ' + FREP.live.who(id)) : false); }, t2.id); if (ok) break; }
+            stats.blitz.sw = await page.evaluate(([id, pid]) => { const g = FLIVE.debug().S.cur, ap = g.actingPlayer || {}; return { tm: g.turnMode, acting: ap.playerId, logged: document.getElementById('message-log').textContent.includes('blitz target: ' + FREP.live.who(id)), pickOpen: !!state.pitchPick, mark: (m => m && m.q ? m.q.id : null)(markNow()) }; }, [t2.id]);
+            stats.blitz.swWant = t2.id; }
           if (!(await press('End Activation'))) await press('Cancel');
           await page.waitForTimeout(1200); if (process.env.BLITZONLY) break; continue;
           }
@@ -248,6 +254,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   check(bz.cancel && !bz.cancel.open && !bz.cancelAct, 'Blitz: Cancel closes the pick and takes the declaration back', [bz.cancel, bz.cancelAct]);
   check(bz.after && !bz.after.open && bz.after.tm !== 'selectBlitzTarget', 'Blitz: picking a target sends it to FFB and closes the pick', bz.after);
   check(bz.glow && bz.glow.q != null && bz.glow.who, 'Blitz: the picked target glows red', bz.glow);
+  check(bz.sw && bz.sw.logged && bz.sw.acting && !bz.sw.pickOpen && bz.sw.tm !== 'selectBlitzTarget', 'Blitz: a tap on another opponent before moving switches the target', bz.sw);
   check(!errors.length, 'no page errors', errors);
   check(!conErr.length, 'no errors from the FUMBBL play code', conErr.slice(0, 3));
   bot.kill();

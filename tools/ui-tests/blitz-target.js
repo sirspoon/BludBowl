@@ -50,16 +50,24 @@ const { chromium, check, done, openGame, OUT } = require('./lib');
     const at = await page.evaluate(t => { const q = getPlayerById(t), r = canvas.getBoundingClientRect(), z = CFG.tileSize * state.camera.zoom, o = VIEW.out(state.camera.x + (q.x + 0.5) * z, state.camera.y + (q.y + 0.5) * z); return [r.left + o.x, r.top + o.y, (e => e ? (e.id || e.tagName + '.' + e.className + ' < ' + (e.parentElement && (e.parentElement.id || e.parentElement.className))) : null)(document.elementFromPoint(r.left + o.x, r.top + o.y))]; }, set.t1);
     if (at[2] !== 'gameCanvas') console.log('tap lands on', at);
     await page.mouse.click(at[0], at[1]); await wait(300);
-    check(await vis('#pick-banner .pb-go'), 'a first tap selects the target, Blitz them appears');
-    await page.evaluate(() => document.querySelector('#pick-banner .pb-go').click());
+    check(!(await vis('#pick-banner')), 'v7.22: one tap picks the target, no confirm');
     r = await page.evaluate(([id, t1]) => { const p = getPlayerById(id); return { act: p.actionTaken, tgt: blitzTarget(p) === t1, used: state.blitzUsed, mode: state.mode === MODES.ACTION_BLITZ, log: [...document.querySelectorAll('#game-log div, #log div')].slice(-6).map(d => d.textContent).join(' | ').slice(-300) }; }, [set.id, set.t1]);
     check(r.act === 'blitz' && r.tgt && r.used && r.mode, 'Blitz declared with that target', r);
+    // 2b. (v7.22) before moving, a tap on another opponent switches the target; a tap on the first one switches back
+    const tapP = async id => { const c = await page.evaluate(t => { const q = getPlayerById(t), r = canvas.getBoundingClientRect(), z = CFG.tileSize * state.camera.zoom, o = VIEW.out(state.camera.x + (q.x + 0.5) * z, state.camera.y + (q.y + 0.5) * z); return [r.left + o.x, r.top + o.y]; }, id); await page.mouse.click(c[0], c[1]); await wait(300); };
+    const tgtNow = () => page.evaluate(id => { const p = getPlayerById(id); return { tgt: blitzTarget(p), at: [p.x, p.y], act: p.actionTaken }; }, set.id);
+    await tapP(set.t2); r = await tgtNow();
+    check(r.tgt === set.t2 && r.act === 'blitz' && r.at[0] === 10, 'v7.22: a tap on another opponent before moving switches the target', r);
+    await tapP(set.t1); r = await tgtNow();
+    check(r.tgt === set.t1, 'v7.22: and back again', r);
     // 3. walk next to both: only T1 can be blocked, and T1 glows red as the target
     await page.evaluate(() => { const p = getPlayerById(state.selectedId), m = state.moves.find(m => m.x === 11 && m.y === 7); startPath(p, m.path); });
     for (let k = 0; k < 40; k++) { await wait(150); if (await page.evaluate(() => !isWalking() && !state.pendingRoll)) break; }
     r = await page.evaluate(([id, t1, t2]) => { const p = getPlayerById(id); updateValidActions(p); const m = markNow(); return { at: [p.x, p.y], targets: state.targets.slice(), t1, t2, glow: !!(m && m.q && m.q.id === t1) }; }, [set.id, set.t1, set.t2]);
     check(r.at[0] === 11 && r.targets.length === 1 && r.targets[0] === set.t1, 'next to two opponents, only the named target can be blocked', r);
     check(r.glow, 'the named target is marked (red glow)', r);
+    await tapP(set.t2); r = await tgtNow();
+    check(r.tgt === set.t1, 'v7.22: once moved, the target is locked in (a tap on another opponent changes nothing)', r);
     await page.evaluate(id => { const p = getPlayerById(id); camFocus && camFocus(p); render(); }, set.id).catch(() => {});
     await wait(300);
     await page.screenshot({ path: `${OUT}/blitz-target-move-${vp.tag}.png` });

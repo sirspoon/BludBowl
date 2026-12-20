@@ -540,6 +540,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
 ## Recently done (newest first)
 - **Softer Zones squares + red Blitz box (v7.21, 20 Dec).** MSQ `zone()`: no ink/colour border lines, a soft 3-pass fade per edge
   (one path per colour); `blitzBox` draws a red box on the Blitz target in every style (zone skips edges round it).
+- **v7.22: Blitz target is one tap; switch until the first step.** pitchPick `instant`; `blitzRetarget` in handleGridClick (blitzTgt.from =
+  where the Blitz was declared). FLIVE: `blitzTo` / `reBlitz` / `blitzSwitch` / `reBlitzGo` (call off with declare(null), declare again, send the new target).
 - **v7.20: pitch taps during any pitchPick were dropped** (canvas click returned on MODES.LOCKED, which pitchPick sets); fixed. Tests that
   call handleGridClick directly miss this kind of bug: tap the canvas for real (VIEW.out + camera, as blitz-target.js does).
 - **v7.19: FFB matches use the same Blitz target pick** (FLIVE `blitzPick`: pitchPick tagged `.ffb`, closed by `blitzPickOff` when the

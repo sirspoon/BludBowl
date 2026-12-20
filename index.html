@@ -1699,7 +1699,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.21</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.22</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -16279,10 +16279,10 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         // (showing what would happen) and Confirm (or a second tap on it) goes ahead. Cancel goes back.
         //   cells: [{ x, y, data, hint }]  (hint: a suggested pick, drawn brighter)   blast: also outline the 3x3 around the selection
         //   describe(cell) -> text for the banner once a square is selected
-        function pitchPick({ title, hint, cells, onPick, onCancel, describe, blast, confirmLabel, team, cancelLabel }) {
+        function pitchPick({ title, hint, cells, onPick, onCancel, describe, blast, confirmLabel, team, cancelLabel, instant }) {
             if (!cells.length) { if (onCancel) onCancel(); return; }
             const prevMode = state.mode;
-            state.pitchPick = { title, hint, cells, onPick, onCancel, describe, blast, sel: null, prevMode, team };
+            state.pitchPick = { title, hint, cells, onPick, onCancel, describe, blast, sel: null, prevMode, team, instant };   // (instant: one tap picks, no Confirm)
             state.mode = MODES.LOCKED;
             let el = document.getElementById('pick-banner');
             if (!el) {
@@ -16314,7 +16314,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             const pp = state.pitchPick; if (!pp) return false;
             const c = pp.cells.find(c => c.x === x && c.y === y);
             if (!c) return true;   // off the list: ignore it, the pick stays open
-            if (pp.sel === c) { endPitchPick(); pp.onPick(c.data != null ? c.data : c); return true; }
+            if (pp.sel === c || pp.instant) { endPitchPick(); pp.onPick(c.data != null ? c.data : c); return true; }
             pp.sel = c; paintPitchPick(); render(); return true;
         }
         function drawPitchPick(ts) {
@@ -26932,11 +26932,21 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             return false;
         }
         // a tap on a pitch square (people via the canvas, the computer coach directly)
+        // (v7.22) a Blitz's target can be switched with a tap on another standing opponent until the Blitzer takes a step (that locks it in)
+        function blitzRetarget(x, y) {
+            const sp = state.selectedId != null ? getPlayerById(state.selectedId) : null, bt = sp && state.mode === MODES.ACTION_BLITZ ? blitzTarget(sp) : null;
+            if (bt == null || sp.hasBlocked || isWalking() || !sp.blitzTgt.from || sp.x !== sp.blitzTgt.from.x || sp.y !== sp.blitzTgt.from.y) return false;
+            const q = getPlayer(x, y); if (!q || q.id === bt || !blitzTargets(sp).includes(q)) return false;
+            sp.blitzTgt.id = q.id; state.movePlan = null;
+            log(`  Blitz target switched to ${q.name || q.type}${q.name ? ` (${q.type})` : ''}.`, 'text-amber-400');
+            updateValidActions(sp); render(); return true;
+        }
         function handleGridClick(x, y) {
             if (FREP.on()) { if (state.pitchPick && pitchPickTap(x, y)) return; if (FLIVE.tap(x, y)) return; FREP.tap(x, y); return; }   // (an FFB match's Blitz target pick first; watching a FUMBBL replay: a tap shows that player's card; playing on an FFB server: FLIVE's)
             if (COACH.holding()) { COACH.nudge(); return; }   // (training: OK the coach's note first)
             if(x<-1 || x>CFG.cols || y<-1 || y>CFG.rows) return; 
             if (pitchPickTap(x, y)) return;   // picking a square or player for a spell or ability
+            if (blitzRetarget(x, y)) return;
             if (isWalking()) return;   // taps while a player is still walking would start a second move on top of the first
             {   // the first real step or target: now roll for Bone Head and the like, then carry on with the tap
                 const sp = getPlayerById(state.selectedId);
@@ -27483,12 +27493,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             if (AI.isAI(p.team)) { const id = state.aiBlitzTgt; state.aiBlitzTgt = null; go(id != null ? getPlayerById(id) : null); return; }
             const ts = blitzTargets(p); if (!ts.length) { go(null); return; }
             const reach = (p.isDown ? Math.max(0, p.ma - 3) : p.remainingMA) + (p.rushes || 0) + 1;
-            pitchPick({ title: 'BLITZ: PICK THE TARGET', team: p.team, hint: `Who is ${p.name || p.type} blitzing? Tap them (the glowing ones are in reach), then move.`,
-                cells: ts.map(q => ({ x: q.x, y: q.y, data: q, hint: cheb1(p, q) <= reach })), confirmLabel: 'Blitz them',
-                describe: c => `${c.data.name || c.data.type} (${c.data.type})${c.data.id === state.ball.carrierId ? ', has the ball' : ''}. Tap Blitz them, or tap them again.`,
+            pitchPick({ title: 'BLITZ: PICK THE TARGET', team: p.team, instant: true, hint: `Tap the opponent ${p.name || p.type} is blitzing (the glowing ones are in reach). You can switch until they move.`,
+                cells: ts.map(q => ({ x: q.x, y: q.y, data: q, hint: cheb1(p, q) <= reach })),
                 onPick: q => go(q), onCancel: () => refreshSelection(p) });
         }
-        document.getElementById('btn-action-blitz').onclick = () => { const p0 = getPlayerById(state.selectedId); if (!p0) return; pickBlitzTarget(p0, q => { let p = p0; COACH.blitzWin(p); handleStandUp(p); p.actionTaken='blitz'; p.blitzTgt = q ? { id: q.id, at: actStamp() } : null; state.mode=MODES.ACTION_BLITZ; state.blitzUsed=true; log(`  ${p.type} BLITZ!${q ? ` Target: ${q.name || q.type}${q.name ? ` (${q.type})` : ''}.` : ''}`, 'text-amber-400 font-bold');
+        document.getElementById('btn-action-blitz').onclick = () => { const p0 = getPlayerById(state.selectedId); if (!p0) return; pickBlitzTarget(p0, q => { let p = p0; COACH.blitzWin(p); handleStandUp(p); p.actionTaken='blitz'; p.blitzTgt = q ? { id: q.id, at: actStamp(), from: { x: p.x, y: p.y } } : null; state.mode=MODES.ACTION_BLITZ; state.blitzUsed=true; log(`  ${p.type} BLITZ!${q ? ` Target: ${q.name || q.type}${q.name ? ` (${q.type})` : ''}.` : ''}`, 'text-amber-400 font-bold');
             p.onCommit = onCommitFor(p, () => {
             if (starIs(p, 'glart') && starFree(p, 'rush' + state.half) && !p.skills.includes('Frenzy')) { starSpend(p, 'rush' + state.half, 'Frenzied Rush'); tempSkill(p, ['Frenzy'], ['Grab']); log(`  FRENZIED RUSH! Glart has Frenzy for this Blitz (no Grab this turn).`, 'text-yellow-300 font-bold'); }
             if (starIs(p, 'roxanna') && starFree(p, 'nails' + state.half) && !p.skills.includes('Claws')) { starSpend(p, 'nails' + state.half, 'Slashing Nails'); p.skills.push('Claws'); p.tempClaws = true; log(`  SLASHING NAILS! Roxanna has Claws for this Blitz.`, 'text-yellow-300 font-bold'); }
@@ -30250,11 +30259,25 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (state.pitchPick && state.pitchPick.ffb === pid) return;
                     const me = coord(pid), reach = (+(info(pid).movement || posOf(pid).movement) || 6) + 3;
                     const ids = theirTeam().playerArray.map(p => p.playerId).filter(id => standing(id) && onPitch(coord(id)));
-                    pitchPick({ title: 'BLITZ: PICK THE TARGET', hint: `Who is ${nameOf(pid)} blitzing? Tap them (the glowing ones are in reach), then move.`, confirmLabel: 'Blitz them',
+                    if (reBlitz && reBlitz.pid === pid) { const id = reBlitz.id; reBlitz = null; blitzTo = { pid, id }; cmd({ netCommandId: 'targetSelected', playerId: id }); return; }   // (v7.22: a switched target)
+                    pitchPick({ title: 'BLITZ: PICK THE TARGET', instant: true, hint: `Tap the opponent ${nameOf(pid)} is blitzing (the glowing ones are in reach). You can switch until they move.`,
                         cells: ids.map(id => { const c = coord(id); return { x: c[0], y: c[1], data: id, hint: !onPitch(me) || dist(me, c) <= reach }; }),
-                        describe: c => `${nameOf(c.data)}${ballHeld(c.data) ? ', has the ball' : ''}. Tap Blitz them, or tap them again.`,
-                        onPick: id => cmd({ netCommandId: 'targetSelected', playerId: id }), onCancel: () => { cmd({ netCommandId: 'targetSelected', playerId: pid }); sel = act = route = alt = null; } });   // (FFB: the acting player as the target calls the Blitz off)
+                        onPick: id => { blitzTo = { pid, id }; cmd({ netCommandId: 'targetSelected', playerId: id }); }, onCancel: () => { cmd({ netCommandId: 'targetSelected', playerId: pid }); sel = act = route = alt = null; } });   // (FFB: the acting player as the target calls the Blitz off)
                     if (state.pitchPick) state.pitchPick.ffb = pid;
+                }
+                // (v7.22) switching the target before the first step: FFB can't change it, so the Blitz is called off (the player goes back unused)
+                // and declared again with the new target (reBlitz, carried on by think() and blitzPick)
+                let blitzTo = null, reBlitz = null;
+                function blitzSwitch(who, ap) {
+                    if (!blitzTo || blitzTo.pid !== sel || KIND[act] !== 'blitz' || !who || mine(who) || !standing(who) || who === blitzTo.id) return false;
+                    if ((ap.currentMove || 0) > 0 || ap.hasMoved || ap.hasBlocked || ap.standingUp) return false;
+                    reBlitz = { pid: sel, id: who }; blitzTo = null; declare(null, null, false); return true;
+                }
+                function reBlitzGo(g) {   // the Blitz called off: declare it again
+                    const ap = g.actingPlayer || {};
+                    if (!reBlitz || ap.playerId || !['regular', 'blitz'].includes(g.turnMode)) return false;
+                    if (reBlitz.sent && Date.now() - reBlitz.sent < 4000) return true;   // (waiting for FFB)
+                    reBlitz.sent = Date.now(); sel = reBlitz.pid; act = 'blitzMove'; route = null; alt = null; seenAct = false; declare(sel, 'blitzMove', false); return true;
                 }
                 const blitzPickOff = () => { if (state.pitchPick && state.pitchPick.ffb != null) endPitchPick(); };   // (v7.10: the game's own exit window, not the browser's)
                 // (v7.10) a question from the server in the game's own question window (CAPS title, the game's words), as in our matches
@@ -30626,6 +30649,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (!(g.dialogParameter && /^reRoll(Properties|ModifierChoice)?$/.test(g.dialogParameter.dialogId)) && !(($('modal-choice') || {}).dataset || {}).fpPick) { rrClose(); const f = $('fp'); if (f && f.style.display === 'none') f.style.display = ''; }
                     if (!(g.homePlaying && g.turnMode === 'setup')) { FORMS.setExt(null); autoSent = false; }
                     if (!(g.homePlaying && g.turnMode === 'selectBlitzTarget')) blitzPickOff();
+                    if (g.homePlaying && reBlitzGo(g)) return;
                     if (g.finished) { show('Full time.', [leaveBtn]); return; }
                     const d = g.dialogParameter;
                     { const pb = FM().pushbackSquareArray || [];   // (v7.12: the defender's square while the block is still on, for the FOLLOW UP square, whoever picks the die or the push)
@@ -30858,6 +30882,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (armed === 'bombOn') { if (ap.playerId && range(coord(ap.playerId), [x, y])) cmd({ netCommandId: 'clientPass', actingPlayerId: ap.playerId, targetCoordinate: [x, y] }); return true; }
                     if (armed === 'place') { cmd({ netCommandId: 'clientFieldCoordinate', fieldCoordinate: [x, y] }); return true; }
                     if (armed !== 'turn') return false;
+                    if (sel && act && blitzSwitch(who, ap)) return true;
                     if (sel && act) {
                         const k = KIND[act] || 'move', me = coord(sel), held = g.defenderId && mine(g.defenderId) && g.defenderId !== sel;
                         if (alt) return true;

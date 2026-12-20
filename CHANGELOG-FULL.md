@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.22 (20 Dec 2026)
+- Blitz target, slicker (the owner's ask): one tap on an opponent picks the target straight away (no "Blitz them" confirm), and
+  the movement squares show at once. Until the Blitzer takes a step, a tap on another standing opponent switches the target
+  (logged); the first step locks it in. Cancel in the unit panel still calls the Blitz off.
+- FUMBBL matches the same. FUMBBL's server can't change a target once named, so a switch calls the Blitz off (the player goes
+  back unused) and declares it again with the new target, without showing the pick.
+- Tests: `tools/ui-tests/blitz-target.js` (switching, and locked after a step, by real taps), `tools/ffb-test/play-test.js` (a switch on the server).
+
 ## v7.21 (20 Dec 2026)
 - Movement squares, Zones style: the dark-outlined coloured border lines between the risk areas are gone. Each edge is now a
   soft fade in the riskier area's colour; the area fills are a touch stronger and the rush hatching a touch lighter, so the
