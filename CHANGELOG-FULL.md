@@ -2,6 +2,21 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.10 (20 Dec 2026)
+FUMBBL test-server matches, from round 2 of the audit (your own turn):
+- **Pass close-up**: plays once, after your Roll Dice (it started under the roll window, then played again over your next action).
+- **Re-rolls**: Use Reroll rolls the die straight away, as in the game (no second Roll Dice); the window says "DODGE FAILED!" etc.,
+  and "BOMB FAILED!" for a bomb (it said PASS).
+- **No question cards after the fact**: your own answers (Use Pass?, Argue the call?, block re-roll) aren't shown again as
+  cards, and the computer's choices don't open windows, except its apothecary, as in the game.
+- **Armour / injury dice strip**: on your own turn only, as in the game, so it no longer lags into the next turn.
+- **Your turn waits for the pitch**: the kick-off event's notice and the last block finish before you pick a player.
+- **Skill pop-ups** for the skills FUMBBL lists on the armour or injury roll: Mighty Blow, Claws, Dirty Player, Thick Skull
+  (when it saves the KO), Iron Hard Skin.
+- **Stalls fixed**: the second half's set-up could wait for ever (the pitch counted finished timers as still busy); a stale End
+  Turn tap during the half-time show sent an empty set-up; the computer coach set up while your Argue the call was still open
+  and then never again (tools/ffb-test/ai-coach.js, needs the server's helper restarted).
+
 ## v7.09 (20 Dec 2026)
 FUMBBL test-server matches, from the audit of a whole FFB match against a normal one:
 - **Match intro**: the VS intro plays before the weather, as in the game.

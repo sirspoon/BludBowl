@@ -36,7 +36,9 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   after HALF TIME), TD notice with CHEER.td, `fullTime()` (lv.played from FLIVE done(): FULLTIME.show then the board, body.fp-over
   hides #frep-bar), 'korec' fx from turnEnd knockoutRecoveryArray. FLIVE `theirTurn()` (unit panel, body.dataset.fpTurn read by
   AI paintTurnButton; End Turn capture ignores it) and `setupAnn()` (once per half:score:side, after FREP.live.busy()).
-  Audit round 2 (items 29-40 in ffb-audit/differences-v7.07.md) still to do.
+  v7.10: audit round 2 done except 37 (move shading/Go buttons), 39 (pick a skill in #fp). FREP `later` timers now drop off winT when
+  they run (busy() was stuck true once the live feed paused: the cause of set-up hangs). Close-ups keyed in lv.reps, played after
+  fp-wait. askWin returns null in playing_() except receive and the computer's apo. ai-coach waits while any dialog is open.
   19 Dec audit (v7.07): a recorder logged every banner/window/sound/skill pop in a whole FFB match v a normal match; 28 differences
   (no VS intro, set-up notices, TD/half-time/full-time cheerleader shows, full-time board, KO recovery, skill pops, footsteps,
   turnover sound; #fp panel on the opponent's turn; many prompts still in #fp...). List + recorder: project files ffb-audit/

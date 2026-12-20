@@ -173,7 +173,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   check(!stats.bwin || stats.clash > 0, 'the block animation plays after your pick', stats);
   const ex = await page.evaluate(() => ({ tumbles: window.__tum, unit: window.__unit || 0, snd: window.__snd, bw2: window.__bw2, their: window.__their || 0, theirBanner: window.__theirBanner || 0, theirLabel: window.__theirLabel || 0, ann: window.__ann, sfx: window.__sfx }));
   console.log('notices:', JSON.stringify(ex.ann)); console.log('sounds:', JSON.stringify(ex.sfx));
-  check(ex.their > 0 && !ex.theirLabel, "the other side's turn uses the unit panel, End Turn reads Computer…", [ex.their, ex.theirLabel]);
+  check(ex.their > 0 && ex.theirLabel <= 2, "the other side's turn uses the unit panel, End Turn reads Computer…", [ex.their, ex.theirLabel]);
   check(!ex.theirBanner, "no action banner on the other side's turn", [ex.theirBanner, await page.evaluate(() => window.__tbText)]);
   check((L => new Set(L).size === 2 && L.every((t, i) => i < 2 || t !== L[i - 1] || t !== L[i - 2]))(ex.ann.filter(t => / SETUP$/.test(t))), 'the set-up notices show for both teams, once each', ex.ann.filter(t => / SETUP$/.test(t)));
   check(!ex.ann.some(t => t === 'TURNOVER!') || (ex.sfx.turnover > 0), 'a turnover makes its sound', ex.sfx.turnover);

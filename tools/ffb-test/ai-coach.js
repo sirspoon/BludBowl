@@ -113,7 +113,7 @@ function rest(o) {
 }
 const paced = () => new Promise(r => setTimeout(r, Math.max(0, paceUntil - Date.now())));
 const send = o => { rest(o); if (out) out.write('>> ' + JSON.stringify(o) + '\n'); ws.send(LZ.compressToUTF16(JSON.stringify(o))); };
-let lastMsg = Date.now(), busy = false, steps = [], lastDialog = null, endKey = '', blockFrom = null, asks = 0, pushSent = '';
+let lastMsg = Date.now(), busy = false, steps = [], lastDialog = null, endKey = '', blockFrom = null, asks = 0, pushSent = '', setupTries = 0;
 const quiet = (ms = 350) => new Promise(r => { const t0 = Date.now(); const go = () => (Date.now() - lastMsg >= ms || Date.now() - t0 > 4000) ? r() : setTimeout(go, 60); setTimeout(go, ms); });
 const myDialog = d => { const o = d.teamId || d.choosingTeamId || (d.playerId ? (mine(d.playerId) ? g.teamHome.teamId : 'them') : null); return o ? o === g.teamHome.teamId : !!g.homePlaying; };
 const RR = { Dodge: 'DODGE', 'Go For It': 'RUSH', Rush: 'RUSH', GFI: 'RUSH', 'Pick Up': 'PICKUP', Pickup: 'PICKUP', Catch: 'CATCH', Pass: 'PASS', Jump: 'JUMP', Leap: 'JUMP', 'Throw Team-Mate': 'PASS' };
@@ -228,6 +228,7 @@ async function think() {
     const showOnly = d && /^(touchback|selectBlitzTarget|selectGazeTarget|defenderAction|passBlock|kickoffReturn|swarming|swarmingError|setupError|invalidSolidDefence|gameStatistics)$/.test(d.dialogId);   // (FFB's own client answers nothing to these)
     if (d && !showOnly && (d.dialogId === 'startGame' || myDialog(d))) { const key = JSON.stringify(d); if (key !== lastDialog) { lastDialog = key; await dialog(d); } return; }
     if (!d) lastDialog = null;
+    if (d && !showOnly) return;   // (the other coach's question first - argue the call, an apothecary: a set-up sent meanwhile was lost and the match hung)
     const tm = g.turnMode;
     if (!g.homePlaying) {   // (the side whose turn it isn't: a touchback, an interception)
       steps = [];
@@ -246,9 +247,13 @@ async function think() {
       const q = pbs[i != null && i < pbs.length ? i : 0]; const dq = D[q.direction] || [0, 0]; const p = (at(q.coordinate[0] + dq[0], q.coordinate[1] + dq[1]) || {}).playerId || pushed;
       send({ netCommandId: 'clientPushback', pushback: { playerId: p, coordinate: q.coordinate } }); return; }
     pushSent = '';
-    if (tm === 'setup') { if (endKey === 'setup' + g.half + ':' + JSON.stringify(g.gameResult && g.gameResult.teamResultHome && g.gameResult.teamResultHome.score) + ':' + (g.turnDataHome || {}).turnNr + kicking) return;
-      endKey = 'setup' + g.half + ':' + JSON.stringify(g.gameResult && g.gameResult.teamResultHome && g.gameResult.teamResultHome.score) + ':' + (g.turnDataHome || {}).turnNr + kicking;
-      kicking = g.teamAway.playerArray.some(p => onPitch(coord(p.playerId))) ? 1 : 0;   // (the kicking team sets up first)
+    if (tm === 'setup') {
+      // (the key once per drive: it used to take in 'kicking' before working it out, so the set-up went twice and the server, told
+      // "set-up done" a second time, waited for good. A set-up the server turns down (setupError) is tried again, up to 3 times.)
+      if (d && d.dialogId === 'setupError') { if ((setupTries = (setupTries || 0) + 1) <= 3) { fb('set-up refused by the server: trying again'); endKey = ''; } }
+      if (kicking == null) kicking = g.teamAway.playerArray.some(p => onPitch(coord(p.playerId))) ? 1 : 0;   // (the kicking team sets up first)
+      const sk = 'setup' + g.half + ':' + JSON.stringify(g.gameResult && g.gameResult.teamResultHome && g.gameResult.teamResultHome.score) + ':' + JSON.stringify(g.gameResult && g.gameResult.teamResultAway && g.gameResult.teamResultAway.score) + ':' + kicking;
+      if (endKey === sk) return; endKey = sk; if (!(d && d.dialogId === 'setupError')) setupTries = 0;
       const spots = await ask('setup', describe(), 0) || [];
       g.teamHome.playerArray.forEach(p => { if (onPitch(coord(p.playerId))) send({ netCommandId: 'clientSetupPlayer', playerId: p.playerId, coordinate: [-1, 0] }); });
       spots.forEach(s => send({ netCommandId: 'clientSetupPlayer', playerId: s.id, coordinate: [s.x, s.y] }));

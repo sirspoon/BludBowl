@@ -2,6 +2,11 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.10 (20 Dec 2026)
+- FUMBBL matches: one pass close-up, after you roll; a re-roll rolls straight away; no question cards after the fact; the
+  dice strip and kick-off notices keep up; Mighty Blow, Claws and Thick Skull pop up. Two stalls fixed (half-time set-up,
+  the computer setting up during Argue the call).
+
 ## v7.09 (20 Dec 2026)
 - FUMBBL matches get the normal game's show: the match intro, "X SETUP" notices, touchdown cheerleaders and crowd, the
   half-time show, the full-time celebrations and board, KO recovery, and the game's sounds and turnover wording. On the
