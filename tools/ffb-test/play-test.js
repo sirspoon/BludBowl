@@ -58,7 +58,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
         return { msg: 'Their turn: ' + document.getElementById('stats-panel').textContent.replace(/\s+/g, ' ').trim().slice(0, 60), btns: [], tm: g && g.turnMode, hp: g && g.homePlaying, turn: null, fin: g && g.finished, score: null }; }
       if (document.body.classList.contains('fp-unit')) {   // (v7.01: your turn in the game's own unit panel; End Turn in the top bar)
         const bs = [...document.querySelectorAll('#action-toolbar .fpa')].map(b => (b.disabled ? '-' : '') + b.textContent), h = (document.querySelector('#action-toolbar .fpa-hint') || {}).textContent || '';
-        const msg = h ? 'Player: tap ' + h : bs.length ? 'Player: what do they do?' : 'Your turn: tap a player.';   // (v7.06: an action under way has a hint; picking one has none)
+        const inAct = bs.some(b => /^-?(Cancel|End Activation|Go)$/.test(b)), msg = h ? 'Player: tap ' + h : inAct ? 'Player: tap (in an action)' : bs.length && !bs.some(b => /^-?Move$/.test(b)) ? 'Player: what do they do?' : 'Your turn: tap a player.';   // (v7.25: no hint line now; a picked player's own buttons count as your turn)   // (v7.06: an action under way has a hint; picking one has none)
         window.__unit = (window.__unit || 0) + 1;
         return { msg, btns: bs.concat(['End turn']), tm: g && g.turnMode, hp: g && g.homePlaying, turn: g && g.turnDataHome && g.turnDataHome.turnNr, fin: g && g.finished, score: null }; }
       return { msg: fp ? document.getElementById('fp-msg').textContent : (document.getElementById('frep-note') || {}).textContent, btns: fp ? [...fp.querySelectorAll('button')].map(b => (b.disabled ? '-' : '') + b.textContent) : [],
@@ -187,11 +187,24 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
         for (const p of mine.sort(() => Math.random() - 0.5)) { const [x, y] = p.playerCoordinate; for (const dx of [2, 1]) { const t = [x + dx, y]; if (t[0] < 26 && !occ(...t) && !occ(x + 1, y)) return { kind: 'move', p: p.playerCoordinate, t }; } }
         return null; });
       if (!plan) { await press('End turn'); continue; }
+      if (st.tm === 'regular' && st.hp && (!stats.cancel || (!stats.cancel.done && stats.cancel.tries < 4))) {   // (v7.25: Cancel goes back to the player's buttons; the game's keys)
+        const pr = await page.evaluate(() => { const g = FLIVE.debug().S.cur, mine = new Set(g.teamHome.playerArray.map(p => p.playerId));
+          const d = g.fieldModel.playerDataArray.find(d => mine.has(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 255) === 1 && (d.playerState & 0x100)); return d ? d.playerCoordinate : null; });
+        if (pr) { const menu = () => page.evaluate(() => [...document.querySelectorAll('#action-toolbar .fpa')].filter(b => !b.disabled).map(b => b.textContent));
+          let m0 = []; for (let i = 0; i < 8 && !m0.length; i++) { await page.waitForTimeout(500); if (i % 3 === 0) await tapSq(pr); await page.waitForTimeout(300); m0 = await menu(); }
+          await page.keyboard.press('m'); await page.waitForTimeout(900); const m1 = await menu();
+          const okC = m1.includes('Cancel') && await press('Cancel'); await page.waitForTimeout(900); const m2 = await menu();
+          const card = await page.evaluate(() => document.getElementById('stats-panel').textContent.replace(/\s+/g, ' ').trim().slice(0, 80));
+          stats.cancel = { tries: ((stats.cancel || {}).tries || 0) + 1, m0, m1, m2, card, done: !!m0.length, ok: m0[0] === 'Move' && m1.includes('Cancel') && !!okC && m2[0] === 'Move' };
+          if (m2[0] === 'Move') { const t = await page.evaluate(p => { const D = FLIVE.debug().S.cur.fieldModel.playerDataArray, occ = (x, y) => D.some(d => d.playerCoordinate && d.playerCoordinate[0] === x && d.playerCoordinate[1] === y);
+              return [[1, 0], [0, 1], [0, -1], [-1, 0]].map(([dx, dy]) => [p[0] + dx, p[1] + dy]).find(([x, y]) => x >= 0 && x < 26 && y >= 0 && y < 15 && !occ(x, y)) || null; }, pr);
+            if (t) { await press('Move'); await page.waitForTimeout(600); await tapSq(t); await page.waitForTimeout(300); await tapSq(t); stats.moves++; await page.waitForTimeout(1500); } else { await tapSq(pr); await page.waitForTimeout(400); } }   // (one plain move each match, for the moves check)
+          continue; } }
       if (st.tm === 'regular' && st.hp && (!stats.standUp || !stats.standUp.done)) {   // (v7.23: a prone player can stand up and end there, as in the game)
         const pr = await page.evaluate(() => { const g = FLIVE.debug().S.cur, mine = new Set(g.teamHome.playerArray.map(p => p.playerId));
           const d = g.fieldModel.playerDataArray.find(d => mine.has(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 255) === 3 && (d.playerState & 0x100)); return d ? { id: d.playerId, c: d.playerCoordinate } : null; });
         if (pr) { await tapSq(pr.c); await page.waitForTimeout(400);
-          const ok1 = await press('Stand up & move'); await page.waitForTimeout(900);
+          const ok1 = await press('Move'); await page.waitForTimeout(900);
           const menu2 = await page.evaluate(() => [...document.querySelectorAll('#fp-btns button, #action-toolbar .fpa')].filter(b => !b.disabled).map(b => b.textContent));
           const ok2 = menu2.includes('End Activation') && await press('End Activation'); await page.waitForTimeout(1800);
           const after = await page.evaluate(id => { const d = FLIVE.debug().S.cur.fieldModel.playerDataArray.find(d => d.playerId === id); return d ? d.playerState & 0x1ff : null; }, pr.id);
@@ -207,12 +220,12 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
           const opp = D.filter(d => !mine.has(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26).map(d => d.playerCoordinate).sort((a, b) => Math.hypot(a[0] - p[0], a[1] - p[1]) - Math.hypot(b[0] - p[0], b[1] - p[1]))[0];
           const free = [[3, 0], [3, 1], [3, -1], [2, 0], [2, 2], [2, -2]].map(([dx, dy]) => [p[0] + dx, p[1] + dy]).find(([x, y]) => x >= 0 && x < 26 && y >= 0 && y < 15 && !at(x, y));
           return { rs: rs && rs.playerCoordinate, opp, free }; }, plan.p) : {};
-      if (menu.includes('Throw a bomb') && sp.opp && Math.max(Math.abs(sp.opp[0] - plan.p[0]), Math.abs(sp.opp[1] - plan.p[1])) <= 6) { await press('Throw a bomb'); await page.waitForTimeout(500); await tapSq(sp.opp); stats.bombs++; }
-      else if (menu.includes('Throw Team-mate') && sp.rs && sp.free) { await press('Throw Team-mate'); await page.waitForTimeout(500); await tapSq(sp.rs); await page.waitForTimeout(1200); await tapSq(sp.free); stats.ttm++; }
-      else if (plan.kind === 'block' && (menu.includes('Chainsaw') || menu.includes('Stab'))) { await press(menu.includes('Chainsaw') ? 'Chainsaw' : 'Stab'); await page.waitForTimeout(500); await tapSq(plan.o); stats.special++; }
+      if (menu.includes('Throw Bomb') && sp.opp && Math.max(Math.abs(sp.opp[0] - plan.p[0]), Math.abs(sp.opp[1] - plan.p[1])) <= 6) { await press('Throw Bomb'); await page.waitForTimeout(500); await tapSq(sp.opp); stats.bombs++; }
+      else if (menu.includes('Throw Teammate') && sp.rs && sp.free) { await press('Throw Teammate'); await page.waitForTimeout(500); await tapSq(sp.rs); await page.waitForTimeout(1200); await tapSq(sp.free); stats.ttm++; }
+      else if (plan.kind === 'block' && (menu.includes('Chainsaw Attack') || menu.includes('Stab'))) { await press(menu.includes('Chainsaw Attack') ? 'Chainsaw Attack' : 'Stab'); await page.waitForTimeout(500); await tapSq(plan.o); stats.special++; }
       else if (plan.kind === 'move' && !plan.plain && TEAM !== 'teamHumanKalimar' && sp.free && menu.includes('Move')) { await press('Move'); await page.waitForTimeout(500);
-        const jb = await page.evaluate(() => [...document.querySelectorAll('#fp-btns button, #action-toolbar .fpa')].some(b => b.textContent === 'Jump'));
-        if (jb) { await press('Jump'); await page.waitForTimeout(500); const t = [plan.p[0] + 2, plan.p[1]]; await tapSq(t); await page.waitForTimeout(250); await tapSq(t); stats.jumps++; }
+        const jb = await page.evaluate(() => { const b = [...document.querySelectorAll('#fp-btns button, #action-toolbar .fpa')].find(b => ['Leap', 'Pogo Stick', 'Jump over fallen player'].includes(b.textContent)); return b ? b.textContent : null; });
+        if (jb) { await press(jb); await page.waitForTimeout(500); const t = [plan.p[0] + 2, plan.p[1]]; await tapSq(t); await page.waitForTimeout(250); await tapSq(t); stats.jumps++; }
         else { await tapSq(plan.t); await page.waitForTimeout(250); await tapSq(plan.t); stats.moves++; } }
       else if (plan.kind === 'block') { await press('Block'); await page.waitForTimeout(500); await tapSq(plan.o); stats.blocks++; }
       else { await press('Move'); await page.waitForTimeout(500); await tapSq(plan.t); await page.waitForTimeout(250); await tapSq(plan.t); stats.moves++; }
@@ -254,6 +267,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   check(stats.timer && stats.timer.shown && /40s left/.test(stats.timer.text) && stats.timer.fl && stats.timer.after, 'the turn timer shows and flashes in the last minute, then goes', stats.timer);
   check(stats.callTime && stats.callTime.shown && (stats.callTime.opts || []).includes('End their turn') && stats.callTime.closed && stats.callTime.gone, 'when their time runs out, a small button lets you end their turn (with a question first)', stats.callTime);
   if (stats.standUp) check(stats.standUp.up, 'a prone player can stand up and end their activation standing, as in the game', stats.standUp); else console.log('stand-up: no prone player came up');
+  check(stats.cancel && stats.cancel.ok, 'M picks Move; Cancel before moving goes back to their action buttons, as in the game', stats.cancel);
   check(stats.chat && stats.chat.open && stats.chat.back, 'a double-tap on the log sends the other coach a message, and it shows in the log', stats.chat);
   check(stats.exitMenu && stats.exitMenu.open && stats.exitMenu.open.includes('Leave for now') && stats.exitMenu.open.includes('Keep playing') && stats.exitMenu.closed, 'the top bar exit button opens Leave / Keep playing', JSON.stringify(stats.exitMenu));
   check(stats.backUi && stats.backUi.fpOn && stats.backUi.bar === 'none', 'after a rejoin: still playing, no replay controls', JSON.stringify(stats.backUi));

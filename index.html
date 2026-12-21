@@ -778,7 +778,7 @@
         .sv-note { font-size: 12.5px; color: #fde68a; text-align: center; }
         /* watching a FUMBBL replay: the game's own controls step aside for the replay's */
         body.frep-on #btn-end-turn, body.frep-on #btn-saveexit, body.frep-on #btn-simspeed, body.frep-on #btn-aifast, body.frep-on #panel-unit-container,
-        body.frep-on #setup-controls-container, body.frep-on #ind-chip, body.frep-on #btn-rosters, body.frep-on #bribe-indicator { display: none !important; }
+        body.frep-on #setup-controls-container, body.frep-on #ind-chip, body.frep-on:not(.fp-on) #btn-rosters, body.frep-on #bribe-indicator { display: none !important; }   /* (v7.25: Rosters stays in an FFB match, as in the game) */
         #frep-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(8px, env(safe-area-inset-bottom)); z-index: 45; width: min(440px, calc(100vw - 16px));
             background: rgba(2,6,23,.88); border: 1px solid #475569; border-radius: 14px; padding: 6px 8px 4px; box-shadow: 0 6px 24px rgba(0,0,0,.5); color: #e2e8f0; }
         #frep-bar.hidden { display: none; }
@@ -1699,7 +1699,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.24</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.25</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -29646,11 +29646,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const col = (teamStyle(p.team).fill || '#94a3b8').slice(0, 7);
                 stats.innerHTML = `
                     <div class="font-bold text-xs border-b border-slate-700 pb-0.5 mb-1 flex justify-between items-center">
-                        <div><span style="color:${col}">■</span> <span class="text-slate-100">${esc(f.name || f.pos)}</span>
+                        <div><span style="color:${col}">${(() => { const nm = String(f.name || ''), gen = !nm || (/\d+$/.test(nm) && String(f.pos || '').toLowerCase().replace(/[^a-z]/g, '').startsWith(nm.toLowerCase().replace(/[^a-z]/g, ''))), T = D.teams[f.side] || {}, race = (RACES[T.race] && RACES[T.race].name) || T.rosterName || T.name || '';
+                            return gen ? esc(`${race} ${f.pos}`.trim()) : `${esc(nm)} <span class="text-slate-400 font-normal">(${esc(f.pos)})</span>`; })()}</span>
                             ${f.star ? '<span class="text-yellow-300 font-normal"> ★ Star Player</span>' : ''}${st ? ` <span class="text-amber-300 text-[10px]">[${esc(st)}]</span>` : ''}${ball ? ' <span class="text-[10px]">🏈</span>' : ''}</div>
                         <span class="text-slate-400 font-normal">#${esc(f.nr)}</span>
                     </div>
-                    <div class="text-[9px] text-slate-400 mb-1">${esc(f.pos)} · ${esc(D.teams[f.side].name)}</div>
                     <div class="flex justify-between bg-slate-950 rounded px-1.5 py-0.5 mb-1 shadow-inner">
                         <div class="text-center"><div class="text-[8px] text-slate-500">MA</div><div class="font-bold text-[10px]">${esc(f.ma)}</div></div>
                         <div class="text-center"><div class="text-[8px] text-slate-500">ST</div><div class="font-bold text-[10px]">${esc(f.st)}</div></div>
@@ -30154,7 +30154,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     document.body.appendChild(el); document.body.classList.add('fp-on'); return el;
                 }
                 // the game's own unit panel for your turn: the player's card (FREP's), the action buttons in the game's colours, End Turn up top
-                const ACOL = { 'Move': 'bg-sky-700', 'Stand up & move': 'bg-sky-700', 'Block': 'bg-red-700', 'Blitz': 'bg-amber-600', 'Foul': 'bg-stone-700', 'Pass': 'bg-purple-700', 'Hand-off': 'bg-indigo-700',
+                const ACOL = { 'Move': 'bg-sky-700', 'Handoff': 'bg-indigo-700', 'Throw Teammate': 'bg-fuchsia-800', 'Throw Bomb': 'bg-zinc-800', 'Chainsaw Attack': 'bg-stone-800', 'Punt the ball!': 'bg-amber-600', 'Hail Mary Pass': 'bg-purple-900', '✓ Hail Mary Pass': 'bg-purple-700', 'Leap': 'bg-emerald-800', '✓ Leap': 'bg-emerald-600', 'Pogo Stick': 'bg-emerald-800', '✓ Pogo Stick': 'bg-emerald-600', 'Jump over fallen player': 'bg-emerald-800', '✓ Jump over fallen player': 'bg-emerald-600', 'Target Handoff': 'bg-indigo-600', 'Block': 'bg-red-700', 'Blitz': 'bg-amber-600', 'Foul': 'bg-stone-700', 'Pass': 'bg-purple-700', 'Hand-off': 'bg-indigo-700',
                     'Secure': 'bg-teal-700', 'Throw Team-mate': 'bg-fuchsia-800', 'Kick Team-mate': 'bg-fuchsia-900', 'Throw a bomb': 'bg-zinc-800', 'Hypnotic Gaze': 'bg-violet-800', 'Punt': 'bg-amber-800',
                     'Punt now': 'bg-amber-600', 'Jump': 'bg-emerald-800', '✓ Jump': 'bg-emerald-600', 'Target Pass': 'bg-purple-600', 'Throw to a square': 'bg-purple-600', 'Hail Mary': 'bg-purple-900', '✓ Hail Mary': 'bg-purple-700',
                     'Go': 'bg-emerald-700', 'Recover': 'bg-teal-800', 'Stab': 'bg-stone-700', 'Chainsaw': 'bg-stone-800', 'Projectile Vomit': 'bg-lime-800', 'Breathe Fire': 'bg-orange-800', 'Chomp': 'bg-rose-900',
@@ -30171,7 +30171,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const eb = $('btn-end-turn'); if (eb) eb.style.setProperty('--tm', 'var(--red)');
                     const side = idle ? 'them' : 'me'; if (side !== unitSide) { unitSide = side; try { FREP.live.inspect(null); } catch (e) {} }   // (v7.09: a new side's turn starts with nobody picked)
                     if (id != null) { try { FREP.live.inspect(id); } catch (e) {} }
-                    else if (!(() => { try { return FREP.live.inspecting(); } catch (e) { return false; } })()) { const sp = $('stats-panel'); if (sp) sp.innerHTML = `<div class="text-[10px] text-slate-400 text-center italic">${idle || 'Your turn: tap a player'}</div>`; }
+                    else if (!(() => { try { return FREP.live.inspecting(); } catch (e) { return false; } })()) { const sp = $('stats-panel'); if (sp) sp.innerHTML = `<div class="text-[10px] text-slate-500 text-center italic">${idle || 'Select any player to inspect'}</div>`; }
                     const key = id + '|' + hint + '|' + idle + '|' + btns.map(b => b[0] + (b[2] ? '!' : '')).join(',');
                     if (key === unitKey) return; unitKey = key;
                     tb.querySelectorAll('.fpa, .fpa-hint').forEach(e => e.remove()); tb.classList.remove('hidden');
@@ -30180,6 +30180,17 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         b.className = 'fpa ' + (ACOL[label] || 'bg-slate-700') + ' rounded text-[9px] font-bold text-white py-1 uppercase shadow ' + (WIDE[label] === 0 ? 'col-span-1' : WIDE[label] ? 'col-span-2' : 'col-span-2 sm:col-span-1');
                         b.addEventListener('click', () => { if (busyWin()) return; try { sfx('menuClick'); } catch (e) {} try { fn(); } catch (e) { console.error('FPLAY', e); } }); tb.appendChild(b); });
                 }
+                // (v7.25) the game's keys in your FFB turn: M/B/L/F/P/H pick the action, E ends the activation, Esc cancels (the planned route first), Space/Enter makes the planned move
+                document.addEventListener('keydown', e => {
+                    if (!document.body.classList.contains('fp-unit') || document.body.dataset.fpTurn || e.ctrlKey || e.metaKey || e.altKey || e.repeat || busyWin()) return;
+                    const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+                    const k = (e.key || '').toLowerCase(), btn = re => [...document.querySelectorAll('#action-toolbar .fpa')].find(b => !b.disabled && re.test(b.textContent));
+                    let b = null;
+                    if (k === ' ' || k === 'enter') { if (t && t.tagName === 'BUTTON') return; if (route) b = btn(/^Go$/); }
+                    else if (k === 'escape') { if (route) { route = null; redo(); e.preventDefault(); e.stopImmediatePropagation(); return; } b = btn(/^Cancel$/); }
+                    else if (!e.shiftKey) { const L = { m: /^Move$/, b: /^Block$/, l: /^Blitz$/, f: /^Foul$/, p: /^Pass$/, h: /^Handoff$/, e: /^End Activation$/ }[k]; if (L) b = btn(L); }
+                    if (b) { e.preventDefault(); e.stopImmediatePropagation(); b.click(); }
+                }, true);
                 // End Turn in the top bar ends your FFB turn (not the game's own match underneath)
                 document.addEventListener('click', e => { if (!document.body.classList.contains('fp-unit') || !e.target.closest || !e.target.closest('#btn-end-turn')) return; e.stopImmediatePropagation(); e.preventDefault();
                     const g = G(); if (document.body.dataset.fpTurn || document.body.classList.contains('fp-wait') || !g || !g.homePlaying || g.turnMode === 'setup') return; endTurn(); }, true);   // (v7.09: nor while a show or roll holds the match up, nor in a set-up: a stale tap there sent an empty set-up)   // (not on the other side's turn: it says Computer… then)
@@ -30257,7 +30268,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const say = t => { if (t && t !== said) { said = t; const el = $('fp-msg'); if (el) el.textContent = t + ' ' + el.textContent; } };   // (a note from the server, in front of the message until the next one)
                 const endTurn = () => { sel = act = route = armed = alt = null; cmd({ netCommandId: 'clientEndTurn', turnMode: G().turnMode, playersAtCoordinates: null }); };
                 const declare = (id, a, leaping) => cmd({ netCommandId: 'clientActingPlayer', playerId: id, playerAction: a, leaping: !!leaping });
-                const doneWithPlayer = () => { declare(null, null, false); sel = act = route = alt = null; redo(); };
+                const doneWithPlayer = () => { const was = sel; declare(null, null, false); sel = act = route = alt = null; hoArm = null; try { if (was) FREP.live.inspect(was); } catch (e) {} redo(); };   // (v7.25: their card stays up, as in the game)
+                const cancelAct = () => { declare(null, null, false); act = route = alt = null; hoArm = null; redo(); };   // (v7.25: Cancel before they've done anything: back to their action buttons, still picked, as in the game)
+                let hoArm = null, planHinted = false;
                 const leaveBtn = ['✕ Leave', () => exitMenu(), false, 'fp-quiet'];
                 // (v7.19) the Blitz's target, picked as in our own matches (pickBlitzTarget): the pick banner over the standing opponents (those in
                 // reach glow), Blitz them / tap again sends FFB's targetSelected, Cancel sends the Blitzer himself (FFB's way to call it off). Closed if the server moves on.
@@ -30568,7 +30581,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     throwTeamMateMove: 'ttm', throwTeamMate: 'ttm', kickTeamMateMove: 'ktm', kickTeamMate: 'ktm', throwBomb: 'bomb', hailMaryBomb: 'bomb', gazeMove: 'gaze', gaze: 'gaze', puntMove: 'punt', punt: 'puntKick',
                     removeConfusion: 'none', forgo: 'none' };
                 const SPECIAL = { stab: 'usingStab', chainsaw: 'usingChainsaw', projectileVomit: 'usingVomit', breatheFire: 'usingBreatheFire', chomp: 'usingChomp' };
-                const ALT = [['Stab', 'stab', 'Stab'], ['Chainsaw', 'chainsaw', 'Chainsaw'], ['Projectile Vomit', 'projectileVomit', 'Projectile Vomit'], ['Breathe Fire', 'breatheFire', 'Breathe Fire']];
+                const ALT = [['Stab', 'stab', 'Stab'], ['Chainsaw Attack', 'chainsaw', 'Chainsaw'], ['Projectile Vomit', 'projectileVomit', 'Projectile Vomit'], ['Breathe Fire', 'breatheFire', 'Breathe Fire']];
                 const canMove = k => ['move', 'blitz', 'foul', 'handOver', 'pass', 'ttm', 'ktm', 'gaze', 'punt'].includes(k);
                 function block(who, how) {   // a block on who: a plain one, or a Stab / Chainsaw / Vomit / Breathe Fire instead
                     const f = { netCommandId: 'clientBlock', actingPlayerId: sel, defenderId: who, usingStab: false, usingChainsaw: false, usingVomit: false, usingBreatheFire: false, usingChomp: false };
@@ -30579,17 +30592,19 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const id = sel, hasBall = ballHeld(id), up = standing(id), near = theirTeam().playerArray.some(p => standing(p.playerId) && adj(coord(p.playerId), coord(id)));
                     const loose = FM().ballCoordinate && !at(FM().ballCoordinate[0], FM().ballCoordinate[1]) && FM().ballInPlay !== false;
                     const A = (label, a, off) => [label, () => { act = a; route = null; seenAct = false; alt = null; declare(id, a, false); redo(); }, off];
-                    const b = [A(base(id) === 3 ? 'Stand up & move' : 'Move', 'move'), A('Block', 'block', !near || !up)];
-                    ALT.forEach(([l, a, sk]) => { if (has(id, sk)) b.push(A(l, a, !near || !up)); });
-                    b.push(A('Blitz', 'blitzMove', !!td.blitzUsed), A('Foul', 'foulMove', !!td.foulUsed));
-                    if (loose || hasBall) b.push(A('Hand-off', 'handOverMove', !!td.handOverUsed), A('Pass', 'passMove', !!td.passUsed));   // (as in the game: only with the ball loose or in hand)
-                    if (has(id, 'Throw Team-Mate')) b.push(A('Throw Team-mate', 'throwTeamMateMove', !!td.passUsed || !!td.ttmUsed));
-                    if (has(id, 'Kick Team-Mate') || has(id, 'Kick Team-mate')) b.push(A('Kick Team-mate', 'kickTeamMateMove', !!td.blitzUsed || !!td.ktmUsed));
-                    if (has(id, 'Bombardier')) b.push(A('Throw a bomb', 'throwBomb', !!td.passUsed || !!td.bombUsed));
-                    if (has(id, 'Hypnotic Gaze')) b.push(A('Hypnotic Gaze', 'gazeMove'));
-                    if (has(id, 'Punt')) b.push(A('Punt', 'puntMove', !!td.puntUsed));
+                    // (v7.25: the game's names and order: Move, Block, Blitz, Foul, Secure, Pass, Handoff, then the skills' own actions)
                     const bc = FM().ballCoordinate, near2 = loose && theirTeam().playerArray.some(p => standing(p.playerId) && onPitch(coord(p.playerId)) && dist(coord(p.playerId), bc) <= 2);
+                    const b = [A('Move', 'move'), A('Block', 'block', !near || !up), A('Blitz', 'blitzMove', !!td.blitzUsed), A('Foul', 'foulMove', !!td.foulUsed)];
                     if (loose && !near2 && !has(id, 'Unsteady')) b.push(A('Secure', 'secureTheBall', !!td.secureTheBallUsed));
+                    if (loose || hasBall) b.push(A('Pass', 'passMove', !!td.passUsed), A('Handoff', 'handOverMove', !!td.handOverUsed));   // (as in the game: only with the ball loose or in hand)
+                    if (has(id, 'Kick Team-Mate') || has(id, 'Kick Team-mate')) b.push(A('Kick Team-mate', 'kickTeamMateMove', !!td.blitzUsed || !!td.ktmUsed));
+                    if (has(id, 'Throw Team-Mate')) b.push(A('Throw Teammate', 'throwTeamMateMove', !!td.passUsed || !!td.ttmUsed));
+                    if (has(id, 'Chainsaw')) b.push(A('Chainsaw Attack', 'chainsaw', !near || !up));
+                    if (has(id, 'Bombardier')) b.push(A('Throw Bomb', 'throwBomb', !!td.passUsed || !!td.bombUsed));
+                    if (has(id, 'Stab')) b.push(A('Stab', 'stab', !near || !up));
+                    if (has(id, 'Punt')) b.push(A('Punt', 'puntMove', !!td.puntUsed));
+                    if (has(id, 'Hypnotic Gaze')) b.push(A('Hypnotic Gaze', 'gazeMove'));
+                    ALT.forEach(([l, a, sk]) => { if (sk !== 'Stab' && sk !== 'Chainsaw' && has(id, sk)) b.push(A(l, a, !near || !up)); });
                     if (st(id) & 0xa00) b.push(A('Recover', 'removeConfusion'));
                     unit(id, '', b.filter(x => !x[2]));   // (as in the game: only the actions they can take, no Cancel until one is picked; tap the grass or them again to put them down)
                 }
@@ -30604,16 +30619,18 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (alt) { ALT.concat([['Block', 'block', null]]).forEach(([l, a, sk]) => { if (!sk || has(sel, sk)) b.push([l, () => block(alt, a), false, a === 'block' ? '' : 'fp-go']); }); b.push(['Cancel', () => { alt = null; redo(); }]);
                         unit(sel, `Against ${nameOf(alt)}: how?`, b); return; }
                     if (canMove(k)) b.push(['Go', go, !route]);
-                    if (canMove(k) && (has(sel, 'Leap') || has(sel, 'Pogo') || has(sel, 'Pogo Stick') || theirTeam().playerArray.concat(myTeam().playerArray).some(p => down(p.playerId) && adj(coord(p.playerId), coord(sel)))))
-                        b.push([ap.jumping ? '✓ Jump' : 'Jump', () => { route = null; declare(sel, ap.playerAction || act, !ap.jumping); redo(); }, false, ap.jumping ? 'fp-go' : '']);
-                    if (k === 'pass' && ballHeld(sel)) { b.push(['Target Pass', () => { act = 'pass'; declare(sel, 'pass', !!ap.jumping); redo(); }]); if (has(sel, 'Hail Mary Pass')) b.push(['Hail Mary', () => { act = 'hailMaryPass'; declare(sel, 'hailMaryPass', !!ap.jumping); redo(); }]); }
-                    if (k === 'bomb' && has(sel, 'Hail Mary Pass')) b.push([act === 'hailMaryBomb' ? '✓ Hail Mary' : 'Hail Mary', () => { act = act === 'hailMaryBomb' ? 'throwBomb' : 'hailMaryBomb'; declare(sel, act, false); redo(); }]);
-                    if (k === 'punt' && ballHeld(sel)) b.push(['Punt now', () => { act = 'punt'; declare(sel, 'punt', !!ap.jumping); redo(); }]);
+                    if (canMove(k) && (has(sel, 'Leap') || has(sel, 'Pogo') || has(sel, 'Pogo Stick') || theirTeam().playerArray.concat(myTeam().playerArray).some(p => down(p.playerId) && adj(coord(p.playerId), coord(sel))))) {
+                        const jl = has(sel, 'Leap') ? 'Leap' : has(sel, 'Pogo Stick') || has(sel, 'Pogo') ? 'Pogo Stick' : 'Jump over fallen player';
+                        b.push([ap.jumping ? '✓ ' + jl : jl, () => { route = null; declare(sel, ap.playerAction || act, !ap.jumping); redo(); }, false, ap.jumping ? 'fp-go' : '']); }
+                    if (k === 'pass' && ballHeld(sel)) { b.push(['Target Pass', () => { act = 'pass'; declare(sel, 'pass', !!ap.jumping); redo(); }]); if (has(sel, 'Hail Mary Pass') && (act === 'pass' || act === 'hailMaryPass')) b.push([act === 'hailMaryPass' ? '✓ Hail Mary Pass' : 'Hail Mary Pass', () => { act = 'hailMaryPass'; declare(sel, 'hailMaryPass', !!ap.jumping); redo(); }]); }
+                    if (k === 'bomb' && has(sel, 'Hail Mary Pass')) b.push([act === 'hailMaryBomb' ? '✓ Hail Mary Pass' : 'Hail Mary Pass', () => { act = act === 'hailMaryBomb' ? 'throwBomb' : 'hailMaryBomb'; declare(sel, act, false); redo(); }]);
+                    if (k === 'punt' && ballHeld(sel)) b.push(['Punt the ball!', () => { act = 'punt'; declare(sel, 'punt', !!ap.jumping); redo(); }]);
                     const acted = (ap.currentMove || 0) > 0 || ap.hasMoved || ap.hasBlocked || ap.hasPassed || ap.hasFouled || ap.standingUp;   // (v7.05: before that, FFB puts the player back unused)
                     const upOnly = !acted && base(sel) === 3 && (ap.playerAction || act) === 'move';   // (v7.23: a prone player on a Move: as in the game they're already up, so End Activation leaves them standing: FFB's Stand Up action)
                     if (upOnly) b.push(['End Activation', () => { declare(sel, 'standUp', false); sel = act = route = alt = null; redo(); }]);
-                    else b.push([acted ? 'End Activation' : 'Cancel', doneWithPlayer]);
-                    unit(sel, `${ap.jumping ? 'Jumping: ' : ''}${hint[0].toUpperCase() + hint.slice(1)}.`, b);
+                    if (k === 'handOver' && ballHeld(sel)) b.push([hoArm === sel ? '✓ Target Handoff' : 'Target Handoff', () => { hoArm = hoArm === sel ? null : sel; if (hoArm) FREP.live.say('  Select Handoff Target.'); redo(); }]);   // (v7.25: as in the game)
+                    if (!upOnly) b.push([acted ? 'End Activation' : 'Cancel', acted ? doneWithPlayer : cancelAct]);
+                    unit(sel, '', b);   // (v7.25: no hint line over the buttons: the game gives its few hints in the match log)
                 }
                 // ---- what the coach can do now ----
                 const SETUPISH = { setup: 'Set-up', perfectDefence: 'Perfect Defence: rearrange your players', quickSnap: 'Quick Snap: move players one square each', solidDefence: 'Solid Defence: set those players up again',
@@ -30912,7 +30929,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         if (!who && canMove(k)) {
                             if (route && sameSq(route[route.length - 1], [x, y])) { go(); return true; }
                             if (ap.jumping) { route = dist(me, [x, y]) <= 2 && dist(me, [x, y]) >= 1 ? [[x, y]] : null; redo(); return true; }   // (a jump: straight to the square, up to 2 away)
-                            { const r = reachAt(g, x, y); route = r ? r.path.map(q => [q[0], q[1]]) : null; } redo(); return true;
+                            { const r = reachAt(g, x, y); route = r ? r.path.map(q => [q[0], q[1]]) : null; if (route && !planHinted) { planHinted = true; FREP.live.say('  Tap the square again to move there.'); } } redo(); return true;
                         }
                         return true;
                     }
@@ -30930,6 +30947,13 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         if (following() && follow.from) paintSquare(c, follow.from[0], follow.from[1], '#38bdf8', { a: 0.35, label: 'FOLLOW UP' });
                         if (sel && onPitch(coord(sel))) paintSquare(c, coord(sel)[0], coord(sel)[1], '#facc15', { a: 0.15 });
                         if (alt && onPitch(coord(alt))) paintSquare(c, coord(alt)[0], coord(alt)[1], '#ef4444', { label: 'HOW?' });
+                        if (armed === 'turn' && g.homePlaying && sel && act && !alt && !g.dialogParameter && onPitch(coord(sel)) && !CLOCK.sim) {   // (v7.25) the targets, as the game marks them once the action is picked
+                            const k = KIND[act] || 'move', me = coord(sel), red = id => { const q = coord(id); if (onPitch(q)) paintSquare(c, q[0], q[1], '#ef4444', { a: 0.4 }); };
+                            if (k === 'block' || k === 'gaze') theirTeam().playerArray.forEach(p => { const q = coord(p.playerId); if (onPitch(q) && standing(p.playerId) && adj(q, me)) red(p.playerId); });
+                            else if (k === 'blitz') { const t = (blitzTo && blitzTo.pid === sel && blitzTo.id) || g.defenderId; if (t && !mine(t) && standing(t)) red(t); }
+                            else if (k === 'foul') theirTeam().playerArray.forEach(p => { const q = coord(p.playerId); if (onPitch(q) && down(p.playerId) && adj(q, me)) red(p.playerId); });
+                            else if (k === 'handOver' && hoArm === sel && ballHeld(sel)) myTeam().playerArray.forEach(p => { const q = coord(p.playerId); if (p.playerId !== sel && onPitch(q) && standing(p.playerId) && adj(q, me)) paintSquare(c, q[0], q[1], '#d8b4fe', { a: 0.4, label: 'HAND-OFF' }); });
+                        }
                         const mv = armed === 'turn' && g.homePlaying && sel && act && !g.dialogParameter && canMove(KIND[act] || 'move') && !ap.jumping && onPitch(coord(sel)) ? reach(g) : null;
                         if (mv && mv.size && !CLOCK.sim) {   // the movement squares, as the game draws them (Settings > Movement squares)
                             const list = [...mv.values()].map(m => ({ x: m.x, y: m.y, prob: Math.round(m.prob * 100), isRush: m.path[m.path.length - 1][3], requiresDodge: m.path[m.path.length - 1][2], path: [] }));

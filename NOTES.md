@@ -45,6 +45,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   v7.12: set-up notices are FREP fx 't:setup' (parser: tmode/homePlaying, once per side per drive: driveOver on TD/startHalf,
   driveKicked after the kick; FFB hands back to the kicker before the kick), shown last in a frame, keyed in lv.suShown, re-shown
   from jump(). FLIVE setupAnn only gates your set-up. Injury reports deduped per command (FFB sends each twice).
+  v7.25: FFB own-turn controls (audit 61-70): draw() marks targets, hoArm (Target Handoff), cancelAct keeps sel, fpa-hint gone (hints via
+  FREP.live.say), keydown map in P, #btn-rosters shown in fp-on, paintInfo header. Next: undo move by holding dice-free steps, route dragging.
   v7.23: FFB: prone player on a Move, nothing done: End Activation declares 'standUp' (FFB stands them up and ends).
   v7.16: FFB: no CHEER.show at half time (Ivan), chat (clientTalk; FLIVE chatBox/#fp-chat, server echoes to both), turn timer #fp-timer
   (gameOptions turntime, default 240) in P.clock. v7.17: #fp-callTime (their turn, g.timeoutPossible) sends clientIllegalProcedure = FFB's timeout. Not done: markers.

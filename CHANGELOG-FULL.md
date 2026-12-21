@@ -2,6 +2,19 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.25 (21 Dec 2026)
+FUMBBL test-server matches, your own turn, from the second audit pass (items 61-63, 66-70):
+- **Targets marked**: once Block, Blitz, Foul, Stab, Chainsaw Attack or Hypnotic Gaze is picked, the opponents you can hit are
+  painted red, as in the game.
+- **Target Handoff**: a Handoff has the game's Target Handoff step, with HAND-OFF on each team-mate you can reach.
+- **Cancel** before moving goes back to that player's action buttons (still picked); after End Activation their card stays up.
+- **Button names and order** as in the game: Move, Block, Blitz, Foul, Secure, Pass, Handoff, then Throw Teammate, Chainsaw
+  Attack, Throw Bomb, Punt the ball!, Hail Mary Pass (after Target Pass), Leap / Pogo Stick / Jump over fallen player.
+- **Hints** in the match log, as the game gives them ("Tap the square again to move there.", "Select Handoff Target."), with no
+  extra line over the buttons; the empty card says "Select any player to inspect".
+- **Player card**: "Humans Lineman #8" (or "Name (Position)"), as in the game.
+- **Rosters** button back in the top bar; **keys** M/B/L/F/P/H/E, Esc and Space/Enter work as in the game.
+
 ## v7.24 (21 Dec 2026)
 - The coloured movement squares (Painted tiles, Zones and Classic) and the planned route with its odds only show while you move your
   own player. They stay hidden while the computer moves, and in online matches while the other coach moves (with them the red box on

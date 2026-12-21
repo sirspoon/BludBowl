@@ -2,6 +2,10 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.25 (21 Dec 2026)
+- FUMBBL matches: your turn's controls as in the game: targets marked red, Target Handoff, Cancel back to the player's
+  buttons, the game's button names and order, hints in the log, the Rosters button and the keyboard shortcuts.
+
 ## v7.24 (21 Dec 2026)
 - The coloured movement squares only show on your own moves, not while the opposition (computer or online) moves.
 
