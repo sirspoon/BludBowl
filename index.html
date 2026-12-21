@@ -1699,7 +1699,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.23</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.24</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -26111,7 +26111,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             const quietMarks = CLOCK.speed >= 16;   // a fast computer match: the move and target squares would only flicker
             if(!quietMarks && [MODES.ACTION_MOVE, MODES.ACTION_BLITZ, MODES.ACTION_FOUL, MODES.ACTION_PASS, MODES.ACTION_HANDOFF, MODES.ACTION_SECURE_BALL, MODES.ACTION_TTM, MODES.ON_THE_BALL].includes(state.mode)) {
                 const PL = (() => { const P = state.movePlan, pp = P && getPlayerById(P.pid); return pp && planOf(pp) ? P : null; })();   // (a route on show: the other squares step back)
-                if (state.moves.length && !MSQ.walking()) MSQ.draw(ctx, state.moves, ts, PL);   // (Painted tiles, Zones or Classic: see MSQ; hidden while a player walks a route)
+                if (state.moves.length && ownMover() && !MSQ.walking()) MSQ.draw(ctx, state.moves, ts, PL);   // (Painted tiles, Zones or Classic: see MSQ; hidden while a player walks a route, and while the opposition moves)
             }
             try { drawPlan(ts); } catch (e) {}
             if (state.mode === MODES.HIT_RUN && state.hitRun) state.hitRun.squares.forEach(s => paintSquare(ctx, s.x, s.y, '#38bdf8', { a: 0.4 }));
@@ -26715,6 +26715,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         // ---- the movement squares (Settings > Movement squares): Painted tiles (default), Zones or Classic, at a strength of 40-100% ----
         // The odds set the colour (sure squares blue, then yellow through to red); the numbers only show along a picked route (drawPlan).
         // Rush squares are striped, the squares a jump lands in carry a J, a shimmer sweeps across every 4 s; while a player walks a route they're hidden until the move is over.
+        // is the player being moved coached at this device? (not the computer's, nor the other device's: their movement squares and planned
+        // route stay hidden. By the player, not whose turn it is: On the Ball moves in the opposition's turn)
+        function ownMover() {
+            const p = state.selectedId != null ? getPlayerById(state.selectedId) : null; if (!p) return false;
+            return !AI.isAI(p.team) && (!NET.on() || p.team === NET.myTeam());
+        }
         const MSQ = (() => {
             let style = 'tiles', opa = 1;
             try { const s = localStorage.getItem('bb-msq'); if (s === 'zone' || s === 'classic' || s === 'tiles') style = s; const a = +localStorage.getItem('bb-msq-a'); if (a >= 40 && a <= 100) opa = a / 100; } catch (e) {}
@@ -26818,7 +26824,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         // the planned route: a line from the player through each square, a dot per step (yellow: a dodge, orange: a rush), the dragged-in
         // squares ringed, and the chance of getting there on the last square
         function drawPlan(ts) {
-            const P = state.movePlan, p = P && getPlayerById(P.pid); if (!p || !planOf(p)) return;
+            const P = state.movePlan, p = P && getPlayerById(P.pid); if (!p || !planOf(p) || !ownMover()) return;
             const c = (x, y) => [x * ts + ts / 2, y * ts + ts / 2];
             ctx.save();
             // a jump is drawn as a hop: the route arcs up over the fallen player (and the whole route goes over the players, so it isn't hidden under him)

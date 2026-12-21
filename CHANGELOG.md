@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.24 (21 Dec 2026)
+- The coloured movement squares only show on your own moves, not while the opposition (computer or online) moves.
+
 ## v7.23 (21 Dec 2026)
 - FUMBBL matches: a downed player can stand up and end their activation standing, as in the game.
 

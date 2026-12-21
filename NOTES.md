@@ -539,6 +539,8 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   skills (Stab, Gaze, Breathe Fire) for other races.
 
 ## Recently done (newest first)
+- **v7.24 (21 Dec): movement squares only on your own moves** (owner's ask, all modes). `ownMover()` (next to MSQ) gates MSQ.draw and drawPlan by
+  the selected player's team (not whose turn it is: On the Ball). Pass range shading isn't gated. Tests: own-turn-squares.js, net-live.js.
 - **Softer Zones squares + red Blitz box (v7.21, 20 Dec).** MSQ `zone()`: no ink/colour border lines, a soft 3-pass fade per edge
   (one path per colour); `blitzBox` draws a red box on the Blitz target in every style (zone skips edges round it).
 - **v7.22: Blitz target is one tap; switch until the first step.** pitchPick `instant`; `blitzRetarget` in handleGridClick (blitzTgt.from =

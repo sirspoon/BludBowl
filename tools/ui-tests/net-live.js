@@ -79,7 +79,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const st = await ev(H, () => { const p = state.players.find(p => p.team === 1 && p.x >= 0 && /Lineman/.test(p.type) && !p.isDown); return { id: p.id, x: p.x, y: p.y }; });
   await tap(G, st.x, st.y, 900); await clickEl(G, '#btn-action-move', 800);
   const nx = st.x + 1 < 26 ? st.x + 1 : st.x - 1;
-  await tap(G, nx, st.y, 500); await tap(G, nx, st.y, 1500);
+  // (v7.24) the movement squares and the planned route: on the mover's screen only
+  for (const p of [H, G]) await ev(p, () => { window.SQN = 0; const d = MSQ.draw; MSQ.draw = function () { SQN++; return d.apply(this, arguments); }; });
+  await tap(G, nx, st.y, 1000);
+  const sq = []; for (const p of [H, G]) sq.push(await ev(p, () => { SQN = 0; drawFrame(); return { drawn: SQN, moves: state.moves.length, plan: !!state.movePlan }; }));
+  await shot(H, '02-squares-host'); await shot(G, '02-squares-guest');
+  check(sq[1].drawn > 0 && sq[1].moves > 0, "v7.24: the guest sees the movement squares on their own move", sq[1]);
+  check(sq[0].drawn === 0 && sq[0].moves > 0, "v7.24: the host doesn't see them while the guest moves", sq[0]);
+  await tap(G, nx, st.y, 1500);
   const undoVis = await until(G, () => { const b = document.getElementById('btn-undo-action'); return b && b.offsetParent && !b.classList.contains('hidden'); }, 3000);
   await shot(G, '02-undo-guest');
   check(undoVis, "v6.51: the guest's screen shows Undo move after a move with no dice");

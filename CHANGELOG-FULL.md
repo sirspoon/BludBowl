@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.24 (21 Dec 2026)
+- The coloured movement squares (Painted tiles, Zones and Classic) and the planned route with its odds only show while you move your
+  own player. They stay hidden while the computer moves, and in online matches while the other coach moves (with them the red box on
+  the other coach's Blitz target). On the Ball, a move in the opposition's turn, still shows its squares to the coach making it. Two
+  coaches sharing one device both see theirs. FUMBBL matches already worked this way.
+
 ## v7.23 (21 Dec 2026)
 - FUMBBL test-server matches: a prone player given a Move can end their activation straight away and stay on their feet
   (End Activation uses FFB's Stand Up action). Before, the button said Cancel and called the Move off, so they went back down.
