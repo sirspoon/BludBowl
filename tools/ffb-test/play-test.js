@@ -187,6 +187,15 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
         for (const p of mine.sort(() => Math.random() - 0.5)) { const [x, y] = p.playerCoordinate; for (const dx of [2, 1]) { const t = [x + dx, y]; if (t[0] < 26 && !occ(...t) && !occ(x + 1, y)) return { kind: 'move', p: p.playerCoordinate, t }; } }
         return null; });
       if (!plan) { await press('End turn'); continue; }
+      if (st.tm === 'regular' && st.hp && (!stats.standUp || !stats.standUp.done)) {   // (v7.23: a prone player can stand up and end there, as in the game)
+        const pr = await page.evaluate(() => { const g = FLIVE.debug().S.cur, mine = new Set(g.teamHome.playerArray.map(p => p.playerId));
+          const d = g.fieldModel.playerDataArray.find(d => mine.has(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 255) === 3 && (d.playerState & 0x100)); return d ? { id: d.playerId, c: d.playerCoordinate } : null; });
+        if (pr) { await tapSq(pr.c); await page.waitForTimeout(400);
+          const ok1 = await press('Stand up & move'); await page.waitForTimeout(900);
+          const menu2 = await page.evaluate(() => [...document.querySelectorAll('#fp-btns button, #action-toolbar .fpa')].filter(b => !b.disabled).map(b => b.textContent));
+          const ok2 = menu2.includes('End Activation') && await press('End Activation'); await page.waitForTimeout(1800);
+          const after = await page.evaluate(id => { const d = FLIVE.debug().S.cur.fieldModel.playerDataArray.find(d => d.playerId === id); return d ? d.playerState & 0x1ff : null; }, pr.id);
+          stats.standUp = { done: !!ok1, tries: ((stats.standUp || {}).tries || 0) + 1, ok1, menu2, after, up: after != null && (after & 255) === 1 }; continue; } }
       await tapSq(plan.p); await page.waitForTimeout(300);
       if (process.env.SHOTS && !stats.unitShot) { stats.unitShot = 1; await page.screenshot({ path: process.env.SHOTS + '/ffb-unit.png' }); }
       if (process.env.DEBUG) console.log('plan', JSON.stringify(plan), await page.evaluate(() => [...document.querySelectorAll('#action-toolbar .fpa')].map(b => b.textContent + (b.disabled ? '!' : '')).join('/')));
@@ -244,6 +253,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   check(!stats.follow || stats.followPitch === stats.follow, 'follow-ups are asked on the pitch (FOLLOW UP square), as in the game', stats.followPitch + '/' + stats.follow);
   check(stats.timer && stats.timer.shown && /40s left/.test(stats.timer.text) && stats.timer.fl && stats.timer.after, 'the turn timer shows and flashes in the last minute, then goes', stats.timer);
   check(stats.callTime && stats.callTime.shown && (stats.callTime.opts || []).includes('End their turn') && stats.callTime.closed && stats.callTime.gone, 'when their time runs out, a small button lets you end their turn (with a question first)', stats.callTime);
+  if (stats.standUp) check(stats.standUp.up, 'a prone player can stand up and end their activation standing, as in the game', stats.standUp); else console.log('stand-up: no prone player came up');
   check(stats.chat && stats.chat.open && stats.chat.back, 'a double-tap on the log sends the other coach a message, and it shows in the log', stats.chat);
   check(stats.exitMenu && stats.exitMenu.open && stats.exitMenu.open.includes('Leave for now') && stats.exitMenu.open.includes('Keep playing') && stats.exitMenu.closed, 'the top bar exit button opens Leave / Keep playing', JSON.stringify(stats.exitMenu));
   check(stats.backUi && stats.backUi.fpOn && stats.backUi.bar === 'none', 'after a rejoin: still playing, no replay controls', JSON.stringify(stats.backUi));

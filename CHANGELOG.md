@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.23 (21 Dec 2026)
+- FUMBBL matches: a downed player can stand up and end their activation standing, as in the game.
+
 ## v7.22 (20 Dec 2026)
 - Blitz: one tap picks the target (no confirm), and until the Blitzer moves you can tap another opponent to switch. Also in FUMBBL matches.
 

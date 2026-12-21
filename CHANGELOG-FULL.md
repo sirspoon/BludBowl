@@ -2,6 +2,10 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.23 (21 Dec 2026)
+- FUMBBL test-server matches: a prone player given a Move can end their activation straight away and stay on their feet
+  (End Activation uses FFB's Stand Up action). Before, the button said Cancel and called the Move off, so they went back down.
+
 ## v7.22 (20 Dec 2026)
 - Blitz target, slicker (the owner's ask): one tap on an opponent picks the target straight away (no "Blitz them" confirm), and
   the movement squares show at once. Until the Blitzer takes a step, a tap on another standing opponent switches the target
