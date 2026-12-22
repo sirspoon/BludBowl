@@ -878,6 +878,7 @@
         body.fp-unit.fp-unit #panel-unit-container { display: flex !important; bottom: max(0.4rem, env(safe-area-inset-bottom)) !important; }
         body.fp-unit.fp-unit #action-toolbar { display: grid !important; } body.fp-unit #action-toolbar > button:not(.fpa) { display: none !important; }
         body.fp-unit #fp { display: none !important; }
+        body.fp-ask #fp { display: none !important; } body.fp-ask #kickoff-banner { display: inline-block !important; } body.fp-askbtn #event-panel { display: flex !important; } body.fp-askbtn #btn-event-skip { display: none !important; }
         body.fp-bw #fp { display: none !important; }   /* (v7.06: the block window has the dice and re-rolls; no second set of buttons under it) */
         body.fp-on #btn-saveexit { display: inline-flex !important; }   /* (v7.06: the exit button, as in the game: Leave / Abandon / Concede) */
         body.fp-on :is(#modal-choice, #modal-team-reroll, #modal-roll).fp-own, body.fp-on :is(#modal-choice, #modal-team-reroll, #modal-roll).fp-own button { pointer-events: auto !important; }
@@ -1699,7 +1700,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.28</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.29</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -30202,7 +30203,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 let unitSide = null;
                 function unit(id, hint, btns, idle) {   // (idle: the other side's turn, with this line when nobody of theirs is acting)
                     const tb = $('action-toolbar'); if (!tb) { show(hint || idle || '', btns.concat(idle ? [leaveBtn] : [['End turn', endTurn, false, 'fp-end']])); return; }
-                    setupOff(); panel(); document.body.classList.add('fp-unit'); lastKey = '';   // (panel(): fp-on even when a rejoin starts on your own turn)
+                    askOff(); setupOff(); panel(); document.body.classList.add('fp-unit'); lastKey = '';   // (panel(): fp-on even when a rejoin starts on your own turn)
                     const eb = $('btn-end-turn'); if (eb) eb.style.setProperty('--tm', 'var(--red)');
                     const side = idle ? 'them' : 'me'; if (side !== unitSide) { unitSide = side; try { FREP.live.inspect(null); } catch (e) {} }   // (v7.09: a new side's turn starts with nobody picked)
                     if (id != null) { try { FREP.live.inspect(id); } catch (e) {} }
@@ -30292,13 +30293,26 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 document.addEventListener('click', e => { if (!document.body.classList.contains('fp-setup') || !e.target.closest || !e.target.closest('#btn-confirm-setup')) return; e.stopImmediatePropagation(); e.preventDefault();
                     if (!check().ok) return; sel = null; pickDug(null); setupOff(); endTurn(); }, true);
                 function show(msg, btns) {
-                    unitOff(); setupOff(); panel(); const key = msg + '|' + (btns || []).map(b => b[0] + (b[2] ? '!' : '')).join(',');
+                    askOff(); unitOff(); setupOff(); panel(); const key = msg + '|' + (btns || []).map(b => b[0] + (b[2] ? '!' : '')).join(',');
                     if (key === lastKey) return; lastKey = key;
                     $('fp-msg').textContent = msg; const box = $('fp-btns'); box.innerHTML = '';
                     (btns || []).forEach(([label, fn, off, cls]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.disabled = !!off;
                         b.addEventListener('click', () => { try { fn(); } catch (e) { console.error('FPLAY', e); } }); box.appendChild(b); });
                 }
                 const redo = () => { lastKey = ''; think(); };
+                // (v7.29) the game's own prompts for a tap on the pitch: the top bar's amber banner ("TOUCHBACK: CLICK STANDING ORCS") and, where
+                // there's a button, the game's event panel (Kick-off Return, Pass Block, an interception), instead of FFB's small panel
+                let askFn = null; const asked = new Set();
+                const TEAMUP = () => String(myTeam().teamName || 'your team').toUpperCase();
+                function pitchAsk(banner, title, text, label, fn) {
+                    unitOff(); setupOff(); panel(); lastKey = ''; document.body.classList.add('fp-ask');
+                    const kb = $('kickoff-banner'); if (kb) kb.textContent = banner;
+                    askFn = label ? fn : null; document.body.classList.toggle('fp-askbtn', !!label);
+                    if (label) { $('event-title').textContent = title; $('event-text').textContent = text || ''; $('btn-event-confirm').textContent = label; }
+                }
+                function askOff() { if (!document.body.classList.contains('fp-ask')) return; document.body.classList.remove('fp-ask', 'fp-askbtn'); askFn = null; const kb = $('kickoff-banner'); if (kb) { kb.textContent = ''; kb.classList.add('hidden'); } }
+                document.addEventListener('click', e => { if (!document.body.classList.contains('fp-askbtn') || !e.target.closest || !e.target.closest('#btn-event-confirm')) return; e.stopImmediatePropagation(); e.preventDefault();
+                    const f = askFn; askOff(); try { sfx('menuClick'); } catch (x) {} try { f && f(); } catch (x) { console.error('FPLAY', x); } }, true);
                 const cmd = o => { if (hm && hm.path.length && !o.__hm) flushMove(); delete o.__hm; return send(o); };   // (anything else sent first sends the held move, in order)
                 function flushMove() {   // the held move goes to the server (one command, the whole way)
                     if (!hm) return; const h = hm; hm = null; if (!h.path.length) { try { FREP.live.unpin(); } catch (e) {} return; }
@@ -30730,6 +30744,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 }
                 function think() {
                     const g = G(); if (!g || !S || !S.started) return;
+                    askOff();
                     if (!document.body.classList.contains('fp-wait')) delete document.body.dataset.fpTurn;
                     if (document.body.classList.contains('fp-wait')) { clearTimeout(think.t); think.t = setTimeout(() => { lastKey = ''; think(); }, 300); return; }   // (v7.07: your Roll Dice first, then what comes of it)
                     { const ids = g.homePlaying && !['setup', 'kickoff', 'startGame'].includes(g.turnMode) ? myTeam().playerArray.map(p => p.playerId).filter(id => { const s0 = st(id) || 0, b0 = s0 & 0xff; return onPitch(coord(id)) && [1, 2, 3].includes(b0) && !(s0 & 0x100) && id !== (g.actingPlayer || {}).playerId; }) : [];   // (v7.07: no ACTIVE bit = had their go)
@@ -30751,10 +30766,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (d && !forMe(d) && !SHOW_ONLY[d.dialogId]) { theirTurn(g, document.body.classList.contains('fp-vsai') ? 'The computer is thinking…' : 'Waiting for the other coach…'); return; }
                     const tm = g.turnMode, me = !!g.homePlaying, ap = g.actingPlayer || {};
                     // (FFB hands a few moments to the side whose turn it isn't: the receiving team's touchback, interceptions, a dump-off)
-                    if (!me && tm === 'touchback') { armed = 'touchback'; show('Touchback: tap one of your players to give them the ball.', [leaveBtn]); return; }
-                    if (!me && tm === 'interception' && (g.throwerAction || '') !== 'dumpOff') { armed = 'intercept'; show('Interception: tap one of your players in the way to try, or let it go.',
-                        [['No interception', () => { armed = null; cmd({ netCommandId: 'clientInterceptorChoice', interceptorId: null, skill: null }); }, false, 'fp-go']]); return; }
-                    if (!me && tm === 'dumpOff') { armed = 'dumpOff'; show(`Dump-off: ${ap.playerId ? nameOf(ap.playerId) : 'your player'} may throw the ball away first: tap a square or team-mate (quick pass).`, [leaveBtn]); return; }
+                    if (!me && tm === 'touchback') { armed = 'touchback'; if (!asked.has('tb' + g.half + ':' + (g.turnDataHome || {}).turnNr)) { asked.add('tb' + g.half + ':' + (g.turnDataHome || {}).turnNr); try { announce('TOUCHBACK!', `${myTeam().teamName || 'Your team'}: Tap a standing player to give them the ball.`, 'bg-amber-700/90', null, 3000); } catch (e) {} }
+                        pitchAsk(`TOUCHBACK: CLICK STANDING ${TEAMUP()}`); return; }
+                    if (!me && tm === 'interception' && (g.throwerAction || '') !== 'dumpOff') { armed = 'intercept';
+                        const ik = 'ic' + g.half + ':' + (g.turnDataAway || {}).turnNr + ':' + (ap.playerId || ''); if (!asked.has(ik)) { asked.add(ik); try { log(`  Interception possible! ${myTeam().teamName || 'Your team'} can tap a highlighted player to try to intercept, or tap anywhere else to let it go.`, 'text-purple-400 font-bold'); } catch (e) {} }
+                        pitchAsk(`INTERCEPTION: CLICK ${TEAMUP()} PLAYER OR ELSEWHERE`, 'Interception', 'Tap one of your players in the way, or let it go.', 'Let it go', () => { armed = null; cmd({ netCommandId: 'clientInterceptorChoice', interceptorId: null, skill: null }); }); return; }
+                    if (!me && tm === 'dumpOff') { armed = 'dumpOff'; pitchAsk(`DUMP-OFF: CLICK A SQUARE OR TEAM-MATE`, 'Dump-off', `${ap.playerId ? nameOf(ap.playerId) : 'Your player'} may throw the ball first (quick pass).`); return; }
                     if (!me) { if (tm === 'setup') setupAnn(g, false); theirTurn(g, tm === 'setup' ? (document.body.classList.contains('fp-vsai') ? 'The computer is setting up…' : 'The other coach is setting up…') : null); return; }
                     const pbs = (FM().pushbackSquareArray || []).filter(q => q.homeChoice && !q.locked);
                     if (pbs.length) { armed = 'push'; show('Push: tap one of the red squares', [leaveBtn]); return; }
@@ -30781,16 +30798,16 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         b.push(['Done', () => { sel = null; pickDug(null); endTurn(); }, false, 'fp-go'], leaveBtn);
                         show(`${SETUPISH[tm]}${tm === 'highKick' ? '' : ': tap a player, then a square'}.${sel ? ' (' + nameOf(sel) + ' picked)' : ''}`, b); return;
                     }
-                    if (tm === 'kickoff') { armed = 'kick'; show('Kick-off: tap a square in their half to aim the kick.', [leaveBtn]); return; }
+                    if (tm === 'kickoff') { armed = 'kick'; pitchAsk(`${TEAMUP()} KICKOFF: CLICK OPPONENT HALF`); return; }
                     if (tm === 'touchback' || tm === 'interception' || tm === 'dumpOff') { armed = null; show('Waiting for the other coach…', [leaveBtn]); return; }
                     if (tm === 'selectBlitzTarget') { armed = 'target'; unit(ap.playerId || null, 'Blitz: pick the target on the pitch.', []); blitzPick(ap.playerId); return; }   // (v7.19: the game's own Blitz target pick)
                     if (tm === 'selectGazeTarget') { armed = 'target'; unit(ap.playerId || null, 'Tap the opponent to gaze at.', [['Cancel', doneWithPlayer]]); return; }
-                    if (/^bomb(Home|Away)/.test(tm)) { armed = 'bombOn'; show(`${ap.playerId ? nameOf(ap.playerId) : 'Your player'} caught the bomb: tap a square to throw it on (it has to go: FFB's server waits for a throw).`, [leaveBtn]); return; }
-                    if (tm === 'safePairOfHands' || tm === 'placeCarriedPlayer') { armed = 'place'; show(tm === 'safePairOfHands' ? 'Safe Pair of Hands: tap a square next to them to put the ball down.' : 'Tap a square to put the carried player down.', [leaveBtn]); return; }
+                    if (/^bomb(Home|Away)/.test(tm)) { armed = 'bombOn'; pitchAsk('BOMB CAUGHT: CLICK A SQUARE TO THROW IT ON'); return; }
+                    if (tm === 'safePairOfHands' || tm === 'placeCarriedPlayer') { armed = 'place'; pitchAsk(tm === 'safePairOfHands' ? 'SAFE PAIR OF HANDS: CLICK A SQUARE NEXT TO THEM' : 'CLICK A SQUARE TO PUT THE PLAYER DOWN'); return; }
                     if (tm === 'kickoffReturn' || tm === 'passBlock' || tm === 'dumpOffPassBlock') {
                         armed = 'turn'; if (sel && !act) { act = 'move'; declare(sel, 'move', false); }
                         if (sel && act) { inAction(g, ap); return; }
-                        show(`${tm === 'kickoffReturn' ? 'Kick-off Return' : 'Pass Block'}: tap a player to move them, or carry on.`, [['Done', endTurn, false, 'fp-go'], leaveBtn]); return;
+                        pitchAsk(tm === 'kickoffReturn' ? 'KICK-OFF RETURN: MOVE ONE PLAYER' : 'PASS BLOCK: MOVE YOUR PLAYERS', tm === 'kickoffReturn' ? 'Kick-off Return' : 'Pass Block', 'Tap a player to move them.', 'Done', endTurn); return;
                     }
                     if (tm === 'regular' || tm === 'blitz') {
                         // (v7.09: the pitch catches up first - the kick-off event's notice, the last block - before you pick the next player)
@@ -30980,7 +30997,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (armed === 'highKick') { if (who && mine(who) && FM().ballCoordinate) cmd({ netCommandId: 'clientSetupPlayer', playerId: who, coordinate: FM().ballCoordinate }); return true; }
                     if (armed === 'kick') { if (x >= 13) cmd({ netCommandId: 'clientKickoff', ballCoordinate: [x, y] }); return true; }
                     if (armed === 'touchback') { if (who && mine(who) && standing(who)) { armed = null; cmd({ netCommandId: 'clientTouchback', ballCoordinate: [x, y] }); } return true; }
-                    if (armed === 'intercept') { if (who && mine(who)) { armed = null; cmd({ netCommandId: 'clientInterceptorChoice', interceptorId: who, skill: null }); } return true; }
+                    if (armed === 'intercept') { armed = null; cmd({ netCommandId: 'clientInterceptorChoice', interceptorId: who && mine(who) ? who : null, skill: null }); return true; }   // (v7.29: anywhere else lets it go, as in the game)
                     if (armed === 'dumpOff') { if (ap.playerId && range(coord(ap.playerId), [x, y]) === 'Q' || range(coord(ap.playerId), [x, y]) === 'T') { armed = null; cmd({ netCommandId: 'clientPass', actingPlayerId: ap.playerId, targetCoordinate: [x, y] }); } return true; }
                     if (armed === 'target') { if (who && !mine(who)) cmd({ netCommandId: 'targetSelected', playerId: who }); return true; }
                     if (armed === 'bombOn') { if (ap.playerId && range(coord(ap.playerId), [x, y])) cmd({ netCommandId: 'clientPass', actingPlayerId: ap.playerId, targetCoordinate: [x, y] }); return true; }
@@ -31105,7 +31122,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             if (m) { m.classList.add('fp-own'); const t = setInterval(() => { if (m.classList.contains('hidden')) { m.classList.remove('fp-own'); clearInterval(t); } }, 300); } }; }
                     b.classList.toggle('hidden', !(g.timeoutPossible && !g.homePlaying && !g.finished && document.body.classList.contains('fp-on')));
                 }
-                return { apply, think, tap, dugTap, draw, clock, dragStart, dragMove, dragEnd, routeNow: () => route && route.map(q => [q[0], q[1]]), bwClose, autoSetup, follow: () => following() ? follow.from : null, rrWin, reset: () => { hm = null; bwClose(true); shopClose(); unitOff(); setupOff(); lineupClose(); follow.on = false; sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; autoAns = ''; FORMS.setExt(null); pickDug(null); } };
+                return { apply, think, tap, dugTap, draw, clock, dragStart, dragMove, dragEnd, routeNow: () => route && route.map(q => [q[0], q[1]]), bwClose, autoSetup, follow: () => following() ? follow.from : null, rrWin, reset: () => { hm = null; askOff(); asked.clear(); bwClose(true); shopClose(); unitOff(); setupOff(); lineupClose(); follow.on = false; sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; autoAns = ''; FORMS.setExt(null); pickDug(null); } };
             })();
             // ---- a login key from FUMBBL: the coach's own OAuth app (made at fumbbl.com/p/oauth) asks for one, the way Christer's
             // HTML5 client did. Untested until FUMBBL agrees; pasting a key also works ----

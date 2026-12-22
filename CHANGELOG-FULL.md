@@ -2,6 +2,14 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.29 (22 Dec 2026)
+FUMBBL test-server matches (audit item 23, first part): the moments where you tap the pitch now ask the way the game does, not in
+FUMBBL's small panel:
+- Touchback: the TOUCHBACK! notice and the top bar's "TOUCHBACK: CLICK STANDING ..." banner.
+- Kick-off: "... KICKOFF: CLICK OPPONENT HALF" in the top bar.
+- Interception: the game's log line and banner; tap one of your players to try, or anywhere else (or Let it go) to let it pass.
+- Kick-off Return and Pass Block: the game's event panel with Done. Dump-off, a caught bomb and Safe Pair of Hands use the banner too.
+
 ## v7.28 (22 Dec 2026)
 FUMBBL test-server matches (audit items 8 and 37):
 - **No Go button**: as in the game, tap the square again to move there (Space or Enter on a keyboard).

@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.29 (22 Dec 2026)
+- FUMBBL matches: touchback, kick-off aim, interception and Kick-off Return prompts now use the game's own banner and panel.
+
 ## v7.28 (22 Dec 2026)
 - FUMBBL matches: no Go button (tap the square again, as in the game), and the camera follows the other side zoomed in.
 

@@ -61,12 +61,15 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
         const inAct = bs.some(b => /^-?(Cancel|End Activation|Go)$/.test(b)), msg = h ? 'Player: tap ' + h : inAct ? 'Player: tap (in an action)' : bs.length && !bs.some(b => /^-?Move$/.test(b)) ? 'Player: what do they do?' : 'Your turn: tap a player.';   // (v7.25: no hint line now; a picked player's own buttons count as your turn)   // (v7.06: an action under way has a hint; picking one has none)
         window.__unit = (window.__unit || 0) + 1;
         return { msg, btns: bs.concat(['End turn']), tm: g && g.turnMode, hp: g && g.homePlaying, turn: g && g.turnDataHome && g.turnDataHome.turnNr, fin: g && g.finished, score: null }; }
+      if (document.body.classList.contains('fp-ask')) { const ab = document.body.classList.contains('fp-askbtn');   // (v7.29: the game's banner and event panel)
+        return { msg: document.getElementById('kickoff-banner').textContent, btns: ab ? [document.getElementById('btn-event-confirm').textContent] : [], tm: g && g.turnMode, hp: g && g.homePlaying, turn: g && g.turnDataHome && g.turnDataHome.turnNr, fin: g && g.finished, score: null }; }
       return { msg: fp ? document.getElementById('fp-msg').textContent : (document.getElementById('frep-note') || {}).textContent, btns: fp ? [...fp.querySelectorAll('button')].map(b => (b.disabled ? '-' : '') + b.textContent) : [],
         tm: g && g.turnMode, hp: g && g.homePlaying, turn: g && g.turnDataHome && g.turnDataHome.turnNr, fin: g && g.finished, score: g && g.gameResult ? [g.gameResult.teamResultHome.score, g.gameResult.teamResultAway.score] : null }; });
     if (st.msg !== last) { console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${st.tm} ${st.hp ? 'US' : 'them'} | ${st.msg} | ${st.btns.join(' / ')}`); last = st.msg; }
     if (st.fin) break;
     if (await page.evaluate(() => !!document.querySelector('#modal-roll:not(.hidden) #roll-dfx .dfx-tray'))) { stats.rollDice = (stats.rollDice || 0) + 1; if (stats.rollDice === 1) await page.screenshot({ path: OUT + '/fumbbl-roll-dice.png' }); }
-    const press = async label => { const ok = await page.evaluate(l => { if (l === 'End turn' && document.body.classList.contains('fp-unit')) { document.getElementById('btn-end-turn').click(); return true; }
+    const press = async label => { const ok = await page.evaluate(l => { if (document.body.classList.contains('fp-askbtn') && document.getElementById('btn-event-confirm').textContent === l) { document.getElementById('btn-event-confirm').click(); return true; }
+      if (l === 'End turn' && document.body.classList.contains('fp-unit')) { document.getElementById('btn-end-turn').click(); return true; }
       if (l === 'Done' && document.body.classList.contains('fp-setup')) { const cb = document.getElementById('btn-confirm-setup'); if (cb.disabled) return false; cb.click(); return true; }
       const b = [...document.querySelectorAll('#fp-btns button, #action-toolbar .fpa')].find(b => !b.disabled && b.textContent.replace(/^✓ /, '') === l); if (b) b.click(); return !!b; }, label); return ok; };
     const m = st.msg || '';
@@ -91,7 +94,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
         await page.waitForTimeout(500); if (await page.evaluate(() => { const c = document.getElementById('clash-wrap'), m = document.getElementById('modal-dice'); return !m.classList.contains('hidden') && c && c.style.display !== 'none'; })) { stats.clash = (stats.clash || 0) + 1; if (stats.clash === 1) await page.screenshot({ path: OUT + '/fumbbl-clash.png' }); } }
       else { const best = ['POW!', 'Stumble', 'Push', 'Both Down', 'Skull'].find(f => st.btns.includes(f)); if (best) await press(best); }
       stats.dice++; }
-    else if (/^Interception/.test(m)) await press('No interception');
+    else if (/^INTERCEPTION/.test(m)) { await press('Let it go'); stats.intercept = (stats.intercept || 0) + 1; }
     else if (/^Pick a position|^Raise the dead|^Hire /.test(m)) await press(st.btns[0]);
     else if (/^Argue the call|^Use a bribe/.test(m)) { const b = st.btns.find(x => /^(Argue|Bribe) for/.test(x)); await press(b || 'No'); stats.argue = (stats.argue || 0) + 1; }
     else if (/^Follow up\? \(on the pitch\)/.test(m)) { const fq = await page.evaluate(() => window.__fsq); await tapSq(fq); stats.follow++; stats.followPitch = (stats.followPitch || 0) + 1; }
@@ -101,9 +104,9 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
     else if (/: use .*\?$/.test(m)) await press('Use it');
     else if (/apothecary/.test(m)) await press('Use it');
     else if (/^Set-up/.test(m)) { if (st.btns.includes('Done')) { if (process.env.SHOTS && !stats.setupShot) { stats.setupShot = 1; await page.screenshot({ path: process.env.SHOTS + '/ffb-setup.png' }); } await press('Done'); stats.setup++; } }   // (eleven go on by themselves, as in the game's own set-up)
-    else if (/carry on when ready|^(Quick Snap|Perfect Defence|Solid Defence|Swarming|Too many|High Kick|Kick-off Return|Pass Block)/.test(m)) await press('Done');
-    else if (/^Kick-off: tap/.test(m)) { await tapSq([19, 7]); stats.kick++; }
-    else if (/^Touchback/.test(m)) { await page.evaluate(() => { const g = FLIVE.debug().S.cur, me = g.teamHome.playerArray.map(p => p.playerId); const d = g.fieldModel.playerDataArray.find(d => me.includes(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 255) === 1); if (d) FLIVE.tap(...d.playerCoordinate); }); }
+    else if (/carry on when ready|^(Quick Snap|Perfect Defence|Solid Defence|Swarming|Too many|High Kick|Kick-off Return|Pass Block|KICK-OFF RETURN|PASS BLOCK)/.test(m)) await press('Done');
+    else if (/KICKOFF: CLICK OPPONENT HALF/.test(m)) { await tapSq([19, 7]); stats.kick++; }
+    else if (/^TOUCHBACK/.test(m)) { await page.evaluate(() => { const g = FLIVE.debug().S.cur, me = g.teamHome.playerArray.map(p => p.playerId); const d = g.fieldModel.playerDataArray.find(d => me.includes(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 255) === 1); if (d) FLIVE.tap(...d.playerCoordinate); }); }
     else if (/^Your turn/.test(m)) {
       if (turnKey !== st.turn + ':' + st.tm) { turnKey = st.turn + ':' + st.tm; moved = 0; stats.turns++; }
       if (stats.turns === 2 && !stats.dropped) {   // (v7.03: a lost connection mid-match comes back into the same match)
