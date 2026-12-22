@@ -2,6 +2,15 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.30 (22 Dec 2026)
+FUMBBL test-server matches (audit item 23, the rest, and the audit's Undo note):
+- Questions from the server that were still in FUMBBL's small panel now open in the game's own question window: petty cash,
+  apothecary, Regeneration re-rolls, Pile Driver, Weather Mage, Prayers to Nuffle skill, picking players or skills, positions,
+  journeymen, concede, end action, notices, block dice for two targets.
+- Perfect Defence, Quick Snap, Solid Defence, Swarming, High Kick and "too many players" use the top bar's banner and the game's
+  event panel (Done, and Back to reserves where it applies), as the game's own kick-off events do.
+- Undoing a whole move puts the player back on their action buttons with the action free (Blitz can be picked again), as in the game.
+
 ## v7.29 (22 Dec 2026)
 FUMBBL test-server matches (audit item 23, first part): the moments where you tap the pitch now ask the way the game does, not in
 FUMBBL's small panel:

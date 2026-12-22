@@ -878,7 +878,7 @@
         body.fp-unit.fp-unit #panel-unit-container { display: flex !important; bottom: max(0.4rem, env(safe-area-inset-bottom)) !important; }
         body.fp-unit.fp-unit #action-toolbar { display: grid !important; } body.fp-unit #action-toolbar > button:not(.fpa) { display: none !important; }
         body.fp-unit #fp { display: none !important; }
-        body.fp-ask #fp { display: none !important; } body.fp-ask #kickoff-banner { display: inline-block !important; } body.fp-askbtn #event-panel { display: flex !important; } body.fp-askbtn #btn-event-skip { display: none !important; }
+        body.fp-ask #fp { display: none !important; } body.fp-ask #kickoff-banner { display: inline-block !important; } body.fp-askbtn #event-panel { display: flex !important; } body.fp-askbtn:not(.fp-askbtn2) #btn-event-skip { display: none !important; } body.fp-askbtn2 #btn-event-skip { display: inline-block !important; }
         body.fp-bw #fp { display: none !important; }   /* (v7.06: the block window has the dice and re-rolls; no second set of buttons under it) */
         body.fp-on #btn-saveexit { display: inline-flex !important; }   /* (v7.06: the exit button, as in the game: Leave / Abandon / Concede) */
         body.fp-on :is(#modal-choice, #modal-team-reroll, #modal-roll).fp-own, body.fp-on :is(#modal-choice, #modal-team-reroll, #modal-roll).fp-own button { pointer-events: auto !important; }
@@ -1700,7 +1700,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.29</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.30</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -30304,15 +30304,17 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 // there's a button, the game's event panel (Kick-off Return, Pass Block, an interception), instead of FFB's small panel
                 let askFn = null; const asked = new Set();
                 const TEAMUP = () => String(myTeam().teamName || 'your team').toUpperCase();
-                function pitchAsk(banner, title, text, label, fn) {
+                let askFn2 = null;
+                function pitchAsk(banner, title, text, label, fn, label2, fn2) {
                     unitOff(); setupOff(); panel(); lastKey = ''; document.body.classList.add('fp-ask');
                     const kb = $('kickoff-banner'); if (kb) kb.textContent = banner;
-                    askFn = label ? fn : null; document.body.classList.toggle('fp-askbtn', !!label);
+                    askFn = label ? fn : null; askFn2 = label2 ? fn2 : null; document.body.classList.toggle('fp-askbtn', !!label); document.body.classList.toggle('fp-askbtn2', !!label2);
                     if (label) { $('event-title').textContent = title; $('event-text').textContent = text || ''; $('btn-event-confirm').textContent = label; }
+                    if (label2) $('btn-event-skip').textContent = label2;
                 }
-                function askOff() { if (!document.body.classList.contains('fp-ask')) return; document.body.classList.remove('fp-ask', 'fp-askbtn'); askFn = null; const kb = $('kickoff-banner'); if (kb) { kb.textContent = ''; kb.classList.add('hidden'); } }
-                document.addEventListener('click', e => { if (!document.body.classList.contains('fp-askbtn') || !e.target.closest || !e.target.closest('#btn-event-confirm')) return; e.stopImmediatePropagation(); e.preventDefault();
-                    const f = askFn; askOff(); try { sfx('menuClick'); } catch (x) {} try { f && f(); } catch (x) { console.error('FPLAY', x); } }, true);
+                function askOff() { if (!document.body.classList.contains('fp-ask')) return; document.body.classList.remove('fp-ask', 'fp-askbtn', 'fp-askbtn2'); askFn = askFn2 = null; { const sk = $('btn-event-skip'); if (sk) sk.textContent = 'Skip'; } const kb = $('kickoff-banner'); if (kb) { kb.textContent = ''; kb.classList.add('hidden'); } }
+                document.addEventListener('click', e => { if (!document.body.classList.contains('fp-askbtn') || !e.target.closest || !e.target.closest('#btn-event-confirm, #btn-event-skip')) return; e.stopImmediatePropagation(); e.preventDefault();
+                    const f = e.target.closest('#btn-event-skip') ? askFn2 : askFn; askOff(); try { sfx('menuClick'); } catch (x) {} try { f && f(); } catch (x) { console.error('FPLAY', x); } }, true);
                 const cmd = o => { if (hm && hm.path.length && !o.__hm) flushMove(); delete o.__hm; return send(o); };   // (anything else sent first sends the held move, in order)
                 function flushMove() {   // the held move goes to the server (one command, the whole way)
                     if (!hm) return; const h = hm; hm = null; if (!h.path.length) { try { FREP.live.unpin(); } catch (e) {} return; }
@@ -30322,7 +30324,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 function undoMove() {   // ↶ Undo move: the last held stretch comes off (the server never had it)
                     if (!hm || !hm.segs.length) return; const n = hm.segs.pop(); hm.path.splice(hm.path.length - n, n);
                     try { FREP.live.pin(hm.pid, hm.from, hm.path, hm.ball, 'back'); } catch (e) {}
-                    if (!hm.path.length) { hm = null; try { FREP.live.unpin(); } catch (e) {} }
+                    if (!hm.path.length) { hm = null; try { FREP.live.unpin(); } catch (e) {}
+                        const ap = G().actingPlayer || {};   // (v7.30: back where they started with nothing done: their action buttons again, the action free, as in the game)
+                        if (!(ap.hasMoved || ap.hasBlocked || ap.hasPassed || ap.standingUp) ) { try { if ((ap.currentMove || 0) === 0) { route = null; cancelAct(); return; } } catch (e) {} } }
                     route = null; redo();
                 }
                 const say = t => { if (t && t !== said) { said = t; const el = $('fp-msg'); if (el) el.textContent = t + ' ' + el.textContent; } };   // (a note from the server, in front of the message until the next one)
@@ -30389,6 +30393,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     else askOptions(title, text, opts.map(o => ({ label: o[0], fn: wrap(o[1]) })));
                     m.classList.add('fp-own'); m.dataset.fpPick = '1';
                 }
+                // (v7.30) every question of the server's in the game's own question window (a button not open yet is left off)
+                const win = (title, text, btns) => { const o = (btns || []).filter(b => b && !b[2] && b !== leaveBtn).map(b => [b[0], b[1]]); if (!o.length) { show(text, btns && btns.length ? btns : [leaveBtn]); return; } ffbAsk(title, text, o); };
                 function pickClose() { const m = $('modal-choice'); if (m && m.dataset.fpPick) { m.classList.add('hidden'); m.classList.remove('fp-own'); delete m.dataset.fpPick; pickKey = ''; const f = $('fp'); if (f && f.style.display === 'none') f.style.display = ''; } }
                 const TITLES = { kickSkill: 'KICK', pilingOn: 'PILING ON', useChainsaw: 'CHAINSAW', bloodlustAction: 'BLOODLUST', pickUpChoice: 'PICK UP', puntToCrowd: 'PUNT',
                     kickOffResult: 'KICK-OFF', useApothecary: 'APOTHECARY', apothecaryChoice: 'APOTHECARY', useIgor: 'IGOR', useMortuaryAssistant: 'MORTUARY ASSISTANT', followupChoice: 'FOLLOW UP' };
@@ -30403,7 +30409,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const SHOW_ONLY = { touchback: 1, selectBlitzTarget: 1, selectGazeTarget: 1, defenderAction: 1, passBlock: 1, kickoffReturn: 1, swarming: 1, swarmingPlayers: 1, swarmingError: 1, setupError: 1, invalidSolidDefence: 1, gameStatistics: 1 };
                 const pickList = (d, title, ids, max, min, done) => {   // tap players' names to choose them, then Done
                     pick = pick && pick.key === JSON.stringify(d) ? pick : { key: JSON.stringify(d), ids: new Set() };
-                    show(`${title}: pick ${min === max ? max : min ? min + ' to ' + max : 'up to ' + max} (tap to choose)`, ids.map(pid => [(pick.ids.has(pid) ? '✓ ' : '') + nameOf(pid), () => { pick.ids.has(pid) ? pick.ids.delete(pid) : pick.ids.size < max && pick.ids.add(pid); redo(); }])
+                    win(String(title).toUpperCase(), `Pick ${min === max ? max : min ? min + ' to ' + max : 'up to ' + max} (tap to choose)`, ids.map(pid => [(pick.ids.has(pid) ? '✓ ' : '') + nameOf(pid), () => { pick.ids.has(pid) ? pick.ids.delete(pid) : pick.ids.size < max && pick.ids.add(pid); redo(); }])
                         .concat([['Done', () => done([...pick.ids]), pick.ids.size < min, 'fp-go']]));
                 };
                 // ---- the game's own block window (#modal-dice) for the server's block dice: they tumble and land with the dice
@@ -30477,7 +30483,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     switch (id) {
                         case 'startGame': if (!sentStart) { sentStart = true; cmd({ netCommandId: 'clientStartGame' }); } show('Waiting for the other coach to start…', [leaveBtn]); return true;
                         case 'buyPrayersAndInducements': case 'buyInducements': case 'buyCardsAndInducements': inducements(d); return true;
-                        case 'pettyCash': show(`Petty cash: move gold from your treasury (${Math.round((d.treasury || 0) / 1000)}k) to spend on inducements?`, [['None', () => cmd({ netCommandId: 'clientPettyCash', pettyCash: 0 }), false, 'fp-go']]
+                        case 'pettyCash': win('PETTY CASH', `Petty cash: move gold from your treasury (${Math.round((d.treasury || 0) / 1000)}k) to spend on inducements?`, [['None', () => cmd({ netCommandId: 'clientPettyCash', pettyCash: 0 }), false, 'fp-go']]
                             .concat([50000, 100000].filter(v => v <= (d.treasury || 0)).map(v => [(v / 1000) + 'k', () => cmd({ netCommandId: 'clientPettyCash', pettyCash: v })]))); return true;
                         // the coin toss as in our own matches: no call to make, and the winner receives (the announcement shows who won)
                         case 'coinChoice': if (autoAns !== 'coin' + JSON.stringify(d)) { autoAns = 'coin' + JSON.stringify(d); try { sfx('coinToss'); } catch (e) {} cmd({ netCommandId: 'clientCoinChoice', choiceHeads: Math.random() < 0.5 }); } show('Coin toss…', [leaveBtn]); return true;
@@ -30494,12 +30500,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             if (d.skill) b.push(['Use ' + d.skill, () => cmd({ netCommandId: 'clientUseSkill', skill: d.skill, skillUsed: true, playerId: d.playerId, reRolledAction: d.reRolledAction })]);
                             b.push(['No re-roll', () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: d.reRolledAction, reRollSource: null })]);
                             if (rrWin(d, b)) return true;   // (v7.06: the game's own "Roll Failed!" window)
-                            show(`${nameOf(d.playerId)}: ${String(d.reRolledAction || 'roll').split('.').pop().replace(/([a-z])([A-Z])/g, '$1 $2')} failed${d.minimumRoll ? ' (needed ' + Math.min(6, Math.max(2, d.minimumRoll)) + '+)' : ''}. Re-roll?`, b); return true; }
+                            win('ROLL FAILED!', `${nameOf(d.playerId)}: ${String(d.reRolledAction || 'roll').split('.').pop().replace(/([a-z])([A-Z])/g, '$1 $2')} failed${d.minimumRoll ? ' (needed ' + Math.min(6, Math.max(2, d.minimumRoll)) + '+)' : ''}. Re-roll?`, b); return true; }
                         case 'reRollForTargets': case 'reRollForTargetsProperties': {   // (one failed roll each for several players, e.g. Dauntless on two targets)
                             const b = [];
                             (d.playerIds || []).forEach(pid => { if ((d.reRollProperties || ['TRR']).includes('TRR') || d.teamReRollOption) b.push(['Re-roll ' + nameOf(pid), () => cmd({ netCommandId: 'clientUseReRollForTarget', reRolledAction: d.reRolledAction, reRollSource: 'Team ReRoll', playerId: pid }), false, 'fp-go']); });
                             b.push(['No re-roll', () => cmd({ netCommandId: 'clientUseReRollForTarget', reRolledAction: d.reRolledAction, reRollSource: null, playerId: null })]);
-                            show(`${String(d.reRolledAction || 'Roll')} failed. Re-roll one?`, b); return true; }
+                            win('ROLL FAILED!', `${String(d.reRolledAction || 'Roll')} failed. Re-roll one?`, b); return true; }
                         case 'blockRoll': case 'blockRollProperties': case 'blockRollPartialReRoll': {
                             const roll = d.blockRoll || [], b = [];
                             const choose = (d.nrOfDice || roll.length) > 0 || !G().homePlaying;   // (minus dice: the defender picks; the attacker may only re-roll first)
@@ -30507,7 +30513,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             const props = d.reRollProperties || [].concat(d.teamReRollOption ? ['TRR'] : [], d.proReRollOption ? ['PRO'] : []);
                             props.forEach(p => { const s = SRC[p]; if (s) b.push([s[0], () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: 'Block', reRollSource: s[1] })]); });
                             if (!choose) b.push(['No re-roll', () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: 'Block', reRollSource: null }), false, 'fp-go']);   // (the other coach picks the die)
-                            show(`Block dice: ${roll.map(f => FACE[f] || '?').join(' · ')}${choose ? ' — pick one' : ' — the other coach picks. Re-roll?'}`, b);
+                            win('BLOCK', `Block dice: ${roll.map(f => FACE[f] || '?').join(' · ')}${choose ? ' — pick one' : ' — the other coach picks. Re-roll?'}`, b);
                             bwShow(d, choose, b.filter(x => !FACE.includes(x[0])).map(x => [x[0], () => { x[1](); }, x[0] === 'No re-roll' ? 'bg-slate-600 hover:bg-slate-500 text-white' : null])); return true; }
                         case 'followupChoice': {
                             const yes = () => { follow.on = false; cmd({ netCommandId: 'clientFollowupChoice', choiceFollowup: true }); }, no = () => { follow.on = false; cmd({ netCommandId: 'clientFollowupChoice', choiceFollowup: false }); };
@@ -30535,7 +30541,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             () => cmd({ netCommandId: 'clientUseApothecary', playerId: d.playerId, apothecaryUsed: false }), 'Use Apothecary', 'Not now'); return true;
                         case 'useApothecaries': {   // (several hurt at once)
                             const inj = d.injuryDescriptions || [];
-                            show('Hurt players: patch one up with the apothecary?', inj.map(j => ['Patch up ' + nameOf(j.playerId), () => cmd({ netCommandId: 'clientUseApothecary', playerId: j.playerId, apothecaryUsed: true,
+                            win('APOTHECARY', 'Hurt players: patch one up with the apothecary?', inj.map(j => ['Patch up ' + nameOf(j.playerId), () => cmd({ netCommandId: 'clientUseApothecary', playerId: j.playerId, apothecaryUsed: true,
                                 apothecaryType: (j.apothecaryTypes || [])[0] || null, seriousInjury: j.seriousInjury || null, playerState: j.playerState })]).concat([['No', () => cmd({ netCommandId: 'clientUseApothecaries', injuryDescriptions: [] })]])); return true; }
                         case 'apothecaryChoice': yesNo(`${nameOf(d.playerId)}: the apothecary rolled again. Keep the new result?`, () => cmd({ netCommandId: 'clientApothecaryChoice', playerId: d.playerId, choiceNewInjury: true }),
                             () => cmd({ netCommandId: 'clientApothecaryChoice', playerId: d.playerId, choiceNewInjury: false }), 'New result', 'Old result'); return true;
@@ -30543,9 +30549,9 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             const t = id === 'useIgor' ? 'igor' : 'mortuaryAssistant';
                             yesNo(`${nameOf(d.playerId)} failed Regeneration. Use the ${id === 'useIgor' ? 'Igor' : 'Mortuary Assistant'} to re-roll it?`, () => cmd({ netCommandId: 'clientUseInducement', inducementType: t, playerIds: [d.playerId] }),
                                 () => cmd({ netCommandId: 'clientUseInducement', inducementType: t, playerIds: [] })); return true; }
-                        case 'useIgors': case 'useMortuaryAssistants': show('Re-roll Regeneration?', (d.injuryDescriptions || []).map(j => ['Re-roll ' + nameOf(j.playerId), () => cmd({ netCommandId: 'clientUseIgors', injuryDescriptions: [j] })])
+                        case 'useIgors': case 'useMortuaryAssistants': win('REGENERATION', 'Re-roll Regeneration?', (d.injuryDescriptions || []).map(j => ['Re-roll ' + nameOf(j.playerId), () => cmd({ netCommandId: 'clientUseIgors', injuryDescriptions: [j] })])
                             .concat([['No', () => cmd({ netCommandId: 'clientUseIgors', injuryDescriptions: [] })]])); return true;
-                        case 'reRollRegenerationMultiple': show('Re-roll Regeneration?', (d.playerIds || []).map(pid => ['Re-roll ' + nameOf(pid), () => cmd({ netCommandId: 'clientUseReRollForTarget', reRolledAction: 'Regeneration', reRollSource: 'Team ReRoll', playerId: pid })])
+                        case 'reRollRegenerationMultiple': win('REGENERATION', 'Re-roll Regeneration?', (d.playerIds || []).map(pid => ['Re-roll ' + nameOf(pid), () => cmd({ netCommandId: 'clientUseReRollForTarget', reRolledAction: 'Regeneration', reRollSource: 'Team ReRoll', playerId: pid })])
                             .concat([['No', () => cmd({ netCommandId: 'clientUseReRollForTarget', reRolledAction: 'Regeneration', reRollSource: null, playerId: null })]])); return true;
                         case 'argueTheCall': ffbAsk('ARGUE THE CALL?', `${(d.playerIds || []).map(nameOf).join(', ')} ${(d.playerIds || []).length > 1 ? 'have' : 'has'} been Sent-off! Argue the call? On a 6 the ref changes their mind; on a 1 your coach is thrown out too.${d.biasedRefs ? ' (Your Biased Referee helps.)' : ''}`,
                             (d.playerIds || []).map(pid => [(d.playerIds.length > 1 ? 'Argue for ' + nameOf(pid) : 'Argue'), () => cmd({ netCommandId: 'clientArgueTheCall', playerIds: [pid] })]).concat([['Accept it', () => cmd({ netCommandId: 'clientArgueTheCall', playerIds: [] })]])); return true;
@@ -30557,28 +30563,27 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             const nm = t => INDUCEMENTS[t] ? INDUCEMENTS[t][0] : String(t).replace(/([A-Z])/g, ' $1').trim().replace(/^./, c => c.toUpperCase()).replace(/ A /g, ' a ');
                             ffbAsk('INDUCEMENT', `Use ${(d.inducementTypeArray || []).map(nm).join(' or ')} now?`, (d.inducementTypeArray || []).map(t => ['Use ' + nm(t), () => cmd({ netCommandId: 'clientUseInducement', inducementType: t, playerIds: d.playerId ? [d.playerId] : [] })])
                                 .concat([['Not now', () => cmd({ netCommandId: 'clientUseInducement', inducementType: null, playerIds: [] })]])); return true; }
-                        case 'pileDriver': show('Pile Driver: foul one of them for free?', (d.playerIds || []).map(pid => [nameOf(pid), () => cmd({ netCommandId: 'clientPileDriver', playerId: pid }), false, 'fp-go']).concat([['No', () => cmd({ netCommandId: 'clientPileDriver', playerId: null })]])); return true;
-                        case 'selectWeather': show('Weather Mage: pick the weather', Object.keys(d.weatherOptions || {}).map(w => [w, () => cmd({ netCommandId: 'clientSelectWeather', modifier: d.weatherOptions[w], name: w })])); return true;
-                        case 'selectSkill': show(`${nameOf(d.playerId)}: pick a skill`, (d.skillArray || []).map(s => [s, () => cmd({ netCommandId: 'clientPrayerSelection', playerId: d.playerId, skill: s })])); return true;
+                        case 'pileDriver': win('PILE DRIVER', 'Pile Driver: foul one of them for free?', (d.playerIds || []).map(pid => [nameOf(pid), () => cmd({ netCommandId: 'clientPileDriver', playerId: pid }), false, 'fp-go']).concat([['No', () => cmd({ netCommandId: 'clientPileDriver', playerId: null })]])); return true;
+                        case 'selectWeather': win('WEATHER MAGE', 'Pick the weather', Object.keys(d.weatherOptions || {}).map(w => [w, () => cmd({ netCommandId: 'clientSelectWeather', modifier: d.weatherOptions[w], name: w })])); return true;
+                        case 'selectSkill': win('PRAYERS TO NUFFLE', `${nameOf(d.playerId)}: pick a skill`, (d.skillArray || []).map(s => [s, () => cmd({ netCommandId: 'clientPrayerSelection', playerId: d.playerId, skill: s })])); return true;
                         case 'selectKeyword': { const ks = d.keywords || [], max = d.maxSelects || 1, min = d.minSelects || 1; pick = pick && pick.key === JSON.stringify(d) ? pick : { key: JSON.stringify(d), ids: new Set() };
-                            show(`${nameOf(d.playerId)}: pick ${min === max ? max : min + ' to ' + max}`, ks.map(k => [(pick.ids.has(k) ? '✓ ' : '') + k, () => { pick.ids.has(k) ? pick.ids.delete(k) : pick.ids.size < max && pick.ids.add(k); redo(); }])
+                            win('PICK', `${nameOf(d.playerId)}: pick ${min === max ? max : min + ' to ' + max}`, ks.map(k => [(pick.ids.has(k) ? '✓ ' : '') + k, () => { pick.ids.has(k) ? pick.ids.delete(k) : pick.ids.size < max && pick.ids.add(k); redo(); }])
                                 .concat([['Done', () => cmd({ netCommandId: 'clientKeywordSelection', playerId: d.playerId, keywords: [...pick.ids] }), pick.ids.size < min, 'fp-go']])); return true; }
                         case 'selectPosition': { const ps = d.positionIds || [], pos = id2 => (((myTeam().roster || {}).positionArray || []).find(p => p.positionId === id2) || {}).positionName || id2;
-                            show(d.positionChoiceMode === 'RAISE_DEAD' ? 'Raise the dead: the new player joins as' : 'Pick a position', ps.map(p => [pos(p), () => cmd({ netCommandId: 'clientPositionSelection', positionIds: [p], teamId: d.teamId || myTeam().teamId })])); return true; }
+                            win(d.positionChoiceMode === 'RAISE_DEAD' ? 'RAISE THE DEAD' : 'POSITION', d.positionChoiceMode === 'RAISE_DEAD' ? 'Raise the dead: the new player joins as' : 'Pick a position', ps.map(p => [pos(p), () => cmd({ netCommandId: 'clientPositionSelection', positionIds: [p], teamId: d.teamId || myTeam().teamId })])); return true; }
                         case 'journeymen': { const ps = d.positionIds || [], pos = id2 => (((myTeam().roster || {}).positionArray || []).find(p => p.positionId === id2) || {}).positionName || id2;
-                            show(`Hire ${d.nrOfSlots || 1} journeymen as`, ps.map(p => [pos(p), () => cmd({ netCommandId: 'clientJourneymen', positionIds: [p], slots: [d.nrOfSlots || 1] }), false, 'fp-go'])); return true; }
-                        case 'interception': armed = 'intercept'; show(`Interception${d.throwerId ? ' of ' + nameOf(d.throwerId) + "'s throw" : ''}: tap one of your players in the way to try, or let it go.`,
-                            [['No interception', () => { armed = null; cmd({ netCommandId: 'clientInterceptorChoice', interceptorId: null, skill: null }); }, false, 'fp-go']]); return true;
+                            win('JOURNEYMEN', `Hire ${d.nrOfSlots || 1} journeymen as`, ps.map(p => [pos(p), () => cmd({ netCommandId: 'clientJourneymen', positionIds: [p], slots: [d.nrOfSlots || 1] }), false, 'fp-go'])); return true; }
+                        case 'interception': armed = 'intercept'; pitchAsk(`INTERCEPTION: CLICK ${TEAMUP()} PLAYER OR ELSEWHERE`, 'Interception', `${d.throwerId ? nameOf(d.throwerId) + "'s throw: t" : 'T'}ap one of your players in the way, or let it go.`, 'Let it go', () => { armed = null; cmd({ netCommandId: 'clientInterceptorChoice', interceptorId: null, skill: null }); }); return true;
                         case 'winningsReRoll': yesNo(`Re-roll the winnings (${d.oldRoll || '?'})?`, () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: 'Winnings', reRollSource: 'Winnings' }), () => cmd({ netCommandId: 'clientUseReRoll', reRolledAction: 'Winnings', reRollSource: null })); return true;
-                        case 'gameConcession': show('Concede the match? The other coach wins, and your players may leave the team (league rules).', [['Yes, concede', () => cmd({ netCommandId: 'clientConcedeGame', concedeGameStatus: 'confirmed' }), false, 'fp-end'],
+                        case 'gameConcession': win('CONCEDE', 'Concede the match? The other coach wins, and your players may leave the team (league rules).', [['Yes, concede', () => cmd({ netCommandId: 'clientConcedeGame', concedeGameStatus: 'confirmed' }), false, 'fp-end'],
                             ['No, play on', () => cmd({ netCommandId: 'clientConcedeGame', concedeGameStatus: 'denied' })]]); return true;
-                        case 'confirmEndAction': show(`End ${sel ? nameOf(sel) + "'s" : 'this'} action?`, [['End it', () => cmd({ netCommandId: 'clientConfirm' }), false, 'fp-go']]); return true;
+                        case 'confirmEndAction': win('END ACTION', `End ${sel ? nameOf(sel) + "'s" : 'this'} action?`, [['End it', () => cmd({ netCommandId: 'clientConfirm' }), false, 'fp-go']]); return true;
                         case 'informationOkay': case 'information': case 'penaltyShootout':
-                            show(String(d.text || (d.messageArray || []).join(' ') || d.message || id).slice(0, 220), [['OK', () => cmd({ netCommandId: 'clientConfirm' }), false, 'fp-go']]); return true;
+                            win(TITLES[id] || 'NOTICE', String(d.text || (d.messageArray || []).join(' ') || d.message || id).slice(0, 220), [['OK', () => cmd({ netCommandId: 'clientConfirm' }), false, 'fp-go']]); return true;
                         case 'opponentBlockSelection': case 'opponentBlockSelectionProperties': case 'reRollBlockForTargets': case 'reRollBlockForTargetsProperties': {   // (a block on two at once: a die for each)
                             const b = [];
                             (d.blockRolls || []).forEach(r => (r.blockRoll || r.dice || []).forEach((f, i) => b.push([nameOf(r.targetId || r.playerId) + ': ' + (FACE[f] || '?'), () => cmd({ netCommandId: 'clientBlockOrReRollChoiceForTarget', playerId: r.targetId || r.playerId, diceIndex: i, proIndex: -1, reRollSource: null })])));
-                            show('Pick a block die for each player', b.length ? b : [leaveBtn]); return true; }
+                            win('BLOCK', 'Pick a block die for each player', b); return true; }
                         default:
                             if (SHOW_ONLY[id]) { if (id === 'setupError' && d.setupErrors) say('Set-up: ' + [].concat(d.setupErrors).join(' ')); if (id === 'invalidSolidDefence') say(`Solid Defence: only ${d.nrOfPlayersAllowed} players may move.`);
                                 if (id === 'swarmingError') say(`Swarming: only ${d.swarmingPlayerAllowed} may come on.`); return false; }
@@ -30793,10 +30798,10 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                                 + `Pitch ${v.on}/${v.need} · Line ${v.los}/${v.minLos} · ${side[0]} ${v.top}/2 · ${side[1]} ${v.bot}/2.${v.ok ? '' : ' ' + v.why + '.'}`, b);
                             return;
                         }
-                        const b = [];
-                        if (sel && onPitch(coord(sel)) && ['perfectDefence', 'illegalSubstitution'].includes(tm)) b.push(['Back to reserves', () => { bench(sel); sel = null; pickDug(null); redo(); }]);
-                        b.push(['Done', () => { sel = null; pickDug(null); endTurn(); }, false, 'fp-go'], leaveBtn);
-                        show(`${SETUPISH[tm]}${tm === 'highKick' ? '' : ': tap a player, then a square'}.${sel ? ' (' + nameOf(sel) + ' picked)' : ''}`, b); return;
+                        const back = sel && onPitch(coord(sel)) && ['perfectDefence', 'illegalSubstitution'].includes(tm);   // (v7.30: the game's banner and event panel, as its own kick-off events)
+                        const [t1, t2] = SETUPISH[tm].split(': ');
+                        pitchAsk(SETUPISH[tm].toUpperCase(), t1, `${tm === 'highKick' ? (t2 || '') : 'Tap a player, then a square'}.${sel ? ' (' + nameOf(sel) + ' picked)' : ''}`, 'Done', () => { sel = null; pickDug(null); endTurn(); },
+                            back ? 'Back to reserves' : null, () => { bench(sel); sel = null; pickDug(null); redo(); }); return;
                     }
                     if (tm === 'kickoff') { armed = 'kick'; pitchAsk(`${TEAMUP()} KICKOFF: CLICK OPPONENT HALF`); return; }
                     if (tm === 'touchback' || tm === 'interception' || tm === 'dumpOff') { armed = null; show('Waiting for the other coach…', [leaveBtn]); return; }

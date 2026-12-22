@@ -81,7 +81,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
     else if (/\(tap to choose\)/.test(m)) { if (st.btns.includes('-Done')) { const b = st.btns.find(x => !x.startsWith('✓') && x !== '-Done' && x !== 'Done'); if (b) await press(b.replace(/^-/, '')); } else await press('Done'); }
     else if (/Re-roll\?/.test(m)) await press(st.btns.includes('Team re-roll') ? 'Team re-roll' : 'No re-roll');
     else if (/: pick a skill/.test(m)) await press(st.btns.find(b => !b.startsWith('-')));   // (the test team levels up after many matches)
-    else if (/^Question window/.test(m)) { stats.pickWin = (stats.pickWin || 0) + 1; await page.evaluate(() => { const b = [...document.querySelectorAll('#modal-choice button')].find(b => !b.classList.contains('hidden') && b.offsetParent); if (b) b.click(); }); await page.waitForTimeout(600); }
+    else if (/^Question window/.test(m)) { stats.pickWin = (stats.pickWin || 0) + 1; await page.evaluate(() => { const bs = [...document.querySelectorAll('#modal-choice button')].filter(b => !b.classList.contains('hidden') && b.offsetParent), b = bs.find(b => /^Done$/.test(b.textContent)) || bs.find(b => !/^✓/.test(b.textContent)) || bs[0]; if (b) b.click(); }); await page.waitForTimeout(600); }
     else if (/^Roll Dice window/.test(m)) { stats.rollTap = (stats.rollTap || 0) + 1; await page.click('#btn-roll-confirm').catch(() => page.evaluate(() => document.getElementById('btn-roll-confirm').click())); await page.waitForTimeout(2500); }
     else if (/^Re-roll window/.test(m)) { stats.rrWin = (stats.rrWin || 0) + 1; await page.evaluate(() => { const y = document.getElementById('btn-trr-yes'); (y.classList.contains('hidden') ? document.getElementById('btn-trr-no') : y).click(); }); }
     else if (/^Block dice/.test(m) && /pick one/.test(m)) {   // (picked in the block window: a real tap on the die, once it has landed)
@@ -104,7 +104,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
     else if (/: use .*\?$/.test(m)) await press('Use it');
     else if (/apothecary/.test(m)) await press('Use it');
     else if (/^Set-up/.test(m)) { if (st.btns.includes('Done')) { if (process.env.SHOTS && !stats.setupShot) { stats.setupShot = 1; await page.screenshot({ path: process.env.SHOTS + '/ffb-setup.png' }); } await press('Done'); stats.setup++; } }   // (eleven go on by themselves, as in the game's own set-up)
-    else if (/carry on when ready|^(Quick Snap|Perfect Defence|Solid Defence|Swarming|Too many|High Kick|Kick-off Return|Pass Block|KICK-OFF RETURN|PASS BLOCK)/.test(m)) await press('Done');
+    else if (/carry on when ready|^(Quick Snap|Perfect Defence|Solid Defence|Swarming|Too many|High Kick|Kick-off Return|Pass Block|KICK-OFF RETURN|PASS BLOCK|QUICK SNAP|PERFECT DEFENCE|SOLID DEFENCE|SWARMING|TOO MANY|HIGH KICK)/.test(m)) await press('Done');
     else if (/KICKOFF: CLICK OPPONENT HALF/.test(m)) { await tapSq([19, 7]); stats.kick++; }
     else if (/^TOUCHBACK/.test(m)) { await page.evaluate(() => { const g = FLIVE.debug().S.cur, me = g.teamHome.playerArray.map(p => p.playerId); const d = g.fieldModel.playerDataArray.find(d => me.includes(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 255) === 1); if (d) FLIVE.tap(...d.playerCoordinate); }); }
     else if (/^Your turn/.test(m)) {
@@ -220,8 +220,9 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
           await press('Move'); await page.waitForTimeout(900); await tapSq(pl.t); await page.waitForTimeout(300); await tapSq(pl.t); await page.waitForTimeout(1500);
           const m1 = await menu(), s1 = await srv(), drawn = await page.evaluate(id => { const p = FREP.live.player(id); return p && [p.x, p.y]; }, pl.id);
           const okU = m1.includes('↶ Undo move') && await press('↶ Undo move'); await page.waitForTimeout(900); const m2 = await menu(), drawn2 = await page.evaluate(id => { const p = FREP.live.player(id); return p && [p.x, p.y]; }, pl.id);
+          if (m2.includes('Move')) { await press('Move'); await page.waitForTimeout(900); }   // (v7.30: back on the player's action buttons, as in the game)
           await tapSq(pl.t); await page.waitForTimeout(300); await tapSq(pl.t); await page.waitForTimeout(1200); await press('End Activation'); await page.waitForTimeout(2500); const s3 = await srv();
-          stats.undo = { pl, m1, s1, drawn, okU: !!okU, m2, drawn2, s3, ok: !!okU && String(s1.c) === String(pl.p) && String(drawn) === String(pl.t) && m2.includes('Cancel') && String(drawn2) === String(pl.p) && String(s3.c) === String(pl.t) };
+          stats.undo = { pl, m1, s1, drawn, okU: !!okU, m2, drawn2, s3, ok: !!okU && String(s1.c) === String(pl.p) && String(drawn) === String(pl.t) && m2.includes('Move') && m2.includes('Blitz') && String(drawn2) === String(pl.p) && String(s3.c) === String(pl.t) };
           stats.moves++; continue; } }
       if (st.tm === 'regular' && st.hp && (!stats.cancel || (!stats.cancel.done && stats.cancel.tries < 4))) {   // (v7.25: Cancel goes back to the player's buttons; the game's keys)
         const pr = await page.evaluate(() => { const g = FLIVE.debug().S.cur, mine = new Set(g.teamHome.playerArray.map(p => p.playerId));
