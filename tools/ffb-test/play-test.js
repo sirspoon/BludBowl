@@ -187,6 +187,38 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
         for (const p of mine.sort(() => Math.random() - 0.5)) { const [x, y] = p.playerCoordinate; for (const dx of [2, 1]) { const t = [x + dx, y]; if (t[0] < 26 && !occ(...t) && !occ(x + 1, y)) return { kind: 'move', p: p.playerCoordinate, t }; } }
         return null; });
       if (!plan) { await press('End turn'); continue; }
+      if (st.tm === 'regular' && st.hp && stats.cancel && stats.cancel.done && !stats.undo) {   // (v7.26: a move with no dice waits on this screen: Undo takes it back; End Activation sends it)
+        const pl = await page.evaluate(() => { const g = FLIVE.debug().S.cur, D = g.fieldModel.playerDataArray, mine = new Set(g.teamHome.playerArray.map(p => p.playerId));
+          const on = d => d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26, occ = (x, y) => D.some(d => on(d) && d.playerCoordinate[0] === x && d.playerCoordinate[1] === y);
+          const opp = D.filter(d => on(d) && !mine.has(d.playerId) && [1, 2].includes(d.playerState & 255)).map(d => d.playerCoordinate), tz = (x, y) => opp.some(c => Math.max(Math.abs(c[0] - x), Math.abs(c[1] - y)) === 1);
+          const bc = g.fieldModel.ballCoordinate;
+          for (const d of D) { if (!on(d) || !mine.has(d.playerId) || (d.playerState & 255) !== 1 || !(d.playerState & 0x100)) continue; const [x, y] = d.playerCoordinate; if (tz(x, y) || (bc && bc[0] === x && bc[1] === y)) continue;
+            for (const [dx, dy] of [[0, 1], [0, -1], [-1, 0], [1, 0]]) { const t = [x + dx, y + dy]; if (t[0] > 0 && t[0] < 25 && t[1] >= 0 && t[1] < 15 && !occ(...t) && !(bc && bc[0] === t[0] && bc[1] === t[1])) return { id: d.playerId, p: [x, y], t }; } }
+          return null; });
+        if (pl) { const srv = () => page.evaluate(id => { const g = FLIVE.debug().S.cur, d = g.fieldModel.playerDataArray.find(d => d.playerId === id); return { c: d.playerCoordinate, cm: (g.actingPlayer || {}).currentMove || 0 }; }, pl.id);
+          const menu = () => page.evaluate(() => [...document.querySelectorAll('#action-toolbar .fpa')].filter(b => !b.disabled).map(b => b.textContent));
+          await tapSq(pl.p); await page.waitForTimeout(700); await press('Move'); await page.waitForTimeout(900); await tapSq(pl.t); await page.waitForTimeout(300); await tapSq(pl.t); await page.waitForTimeout(1500);
+          const m1 = await menu(), s1 = await srv(), drawn = await page.evaluate(id => { const p = FREP.live.player(id); return p && [p.x, p.y]; }, pl.id);
+          const okU = m1.includes('↶ Undo move') && await press('↶ Undo move'); await page.waitForTimeout(900); const m2 = await menu(), drawn2 = await page.evaluate(id => { const p = FREP.live.player(id); return p && [p.x, p.y]; }, pl.id);
+          await tapSq(pl.t); await page.waitForTimeout(300); await tapSq(pl.t); await page.waitForTimeout(1200); await press('End Activation'); await page.waitForTimeout(2500); const s3 = await srv();
+          stats.undo = { pl, m1, s1, drawn, okU: !!okU, m2, drawn2, s3, ok: !!okU && String(s1.c) === String(pl.p) && String(drawn) === String(pl.t) && m2.includes('Cancel') && String(drawn2) === String(pl.p) && String(s3.c) === String(pl.t) };
+          stats.moves++; continue; } }
+      if (st.tm === 'regular' && st.hp && stats.cancel && stats.cancel.done && !stats.undo) {   // (v7.26: a move with no dice waits on this screen: Undo takes it back; End Activation sends it)
+        const pl = await page.evaluate(() => { const g = FLIVE.debug().S.cur, D = g.fieldModel.playerDataArray, mine = new Set(g.teamHome.playerArray.map(p => p.playerId));
+          const on = d => d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26, occ = (x, y) => D.some(d => on(d) && d.playerCoordinate[0] === x && d.playerCoordinate[1] === y);
+          const opp = D.filter(d => on(d) && !mine.has(d.playerId) && [1, 2].includes(d.playerState & 255)).map(d => d.playerCoordinate), tz = (x, y) => opp.some(c => Math.max(Math.abs(c[0] - x), Math.abs(c[1] - y)) === 1);
+          const bc = g.fieldModel.ballCoordinate;
+          for (const d of D) { if (!on(d) || !mine.has(d.playerId) || (d.playerState & 255) !== 1 || !(d.playerState & 0x100)) continue; const [x, y] = d.playerCoordinate; if (tz(x, y) || (bc && bc[0] === x && bc[1] === y)) continue;
+            for (const [dx, dy] of [[0, 1], [0, -1], [-1, 0], [1, 0]]) { const t = [x + dx, y + dy]; if (t[0] > 0 && t[0] < 25 && t[1] >= 0 && t[1] < 15 && !occ(...t) && !(bc && bc[0] === t[0] && bc[1] === t[1])) return { id: d.playerId, p: [x, y], t }; } }
+          return null; });
+        if (pl) { const srv = () => page.evaluate(id => { const g = FLIVE.debug().S.cur, d = g.fieldModel.playerDataArray.find(d => d.playerId === id); return { c: d.playerCoordinate, cm: (g.actingPlayer || {}).currentMove || 0 }; }, pl.id);
+          const menu = () => page.evaluate(() => [...document.querySelectorAll('#action-toolbar .fpa')].filter(b => !b.disabled).map(b => b.textContent));
+          await tapSq(pl.p); await page.waitForTimeout(700); await press('Move'); await page.waitForTimeout(900); await tapSq(pl.t); await page.waitForTimeout(300); await tapSq(pl.t); await page.waitForTimeout(1500);
+          const m1 = await menu(), s1 = await srv(), drawn = await page.evaluate(id => { const p = FREP.live.player(id); return p && [p.x, p.y]; }, pl.id);
+          const okU = m1.includes('↶ Undo move') && await press('↶ Undo move'); await page.waitForTimeout(900); const m2 = await menu(), drawn2 = await page.evaluate(id => { const p = FREP.live.player(id); return p && [p.x, p.y]; }, pl.id);
+          await tapSq(pl.t); await page.waitForTimeout(300); await tapSq(pl.t); await page.waitForTimeout(1200); await press('End Activation'); await page.waitForTimeout(2500); const s3 = await srv();
+          stats.undo = { pl, m1, s1, drawn, okU: !!okU, m2, drawn2, s3, ok: !!okU && String(s1.c) === String(pl.p) && String(drawn) === String(pl.t) && m2.includes('Cancel') && String(drawn2) === String(pl.p) && String(s3.c) === String(pl.t) };
+          stats.moves++; continue; } }
       if (st.tm === 'regular' && st.hp && (!stats.cancel || (!stats.cancel.done && stats.cancel.tries < 4))) {   // (v7.25: Cancel goes back to the player's buttons; the game's keys)
         const pr = await page.evaluate(() => { const g = FLIVE.debug().S.cur, mine = new Set(g.teamHome.playerArray.map(p => p.playerId));
           const d = g.fieldModel.playerDataArray.find(d => mine.has(d.playerId) && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 255) === 1 && (d.playerState & 0x100)); return d ? d.playerCoordinate : null; });
@@ -268,6 +300,8 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   check(stats.callTime && stats.callTime.shown && (stats.callTime.opts || []).includes('End their turn') && stats.callTime.closed && stats.callTime.gone, 'when their time runs out, a small button lets you end their turn (with a question first)', stats.callTime);
   if (stats.standUp) check(stats.standUp.up, 'a prone player can stand up and end their activation standing, as in the game', stats.standUp); else console.log('stand-up: no prone player came up');
   check(stats.cancel && stats.cancel.ok, 'M picks Move; Cancel before moving goes back to their action buttons, as in the game', stats.cancel);
+  check(stats.undo && stats.undo.ok, 'a move with no dice waits on your screen: Undo takes it back, End Activation sends it', stats.undo);
+  check(stats.undo && stats.undo.ok, 'a move with no dice waits on your screen: Undo takes it back, End Activation sends it', stats.undo);
   check(stats.chat && stats.chat.open && stats.chat.back, 'a double-tap on the log sends the other coach a message, and it shows in the log', stats.chat);
   check(stats.exitMenu && stats.exitMenu.open && stats.exitMenu.open.includes('Leave for now') && stats.exitMenu.open.includes('Keep playing') && stats.exitMenu.closed, 'the top bar exit button opens Leave / Keep playing', JSON.stringify(stats.exitMenu));
   check(stats.backUi && stats.backUi.fpOn && stats.backUi.bar === 'none', 'after a rejoin: still playing, no replay controls', JSON.stringify(stats.backUi));

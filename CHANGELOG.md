@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.26 (22 Dec 2026)
+- FUMBBL matches: ↶ Undo move, as in the game: a move with no dice waits on your screen until something can't be taken back.
+
 ## v7.25 (21 Dec 2026)
 - FUMBBL matches: your turn's controls as in the game: targets marked red, Target Handoff, Cancel back to the player's
   buttons, the game's button names and order, hints in the log, the Rosters button and the keyboard shortcuts.

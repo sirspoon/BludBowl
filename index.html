@@ -1699,7 +1699,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.25</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.26</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -29460,6 +29460,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     try { animateBallFlight(F.fly.from[0], F.fly.from[1], F.fly.to[0], F.fly.to[1], dur, null, d >= 2); if (d <= 1) sfx('ballBounce'); } catch (er) {}
                 }
             }
+            let pinS = null, pinT = 0;
+            function paintPin() { const t = pinS; if (!t) return; const p = state.players[t.j]; if (t.ball && p) state.ball = { x: p.x, y: p.y, carrierId: p.id }; }
             function show(i, animate) {
                 const F = D.frames[i]; if (!F) return;
                 const slideMs = Math.max(60, 230 / speed); F._carry = null;
@@ -29481,11 +29483,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const pb = i > 0 && D.frames[i - 1].ball, hadBall = pb && pb[0] === ox && pb[1] === oy;
                     const carried = animate && onP && wasOn && far >= 2 && hadBall && F.ball && F.ball[0] === x && F.ball[1] === y && !(F.fly && F.fly.kick);
                     if (carried || (animate && flown && onP && wasOn && far > 1)) { p.walkAnim = null; F._carry = { p, ox, oy, x, y, far }; }
-                    else if (animate && F.walk && j === F.mover && onP && wasOn && far === 1) {   // a step of a walk: linear in the middle, easing in and out at the ends
+                    else if (animate && F.walk && j === F.mover && onP && wasOn && far === 1 && !(pinS && pinS.j === j)) {   // a step of a walk: linear in the middle, easing in and out at the ends
                         const d = walkMs(F); try { sfxVoice('step', p); } catch (e) {}   // (v7.12: a footstep for each square, as in the game)
                         p.walkAnim = { fx: ox, fy: oy, t0: performance.now(), dur: d, keep: true,
                             ease: F.walk === 'mid' ? (k => k) : F.walk === 'first' ? (k => k * k * 0.5 + k * 0.5) : (k => 1 - (1 - k) * (1 - k)) };
-                    } else if (animate && onP && wasOn && far && (far <= 2 || flown)) slideTo(p, ox, oy, flown ? Math.min(900, 200 + far * 70) / speed : slideMs);
+                    } else if (animate && onP && wasOn && far && (far <= 2 || flown) && !(pinS && pinS.j === j)) slideTo(p, ox, oy, flown ? Math.min(900, 200 + far * 70) / speed : slideMs);
                     else p.walkAnim = null;
                     p.hasActed = !!(lv && lv.acted && D.roster[j] && lv.acted.has(String(D.roster[j].fid)));   // (coaching an FFB match: your players who've had their go are greyed, as in the game)
                 });
@@ -29496,8 +29498,15 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (e && DICEFX.S.other()) { const p = state.players[e.p], ox = P0[e.p * 2], oy = P0[e.p * 2 + 1];
                         if (p && ox >= 0 && (ox !== p.x || oy !== p.y)) { lv.held = { p, x: p.x, y: p.y, ox, oy }; p.x = ox; p.y = oy; p.walkAnim = null; } }
                 }
+                if (pinS) {   // (v7.26) a held move: drawn where it ends until the server's steps get there
+                    const t = pinS, p = state.players[t.j], x = F.pos[t.j * 2], y = F.pos[t.j * 2 + 1], end = t.path[t.path.length - 1] || t.from, on = q => q[0] === x && q[1] === y;
+                    if (!p || (t.sent && on(end))) { pinS = null; if (p && on(end)) p.walkAnim = null; }
+                    else if (on(t.from) || (t.sent && t.path.slice(0, -1).some(on))) { if (!(p.walkAnim && p.walkAnim.keep && p.x === end[0] && p.y === end[1] && !t.sent)) { p.walkAnim = null; } p.x = end[0]; p.y = end[1]; }
+                    else pinS = null;
+                }
                 const carrier = F.ball && F.inPlay ? state.players.find(p => !p.isReserve && !p.isDown && p.x === F.ball[0] && p.y === F.ball[1]) : null;
                 state.ball = carrier ? { x: carrier.x, y: carrier.y, carrierId: carrier.id } : (F.ball && F.inPlay ? { x: F.ball[0], y: F.ball[1], carrierId: null } : { x: -1, y: -1, carrierId: null });
+                if (pinS && pinS.ball) paintPin();
                 state.score = F.score.slice(); state.turn = F.turn.slice(); state.half = F.half; state.activeTeam = F.side; state.rr = F.rr.slice();
                 if (!state.weather || state.weather.key !== F.weather) state.weather = Object.assign({}, WEATHER_TABLE[F.weather] || WEATHER_TABLE.perfect, { roll: 0 });
                 state.selectedId = F.act >= 0 ? F.act + 1 : null;
@@ -29867,6 +29876,19 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 player: fid => { if (!D) return null; const i = D.roster.findIndex(f => f.fid === String(fid)); return i >= 0 ? state.players[i] : null; },
                 inspecting: () => inspect != null,
                 lastRoll: () => lv && lv.lastRoll,
+                // (v7.26) a move held on the coach's screen (FLIVE's undoable move): the player is drawn where the move takes them, walking there step by step;
+                // once it's sent, the server's own steps aren't walked again (the player is already there)
+                pin: (fid, from, path, ball, how) => { if (!D) return; const j = D.roster.findIndex(f => f.fid === String(fid)); if (j < 0) return; const p = state.players[j]; if (!p) return;
+                    pinS = { j, from: from.slice(), path: path.map(q => q.slice()), ball: !!ball, sent: false };
+                    const end = path.length ? path[path.length - 1] : from;
+                    if (how === 'back' || !(how > 0)) { const ox = p.x, oy = p.y; p.x = end[0]; p.y = end[1]; try { slideTo(p, ox, oy, 220); } catch (e) {} paintPin(); return; }
+                    const steps = path.slice(-how), t = pinS; let i = 0;
+                    const step = () => { if (pinS !== t || i >= steps.length) return; const q = steps[i++], ox = p.x, oy = p.y, d = (i === 1 ? 190 : i === steps.length ? 230 : 150) / speed;
+                        p.x = q[0]; p.y = q[1]; p.walkAnim = { fx: ox, fy: oy, t0: performance.now(), dur: d, keep: true, ease: i === 1 ? (k => k * k * 0.5 + k * 0.5) : i === steps.length ? (k => 1 - (1 - k) * (1 - k)) : (k => k) };
+                        try { sfxVoice('step', p); } catch (e) {} paintPin(); pinT = setTimeout(step, d); };
+                    clearTimeout(pinT); step(); },
+                pinSent: () => { if (pinS) pinS.sent = true; },
+                unpin: () => { clearTimeout(pinT); const t = pinS; pinS = null; if (!t || !D) return; const p = state.players[t.j], F = D.frames[at]; if (!p || !F) return; const ox = p.x, oy = p.y; p.x = F.pos[t.j * 2]; p.y = F.pos[t.j * 2 + 1]; try { slideTo(p, ox, oy, 220); } catch (e) {} paintPin(); },
                 who: fid => { if (!D) return null; const f = D.roster.find(f => f.fid === String(fid)); return f && f.pos ? `${f.pos} #${f.nr}` : null; },   // (v7.14: names as the notices give them)
                 // (v7.12) the newest roll of that player in the match so far (not the one the pitch is showing): for the Roll Failed! window
                 rollOf: fid => { if (!D) return null; const j = D.roster.findIndex(f => f.fid === String(fid)); if (j < 0) return null;
@@ -30090,14 +30112,18 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const nameOf = id => { try { const w = FREP.live.who(id); if (w) return w; } catch (e) {} const p = info(id); return (p.playerName || '?') + ' #' + (p.playerNr || '?'); };   // (v7.14: "Goblin #12", as every notice says, not FFB's "Goblin6 #12")
                 const posOf = id => { const p = info(id); for (const t of [myTeam(), theirTeam()]) { const q = ((t.roster || {}).positionArray || []).find(q => q.positionId === p.positionId); if (q) return q; } return {}; };
                 const has = (id, sk) => { const p = info(id); return (p.skillArray || []).includes(sk) || (posOf(id).skillArray || []).includes(sk) || Object.keys(p.temporarySkillsMap || {}).some(k => (p.temporarySkillsMap[k] || []).includes && p.temporarySkillsMap[k].includes(sk)); };
-                const at = (x, y) => { const d = pdArr().find(d => d.playerCoordinate && d.playerCoordinate[0] === x && d.playerCoordinate[1] === y && ![5, 6, 7, 8, 9, 10, 13, 14].includes((d.playerState || 0) & 0xff)); return d ? d.playerId : null; };
-                const coord = id => pd(id).playerCoordinate;
+                // (v7.26) hm: a move held on this screen (no dice in it) until something can't be taken back, so it can be undone, as in the game
+                let hm = null;
+                const hmEnd = () => hm && hm.path.length ? hm.path[hm.path.length - 1] : null;
+                const at = (x, y) => { if (hm && hmEnd() && hmEnd()[0] === x && hmEnd()[1] === y) return hm.pid; const d = pdArr().find(d => d.playerCoordinate && d.playerCoordinate[0] === x && d.playerCoordinate[1] === y && !(hm && hmEnd() && d.playerId === hm.pid) && ![5, 6, 7, 8, 9, 10, 13, 14].includes((d.playerState || 0) & 0xff)); return d ? d.playerId : null; };
+                const coord = id => (hm && id === hm.pid && hmEnd()) || pd(id).playerCoordinate;
+                const cmv = ap => ((ap || {}).currentMove || 0) + (hm && hm.pid === sel ? hm.path.length : 0);
                 const sameSq = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
                 const dist = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
                 const adj = (a, b) => a && b && dist(a, b) === 1;
                 const standing = id => [1, 2].includes(base(id)), down = id => [3, 4].includes(base(id));
                 const tz = (x, y) => theirTeam().playerArray.some(p => { const c = coord(p.playerId); return onPitch(c) && standing(p.playerId) && adj(c, [x, y]); });
-                const ballHeld = id => sameSq(coord(id), FM().ballCoordinate) && !FM().ballMoving && standing(id);
+                const ballHeld = id => (hm && id === hm.pid && hmEnd() ? hm.ball : sameSq(coord(id), FM().ballCoordinate)) && !FM().ballMoving && standing(id);
                 const opt = (k, dflt) => { const a = ((G() && G().gameOptions) || {}).gameOptionArray || [], o = a.find(o => o.gameOptionId === k); if (!o) return dflt; const v = o.gameOptionValue; return v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; };
                 // passing ranges (FFB's bb2025 PassMechanic table: Q quick, S short, L long, B long bomb; by squares across and down)
                 const RANGE = ['TQQQSSSLLLLBBB', 'QQQQSSSLLLLBBB', 'QQQSSSSLLLLBBB', 'QQSSSSSLLLBBB ', 'SSSSSSLLLLBBB ', 'SSSSSLLLLBBB  ', 'SSSSLLLLLBBB  ',
@@ -30158,8 +30184,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     'Secure': 'bg-teal-700', 'Throw Team-mate': 'bg-fuchsia-800', 'Kick Team-mate': 'bg-fuchsia-900', 'Throw a bomb': 'bg-zinc-800', 'Hypnotic Gaze': 'bg-violet-800', 'Punt': 'bg-amber-800',
                     'Punt now': 'bg-amber-600', 'Jump': 'bg-emerald-800', '✓ Jump': 'bg-emerald-600', 'Target Pass': 'bg-purple-600', 'Throw to a square': 'bg-purple-600', 'Hail Mary': 'bg-purple-900', '✓ Hail Mary': 'bg-purple-700',
                     'Go': 'bg-emerald-700', 'Recover': 'bg-teal-800', 'Stab': 'bg-stone-700', 'Chainsaw': 'bg-stone-800', 'Projectile Vomit': 'bg-lime-800', 'Breathe Fire': 'bg-orange-800', 'Chomp': 'bg-rose-900',
-                    'Cancel': 'bg-slate-600', 'End Activation': 'bg-slate-800', 'Concede': 'bg-slate-800', 'Leave': 'bg-slate-800' };
-                const WIDE = { 'Stay Put': 1, 'Cancel': 1, 'End Activation': 1, 'Go': 1, 'Concede': 0, 'Leave': 0 };
+                    'Cancel': 'bg-slate-600', '↶ Undo move': 'bg-slate-600', 'End Activation': 'bg-slate-800', 'Concede': 'bg-slate-800', 'Leave': 'bg-slate-800' };
+                const WIDE = { 'Stay Put': 1, 'Cancel': 1, '↶ Undo move': 1, 'End Activation': 1, 'Go': 1, 'Concede': 0, 'Leave': 0 };
                 let unitKey = '';
                 function unitOff() { if (!document.body.classList.contains('fp-unit')) return; document.body.classList.remove('fp-unit'); unitKey = ''; const tb = $('action-toolbar'); if (tb) tb.querySelectorAll('.fpa, .fpa-hint').forEach(e => e.remove()); try { FREP.live.inspect(null); } catch (e) {} }
                 // (v7.05) while a dice or question window is up the action buttons wait, so a tap meant for it can't end the player's activation
@@ -30264,7 +30290,18 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         b.addEventListener('click', () => { try { fn(); } catch (e) { console.error('FPLAY', e); } }); box.appendChild(b); });
                 }
                 const redo = () => { lastKey = ''; think(); };
-                const cmd = o => send(o);
+                const cmd = o => { if (hm && hm.path.length && !o.__hm) flushMove(); delete o.__hm; return send(o); };   // (anything else sent first sends the held move, in order)
+                function flushMove() {   // the held move goes to the server (one command, the whole way)
+                    if (!hm) return; const h = hm; hm = null; if (!h.path.length) { try { FREP.live.unpin(); } catch (e) {} return; }
+                    try { FREP.live.pinSent(); } catch (e) {}
+                    send({ netCommandId: h.blitz ? 'clientBlitzMove' : 'clientMove', actingPlayerId: h.pid, coordinateFrom: h.from, coordinatesTo: h.path });
+                }
+                function undoMove() {   // ↶ Undo move: the last held stretch comes off (the server never had it)
+                    if (!hm || !hm.segs.length) return; const n = hm.segs.pop(); hm.path.splice(hm.path.length - n, n);
+                    try { FREP.live.pin(hm.pid, hm.from, hm.path, hm.ball, 'back'); } catch (e) {}
+                    if (!hm.path.length) { hm = null; try { FREP.live.unpin(); } catch (e) {} }
+                    route = null; redo();
+                }
                 const say = t => { if (t && t !== said) { said = t; const el = $('fp-msg'); if (el) el.textContent = t + ' ' + el.textContent; } };   // (a note from the server, in front of the message until the next one)
                 const endTurn = () => { sel = act = route = armed = alt = null; cmd({ netCommandId: 'clientEndTurn', turnMode: G().turnMode, playersAtCoordinates: null }); };
                 const declare = (id, a, leaping) => cmd({ netCommandId: 'clientActingPlayer', playerId: id, playerAction: a, leaping: !!leaping });
@@ -30289,7 +30326,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 let blitzTo = null, reBlitz = null;
                 function blitzSwitch(who, ap) {
                     if (!blitzTo || blitzTo.pid !== sel || KIND[act] !== 'blitz' || !who || mine(who) || !standing(who) || who === blitzTo.id) return false;
-                    if ((ap.currentMove || 0) > 0 || ap.hasMoved || ap.hasBlocked || ap.standingUp) return false;
+                    if (cmv(ap) > 0 || ap.hasMoved || ap.hasBlocked || ap.standingUp) return false;
                     reBlitz = { pid: sel, id: who }; blitzTo = null; declare(null, null, false); return true;
                 }
                 function reBlitzGo(g) {   // the Blitz called off: declare it again
@@ -30625,7 +30662,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     if (k === 'pass' && ballHeld(sel)) { b.push(['Target Pass', () => { act = 'pass'; declare(sel, 'pass', !!ap.jumping); redo(); }]); if (has(sel, 'Hail Mary Pass') && (act === 'pass' || act === 'hailMaryPass')) b.push([act === 'hailMaryPass' ? '✓ Hail Mary Pass' : 'Hail Mary Pass', () => { act = 'hailMaryPass'; declare(sel, 'hailMaryPass', !!ap.jumping); redo(); }]); }
                     if (k === 'bomb' && has(sel, 'Hail Mary Pass')) b.push([act === 'hailMaryBomb' ? '✓ Hail Mary Pass' : 'Hail Mary Pass', () => { act = act === 'hailMaryBomb' ? 'throwBomb' : 'hailMaryBomb'; declare(sel, act, false); redo(); }]);
                     if (k === 'punt' && ballHeld(sel)) b.push(['Punt the ball!', () => { act = 'punt'; declare(sel, 'punt', !!ap.jumping); redo(); }]);
-                    const acted = (ap.currentMove || 0) > 0 || ap.hasMoved || ap.hasBlocked || ap.hasPassed || ap.hasFouled || ap.standingUp;   // (v7.05: before that, FFB puts the player back unused)
+                    const acted = cmv(ap) > 0 || ap.hasMoved || ap.hasBlocked || ap.hasPassed || ap.hasFouled || ap.standingUp;   // (v7.05: before that, FFB puts the player back unused)
+                    if (hm && hm.pid === sel && hm.segs.length) b.push(['↶ Undo move', undoMove]);   // (v7.26: as in the game, after a move with no dice)
                     const upOnly = !acted && base(sel) === 3 && (ap.playerAction || act) === 'move';   // (v7.23: a prone player on a Move: as in the game they're already up, so End Activation leaves them standing: FFB's Stand Up action)
                     if (upOnly) b.push(['End Activation', () => { declare(sel, 'standUp', false); sel = act = route = alt = null; redo(); }]);
                     if (k === 'handOver' && ballHeld(sel)) b.push([hoArm === sel ? '✓ Target Handoff' : 'Target Handoff', () => { hoArm = hoArm === sel ? null : sel; if (hoArm) FREP.live.say('  Select Handoff Target.'); redo(); }]);   // (v7.25: as in the game)
@@ -30732,6 +30770,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         // (v7.09: the pitch catches up first - the kick-off event's notice, the last block - before you pick the next player)
                         if (!sel && !ap.playerId && (() => { try { return FREP.live.busy(); } catch (e) { return false; } })()) { armed = null; unit(null, '', []); clearTimeout(think.bz); think.bz = setTimeout(redo, 300); return; }
                         armed = 'turn'; const td = g.turnDataHome || {};
+                        if (hm && ap.playerId !== hm.pid) { hm = null; try { FREP.live.unpin(); } catch (e) {} }   // (v7.26: the server has moved on: a held move that never went is dropped)
                         if (sel && act && ap.playerId === sel) { seenAct = true; if (ap.playerAction && KIND[ap.playerAction]) act = ap.playerAction; }
                         if (sel && act && seenAct && ap.playerId !== sel) { sel = act = route = alt = null; seenAct = false; }   // (the server has finished with that player)
                         if (!sel && ap.playerId && mine(ap.playerId) && ap.playerAction) { sel = ap.playerId; act = ap.playerAction; seenAct = true; }   // (back in mid-action)
@@ -30815,19 +30854,31 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 }
                 function go() {
                     if (!route || !sel) return;
-                    cmd({ netCommandId: KIND[act] === 'blitz' ? 'clientBlitzMove' : 'clientMove', actingPlayerId: sel, coordinateFrom: coord(sel), coordinatesTo: route });
+                    const g = G() || {}, ap = g.actingPlayer || {}, k = KIND[act] || 'move', p = info(sel), ma = Math.max(0, (p.movement || 6) - cmv(ap));
+                    // (v7.26) no dice on the way: kept on this screen, so it can be undone, until something that can't be (a roll, an action, the end)
+                    let prev = coord(sel), dice = !!ap.jumping || base(sel) === 3 || !['regular', 'blitz'].includes(g.turnMode) || !['move', 'blitz', 'foul', 'handOver', 'pass', 'gaze', 'punt'].includes(k) || (hm && hm.pid !== sel);
+                    const bc = FM().ballCoordinate, loose = bc && FM().ballInPlay !== false && !pdArr().some(d => sameSq(d.playerCoordinate, bc) && standing(d.playerId)), carry = ballHeld(sel);
+                    route.forEach((q, i) => { if (tz(prev[0], prev[1]) || i >= ma || (loose && sameSq(q, bc)) || (carry && (q[0] === 0 || q[0] === 25))) dice = true; prev = q; });
+                    if (!dice) {
+                        if (!hm) hm = { pid: sel, from: coord(sel).slice(), path: [], segs: [], ball: carry, blitz: k === 'blitz' };
+                        hm.path.push(...route.map(q => [q[0], q[1]])); hm.segs.push(route.length);
+                        try { FREP.live.pin(hm.pid, hm.from, hm.path, hm.ball, route.length); } catch (e) {}
+                        route = null; redo(); return;
+                    }
+                    const h = hm; hm = null; if (h) { try { FREP.live.pinSent(); } catch (e) {} }
+                    cmd({ __hm: 1, netCommandId: k === 'blitz' ? 'clientBlitzMove' : 'clientMove', actingPlayerId: sel, coordinateFrom: h ? h.from : coord(sel), coordinatesTo: (h ? h.path : []).concat(route) });
                     route = null; redo();
                 }
-                const left = (g) => { const p = info(sel); return Math.max(0, (p.movement || 6) - ((g.actingPlayer || {}).currentMove || 0)) + (has(sel, 'Sprint') ? 3 : 2); };
+                const left = (g) => { const p = info(sel); return Math.max(0, (p.movement || 6) - cmv(g.actingPlayer)) + (has(sel, 'Sprint') ? 3 : 2); };
                 // where the picked player can get to, each square by its safest route, with the odds (for the movement squares drawn the
                 // game's way, MSQ, and the route): a Dodge out of a tackle zone at AG+, -1 for each tackle zone on the square, Dodge re-rolls it;
                 // a Rush at 2+ (3+ in a blizzard), Sure Feet re-rolls it. Kept until anything on the pitch changes
                 let reachKey = '', reachMap = null;
                 function reach(g) {
                     const ap = g.actingPlayer || {}, from = coord(sel); if (!onPitch(from)) return new Map();
-                    const key = sel + '|' + (ap.currentMove || 0) + '|' + pdArr().map(d => (d.playerCoordinate || '') + ':' + ((d.playerState || 0) & 0xff)).join(',');
+                    const key = sel + '|' + cmv(ap) + '|' + (hmEnd() || '') + '|' + pdArr().map(d => (d.playerCoordinate || '') + ':' + ((d.playerState || 0) & 0xff)).join(',');
                     if (key === reachKey && reachMap) return reachMap;
-                    const p = info(sel), ma = Math.max(0, (p.movement || 6) - (ap.currentMove || 0)), steps = left(g), ag = p.agility || 3;
+                    const p = info(sel), ma = Math.max(0, (p.movement || 6) - cmv(ap)), steps = left(g), ag = p.agility || 3;
                     const dodgeSk = has(sel, 'Dodge'), sure = has(sel, 'Sure Feet'), rushP = /blizzard/i.test(String(FM().weather || '')) ? 4 / 6 : 5 / 6;
                     const theirs = theirTeam().playerArray.map(q => q.playerId).filter(id => standing(id) && onPitch(coord(id))).map(coord);
                     const nTz = (x, y) => theirs.filter(c => adj(c, [x, y])).length;
@@ -31014,6 +31065,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const g = G() || {}, o = (((g.gameOptions || {}).gameOptionArray) || []).find(x => x && x.gameOptionId === 'turntime'), lim = o ? parseInt(o.gameOptionValue, 10) : 240;
                     const left = Math.ceil(lim - ms / 1000), on = ms >= 0 && lim > 0 && left <= 60 && !!g.homePlaying && !g.finished && /^(regular|blitz)$/i.test(String(g.turnMode || '')) && document.body.classList.contains('fp-on');
                     el.classList.toggle('hidden', !on); el.classList.toggle('fl', on && left > 0);
+                    if (hm && hm.path.length && on && left <= 10) flushMove();   // (v7.26: a held move goes before the time runs out)
                     if (on) el.textContent = left > 0 ? `⏱ ${left}s left this turn` : "⏱ Time's up: the other coach can end your turn";
                     // (v7.17) their turn ran over: FFB lets the waiting coach call time (clientIllegalProcedure while timeoutPossible). A small grey link, so nobody thinks they're meant to press it.
                     let b = $('fp-callTime'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'fp-callTime'; b.className = 'hidden'; b.textContent = "Their time's up · end their turn"; document.body.appendChild(b);
@@ -31022,7 +31074,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             if (m) { m.classList.add('fp-own'); const t = setInterval(() => { if (m.classList.contains('hidden')) { m.classList.remove('fp-own'); clearInterval(t); } }, 300); } }; }
                     b.classList.toggle('hidden', !(g.timeoutPossible && !g.homePlaying && !g.finished && document.body.classList.contains('fp-on')));
                 }
-                return { apply, think, tap, dugTap, draw, clock, bwClose, autoSetup, follow: () => following() ? follow.from : null, rrWin, reset: () => { bwClose(true); shopClose(); unitOff(); setupOff(); lineupClose(); follow.on = false; sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; autoAns = ''; FORMS.setExt(null); pickDug(null); } };
+                return { apply, think, tap, dugTap, draw, clock, bwClose, autoSetup, follow: () => following() ? follow.from : null, rrWin, reset: () => { hm = null; bwClose(true); shopClose(); unitOff(); setupOff(); lineupClose(); follow.on = false; sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; autoAns = ''; FORMS.setExt(null); pickDug(null); } };
             })();
             // ---- a login key from FUMBBL: the coach's own OAuth app (made at fumbbl.com/p/oauth) asks for one, the way Christer's
             // HTML5 client did. Untested until FUMBBL agrees; pasting a key also works ----

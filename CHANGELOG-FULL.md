@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.26 (22 Dec 2026)
+- FUMBBL test-server matches: **↶ Undo move**, as in the game (Ivan's idea). A move with no dice in it (no dodge, rush or pick-up)
+  is walked on your screen but not sent yet, so Undo takes it back. It goes to the server, the whole way in one go, as soon as
+  anything can't be taken back: a move with dice, a block or other action, End Activation, End Turn, or 10 seconds left on the
+  turn timer. The other coach sees the move then. If the connection drops first, the player simply hasn't moved.
+
 ## v7.25 (21 Dec 2026)
 FUMBBL test-server matches, your own turn, from the second audit pass (items 61-63, 66-70):
 - **Targets marked**: once Block, Blitz, Foul, Stab, Chainsaw Attack or Hypnotic Gaze is picked, the opponents you can hit are
