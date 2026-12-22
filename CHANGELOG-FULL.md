@@ -2,6 +2,12 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.28 (22 Dec 2026)
+FUMBBL test-server matches (audit items 8 and 37):
+- **No Go button**: as in the game, tap the square again to move there (Space or Enter on a keyboard).
+- **Camera** as in the game: it comes in from the whole pitch to follow the other side's players as they act, and goes back to the
+  line of scrimmage for each set-up and once the kick-off is down. On your own turn the view is yours to move.
+
 ## v7.27 (22 Dec 2026)
 - FUMBBL test-server matches: **drag the route's dots**, as in the game. A dot dragged onto another square makes the route go
   through it (the safest way to each such square in turn); the last dot moves where it ends. The odds, D and R marks follow it.

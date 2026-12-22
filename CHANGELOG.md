@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.28 (22 Dec 2026)
+- FUMBBL matches: no Go button (tap the square again, as in the game), and the camera follows the other side zoomed in.
+
 ## v7.27 (22 Dec 2026)
 - FUMBBL matches: drag the route's dots to change the way your player goes, as in the game.
 

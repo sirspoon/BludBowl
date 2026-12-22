@@ -1699,7 +1699,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.27</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.28</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -29214,6 +29214,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 (F.fx || []).forEach(e => { if (e.t === 'block' || e.t === 'foul') { add(P(e.a)); add(P(e.d)); } else if (e.t === 'hurt' || e.t === 'td') add(P(e.d != null ? e.d : e.p)); else if (e.t === 'fly') add(P(e.p)); else if (e.t === 'boom') cells.push({ x: e.x, y: e.y }); });
                 if (F.fly) { cells.push({ x: F.fly.from[0], y: F.fly.from[1] }); cells.push({ x: F.fly.to[0], y: F.fly.to[1] }); }
                 if (!cells.length && F.lines.some(l => l[2] === 'act')) add(P(F.act));
+                if (lv && document.body.classList.contains('fp-on')) {   // (v7.28) coaching an FFB match: the game's own camera: it follows the other side as they act (coming in
+                    if (F.side === 1 && cells.length) try { cameraFocus(cells, 380); } catch (e) {}   // from the whole pitch); your own turn's view is yours to move
+                    if ((F.fx || []).some(e => e.t === 'setup')) try { cameraToLOS(); } catch (e) {}
+                    if ((F.fx || []).some(e => e.t === 'kick')) setTimeout(() => { try { cameraToLOS(700); } catch (e) {} }, 1600);
+                    return;
+                }
                 if (cells.length) focus(cells, Math.max(90, Math.min(420 / speed, delay(F) * 0.7)));   // (done before the next step)
             }
             const floater = (p, text) => { if (p && !p.isReserve) (state.floaters = state.floaters || []).push({ id: p.id, x: p.x, y: p.y, text, t0: performance.now() }); };
@@ -30215,7 +30221,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
                     const k = (e.key || '').toLowerCase(), btn = re => [...document.querySelectorAll('#action-toolbar .fpa')].find(b => !b.disabled && re.test(b.textContent));
                     let b = null;
-                    if (k === ' ' || k === 'enter') { if (t && t.tagName === 'BUTTON') return; if (route) b = btn(/^Go$/); }
+                    if (k === ' ' || k === 'enter') { if (t && t.tagName === 'BUTTON') return; if (route) { e.preventDefault(); e.stopImmediatePropagation(); go(); return; } }
                     else if (k === 'escape') { if (route) { route = null; redo(); e.preventDefault(); e.stopImmediatePropagation(); return; } b = btn(/^Cancel$/); }
                     else if (!e.shiftKey) { const L = { m: /^Move$/, b: /^Block$/, l: /^Blitz$/, f: /^Foul$/, p: /^Pass$/, h: /^Handoff$/, e: /^End Activation$/ }[k]; if (L) b = btn(L); }
                     if (b) { e.preventDefault(); e.stopImmediatePropagation(); b.click(); }
@@ -30676,7 +30682,6 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         gaze: 'tap a square to move, or an opponent next to them to gaze at', punt: 'tap a square to move, or Punt now', puntKick: 'tap a square to punt the ball to', none: 'carry on' }[k];
                     if (alt) { ALT.concat([['Block', 'block', null]]).forEach(([l, a, sk]) => { if (!sk || has(sel, sk)) b.push([l, () => block(alt, a), false, a === 'block' ? '' : 'fp-go']); }); b.push(['Cancel', () => { alt = null; redo(); }]);
                         unit(sel, `Against ${nameOf(alt)}: how?`, b); return; }
-                    if (canMove(k)) b.push(['Go', go, !route]);
                     if (canMove(k) && (has(sel, 'Leap') || has(sel, 'Pogo') || has(sel, 'Pogo Stick') || theirTeam().playerArray.concat(myTeam().playerArray).some(p => down(p.playerId) && adj(coord(p.playerId), coord(sel))))) {
                         const jl = has(sel, 'Leap') ? 'Leap' : has(sel, 'Pogo Stick') || has(sel, 'Pogo') ? 'Pogo Stick' : 'Jump over fallen player';
                         b.push([ap.jumping ? '✓ ' + jl : jl, () => { route = null; declare(sel, ap.playerAction || act, !ap.jumping); redo(); }, false, ap.jumping ? 'fp-go' : '']); }
