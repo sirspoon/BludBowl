@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.31 (22 Dec 2026)
+- FUMBBL matches: the log reads like the game's (Armor broken, Injury Roll, leaves the pitch), and the action banner names your player as soon as you pick.
+
 ## v7.30 (22 Dec 2026)
 - FUMBBL matches: the server's questions open in the game's own question window, kick-off events use its event panel, and undoing a whole move gives you the player's action buttons back.
 

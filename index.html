@@ -1700,7 +1700,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.30</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.31</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -28898,14 +28898,16 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     } else if (k === 'blockReRoll') add(-1, `↻ block dice re-rolled (${esc(r.reRollSource || 're-roll')})`, 'info');
                     else if (k === 'injury') {
                         const lead = { foul: 'Foul on ', crowdpush: 'Into the crowd: ', bomb: 'Bomb: ', stab: 'Stab: ', chainsaw: 'Chainsaw: ', projectileVomit: 'Vomit: ', bitten: 'Bitten: ', breatheFire: 'Fire: ', ttmLanding: 'Landing: ', eatPlayer: 'Eaten: ' }[String(r.injuryType).replace(/ForSpp$/, '')] || '';
-                        let t = `${lead}${who(r.defenderId)}`;
-                        const dice = a => a.length > 1 ? `${a.join('+')}=${sum(a)}` : `${sum(a)}`;   // (our own matches keep only the total of some rolls)
-                        if (r.armorRoll) t += `: armour ${dice(r.armorRoll)} ${r.armorBroken ? '<b>breaks</b>' : 'holds'}`;
-                        if (r.injuryRoll) t += `, injury ${dice(r.injuryRoll)}`;
-                        if (r.injuryRoll || !r.armorRoll) t += ` → <b>${STATE[r.injury] || 'Stunned'}</b>`;
-                        if (r.seriousInjury) t += ` (${esc(r.seriousInjury)})`;
-                        if ((r.armorModifiers || []).length || (r.injuryModifiers || []).length) t += ` <span class="opacity-60">(${esc([...(r.armorModifiers || []), ...(r.injuryModifiers || [])].join(', '))})</span>`;
-                        add(sideOf(r.defenderId), t, r.injury >= 5 ? 'big' : r.armorBroken ? 'hurt' : 'info');
+                        // (v7.31) in the game's own words: "Armor broken (9 >= AV9+)." / "Injury Roll: 8. Lineman is KO'd! Sent to dugout." / "... leaves the pitch (Badly Hurt)!"
+                        const sd = sideOf(r.defenderId), nm = who(r.defenderId), dp = P(r.defenderId), av = dp && dp.av, ld = lead.replace(/ on $/, ': ');
+                        const mods = (r.armorModifiers || []).length || (r.injuryModifiers || []).length ? ` <span class="opacity-60">(${esc([...(r.armorModifiers || []), ...(r.injuryModifiers || [])].join(', '))})</span>` : '';
+                        if (r.armorRoll) add(sd, `${ld}${r.armorBroken ? `Armor broken (${sum(r.armorRoll)} >= AV${av || '?'}+).` : `Armor held (${sum(r.armorRoll)} vs AV${av || '?'}+).`}${r.injuryRoll ? '' : mods}`, r.armorBroken ? 'bad' : 'info');
+                        if (r.injuryRoll || !r.armorRoll) {
+                            const n = r.injuryRoll ? sum(r.injuryRoll) : null, pre = n != null ? `Injury Roll: ${n}. ` : (r.armorRoll ? '' : ld);
+                            if (r.injury >= 6) { add(sd, `${pre}${nm} suffers a CASUALTY!${mods}`, 'cas'); add(sd, `${nm} leaves the pitch (${STATE[r.injury]}${r.seriousInjury ? ': ' + esc(r.seriousInjury) : ''})!`, 'big'); }
+                            else if (r.injury === 5) add(sd, `${pre}${nm} is KO'd! Sent to dugout.${mods}`, 'ko');
+                            else add(sd, `${pre}${nm} is Stunned!${mods}`, 'stun');
+                        }
                         fx.push({ t: 'hurt', d: ix.get(String(r.defenderId)), broken: !!r.armorBroken || !r.armorRoll, inj: r.injury, si: plain(r.seriousInjury || ''), ar: (r.armorRoll || []).slice(), ir: (r.injuryRoll || []).slice(), mods: [...(r.armorModifiers || []), ...(r.injuryModifiers || [])].map(m => plain(String(m))) });
                     } else if (ROLLS[k] !== undefined && r.playerId != null && r.roll != null && r.minimumRoll != null) {
                         let name = k === 'confusionRoll' ? (r.confusionSkill || 'Bone Head') : ROLLS[k];
@@ -29099,7 +29101,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             const dieURL = f => dieUrls[f] || (dieUrls[f] = dieCanvas(f, 48).toDataURL());
             const RES = { PUSHBACK: 'Push', POW: 'POW!', 'POW/PUSH': 'Stumble', 'BOTH DOWN': 'Both Down', SKULL: 'Skull' };
             const STATE = { 1: 'unhurt', 3: 'Prone', 4: 'Stunned', 5: "KO'd", 6: 'Badly Hurt', 7: 'Seriously Injured', 8: 'DEAD' };
-            const STYLE = { ok: 'text-green-400', bad: 'text-red-400', hurt: 'text-orange-300', big: 'text-amber-300 font-bold', td: 'text-amber-300 font-bold text-[11px]', info: 'text-slate-400', turn: 'text-amber-400 font-bold', note: 'text-sky-300 italic' };
+            const STYLE = { ok: 'text-green-400', bad: 'text-red-400', hurt: 'text-orange-300', big: 'text-amber-300 font-bold', td: 'text-amber-300 font-bold text-[11px]', info: 'text-slate-400', stun: 'text-yellow-400 font-bold', ko: 'text-orange-500 font-bold', cas: 'text-red-500 font-bold', turn: 'text-amber-400 font-bold', note: 'text-sky-300 italic' };
             function logFrame(F) {
                 F.lines.forEach(([side, html, st]) => {
                     const cls = st === 'act' ? (side === 0 ? 'text-sky-300' : side === 1 ? 'text-emerald-300' : 'text-slate-300') : STYLE[st] || 'text-slate-400';
@@ -29627,6 +29629,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
 
             // ---- opening and leaving ----
             function start(data, opts) {
+                declared = null;
                 opts = opts || {};
                 D = parse(data);
                 if (!D.frames.length && !opts.live) throw new Error('That replay has nothing in it.');
@@ -29691,10 +29694,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 throwTeamMate: ['pass', '🤾 Throw Team-mate'], throwTeamMateMove: ['pass', '🤾 Throw Team-mate'], kickTeamMate: ['pass', '🦶 Kick Team-mate'], kickTeamMateMove: ['pass', '🦶 Kick Team-mate'],
                 throwBomb: ['foul', '💣 Bomb'], move: ['move', '🏃 Move'], standUp: ['move', '🏃 Stand up'], standUpBlitz: ['blitz', '⚡ Blitz'], gaze: ['pass', '👁 Gaze'], gazeMove: ['pass', '👁 Gaze'],
                 stab: ['block', '🗡 Stab'], chainsaw: ['block', '🪚 Chainsaw'], projectileVomit: ['block', '🤮 Vomit'], secureTheBall: ['handoff', '🏈 Secure the ball'] };
-            let bannerKey = '';
+            let bannerKey = '', declared = null;   // (v7.31: your own declaration, straight away, before the pitch catches up)
             function paintActor() {
                 const el = $('act-banner'); if (!el || !D) return;
-                const F = D.frames[at], f = F && F.act >= 0 ? D.roster[F.act] : null; let b = f && F.action ? (BANNER[F.action] || ['move', actionName(F.action)]) : null;
+                let F = D.frames[at];
+                if (declared && lv) { const i = D.roster.findIndex(r => r.fid === String(declared.id)); if (i >= 0) F = { act: i, action: declared.action }; }
+                const f = F && F.act >= 0 ? D.roster[F.act] : null; let b = f && F.action ? (BANNER[F.action] || ['move', actionName(F.action)]) : null;
                 if (b && lv && document.body.classList.contains('fp-on') && (f.side !== 0 || b[0] === 'move')) b = null;   // (v7.09, coaching an FFB match: as in the game, only your own Block / Blitz / Foul / Pass / Hand-off)
                 const key = b ? F.act + '|' + F.action : '';
                 if (key === bannerKey) return; bannerKey = key;
@@ -29907,6 +29912,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     return null; },
                 busy: () => !!(lv && D && (winT.length || document.body.classList.contains('fp-wait') || (playing && at < D.frames.length - 1))),   // (the pitch still showing what happened)
                 acted: set => { if (!lv || !D) return; lv.acted = set; state.players.forEach((p, j) => { p.hasActed = !!(set && D.roster[j] && set.has(String(D.roster[j].fid))); }); },
+                declared: (fid, action) => { declared = fid != null && action ? { id: fid, action, t: Date.now() } : null; try { paintActor(); } catch (e) {} },
+                actingNow: fid => { if (!declared) return; if (fid != null && String(fid) === String(declared.id)) declared.seen = true; else if (declared.seen || Date.now() - declared.t > 4000) { declared = null; try { paintActor(); } catch (e) {} } },
                 inspect: fid => { if (!D) return; const i = fid == null ? -1 : D.roster.findIndex(f => f.fid === String(fid)); const was = inspect; inspect = i >= 0 ? i : null; if (was !== inspect || inspect != null) paintInfo(); },
                 catchUp: function cu() {
                     if (!(lv && D && D.frames.length && at < D.frames.length - 2)) return;
@@ -30331,7 +30338,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 }
                 const say = t => { if (t && t !== said) { said = t; const el = $('fp-msg'); if (el) el.textContent = t + ' ' + el.textContent; } };   // (a note from the server, in front of the message until the next one)
                 const endTurn = () => { sel = act = route = armed = alt = null; cmd({ netCommandId: 'clientEndTurn', turnMode: G().turnMode, playersAtCoordinates: null }); };
-                const declare = (id, a, leaping) => cmd({ netCommandId: 'clientActingPlayer', playerId: id, playerAction: a, leaping: !!leaping });
+                const declare = (id, a, leaping) => { try { FREP.live.declared(id, a); } catch (e) {} return cmd({ netCommandId: 'clientActingPlayer', playerId: id, playerAction: a, leaping: !!leaping }); };
                 const doneWithPlayer = () => { const was = sel; declare(null, null, false); sel = act = route = alt = null; hoArm = null; try { if (was) FREP.live.inspect(was); } catch (e) {} redo(); };   // (v7.25: their card stays up, as in the game)
                 const cancelAct = () => { declare(null, null, false); act = route = alt = null; hoArm = null; redo(); };   // (v7.25: Cancel before they've done anything: back to their action buttons, still picked, as in the game)
                 let hoArm = null, planHinted = false, vias = [], rdrag = null;
@@ -30565,7 +30572,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                                 .concat([['Not now', () => cmd({ netCommandId: 'clientUseInducement', inducementType: null, playerIds: [] })]])); return true; }
                         case 'pileDriver': win('PILE DRIVER', 'Pile Driver: foul one of them for free?', (d.playerIds || []).map(pid => [nameOf(pid), () => cmd({ netCommandId: 'clientPileDriver', playerId: pid }), false, 'fp-go']).concat([['No', () => cmd({ netCommandId: 'clientPileDriver', playerId: null })]])); return true;
                         case 'selectWeather': win('WEATHER MAGE', 'Pick the weather', Object.keys(d.weatherOptions || {}).map(w => [w, () => cmd({ netCommandId: 'clientSelectWeather', modifier: d.weatherOptions[w], name: w })])); return true;
-                        case 'selectSkill': win('PRAYERS TO NUFFLE', `${nameOf(d.playerId)}: pick a skill`, (d.skillArray || []).map(s => [s, () => cmd({ netCommandId: 'clientPrayerSelection', playerId: d.playerId, skill: s })])); return true;
+                        case 'selectSkill': win(d.skillChoiceMode === 'wisdomOfTheWhiteDwarf' ? 'WISDOM OF THE WHITE DWARF' : 'PRAYER: INTENSIVE TRAINING', `${nameOf(d.playerId)} was picked at random. Choose a ${d.skillChoiceMode === 'wisdomOfTheWhiteDwarf' ? '' : 'Primary '}skill for them for this game.`, (d.skillArray || []).map(s => [s, () => cmd({ netCommandId: 'clientPrayerSelection', playerId: d.playerId, skill: s })])); return true;
                         case 'selectKeyword': { const ks = d.keywords || [], max = d.maxSelects || 1, min = d.minSelects || 1; pick = pick && pick.key === JSON.stringify(d) ? pick : { key: JSON.stringify(d), ids: new Set() };
                             win('PICK', `${nameOf(d.playerId)}: pick ${min === max ? max : min + ' to ' + max}`, ks.map(k => [(pick.ids.has(k) ? '✓ ' : '') + k, () => { pick.ids.has(k) ? pick.ids.delete(k) : pick.ids.size < max && pick.ids.add(k); redo(); }])
                                 .concat([['Done', () => cmd({ netCommandId: 'clientKeywordSelection', playerId: d.playerId, keywords: [...pick.ids] }), pick.ids.size < min, 'fp-go']])); return true; }
@@ -30749,7 +30756,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 }
                 function think() {
                     const g = G(); if (!g || !S || !S.started) return;
-                    askOff();
+                    askOff(); try { FREP.live.actingNow((g.actingPlayer || {}).playerId); } catch (e) {}
                     if (!document.body.classList.contains('fp-wait')) delete document.body.dataset.fpTurn;
                     if (document.body.classList.contains('fp-wait')) { clearTimeout(think.t); think.t = setTimeout(() => { lastKey = ''; think(); }, 300); return; }   // (v7.07: your Roll Dice first, then what comes of it)
                     { const ids = g.homePlaying && !['setup', 'kickoff', 'startGame'].includes(g.turnMode) ? myTeam().playerArray.map(p => p.playerId).filter(id => { const s0 = st(id) || 0, b0 = s0 & 0xff; return onPitch(coord(id)) && [1, 2, 3].includes(b0) && !(s0 & 0x100) && id !== (g.actingPlayer || {}).playerId; }) : [];   // (v7.07: no ACTIVE bit = had their go)

@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.31 (22 Dec 2026)
+FUMBBL matches and replays (audit items 28 and 39, and the audit's banner note):
+- Armour and injury lines in the match log now read as the game's: "Armor broken (9 >= AV9+).", "Injury Roll: 8. ... is KO'd! Sent to
+  dugout.", "... suffers a CASUALTY!" and "... leaves the pitch (Badly Hurt)!", in the game's colours.
+- The pre-match Intensive Training skill pick has the game's title and words (PRAYER: INTENSIVE TRAINING); Wisdom of the White Dwarf too.
+- The action banner names the player you've just picked an action for straight away, not the previous one.
+
 ## v7.30 (22 Dec 2026)
 FUMBBL test-server matches (audit item 23, the rest, and the audit's Undo note):
 - Questions from the server that were still in FUMBBL's small panel now open in the game's own question window: petty cash,

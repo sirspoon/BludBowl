@@ -45,6 +45,11 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   v7.12: set-up notices are FREP fx 't:setup' (parser: tmode/homePlaying, once per side per drive: driveOver on TD/startHalf,
   driveKicked after the kick; FFB hands back to the kicker before the kick), shown last in a frame, keyed in lv.suShown, re-shown
   from jump(). FLIVE setupAnn only gates your set-up. Injury reports deduped per command (FFB sends each twice).
+  v7.31: FREP injury log in the game's words (Armor broken/held, Injury Roll: N. ... KO'd/CASUALTY, leaves the pitch), FREP.live.declared/actingNow
+    (act banner shows your declaration at once), selectSkill titled by skillChoiceMode (Intensive Training / White Dwarf).
+  v7.30: FLIVE win() = every server question in ffbAsk (#modal-choice); SETUPISH modes and Kick-off Return/Pass Block use pitchAsk (top-bar
+    #kickoff-banner + #event-panel, body.fp-ask/fp-askbtn/fp-askbtn2); full undo -> cancelAct. v7.29 pitchAsk for touchback/kick/intercept
+    (tap elsewhere lets an interception go). v7.28 no Go button; FREP focusFrame uses cameraFocus/cameraToLOS in fp-on (their side only).
   v7.27: FFB route dragging: planDragStart/Move/End hand off to FLIVE P.dragStart/dragMove/dragEnd (vias, routeVia, reachFrom with a small cache).
   v7.26: FLIVE `hm` holds dice-free moves (coord/at/ballHeld/cmv patched; cmd() flushes it first; FREP.live.pin/pinSent/unpin draw it).
   v7.25: FFB own-turn controls (audit 61-70): draw() marks targets, hoArm (Target Handoff), cancelAct keeps sel, fpa-hint gone (hints via
