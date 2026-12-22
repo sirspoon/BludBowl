@@ -2,6 +2,15 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.32 (22 Dec 2026)
+FUMBBL matches and replays (audit items 71-74):
+- Armour breaks and their injury lines are no longer logged twice.
+- Claws reads "Claws! A natural 8 breaks ...'s armour whatever its value." with the Claws pop-up.
+- More of the log in the game's words: "--- Humans Turn 2 ---", "Result: POW!" / "Defender Stumbles", "X BLITZ! Target: Y.",
+  "BLITZ Block!", "X FOULS Y!", "X falls!", "Dodge: Rolled 5 (Needed 4+)", KO recovery with the team's name. No line for a plain
+  move, and no skill list after the armour roll.
+- The other side's apothecary decision shows the game's APOTHECARY window wording, with Use Apothecary / Not now.
+
 ## v7.31 (22 Dec 2026)
 FUMBBL matches and replays (audit items 28 and 39, and the audit's banner note):
 - Armour and injury lines in the match log now read as the game's: "Armor broken (9 >= AV9+).", "Injury Roll: 8. ... is KO'd! Sent to

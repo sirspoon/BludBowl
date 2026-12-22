@@ -45,6 +45,7 @@ changelogs record every game change, `ai-training/README.md` holds the AI resear
   v7.12: set-up notices are FREP fx 't:setup' (parser: tmode/homePlaying, once per side per drive: driveOver on TD/startHalf,
   driveKicked after the kick; FFB hands back to the kicker before the kick), shown last in a frame, keyed in lv.suShown, re-shown
   from jump(). FLIVE setupAnn only gates your set-up. Injury reports deduped per command (FFB sends each twice).
+  v7.32: FREP log lines in the game's words (injKey dedupe, actor() from lastAct, BRES, apo window text); play-test LOGDUMP=file dumps the log.
   v7.31: FREP injury log in the game's words (Armor broken/held, Injury Roll: N. ... KO'd/CASUALTY, leaves the pitch), FREP.live.declared/actingNow
     (act banner shows your declaration at once), selectSkill titled by skillChoiceMode (Intensive Training / White Dwarf).
   v7.30: FLIVE win() = every server question in ffbAsk (#modal-choice); SETUPISH modes and Kick-off Return/Pass Block use pitchAsk (top-bar

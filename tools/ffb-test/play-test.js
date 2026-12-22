@@ -162,7 +162,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
           const t2 = await page.evaluate(id => { const g = FLIVE.debug().S.cur, me = new Set(g.teamHome.playerArray.map(p => p.playerId)); const d = g.fieldModel.playerDataArray.find(d => !me.has(d.playerId) && d.playerId !== id && d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26 && (d.playerState & 255) === 1); return d ? { x: d.playerCoordinate[0], y: d.playerCoordinate[1], id: d.playerId } : null; }, t && t.id);
           if (t2) { await page.evaluate(t => { handleGridClick(t.x, t.y); }, t2);
             for (let i = 0; i < 40; i++) { await page.waitForTimeout(250); const ok = await page.evaluate(id => { const m = markNow(); return !!(m && m.q && FREP.live.who && m.q.name === undefined ? FREP.live.who(id) && document.getElementById('message-log').textContent.includes('blitz target: ' + FREP.live.who(id)) : false); }, t2.id); if (ok) break; }
-            stats.blitz.sw = await page.evaluate(([id, pid]) => { const g = FLIVE.debug().S.cur, ap = g.actingPlayer || {}; return { tm: g.turnMode, acting: ap.playerId, logged: document.getElementById('message-log').textContent.includes('blitz target: ' + FREP.live.who(id)), pickOpen: !!state.pitchPick, mark: (m => m && m.q ? m.q.id : null)(markNow()) }; }, [t2.id]);
+            stats.blitz.sw = await page.evaluate(([id, pid]) => { const g = FLIVE.debug().S.cur, ap = g.actingPlayer || {}; return { tm: g.turnMode, acting: ap.playerId, logged: document.getElementById('message-log').textContent.includes('BLITZ! Target: ' + FREP.live.who(id)), pickOpen: !!state.pitchPick, mark: (m => m && m.q ? m.q.id : null)(markNow()) }; }, [t2.id]);
             stats.blitz.swWant = t2.id; }
           if (!(await press('End Activation'))) await press('Cancel');
           await page.waitForTimeout(1200); if (process.env.BLITZONLY) break; continue;
@@ -320,6 +320,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   check(bz.sw && bz.sw.logged && bz.sw.acting && !bz.sw.pickOpen && bz.sw.tm !== 'selectBlitzTarget', 'Blitz: a tap on another opponent before moving switches the target', bz.sw);
   check(!errors.length, 'no page errors', errors);
   check(!conErr.length, 'no errors from the FUMBBL play code', conErr.slice(0, 3));
+  if (process.env.LOGDUMP) require("fs").writeFileSync(process.env.LOGDUMP, await page.evaluate(() => [...document.querySelectorAll("#message-log > *")].map(e => e.textContent).join("\n")));
   bot.kill();
   await done(b);
 })();
