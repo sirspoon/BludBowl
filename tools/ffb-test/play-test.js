@@ -123,7 +123,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
           g.homePlaying = false; g.timeoutPossible = true; d.P.clock(250000); const b = document.getElementById('fp-callTime'), r = { shown: !!b && getComputedStyle(b).display !== 'none', text: b && b.textContent };
           if (r.shown) { b.click(); await w(300); r.opts = [...document.querySelectorAll('#choice-options button')].map(x => x.textContent); const k = [...document.querySelectorAll('#choice-options button')].find(x => /carry on/.test(x.textContent)); if (k) k.click(); await w(300); r.closed = document.getElementById('modal-choice').classList.contains('hidden'); }
           g.homePlaying = true; g.timeoutPossible = false; d.P.clock(1000); d.P.think(); r.gone = getComputedStyle(b).display === 'none'; return r; }); }
-      if (st.tm === 'regular' && st.hp && !stats.chat) { const b = await page.evaluate(() => { const r = document.getElementById('message-log').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(20, r.height / 2) }; });   // (v7.16: chat by double-tapping the log)
+      if (st.tm === 'regular' && st.hp && (!stats.chat || (!stats.chat.open && (stats.chatTries = (stats.chatTries || 0) + 1) < 4))) { const b = await page.evaluate(() => { const r = document.getElementById('message-log').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(20, r.height / 2) }; });   // (v7.16: chat by double-tapping the log)
         await page.mouse.click(b.x, b.y); await page.waitForTimeout(120); await page.mouse.click(b.x, b.y); await page.waitForTimeout(300);
         const open = await page.evaluate(() => { const c = document.getElementById('fp-chat'); return !!c && !c.classList.contains('hidden'); });
         if (open) { await page.keyboard.type('Good luck, have fun'); await page.keyboard.press('Enter'); await page.waitForTimeout(2500); }
@@ -187,6 +187,21 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
         for (const p of mine.sort(() => Math.random() - 0.5)) { const [x, y] = p.playerCoordinate; for (const dx of [2, 1]) { const t = [x + dx, y]; if (t[0] < 26 && !occ(...t) && !occ(x + 1, y)) return { kind: 'move', p: p.playerCoordinate, t }; } }
         return null; });
       if (!plan) { await press('End turn'); continue; }
+      if (st.tm === 'regular' && st.hp && stats.undo && !stats.drag) {   // (v7.27: drag the route's middle dot through another square, as in the game)
+        const pl = await page.evaluate(() => { const g = FLIVE.debug().S.cur, D = g.fieldModel.playerDataArray, mine = new Set(g.teamHome.playerArray.map(p => p.playerId));
+          const on = d => d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26, occ = (x, y) => D.some(d => on(d) && d.playerCoordinate[0] === x && d.playerCoordinate[1] === y);
+          const opp = D.filter(d => on(d) && !mine.has(d.playerId) && [1, 2].includes(d.playerState & 255)).map(d => d.playerCoordinate), near = (x, y) => opp.some(c => Math.max(Math.abs(c[0] - x), Math.abs(c[1] - y)) <= 2);
+          for (const d of D) { if (!on(d) || !mine.has(d.playerId) || (d.playerState & 255) !== 1 || !(d.playerState & 0x100)) continue; const [x, y] = d.playerCoordinate; if (near(x, y)) continue;
+            for (const s of [1, -1]) { const t = [x, y + 2 * s], v = [x + 1, y + s]; if (t[1] >= 0 && t[1] < 15 && x + 1 < 25 && !occ(...t) && !occ(x, y + s) && !occ(...v) && !near(...t)) return { p: [x, y], t, v }; } }
+          return null; });
+        if (pl) { const scr = sq => page.evaluate(([x, y]) => { const cv = document.getElementById('gameCanvas'), r = cv.getBoundingClientRect(), z = state.camera.zoom, ts = CFG.tileSize; return { x: r.left + state.camera.x + (x + 0.5) * ts * z, y: r.top + state.camera.y + (y + 0.5) * ts * z }; }, sq);
+          await tapSq(pl.p); await page.waitForTimeout(700); await press('Move'); await page.waitForTimeout(900); await tapSq(pl.t); await page.waitForTimeout(600);
+          const r0 = await page.evaluate(() => FLIVE.debug().P.routeNow());
+          const mid = r0 && r0.length === 2 ? r0[0] : null; let r1 = null;
+          if (mid) { const a = await scr(mid), b = await scr(pl.v); await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 4 }); await page.mouse.move(b.x, b.y, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(600);
+            r1 = await page.evaluate(() => FLIVE.debug().P.routeNow()); }
+          stats.drag = { pl, r0, r1, ok: !!r1 && r1.some(q => q[0] === pl.v[0] && q[1] === pl.v[1]) && String(r1[r1.length - 1]) === String(pl.t) };
+          await press('Cancel'); await page.waitForTimeout(600); await tapSq(pl.p); await page.waitForTimeout(400); continue; } }
       if (st.tm === 'regular' && st.hp && stats.cancel && stats.cancel.done && !stats.undo) {   // (v7.26: a move with no dice waits on this screen: Undo takes it back; End Activation sends it)
         const pl = await page.evaluate(() => { const g = FLIVE.debug().S.cur, D = g.fieldModel.playerDataArray, mine = new Set(g.teamHome.playerArray.map(p => p.playerId));
           const on = d => d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26, occ = (x, y) => D.some(d => on(d) && d.playerCoordinate[0] === x && d.playerCoordinate[1] === y);
@@ -197,23 +212,9 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
           return null; });
         if (pl) { const srv = () => page.evaluate(id => { const g = FLIVE.debug().S.cur, d = g.fieldModel.playerDataArray.find(d => d.playerId === id); return { c: d.playerCoordinate, cm: (g.actingPlayer || {}).currentMove || 0 }; }, pl.id);
           const menu = () => page.evaluate(() => [...document.querySelectorAll('#action-toolbar .fpa')].filter(b => !b.disabled).map(b => b.textContent));
-          await tapSq(pl.p); await page.waitForTimeout(700); await press('Move'); await page.waitForTimeout(900); await tapSq(pl.t); await page.waitForTimeout(300); await tapSq(pl.t); await page.waitForTimeout(1500);
-          const m1 = await menu(), s1 = await srv(), drawn = await page.evaluate(id => { const p = FREP.live.player(id); return p && [p.x, p.y]; }, pl.id);
-          const okU = m1.includes('↶ Undo move') && await press('↶ Undo move'); await page.waitForTimeout(900); const m2 = await menu(), drawn2 = await page.evaluate(id => { const p = FREP.live.player(id); return p && [p.x, p.y]; }, pl.id);
-          await tapSq(pl.t); await page.waitForTimeout(300); await tapSq(pl.t); await page.waitForTimeout(1200); await press('End Activation'); await page.waitForTimeout(2500); const s3 = await srv();
-          stats.undo = { pl, m1, s1, drawn, okU: !!okU, m2, drawn2, s3, ok: !!okU && String(s1.c) === String(pl.p) && String(drawn) === String(pl.t) && m2.includes('Cancel') && String(drawn2) === String(pl.p) && String(s3.c) === String(pl.t) };
-          stats.moves++; continue; } }
-      if (st.tm === 'regular' && st.hp && stats.cancel && stats.cancel.done && !stats.undo) {   // (v7.26: a move with no dice waits on this screen: Undo takes it back; End Activation sends it)
-        const pl = await page.evaluate(() => { const g = FLIVE.debug().S.cur, D = g.fieldModel.playerDataArray, mine = new Set(g.teamHome.playerArray.map(p => p.playerId));
-          const on = d => d.playerCoordinate && d.playerCoordinate[0] >= 0 && d.playerCoordinate[0] < 26, occ = (x, y) => D.some(d => on(d) && d.playerCoordinate[0] === x && d.playerCoordinate[1] === y);
-          const opp = D.filter(d => on(d) && !mine.has(d.playerId) && [1, 2].includes(d.playerState & 255)).map(d => d.playerCoordinate), tz = (x, y) => opp.some(c => Math.max(Math.abs(c[0] - x), Math.abs(c[1] - y)) === 1);
-          const bc = g.fieldModel.ballCoordinate;
-          for (const d of D) { if (!on(d) || !mine.has(d.playerId) || (d.playerState & 255) !== 1 || !(d.playerState & 0x100)) continue; const [x, y] = d.playerCoordinate; if (tz(x, y) || (bc && bc[0] === x && bc[1] === y)) continue;
-            for (const [dx, dy] of [[0, 1], [0, -1], [-1, 0], [1, 0]]) { const t = [x + dx, y + dy]; if (t[0] > 0 && t[0] < 25 && t[1] >= 0 && t[1] < 15 && !occ(...t) && !(bc && bc[0] === t[0] && bc[1] === t[1])) return { id: d.playerId, p: [x, y], t }; } }
-          return null; });
-        if (pl) { const srv = () => page.evaluate(id => { const g = FLIVE.debug().S.cur, d = g.fieldModel.playerDataArray.find(d => d.playerId === id); return { c: d.playerCoordinate, cm: (g.actingPlayer || {}).currentMove || 0 }; }, pl.id);
-          const menu = () => page.evaluate(() => [...document.querySelectorAll('#action-toolbar .fpa')].filter(b => !b.disabled).map(b => b.textContent));
-          await tapSq(pl.p); await page.waitForTimeout(700); await press('Move'); await page.waitForTimeout(900); await tapSq(pl.t); await page.waitForTimeout(300); await tapSq(pl.t); await page.waitForTimeout(1500);
+          let m0 = []; for (let i = 0; i < 8 && !m0.includes('Move'); i++) { if (i % 3 === 0) await tapSq(pl.p); await page.waitForTimeout(600); m0 = await menu(); }
+          if (!m0.includes('Move')) { stats.undoTries = (stats.undoTries || 0) + 1; if (stats.undoTries < 4) continue; }
+          await press('Move'); await page.waitForTimeout(900); await tapSq(pl.t); await page.waitForTimeout(300); await tapSq(pl.t); await page.waitForTimeout(1500);
           const m1 = await menu(), s1 = await srv(), drawn = await page.evaluate(id => { const p = FREP.live.player(id); return p && [p.x, p.y]; }, pl.id);
           const okU = m1.includes('↶ Undo move') && await press('↶ Undo move'); await page.waitForTimeout(900); const m2 = await menu(), drawn2 = await page.evaluate(id => { const p = FREP.live.player(id); return p && [p.x, p.y]; }, pl.id);
           await tapSq(pl.t); await page.waitForTimeout(300); await tapSq(pl.t); await page.waitForTimeout(1200); await press('End Activation'); await page.waitForTimeout(2500); const s3 = await srv();
@@ -301,7 +302,7 @@ const SECS = +process.env.SECS || 120, TEAM = process.env.TEAM || 'teamHumanKali
   if (stats.standUp) check(stats.standUp.up, 'a prone player can stand up and end their activation standing, as in the game', stats.standUp); else console.log('stand-up: no prone player came up');
   check(stats.cancel && stats.cancel.ok, 'M picks Move; Cancel before moving goes back to their action buttons, as in the game', stats.cancel);
   check(stats.undo && stats.undo.ok, 'a move with no dice waits on your screen: Undo takes it back, End Activation sends it', stats.undo);
-  check(stats.undo && stats.undo.ok, 'a move with no dice waits on your screen: Undo takes it back, End Activation sends it', stats.undo);
+  check(stats.drag && stats.drag.ok, "dragging the route's dot makes it go through that square, as in the game", stats.drag);
   check(stats.chat && stats.chat.open && stats.chat.back, 'a double-tap on the log sends the other coach a message, and it shows in the log', stats.chat);
   check(stats.exitMenu && stats.exitMenu.open && stats.exitMenu.open.includes('Leave for now') && stats.exitMenu.open.includes('Keep playing') && stats.exitMenu.closed, 'the top bar exit button opens Leave / Keep playing', JSON.stringify(stats.exitMenu));
   check(stats.backUi && stats.backUi.fpOn && stats.backUi.bar === 'none', 'after a rejoin: still playing, no replay controls', JSON.stringify(stats.backUi));

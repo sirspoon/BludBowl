@@ -1699,7 +1699,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.26</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.27</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -26864,6 +26864,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         let planDrag = null;
         VIEW.busy = () => !!planDrag || !!(state.drag && state.drag.active);
         function planDragStart(cx, cy) {
+            if (document.body.classList.contains('fp-on')) { try { const w = screenToWorld(cx, cy), d = FLIVE.debug(); if (d.S && d.S.play && d.P.dragStart(w.gridX, w.gridY)) { planDrag = { ffb: true, i: -1, over: null }; return true; } } catch (e) {} return false; }   // (v7.26: an FFB match's route too)
             const P = state.movePlan, p = P && getPlayerById(P.pid); if (!p || !planOf(p)) return false;
             try { if (AI.isAI(p.team) || (NET.on() && !NET.guest() && NET.isRemote(p.team))) return false; } catch (e) {}
             const w = screenToWorld(cx, cy), i = P.steps.findIndex(st => st.x === w.gridX && st.y === w.gridY);
@@ -26871,12 +26872,14 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
             planDrag = { i, over: null }; return true;
         }
         function planDragMove(cx, cy) {
+            if (planDrag && planDrag.ffb) { const w = screenToWorld(cx, cy); let o = false; try { o = FLIVE.debug().P.dragMove(w.gridX, w.gridY); } catch (e) {} if (o) state.drag.moved = true; return; }
             if (!planDrag) return; const w = screenToWorld(cx, cy); const st = state.movePlan && state.movePlan.steps[planDrag.i];
             planDrag.over = st && st.x === w.gridX && st.y === w.gridY ? null : { x: w.gridX, y: w.gridY };
             if (planDrag.over) state.drag.moved = true;   // (only now is it a drag; a press that stays on its dot is still a tap)
         }
         function planDragEnd() {
-            const d = planDrag; planDrag = null; if (!d || !d.over) return;
+            const d = planDrag; planDrag = null; if (d && d.ffb) { try { FLIVE.debug().P.dragEnd(); } catch (e) {} return; }
+            if (!d || !d.over) return;
             if (NET.guest()) NET.sendVia(d.i, d.over.x, d.over.y); else planVia(d.i, d.over.x, d.over.y);
         }
         // ---------- a person's move: the first tap shows the route, a second tap on the same square goes ----------
@@ -30307,7 +30310,25 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const declare = (id, a, leaping) => cmd({ netCommandId: 'clientActingPlayer', playerId: id, playerAction: a, leaping: !!leaping });
                 const doneWithPlayer = () => { const was = sel; declare(null, null, false); sel = act = route = alt = null; hoArm = null; try { if (was) FREP.live.inspect(was); } catch (e) {} redo(); };   // (v7.25: their card stays up, as in the game)
                 const cancelAct = () => { declare(null, null, false); act = route = alt = null; hoArm = null; redo(); };   // (v7.25: Cancel before they've done anything: back to their action buttons, still picked, as in the game)
-                let hoArm = null, planHinted = false;
+                let hoArm = null, planHinted = false, vias = [], rdrag = null;
+                // (v7.26) the route as the game makes it: the safest way to each dragged-through square in turn, then to the end
+                function routeVia(g, dest, vs) {
+                    let from = coord(sel), used = 0, path = [];
+                    for (const to of vs.concat([dest])) { const r = reachFrom(g, from, used).get(to[0] * 15 + to[1]); if (!r) return null; path = path.concat(r.path); used += r.path.length; from = to; }
+                    return path;
+                }
+                function dragStart(x, y) { if (armed !== 'turn' || !route || !sel || (G() || {}).actingPlayer && (G().actingPlayer || {}).jumping) return false; const i = route.findIndex(q => q[0] === x && q[1] === y); if (i < 0) return false; rdrag = { i, over: null }; return true; }
+                function dragMove(x, y) { if (!rdrag || !route) return; const q = route[rdrag.i]; rdrag.over = q && q[0] === x && q[1] === y ? null : [x, y]; return !!rdrag.over; }
+                function dragEnd() {
+                    const d = rdrag; rdrag = null; if (!d || !d.over || !route) return false; const g = G(); if (!g) return false;
+                    const [x, y] = d.over; if (x < 0 || y < 0 || x > 25 || y > 14) return false;
+                    let dest = route[route.length - 1], vs = vias.slice();
+                    if (d.i === route.length - 1) dest = [x, y];
+                    else { const idx = v => route.findIndex(q => q[0] === v[0] && q[1] === v[1]); vs = [...vias.filter(v => idx(v) < d.i), [x, y], ...vias.filter(v => idx(v) > d.i)]; }
+                    const p = routeVia(g, dest, vs);
+                    if (!p) { FREP.live.say("  The route can't go that way (no square free, or not enough movement left).", 'text-slate-400'); redo(); return true; }
+                    route = p.map(q => [q[0], q[1], q[2], q[3]]); vias = vs; redo(); return true;
+                }
                 const leaveBtn = ['✕ Leave', () => exitMenu(), false, 'fp-quiet'];
                 // (v7.19) the Blitz's target, picked as in our own matches (pickBlitzTarget): the pick banner over the standing opponents (those in
                 // reach glow), Blitz them / tap again sends FFB's targetSelected, Cancel sends the Blitzer himself (FFB's way to call it off). Closed if the server moves on.
@@ -30866,19 +30887,21 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         route = null; redo(); return;
                     }
                     const h = hm; hm = null; if (h) { try { FREP.live.pinSent(); } catch (e) {} }
-                    cmd({ __hm: 1, netCommandId: k === 'blitz' ? 'clientBlitzMove' : 'clientMove', actingPlayerId: sel, coordinateFrom: h ? h.from : coord(sel), coordinatesTo: (h ? h.path : []).concat(route) });
+                    cmd({ __hm: 1, netCommandId: k === 'blitz' ? 'clientBlitzMove' : 'clientMove', actingPlayerId: sel, coordinateFrom: h ? h.from : coord(sel), coordinatesTo: (h ? h.path : []).concat(route.map(q => [q[0], q[1]])) });
                     route = null; redo();
                 }
                 const left = (g) => { const p = info(sel); return Math.max(0, (p.movement || 6) - cmv(g.actingPlayer)) + (has(sel, 'Sprint') ? 3 : 2); };
                 // where the picked player can get to, each square by its safest route, with the odds (for the movement squares drawn the
                 // game's way, MSQ, and the route): a Dodge out of a tackle zone at AG+, -1 for each tackle zone on the square, Dodge re-rolls it;
                 // a Rush at 2+ (3+ in a blizzard), Sure Feet re-rolls it. Kept until anything on the pitch changes
-                let reachKey = '', reachMap = null;
-                function reach(g) {
-                    const ap = g.actingPlayer || {}, from = coord(sel); if (!onPitch(from)) return new Map();
-                    const key = sel + '|' + cmv(ap) + '|' + (hmEnd() || '') + '|' + pdArr().map(d => (d.playerCoordinate || '') + ':' + ((d.playerState || 0) & 0xff)).join(',');
-                    if (key === reachKey && reachMap) return reachMap;
-                    const p = info(sel), ma = Math.max(0, (p.movement || 6) - cmv(ap)), steps = left(g), ag = p.agility || 3;
+                const reachC = new Map();   // (v7.26: a few kept: the route's legs as well as the movement squares)
+                function reach(g) { return reachFrom(g, coord(sel), 0); }
+                // (v7.26) from any square, after `used` more steps than the player has taken: the legs of a route dragged through squares
+                function reachFrom(g, from, used) {
+                    const ap = g.actingPlayer || {}; if (!onPitch(from)) return new Map();
+                    const key = sel + '|' + cmv(ap) + '|' + from + '|' + used + '|' + (hmEnd() || '') + '|' + pdArr().map(d => (d.playerCoordinate || '') + ':' + ((d.playerState || 0) & 0xff)).join(',');
+                    if (reachC.has(key)) return reachC.get(key);
+                    const p = info(sel), ma = Math.max(0, (p.movement || 6) - cmv(ap) - used), steps = left(g) - used, ag = p.agility || 3;
                     const dodgeSk = has(sel, 'Dodge'), sure = has(sel, 'Sure Feet'), rushP = /blizzard/i.test(String(FM().weather || '')) ? 4 / 6 : 5 / 6;
                     const theirs = theirTeam().playerArray.map(q => q.playerId).filter(id => standing(id) && onPitch(coord(id))).map(coord);
                     const nTz = (x, y) => theirs.filter(c => adj(c, [x, y])).length;
@@ -30901,7 +30924,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         next.forEach((c, kk) => { const o = out.get(kk); if (!o || c.prob > o.prob + 1e-9) out.set(kk, c); });
                         layer = next;
                     }
-                    reachKey = key; reachMap = out; return out;
+                    if (reachC.size > 12) reachC.clear(); reachC.set(key, out); return out;
                 }
                 const reachAt = (g, x, y) => reach(g).get(x * 15 + y) || null;
                 // two of ours change places (or a reserve takes a player's square, that player going to the reserves)
@@ -30980,7 +31003,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         if (!who && canMove(k)) {
                             if (route && sameSq(route[route.length - 1], [x, y])) { go(); return true; }
                             if (ap.jumping) { route = dist(me, [x, y]) <= 2 && dist(me, [x, y]) >= 1 ? [[x, y]] : null; redo(); return true; }   // (a jump: straight to the square, up to 2 away)
-                            { const r = reachAt(g, x, y); route = r ? r.path.map(q => [q[0], q[1]]) : null; if (route && !planHinted) { planHinted = true; FREP.live.say('  Tap the square again to move there.'); } } redo(); return true;
+                            { const r = reachAt(g, x, y); vias = []; route = r ? r.path.map(q => [q[0], q[1], q[2], q[3]]) : null; if (route && !planHinted) { planHinted = true; FREP.live.say("  Tap the square again to move there. Drag the route's dots to change the way they go."); } } redo(); return true;
                         }
                         return true;
                     }
@@ -31012,8 +31035,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         }
                         if (route && sel && ap.jumping) route.forEach(sq => paintSquare(c, sq[0], sq[1], '#a855f7', { label: 'JUMP' }));
                         else if (route && sel && onPitch(coord(sel))) {   // the route as drawPlan draws it: an arrow, D / R on the dodges and rushes, the odds at the end
-                            const ts = CFG.tileSize, C = q => [q[0] * ts + ts / 2, q[1] * ts + ts / 2], last = route[route.length - 1], r = mv && mv.get(last[0] * 15 + last[1]);
+                            const ts = CFG.tileSize, C = q => [q[0] * ts + ts / 2, q[1] * ts + ts / 2], last = route[route.length - 1];
+                            const r = vias.length ? { path: route, prob: (() => { let pr = 1, from = coord(sel), used = 0; for (const to of vias.concat([last])) { const q = reachFrom(g, from, used).get(to[0] * 15 + to[1]); if (!q) return 0; pr *= q.prob; used += q.path.length; from = to; } return pr; })() } : mv && mv.get(last[0] * 15 + last[1]);
                             paintArrow(c, [C(coord(sel))].concat(route.map(C)), '#f1f5f9', { w: 0.2, gap0: 0.38, gap1: 0.22 });
+                            vias.forEach(v => { const [cx, cy] = C(v); c.save(); c.strokeStyle = '#0f172a'; c.lineWidth = ts * 0.12; c.beginPath(); c.arc(cx, cy, ts * 0.27, 0, Math.PI * 2); c.stroke(); c.strokeStyle = '#38bdf8'; c.lineWidth = ts * 0.06; c.stroke(); c.restore(); });
+                            if (rdrag && rdrag.over) { c.save(); c.strokeStyle = '#38bdf8'; c.lineWidth = 3; c.setLineDash([4, 3]); c.strokeRect(rdrag.over[0] * ts + 3, rdrag.over[1] * ts + 3, ts - 6, ts - 6); c.restore(); }
                             if (r) {
                                 r.path.forEach(q => { if (q[2] || q[3]) { const [cx, cy] = C(q); paintBadge(c, cx, cy, ts * 0.17, q[2] ? 'D' : 'R', q[2] ? '#facc15' : '#fb923c'); } });
                                 const pr = Math.round(r.prob * 100), txt = pr + '%', [cx, cy] = C(last);
@@ -31074,7 +31100,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                             if (m) { m.classList.add('fp-own'); const t = setInterval(() => { if (m.classList.contains('hidden')) { m.classList.remove('fp-own'); clearInterval(t); } }, 300); } }; }
                     b.classList.toggle('hidden', !(g.timeoutPossible && !g.homePlaying && !g.finished && document.body.classList.contains('fp-on')));
                 }
-                return { apply, think, tap, dugTap, draw, clock, bwClose, autoSetup, follow: () => following() ? follow.from : null, rrWin, reset: () => { hm = null; bwClose(true); shopClose(); unitOff(); setupOff(); lineupClose(); follow.on = false; sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; autoAns = ''; FORMS.setExt(null); pickDug(null); } };
+                return { apply, think, tap, dugTap, draw, clock, dragStart, dragMove, dragEnd, routeNow: () => route && route.map(q => [q[0], q[1]]), bwClose, autoSetup, follow: () => following() ? follow.from : null, rrWin, reset: () => { hm = null; bwClose(true); shopClose(); unitOff(); setupOff(); lineupClose(); follow.on = false; sel = act = route = armed = pick = alt = shop = null; lastKey = ''; said = ''; sentStart = false; autoSent = false; autoAns = ''; FORMS.setExt(null); pickDug(null); } };
             })();
             // ---- a login key from FUMBBL: the coach's own OAuth app (made at fumbbl.com/p/oauth) asks for one, the way Christer's
             // HTML5 client did. Untested until FUMBBL agrees; pasting a key also works ----

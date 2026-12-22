@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.27 (22 Dec 2026)
+- FUMBBL matches: drag the route's dots to change the way your player goes, as in the game.
+
 ## v7.26 (22 Dec 2026)
 - FUMBBL matches: ↶ Undo move, as in the game: a move with no dice waits on your screen until something can't be taken back.
 
