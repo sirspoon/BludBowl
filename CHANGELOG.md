@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.34 (22 Dec 2026)
+- FUMBBL matches: "TOUCHDOWN by ...!" as in the game, and no log line for passive skills like Tackle.
+
 ## v7.33 (22 Dec 2026)
 - FUMBBL matches: the log now has the game's push, follow-up and re-roll lines, and no line for a plain Block.
 

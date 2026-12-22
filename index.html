@@ -1700,7 +1700,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.33</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.34</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -28935,7 +28935,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         else if (/team|^$/i.test(src)) { add(sd, 'TEAM RE-ROLL used!', 'amb'); if (r.roll && !r.successful) add(sd, `Loner roll: ${r.roll} - ${who(r.playerId)} refuses! The Team Re-roll is wasted.`, 'bad'); }
                         else add(sd, `${r.playerId != null ? who(r.playerId) + ' uses ' : ''}${esc(src)} to re-roll!`, 'amb');
                         rerolled = true; }   // (v7.33: the game's words)
-                    else if (k === 'skillUse' && r.used && (r.confirmed || !SKILL_ROLL[r.skill])) add(sideOf(r.playerId), r.playerId != null ? `${who(r.playerId)} uses ${esc(r.skill)}` : `${esc(r.skill)}!`, 'info');   // (one with a roll: the roll's line says how it went)
+                    else if (k === 'skillUse' && r.used && (r.confirmed || !SKILL_ROLL[r.skill]) && !/^(Tackle|Block|Dodge|Guard|Mighty Blow|Claws)$/.test(r.skill)) add(sideOf(r.playerId), r.playerId != null ? `${who(r.playerId)} uses ${esc(r.skill)}` : `${esc(r.skill)}!`, 'info');   // (one with a roll: the roll's line says how it went)
                     else if (k === 'scatterBall') add(-1, `${bombLive ? 'The bomb scatters' : 'The ball bounces'} ${esc((r.directionArray || []).join(', ').toLowerCase())}`, 'info');
                     else if (k === 'throwIn') add(-1, 'The crowd throws the ball back in', 'info');
                     else if (k === 'handOver') add(sideOf(r.catcherId), `hands the ball to ${who(r.catcherId)}`, 'info');
@@ -28949,7 +28949,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                     else if (k === 'apothecaryRoll' && r.playerId) add(sideOf(r.playerId), `The apothecary sees to ${who(r.playerId)}`, 'info');
                     else if (k === 'stallerDetected') add(sideOf(r.playerId), `${who(r.playerId)} is stalling`, 'info');
                     else if (k === 'secretWeaponBan') add(-1, 'Secret weapons are sent off at the end of the drive', 'info');
-                    else if (k === 'turnEnd' && r.playerIdTouchdown) { const p = P(r.playerIdTouchdown); fx.push({ t: 'td', p: ix.get(String(r.playerIdTouchdown)) }); if (p) add(p.side, `TOUCHDOWN! ${who(r.playerIdTouchdown)}${p.name ? ' (' + esc(p.name) + ')' : ''}`, 'td'); }
+                    else if (k === 'turnEnd' && r.playerIdTouchdown) { const p = P(r.playerIdTouchdown); fx.push({ t: 'td', p: ix.get(String(r.playerIdTouchdown)) }); if (p) add(p.side, `TOUCHDOWN by ${who(r.playerIdTouchdown)}!`, 'td'); }
                 };
                 const snap = (kind, mover) => {
                     // a turn starts the first time its number shows (FUMBBL hands over to the other side for their choices mid-turn, and

@@ -2,6 +2,10 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.34 (22 Dec 2026)
+FUMBBL matches and replays (the audit's last two log leftovers): the touchdown line reads "TOUCHDOWN by Lineman #9!" without
+FUMBBL's name in brackets, and skills that just apply (Tackle, Block, Dodge, Guard, Mighty Blow, Claws) no longer get a "uses" line.
+
 ## v7.33 (22 Dec 2026)
 FUMBBL matches and replays (audit items 75-77):
 - "X pushed to [x, y].", "X follows up into [x, y]." and "X stays put." after blocks, as in the game.
