@@ -1700,7 +1700,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
         <h1 class="doom-title mb-2 mt-[-8vh]">BludBowl</h1>
         <button type="button" class="fsc-btn fsc-corner" data-fs title="Full screen" aria-label="Full screen">⛶</button>
         <p id="by-sirspoon" class="text-slate-400 font-bold uppercase tracking-widest text-xs md:text-sm mb-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none" style="-webkit-tap-highlight-color:transparent;position:relative;z-index:5">By SirSpoon<span id="secret-tag" style="display:none;color:rgba(251,191,36,.8)" title="Secret options are on"> ✦</span></p>
-        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.32</button>
+        <button type="button" id="app-version" title="What's new" aria-haspopup="dialog">v7.33</button>
         <p id="fan-note">Unofficial fan project, free and non-commercial. Blood Bowl is a trademark of Games Workshop Limited; BludBowl is not affiliated with or endorsed by Games Workshop.</p>
         <button id="btn-play" class="fantasy-font text-2xl md:text-3xl text-slate-200 hover:text-white bg-red-900/60 hover:bg-red-800 border-2 border-red-700 hover:border-red-500 px-8 md:px-10 py-2 rounded-xl shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all uppercase tracking-widest animate-pulse">
             Play Game
@@ -28754,7 +28754,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 const sum = a => Array.isArray(a) ? a.reduce((x, y) => x + y, 0) : null;
                 const mods = r => (r.rollModifiers || []).length ? ` <span class="opacity-60">(${esc(r.rollModifiers.join(', '))})</span>` : '';
                 const words2 = t => esc(String(t || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase());
-                let lastAct = '', lastLine = '', lastInj = '', lastRoll = null, blockFrom = null, toFail = null, skillWait = [], ownRep = null;
+                let lastAct = '', lastLine = '', lastInj = '', pushW = null, lastRoll = null, blockFrom = null, toFail = null, skillWait = [], ownRep = null;
                 // a close-up replay from one of our own matches: only numbers, true/false and the game's own words get through (files can come from anyone)
                 const REP_WORDS = new Set(['pass', 'ttm', 'bomb', 'kick', 'acc', 'inacc', 'fumble', 'subpar', 'superb', 'saved', 'stun', 'ko', 'cas']);
                 const cleanRep = (v, d = 0) => {
@@ -28770,7 +28770,8 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 // happened next (a re-roll used or not, the blocker stepping up or not...)
                 const teamSide = id => String(id) === String(g.teamHome.teamId) ? 0 : String(id) === String(g.teamAway.teamId) ? 1 : -1;
                 let pend = [];
-                const settle = (e, choice, label) => { e.choice = choice; if (label) e.opts[0] = label; pend = pend.filter(x => x !== e); };
+                const settle = (e, choice, label) => { e.choice = choice; if (label) e.opts[0] = label; pend = pend.filter(x => x !== e);
+                    if (e.kind === 'follow' && choice === 1 && roster[e.a]) { const h = `${who(roster[e.a].fid)} stays put.`; if (h !== lastLine) { lastLine = h; lines.push([roster[e.a].side, h, 'info']); } pushW = null; } };
                 const settleAll = keepToss => { pend.slice().forEach(e => { if (keepToss && (e.kind === 'coin' || e.kind === 'receive')) return; if (e.kind === 'blockrr') e.drop = true; settle(e, 1); }); };
                 const ask = v => {
                     const k = v.dialogId; let e = null;
@@ -28802,6 +28803,7 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                 };
                 const injKey = r => [r.defenderId, r.injuryType, r.armorRoll, r.armorBroken, r.injuryRoll, r.injury].join('|');
                 const actor = () => { const id = lastAct.split(':')[0]; return id && ix.has(id) ? roster[ix.get(id)] : act >= 0 ? roster[act] : null; };
+                let rerolled = false; const rrName = src => /team/i.test(src || '') ? 'TEAM RE-ROLL' : esc(String(src || 'Re-roll').toUpperCase());
                 const say = r => {
                     const k = r.reportId, add = (side, html, st) => { if (html === lastLine) return; lastLine = html; lines.push([side, html, st]); };
                     pend.slice().forEach(e => {
@@ -28891,16 +28893,16 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         pend.forEach(e => { if (e.kind === 'reroll' && e.p === lastRoll.p && !e.rolled) { e.rolled = true; e.line += (e.line ? ', rolled ' : 'Rolled ') + r.roll; e.roll = r.roll; e.sub = `${who(r.playerId)}: ${esc(rn)}`; } });   // (the roll comes in the same step as the question)
                     }
                     if (k === 'playerAction' && r.actingPlayerId != null) {
-                        const key = r.actingPlayerId + ':' + r.playerAction; if (key === lastAct) return; lastAct = key;
-                        const p = P(r.actingPlayerId); if (p && !/^(move|standUp|blitz|blitzMove|standUpBlitz)$/.test(r.playerAction)) add(p.side, `${who(r.actingPlayerId)}${p.name ? ' <span class="opacity-70">(' + esc(p.name) + ')</span>' : ''}: ${esc(actionName(r.playerAction))}`, 'act');   // (v7.32: as in the game, no line for a plain move; a Blitz's comes with its target)
-                    } else if ((k === 'block' || k === 'foul') && ((blockFrom = ix.has(String(r.defenderId)) ? [pos[ix.get(String(r.defenderId)) * 2], pos[ix.get(String(r.defenderId)) * 2 + 1]] : null), true)) { const ac = actor(); if (k === 'foul') add(ac ? ac.side : -1, `${ac ? who(ac.fid) + ' ' : ''}FOULS ${who(r.defenderId)}!`, 'amb'); else if (/:blitz/.test(lastAct)) add(-1, 'BLITZ Block!', 'amb'); if (k === 'foul') fx.push({ t: 'foul', a: act, d: ix.get(String(r.defenderId)) }); }
+                        const key = r.actingPlayerId + ':' + r.playerAction; if (key === lastAct) return; lastAct = key; pushW = null;
+                        const p = P(r.actingPlayerId); if (p && !/^(move|standUp|blitz|blitzMove|standUpBlitz|block|multipleBlock)$/.test(r.playerAction)) add(p.side, `${who(r.actingPlayerId)}: ${esc(actionName(r.playerAction))}`, 'act');   // (v7.32: as in the game, no line for a plain move; a Blitz's comes with its target)
+                    } else if ((k === 'block' || k === 'foul') && ((blockFrom = ix.has(String(r.defenderId)) ? [pos[ix.get(String(r.defenderId)) * 2], pos[ix.get(String(r.defenderId)) * 2 + 1]] : null), true)) { const ac = actor(); if (k === 'block' && blockFrom && ac) pushW = { d: ix.get(String(r.defenderId)), a: ix.get(ac.fid), from: blockFrom.slice() }; if (k === 'foul') add(ac ? ac.side : -1, `${ac ? who(ac.fid) + ' ' : ''}FOULS ${who(r.defenderId)}!`, 'amb'); else if (/:blitz/.test(lastAct)) add(-1, 'BLITZ Block!', 'amb'); if (k === 'foul') fx.push({ t: 'foul', a: act, d: ix.get(String(r.defenderId)) }); }
                     else if (k === 'selectBlitzTarget') { const ac = actor(); add(ac ? ac.side : -1, `${ac ? who(ac.fid) + ' ' : ''}BLITZ! Target: ${who(r.defenderId)}.`, 'amb'); }
                     else if (k === 'blockChoice') {
                         const dice = (r.blockRoll || []).map((f, i) => `<img src="${dieURL(f)}" alt="${FACE[f] || '?'}" title="${FACE[f] || '?'}" style="display:inline-block;width:17px;height:17px;vertical-align:-4px;margin:0 1px;border-radius:4px;${i === r.diceIndex ? 'outline:2px solid #fbbf24;outline-offset:1px' : 'opacity:.5'}">`).join('');
                         const res = RES[r.blockResult] || words2(r.blockResult), BRES = { SKULL: 'Attacker Down', 'BOTH DOWN': 'Both Down', PUSHBACK: 'Push', 'POW/PUSH': 'Defender Stumbles', POW: 'POW!' };
                         fx.push({ t: 'block', a: act, d: ix.get(String(r.defenderId)), res: r.blockResult, dice: (r.blockRoll || []).slice(), pick: r.diceIndex, nr: r.nrOfDice });
                         void dice; add(-1, `Result: <strong>${BRES[r.blockResult] || res}</strong>`, 'res');   // (v7.32: the game's words)
-                    } else if (k === 'blockReRoll') add(-1, `↻ block dice re-rolled (${esc(r.reRollSource || 're-roll')})`, 'info');
+                    } else if (k === 'blockReRoll') add(-1, `${rrName(r.reRollSource)} used for Block dice!`, 'amb');
                     else if (k === 'injury' && injKey(r) !== lastInj) {
                         const lead = { foul: 'Foul on ', crowdpush: 'Into the crowd: ', bomb: 'Bomb: ', stab: 'Stab: ', chainsaw: 'Chainsaw: ', projectileVomit: 'Vomit: ', bitten: 'Bitten: ', breatheFire: 'Fire: ', ttmLanding: 'Landing: ', eatPlayer: 'Eaten: ' }[String(r.injuryType).replace(/ForSpp$/, '')] || '';
                         // (v7.31) in the game's own words: "Armor broken (9 >= AV9+)." / "Injury Roll: 8. Lineman is KO'd! Sent to dugout." / "... leaves the pitch (Badly Hurt)!"
@@ -28927,8 +28929,12 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                         // (a turnover: a failed dodge, Rush, pick-up, catch, pass or leap that the turn then ends on)
                         if (TO_ROLLS[k] && sideOf(r.playerId) === (homePlaying ? 0 : 1)) toFail = r.successful ? (toFail && toFail.p === r.playerId ? null : toFail) : { p: r.playerId, why: TO_ROLLS[k] };
                         if (r.thrownPlayerId != null && ix.has(String(r.thrownPlayerId))) thrownNow = ix.get(String(r.thrownPlayerId));
-                        add(sideOf(r.playerId), `${esc(name)}: Rolled ${r.roll} (Needed ${r.minimumRoll}+)${extra}`, r.successful ? 'ok' : 'bad');   // (v7.32: the game's words)
-                    } else if (k === 'reRoll' && (fx.push({ t: 'reroll', team: /Team|Coaching|Leader/.test(r.reRollSource || '') }), true)) add(sideOf(r.playerId), `↻ ${esc(r.reRollSource || 're-roll')}${r.roll && !r.successful ? ' - failed' : ''}`, 'info');
+                        add(sideOf(r.playerId), `${esc(name)}: ${r.reRolled || rerolled ? 'Re-rolled' : 'Rolled'} ${r.roll} (Needed ${r.minimumRoll}+)${extra}`, r.successful ? 'ok' : 'bad'); rerolled = false;   // (v7.32: the game's words)
+                    } else if (k === 'reRoll' && (fx.push({ t: 'reroll', team: /Team|Coaching|Leader/.test(r.reRollSource || '') }), true)) { const src = String(r.reRollSource || ''), sd = sideOf(r.playerId);
+                        if (/loner/i.test(src)) add(sd, `Loner (${r.minimumRoll || 4}+) roll: ${r.roll != null ? r.roll : '?'} - ${r.successful !== false ? `${who(r.playerId)} may use the Team Re-roll.` : `${who(r.playerId)} refuses! The Team Re-roll is wasted.`}`, r.successful !== false ? 'ok' : 'bad');
+                        else if (/team|^$/i.test(src)) { add(sd, 'TEAM RE-ROLL used!', 'amb'); if (r.roll && !r.successful) add(sd, `Loner roll: ${r.roll} - ${who(r.playerId)} refuses! The Team Re-roll is wasted.`, 'bad'); }
+                        else add(sd, `${r.playerId != null ? who(r.playerId) + ' uses ' : ''}${esc(src)} to re-roll!`, 'amb');
+                        rerolled = true; }   // (v7.33: the game's words)
                     else if (k === 'skillUse' && r.used && (r.confirmed || !SKILL_ROLL[r.skill])) add(sideOf(r.playerId), r.playerId != null ? `${who(r.playerId)} uses ${esc(r.skill)}` : `${esc(r.skill)}!`, 'info');   // (one with a roll: the roll's line says how it went)
                     else if (k === 'scatterBall') add(-1, `${bombLive ? 'The bomb scatters' : 'The ball bounces'} ${esc((r.directionArray || []).join(', ').toLowerCase())}`, 'info');
                     else if (k === 'throwIn') add(-1, 'The crowd throws the ball back in', 'info');
@@ -29024,6 +29030,11 @@ html:not([data-skin=rivals]) #start-screen[data-panel=menu] .doom-title { margin
                                 if (i === thrownNow && pos[i * 2] >= 0 && Math.max(Math.abs(pos[i * 2] - v[0]), Math.abs(pos[i * 2 + 1] - v[1])) > 1) { fx.push({ t: 'fly', p: i }); thrownNow = -1; }
                                 // FUMBBL moves a thrown ball carrier first and the ball only once they land: the ball goes with them
                                 if (ball && inPlay && ball[0] === pos[i * 2] && ball[1] === pos[i * 2 + 1] && (st[i] === 16 || st[i] === 21)) ball = [v[0], v[1]];
+                                if (pushW && v[0] >= 0 && v[0] < 26 && v[1] >= 0 && v[1] < 15) {   // (v7.33: the game's "pushed to [x, y]." / "follows up into [x, y].")
+                                    const ln = h => { if (h !== lastLine) { lastLine = h; lines.push([roster[i].side, h, 'info']); } };
+                                    if (i === pushW.d && !pushW.pushed && Math.max(Math.abs(pos[i * 2] - v[0]), Math.abs(pos[i * 2 + 1] - v[1])) === 1) { pushW.pushed = true; ln(`${who(roster[i].fid)} pushed to [${v[0]}, ${v[1]}].`); }
+                                    else if (i === pushW.a && pushW.pushed && v[0] === pushW.from[0] && v[1] === pushW.from[1]) { ln(`${who(roster[i].fid)} follows up into [${v[0]}, ${v[1]}].`); pushW = null; }
+                                }
                                 moved.push(i); pos[i * 2] = v[0]; pos[i * 2 + 1] = v[1]; seen = true;
                                 pend.slice().forEach(e => { if (e.kind === 'follow' && e.a === i && (!e.sq || (e.sq[0] === v[0] && e.sq[1] === v[1]))) settle(e, 0); });   // (the blocker stepped into the square)
                                 if (ep && ep.kind === 'ttm' && ep.thrown === i + 1) { if (v[0] >= 0 && v[0] < 26 && v[1] >= 0 && v[1] < 15) ep.land = { x: v[0], y: v[1] }; else if (![5, 6, 7, 8].includes(st[i])) ep.out = true; }   // (knocked out or hurt: carried off, not thrown into the crowd)

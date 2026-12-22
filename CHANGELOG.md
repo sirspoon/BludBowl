@@ -2,6 +2,9 @@
 
 The highlights, newest first. Every change in full: [the full patch log](https://github.com/sirspoon/BludBowl/blob/main/CHANGELOG-FULL.md).
 
+## v7.33 (22 Dec 2026)
+- FUMBBL matches: the log now has the game's push, follow-up and re-roll lines, and no line for a plain Block.
+
 ## v7.32 (22 Dec 2026)
 - FUMBBL matches: no doubled injury lines, and more of the log in the game's words (turns, block results, Blitz, fouls, rolls, Claws, apothecary).
 

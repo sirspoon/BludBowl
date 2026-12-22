@@ -2,6 +2,13 @@
 
 Every change to BludBowl in full, newest first. The game's "What's new" (tap the version number on the title screen) shows a shorter summary: CHANGELOG.md.
 
+## v7.33 (22 Dec 2026)
+FUMBBL matches and replays (audit items 75-77):
+- "X pushed to [x, y].", "X follows up into [x, y]." and "X stays put." after blocks, as in the game.
+- Re-rolls in the game's words: "TEAM RE-ROLL used!", "TEAM RE-ROLL used for Block dice!", "X uses Sure Hands to re-roll!", the Loner
+  roll, and "Re-rolled 5 (Needed 4+)".
+- No log line for a plain Block, and FUMBBL's player names no longer appear in brackets on action lines.
+
 ## v7.32 (22 Dec 2026)
 FUMBBL matches and replays (audit items 71-74):
 - Armour breaks and their injury lines are no longer logged twice.
